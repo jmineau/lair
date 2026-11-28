@@ -236,9 +236,9 @@ class TestSampleField:
         ds = self._synthetic_ct()
         points = pd.DataFrame(
             {
-                "datetime": ["2020-01-01 00:00", "2020-01-02 00:00"],
-                "lati": [40.0, 41.0],
-                "long": [-112.0, -111.0],
+                "time": ["2020-01-01 00:00", "2020-01-02 00:00"],
+                "lat": [40.0, 41.0],
+                "lon": [-112.0, -111.0],
                 "zagl": [10.0, 200.0],  # -> level 1, level 2
                 "indx": [1, 2],
             }
@@ -252,9 +252,9 @@ class TestSampleField:
         ds = self._synthetic_ct()  # cells centred on 40-41 N, 112-111 W
         points = pd.DataFrame(
             {
-                "datetime": ["2020-01-01", "2020-01-01"],
-                "lati": [40.2, 45.0],
-                "long": [-112.0, -112.0],
+                "time": ["2020-01-01", "2020-01-01"],
+                "lat": [40.2, 45.0],
+                "lon": [-112.0, -112.0],
                 "zagl": [10.0, 10.0],
             }
         )
@@ -269,9 +269,9 @@ class TestSampleField:
         ds = self._synthetic_ct().isel(latitude=[0])
         points = pd.DataFrame(
             {
-                "datetime": ["2020-01-01", "2020-01-01"],
-                "lati": [40.0, 40.0],
-                "long": [-112.0, -100.0],  # on a cell centre; far east of the grid
+                "time": ["2020-01-01", "2020-01-01"],
+                "lat": [40.0, 40.0],
+                "lon": [-112.0, -100.0],  # on a cell centre; far east of the grid
                 "zagl": [10.0, 10.0],
             }
         )
@@ -283,9 +283,9 @@ class TestSampleField:
         ds = self._synthetic_ct().rename({"ch4": "co2"})
         points = pd.DataFrame(
             {
-                "datetime": ["2020-01-01"],
-                "lati": [40.0],
-                "long": [-112.0],
+                "time": ["2020-01-01"],
+                "lat": [40.0],
+                "lon": [-112.0],
                 "zagl": [10.0],
             }
         )
@@ -340,7 +340,7 @@ class TestDownload:
 class TestSample:
     def test_empty_points(self):
         ct = CarbonTrackerCH4(carbon_tracker_directory="/tmp/ct")
-        empty = pd.DataFrame(columns=["datetime", "lati", "long", "zagl"])
+        empty = pd.DataFrame(columns=["time", "lon", "lat", "zagl"])
         assert ct.sample(empty).empty
 
     def test_drops_points_without_molefraction_files(self, tmp_path):
@@ -349,9 +349,9 @@ class TestSample:
         ct.molefractions_dir.mkdir(parents=True)
         points = pd.DataFrame(
             {
-                "datetime": ["2020-01-01"],
-                "lati": [40.0],
-                "long": [-112.0],
+                "time": ["2020-01-01"],
+                "lat": [40.0],
+                "lon": [-112.0],
                 "zagl": [10.0],
             }
         )
@@ -366,9 +366,9 @@ class TestBackground:
         ct.molefractions_dir.mkdir(parents=True)
         points = pd.DataFrame(
             {
-                "datetime": ["2020-01-01"],
-                "lati": [40.0],
-                "long": [-112.0],
+                "time": ["2020-01-01"],
+                "lat": [40.0],
+                "lon": [-112.0],
                 "zagl": [10.0],
             }
         )
@@ -616,9 +616,9 @@ def ct_co2(tmp_path):
 
 _POINTS = pd.DataFrame(
     {
-        "datetime": ["2020-01-01 11:00", "2020-01-02 01:00", "2020-01-05 00:00"],
-        "lati": [40.1, 40.9, 40.0],
-        "long": [-112.0, -111.1, -112.0],
+        "time": ["2020-01-01 11:00", "2020-01-02 01:00", "2020-01-05 00:00"],
+        "lat": [40.1, 40.9, 40.0],
+        "lon": [-112.0, -111.1, -112.0],
         "zagl": [10.0, 500.0, 10.0],
         "receptor": ["a", "a", "b"],
     }
@@ -640,6 +640,23 @@ class TestSampleFromFiles:
         ]
         assert out["ct_latitude"].tolist() == [40.0, 41.0]
         assert out["ct_longitude"].tolist() == [-112.0, -111.0]
+
+    def test_samples_a_runtraj_endpoints_table(self, ct_ch4):
+        # The columns runtraj's ``particles.runtraj.endpoints()`` gives, as is
+        endpoints = pd.DataFrame(
+            {
+                "particle": [1, 2],
+                "age": [-86400.0, -86400.0],
+                "time": pd.to_datetime(["2020-01-01 11:00", "2020-01-02 01:00"]),
+                "lon": [-112.0, -111.1],
+                "lat": [40.1, 40.9],
+                "zagl": [10.0, 500.0],
+            }
+        )
+        out = ct_ch4.sample(endpoints)
+        assert out["ct_ch4_ppb"].tolist() == [1900.0, 1800.0]
+        assert out["particle"].tolist() == [1, 2]  # carried through
+        assert out["time"].tolist() == endpoints["time"].tolist()
 
     def test_ct_ch4_2025_points_take_the_period_they_are_in(self, tmp_path):
         # A CT-CH4-2025 file as NOAA writes it: time and time_bounds encoded
@@ -673,13 +690,13 @@ class TestSampleFromFiles:
             {
                 # In the first period (00:00-03:00), in the second (03:00-06:00)
                 # but nearer the first's file time, and on the boundary
-                "datetime": [
+                "time": [
                     "2015-06-15 02:30",
                     "2015-06-15 03:30",
                     "2015-06-15 03:00",
                 ],
-                "lati": [40.0] * 3,
-                "long": [-112.0] * 3,
+                "lat": [40.0] * 3,
+                "lon": [-112.0] * 3,
                 "zagl": [10.0] * 3,
             }
         )
@@ -701,9 +718,9 @@ class TestSampleFromFiles:
     def test_co2_reads_only_its_grid(self, ct_co2):
         points = pd.DataFrame(
             {
-                "datetime": ["2015-06-01 00:00", "2015-06-01 12:00"],
-                "lati": [40.0, 41.0],
-                "long": [-112.0, -111.0],
+                "time": ["2015-06-01 00:00", "2015-06-01 12:00"],
+                "lat": [40.0, 41.0],
+                "lon": [-112.0, -111.0],
                 "zagl": [10.0, 200.0],
             }
         )

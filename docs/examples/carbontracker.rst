@@ -78,9 +78,10 @@ server.
 Sample at points
 ----------------
 
-The points are a ``DataFrame`` with the columns ``datetime`` (UTC),
-``lati`` and ``long`` (degrees), and ``zagl`` (meters above ground): the names
-of a PYSTILT particle table. Here, four made-up points west of Salt Lake City:
+The points are a ``DataFrame`` with the columns ``time`` (UTC),
+``lat`` and ``lon`` (degrees), and ``zagl`` (meters above ground): the names
+of a runtraj particle table, so ``particles.runtraj.endpoints()`` goes in as it
+is. Here, four made-up points west of Salt Lake City:
 
 .. code-block:: ipython
 
@@ -88,16 +89,16 @@ of a PYSTILT particle table. Here, four made-up points west of Salt Lake City:
       ...:
       ...: points = pd.DataFrame(
       ...:     {
-      ...:         "datetime": pd.to_datetime(["2020-01-15 17:00"] * 4),  # UTC
-      ...:         "lati": [41.5, 41.5, 39.5, 39.5],
-      ...:         "long": [-114.5, -114.5, -114.5, -114.5],
+      ...:         "time": pd.to_datetime(["2020-01-15 17:00"] * 4),  # UTC
+      ...:         "lat": [41.5, 41.5, 39.5, 39.5],
+      ...:         "lon": [-114.5, -114.5, -114.5, -114.5],
       ...:         "zagl": [100.0, 2000.0, 100.0, 2000.0],
       ...:     }
       ...: )
       ...: sampled = ct.sample(points)
-      ...: sampled[["lati", "zagl", "ct_ch4_ppb", "ct_time", "ct_latitude", "ct_level"]]
+      ...: sampled[["lat", "zagl", "ct_ch4_ppb", "ct_time", "ct_latitude", "ct_level"]]
    Out[3]:
-      lati    zagl   ct_ch4_ppb             ct_time  ct_latitude  ct_level
+       lat    zagl   ct_ch4_ppb             ct_time  ct_latitude  ct_level
    0  41.5   100.0  1953.038326 2020-01-15 16:30:00         41.0       2.0
    1  41.5  2000.0  1925.469503 2020-01-15 16:30:00         41.0       8.0
    2  39.5   100.0  1983.360137 2020-01-15 16:30:00         39.0       2.0
