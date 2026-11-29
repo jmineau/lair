@@ -233,6 +233,12 @@ class Winds:
         the client's connection pool). ``1`` downloads them one at a time; a
         value below 1 raises a ``ValueError``.
 
+    Raises
+    ------
+    ValueError
+        If ``lat`` and ``lon`` fall outside the HRRR domain (the contiguous
+        United States and nearby areas), before any wind is downloaded.
+
     Attributes
     ----------
     nearest_point : xr.Dataset
@@ -477,6 +483,13 @@ def get_nearest_point(
     xr.Dataset
         nearest point
 
+    Raises
+    ------
+    ValueError
+        If the point is more than half a grid cell outside the chunk index
+        (HRRR covers the contiguous United States and nearby areas, not the
+        whole globe).
+
     See Also
     --------
     create_s3_chunk_url : Takes the ``chunk_id`` of the point it returns.
@@ -498,6 +511,13 @@ def get_nearest_point(
     >>> str(point.chunk_id.values)  # doctest: +SKIP
     """
     x, y = PROJECTION.transform_point(longitude, latitude, ccrs.PlateCarree())
+    for name, value in (("x", x), ("y", y)):
+        coord = chunk_index[name].values
+        half_cell = abs(coord[1] - coord[0]) / 2
+        if not coord.min() - half_cell <= value <= coord.max() + half_cell:
+            raise ValueError(
+                f"Point (lon={longitude}, lat={latitude}) is outside the HRRR domain"
+            )
     return chunk_index.sel(x=x, y=y, method="nearest")
 
 
