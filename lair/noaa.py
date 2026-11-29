@@ -21,7 +21,7 @@ from concurrent.futures.process import BrokenProcessPool
 from contextlib import nullcontext
 from functools import cached_property
 from pathlib import Path
-from typing import Literal, cast
+from typing import Literal
 
 import dask
 import numpy as np
@@ -958,6 +958,7 @@ class GMLData:
     driver : str, optional
         The driver to use to read the data, by default 'pandas': a DataFrame
         from the ``.txt`` file, or ``'xarray'``: a Dataset from the ``.nc`` file.
+        Anything else raises a ``ValueError``.
     gml_dir : str, optional
         The NOAA GML data root, by default ``$LAIR_GML_DIR``.
 
@@ -1037,6 +1038,8 @@ class GMLData:
         self.lab_id = lab_id
         self.measurement_group = measurement_group
         self.frequency = frequency
+        if driver not in self.driver_ext:
+            raise ValueError(f"driver must be 'pandas' or 'xarray', got {driver!r}")
         self.driver = driver
         self.ext = self.driver_ext[driver]
         self.gml_dir = get_data_dir(GML_DIR_ENV, gml_dir)
@@ -1096,12 +1099,10 @@ class GMLData:
             # pyrefly: ignore[missing-attribute]
             data["datetime"] = data.datetime.dt.tz_localize(None)
             data = data.dropna(subset=["datetime"]).set_index("datetime").sort_index()
-        elif self.driver == "xarray":
+        else:
             data = xr.open_dataset(self.filepath)
             times = data.time.values
             data = data.drop_vars("time").assign_coords(time=("obs", times))
-        else:
-            raise ValueError("Invalid driver")
 
         return data
 
@@ -1135,7 +1136,6 @@ class GMLData:
     def apply_qaqc(
         data: pd.DataFrame | xr.Dataset,
         flags: None | str | list[str] = None,
-        driver: str = "pandas",
     ):
         """
         Apply QA/QC filtering.
@@ -1143,12 +1143,10 @@ class GMLData:
         Parameters
         ----------
         data : pd.DataFrame | xr.Dataset
-            The data.
+            The data, as ``GMLData.data`` gives it for either driver.
         flags : None | str | list of str, optional
             The allowed QA/QC flags. If None, only keep good data (qcflag == '...').
             By default None.
-        driver : str, optional
-            The driver to use to read the data, by default 'pandas'.
 
         Returns
         -------
@@ -1180,15 +1178,10 @@ class GMLData:
                 flags = [flags]
             allowed_flags.extend(flags)
 
-        if driver == "pandas":
-            data = data[data.qcflag.isin(allowed_flags)]
-        elif driver == "xarray":
-            data = cast(xr.Dataset, data)
+        if isinstance(data, xr.Dataset):
             qcflag = data.qcflag
             if qcflag.dtype.kind == "S":
                 # netCDF char arrays (no _Encoding) decode to bytes, e.g. b'...'
                 qcflag = qcflag.str.decode("ascii")
-            data = data.where(qcflag.isin(allowed_flags), drop=True)
-        else:
-            raise ValueError("Invalid driver")
-        return data
+            return data.where(qcflag.isin(allowed_flags), drop=True)
+        return data[data.qcflag.isin(allowed_flags)]
