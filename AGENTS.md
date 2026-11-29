@@ -94,7 +94,7 @@ Consequences:
 uv manages the environment (`uv sync`, lean: no extras); every task is a
 `just` recipe (`uv run just --list`; CONTRIBUTING.md, "Checks"), and CI runs the
 same recipes. `just quality-check` runs `lint`, `type-check` (pyrefly), `docstr`
-(at least 88%) and `test` (parallel, skipping `network` and `slow`). Tests of
+(at least 88%) and `test` (parallel). Tests of
 modules behind a missing extra `importorskip` and skip. The pixi
 environment has every extra (CONTRIBUTING.md, "Setup"): `pixi run pytest ...`
 or `pixi run pyrefly check` (the recipes use uv). After editing dependencies,

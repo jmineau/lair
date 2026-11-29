@@ -172,8 +172,8 @@ filterwarnings = [
     "ignore:Use `@` matmul instead of `\\*` mul:PendingDeprecationWarning:rioxarray",
 ]
 markers = [
-    "network: requires live network access to external services (NOAA GML/FTP, AWS S3, MesoWest, soundings)",
-    "slow: expensive runtime, bandwidth, or disk usage; excluded from default test runs",
+    "network: needs live network access; excluded from default runs",
+    "slow: expensive in time, bandwidth or disk; excluded from default runs",
 ]
 
 [tool.repo-review]
