@@ -93,8 +93,8 @@ cells of 0.1 degrees.
 For a region that is not a rectangle, ``clip(geom=)`` takes a `shapely
 <https://shapely.readthedocs.io>`_ polygon, with its corners as (lon, lat). This
 triangle inside the box gives a smaller grid, 3 by 4 cells. Its cells outside the
-triangle stay in the grid, empty (NaN), so they add nothing to a total
-(:meth:`~lair.geo.BaseGrid.clip` says how a polygon and a box differ at the
+triangle stay in the grid, empty (NaN): ``integrate()`` adds nothing for them and
+``total_emissions`` is NaN there, not 0 (:meth:`~lair.geo.BaseGrid.clip` says how a polygon and a box differ at the
 edges). The rest of this page uses the box.
 
 .. code-block:: ipython
@@ -213,8 +213,9 @@ km2) times the seconds in the year:
 
 EDGAR leaves a sector's cell empty (NaN) where that sector emits nothing.
 :func:`~lair.inventories.sum_sectors`, which ``total_emissions`` and
-``integrate()`` use, skips those, as xarray's ``sum`` does; adding the sectors
-with Python's ``+`` or ``sum`` gives NaN.
+``integrate()`` use, skips those, as xarray's ``sum`` does, and keeps NaN in a
+cell where every sector is empty; adding the sectors with Python's ``+`` or
+``sum`` gives NaN.
 
 Summed over the cells, each sector gives its own total over the region. Added
 together, they are ``integrate()``'s total:
