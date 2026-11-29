@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=a687edc4"></script>
+    <script src="../_static/documentation_options.js?v=b3e48410"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev43+g476299f17" />
+  <meta name="docsearch:version" content="2026.12.13.dev44+g8425eefeb" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -814,12 +814,16 @@
 <dt class="sig sig-object py" id="lair.geo.bbox2extent">
 <span class="sig-prename descclassname"><span class="pre">lair.geo.</span></span><span class="sig-name descname"><span class="pre">bbox2extent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bbox</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/geo.html#bbox2extent"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.geo.bbox2extent" title="Link to this definition">#</a></dt>
 <dd><p>Bounding box to extent.</p>
+<p>lair names a box two ways. A <code class="docutils literal notranslate"><span class="pre">bbox</span></code> is <code class="docutils literal notranslate"><span class="pre">(west,</span> <span class="pre">south,</span> <span class="pre">east,</span> <span class="pre">north)</span></code>,
+the order of shapely’s <code class="docutils literal notranslate"><span class="pre">bounds</span></code>: what <a class="reference internal" href="lair.geo.clip.html#lair.geo.clip" title="lair.geo.clip"><code class="xref py py-func docutils literal notranslate"><span class="pre">clip()</span></code></a> takes to crop data. An
+<code class="docutils literal notranslate"><span class="pre">extent</span></code> is <code class="docutils literal notranslate"><span class="pre">[west,</span> <span class="pre">east,</span> <span class="pre">south,</span> <span class="pre">north]</span></code>, the order of cartopy’s
+<code class="docutils literal notranslate"><span class="pre">set_extent</span></code>: what the map helpers take to set a map’s view.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>bbox</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><em>minx</em><em>, </em><em>miny</em><em>, </em><em>maxx</em><em>, </em><em>maxy</em><em>]</em>) – Bounding box</p>
+<dd class="field-odd"><p><strong>bbox</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><em>minx</em><em>, </em><em>miny</em><em>, </em><em>maxx</em><em>, </em><em>maxy</em><em>]</em>) – Bounding box, <code class="docutils literal notranslate"><span class="pre">(west,</span> <span class="pre">south,</span> <span class="pre">east,</span> <span class="pre">north)</span></code></p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>list[minx, maxx, miny, maxy]</em> – Extent</p>
+<dd class="field-even"><p><em>list[minx, maxx, miny, maxy]</em> – Extent, <code class="docutils literal notranslate"><span class="pre">[west,</span> <span class="pre">east,</span> <span class="pre">south,</span> <span class="pre">north]</span></code></p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>]</p>
@@ -834,7 +838,7 @@
 </div>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lair.geo</span><span class="w"> </span><span class="kn">import</span> <span class="n">bbox2extent</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">bbox2extent</span><span class="p">([</span><span class="o">-</span><span class="mf">112.3</span><span class="p">,</span> <span class="mf">40.4</span><span class="p">,</span> <span class="o">-</span><span class="mf">111.7</span><span class="p">,</span> <span class="mf">41.0</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">bbox2extent</span><span class="p">((</span><span class="o">-</span><span class="mf">112.3</span><span class="p">,</span> <span class="mf">40.4</span><span class="p">,</span> <span class="o">-</span><span class="mf">111.7</span><span class="p">,</span> <span class="mf">41.0</span><span class="p">))</span>
 <span class="go">[-112.3, -111.7, 40.4, 41.0]</span>
 </pre></div>
 </div>

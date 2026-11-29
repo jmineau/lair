@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=a687edc4"></script>
+    <script src="../../_static/documentation_options.js?v=b3e48410"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev43+g476299f17" />
+  <meta name="docsearch:version" content="2026.12.13.dev44+g8425eefeb" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -537,19 +537,24 @@
 
 <div class="viewcode-block" id="bbox2extent">
 <a class="viewcode-back" href="../../_autosummary/lair.geo.bbox2extent.html#lair.geo.bbox2extent">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">bbox2extent</span><span class="p">(</span><span class="n">bbox</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">bbox2extent</span><span class="p">(</span><span class="n">bbox</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Bounding box to extent.</span>
+
+<span class="sd">    lair names a box two ways. A ``bbox`` is ``(west, south, east, north)``,</span>
+<span class="sd">    the order of shapely's ``bounds``: what :func:`clip` takes to crop data. An</span>
+<span class="sd">    ``extent`` is ``[west, east, south, north]``, the order of cartopy's</span>
+<span class="sd">    ``set_extent``: what the map helpers take to set a map's view.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    bbox : list[minx, miny, maxx, maxy]</span>
-<span class="sd">        Bounding box</span>
+<span class="sd">        Bounding box, ``(west, south, east, north)``</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    list[minx, maxx, miny, maxy]</span>
-<span class="sd">        Extent</span>
+<span class="sd">        Extent, ``[west, east, south, north]``</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -558,7 +563,7 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; from lair.geo import bbox2extent</span>
-<span class="sd">    &gt;&gt;&gt; bbox2extent([-112.3, 40.4, -111.7, 41.0])</span>
+<span class="sd">    &gt;&gt;&gt; bbox2extent((-112.3, 40.4, -111.7, 41.0))</span>
 <span class="sd">    [-112.3, -111.7, 40.4, 41.0]</span>
 <span class="sd">    """</span>
     <span class="n">minx</span><span class="p">,</span> <span class="n">miny</span><span class="p">,</span> <span class="n">maxx</span><span class="p">,</span> <span class="n">maxy</span> <span class="o">=</span> <span class="n">bbox</span>
@@ -576,16 +581,16 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    extent : list[minx, maxx, miny, maxy]</span>
-<span class="sd">        Extent</span>
+<span class="sd">        Extent, ``[west, east, south, north]``</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    list[minx, miny, maxx, maxy]</span>
-<span class="sd">        Bounding box</span>
+<span class="sd">        Bounding box, ``[west, south, east, north]``</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
-<span class="sd">    bbox2extent : The other way.</span>
+<span class="sd">    bbox2extent : The other way, and where each order is used.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
