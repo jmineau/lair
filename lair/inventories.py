@@ -368,7 +368,9 @@ def sum_sectors(data: Dataset, exclude: list[str] | None = None) -> DataArray:
     Returns
     -------
     xr.DataArray
-        The sum of emissions from the sectors, in their units.
+        The sum of emissions from the sectors, in their units. A cell where
+        every sector is NaN, as outside a ``clip(geom=)``, stays NaN; a cell
+        where only some sectors are NaN sums the others.
 
     Raises
     ------
@@ -384,21 +386,22 @@ def sum_sectors(data: Dataset, exclude: list[str] | None = None) -> DataArray:
 
     Examples
     --------
-    A sector with no emission in a cell (NaN) adds nothing there:
+    A sector with no emission in a cell (NaN) adds nothing there, and a cell
+    where every sector is NaN stays NaN:
 
     >>> import xarray as xr
     >>> from lair.inventories import sum_sectors
     >>> units = {"units": "kg m-2 s-1"}
     >>> data = xr.Dataset(
     ...     {
-    ...         "energy": ("x", [1.0, float("nan")], units),
-    ...         "waste": ("x", [2.0, 3.0], units),
+    ...         "energy": ("x", [1.0, float("nan"), float("nan")], units),
+    ...         "waste": ("x", [2.0, 3.0, float("nan")], units),
     ...     }
     ... )
     >>> sum_sectors(data).values
-    array([3., 3.])
+    array([ 3.,  3., nan])
     >>> sum_sectors(data, exclude=["energy"]).values
-    array([2., 3.])
+    array([ 2.,  3., nan])
     """
     if exclude:
         unknown = sorted(set(exclude) - set(data.data_vars))
@@ -411,7 +414,7 @@ def sum_sectors(data: Dataset, exclude: list[str] | None = None) -> DataArray:
     _require_same_units(
         {str(var): data[var].attrs.get("units") for var in data.data_vars}
     )
-    total = data.to_array(dim="sector", name="emissions").sum("sector")
+    total = data.to_array(dim="sector", name="emissions").sum("sector", min_count=1)
     total.attrs["long_name"] = "Total Emissions"
     total.attrs["units"] = data[list(data.data_vars)[0]].attrs["units"]
 
@@ -854,7 +857,8 @@ class Inventory(BaseGrid):
 
         Every sector in the product is summed, so what the total covers depends on the
         product (see the inventory's docstring). To leave sectors out, use
-        ``sum_sectors(inventory.data, exclude=[...])``.
+        ``sum_sectors(inventory.data, exclude=[...])``. A cell where every sector
+        is NaN, as outside a ``clip(geom=)``, is NaN, not 0.
 
         Returns
         -------
