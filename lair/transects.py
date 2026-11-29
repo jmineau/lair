@@ -36,7 +36,6 @@ import numpy as np
 import pandas as pd
 
 from lair._optional import import_optional_dependency
-from lair.clock import _naive_utc
 
 __all__ = [
     "enhancement",
@@ -316,7 +315,6 @@ def profile(
     by: str = "hour",
     threshold: float = 0.0,
     min_transits: int = 10,
-    tz_offset_hours: float = 0.0,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """
     Return the detection frequency and median magnitude per point, binned by time.
@@ -326,9 +324,11 @@ def profile(
     enh : np.ndarray
         Enhancement matrix ``enh[transit, point]``, as from :func:`enhancement`.
     times : pd.DatetimeIndex
-        One time per transit, as from :func:`transit_times`. A naive time is
-        UTC; a time-zone-aware time is converted to UTC first, so
-        ``tz_offset_hours`` is the only shift.
+        One time per transit, as from :func:`transit_times`. The bins are read
+        from the times as given: a naive time is UTC, and a time-zone-aware
+        time is binned in its own zone. For local-time bins, convert first
+        (``times.tz_localize("UTC").tz_convert("America/Denver")``), which
+        follows daylight saving time.
     by : str, optional
         The bins: ``"hour"`` (the default), ``"weekday"`` or ``"month"`` of the
         transit time.
@@ -336,9 +336,6 @@ def profile(
         Enhancement above which a transit counts as a detection. Default 0.
     min_transits : int, optional
         Fewest transits with data a point needs in a bin. Default 10.
-    tz_offset_hours : float, optional
-        Hours added to the UTC times before binning, to bin by local time (e.g.
-        -7 for MST). Default 0.
 
     Returns
     -------
@@ -371,16 +368,16 @@ def profile(
     array([[ 1., nan],
            [nan, nan]])
 
-    A time with a time zone is converted to UTC first, so the same moments give
-    the same bins:
+    A time with a time zone is binned in its own zone. At 00:00 UTC in January
+    it is 17:00 the day before in Denver, so the enhanced transits (the first 12)
+    fall in the hours 17 to 23 and 0 to 4:
 
     >>> local = times.tz_localize("UTC").tz_convert("America/Denver")
     >>> bins, freq_local, mag_local = profile(enh, local, min_transits=1)
-    >>> bool(np.array_equal(freq, freq_local, equal_nan=True))
-    True
+    >>> bins[freq_local[:, 0] == 1].tolist()
+    [0, 1, 2, 3, 4, 17, 18, 19, 20, 21, 22, 23]
     """
-    t = _naive_utc(times) + pd.Timedelta(hours=tz_offset_hours)
-    key = {"hour": t.hour, "weekday": t.day_of_week, "month": t.month}[by]
+    key = {"hour": times.hour, "weekday": times.day_of_week, "month": times.month}[by]
     bins = {"hour": np.arange(24), "weekday": np.arange(7), "month": np.arange(1, 13)}[
         by
     ]
