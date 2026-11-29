@@ -1,5 +1,7 @@
 """Tests for lair.transects (metrics on transit x point matrices)."""
 
+import sys
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -417,3 +419,44 @@ def test_transect_matrix_counts_every_sample_without_max_dwell_s():
         transit, point, obs, time, 1, 2, max_dwell_s=20
     )
     assert m_obs[0, 1] == pytest.approx(2.0) and m_n[0, 1] == 2
+
+
+@pytest.mark.parametrize(
+    ("package", "extra", "call"),
+    [
+        (
+            "pyproj",
+            "geo",
+            lambda: transects.along_route_distance(np.zeros(2), np.zeros(2)),
+        ),
+        (
+            "scipy",
+            "science",
+            lambda: transects.merge_route_points([np.zeros((2, 2))], tol=1.0),
+        ),
+        (
+            "scipy",
+            "science",
+            lambda: transects.snap_to_route(
+                np.zeros((2, 2)), np.zeros((2, 2)), max_dist=1.0
+            ),
+        ),
+        (
+            "scipy",
+            "science",
+            lambda: transects.split_transits(np.arange(3.0), np.arange(3.0)),
+        ),
+    ],
+    ids=[
+        "along_route_distance",
+        "merge_route_points",
+        "snap_to_route",
+        "split_transits",
+    ],
+)
+def test_missing_extra_names_it(package, extra, call, monkeypatch):
+    monkeypatch.setitem(sys.modules, package, None)  # makes `import package` fail
+    monkeypatch.delitem(sys.modules, f"{package}.spatial", raising=False)
+    monkeypatch.delitem(sys.modules, f"{package}.signal", raising=False)
+    with pytest.raises(ImportError, match=rf"`{extra}` extra"):
+        call()
