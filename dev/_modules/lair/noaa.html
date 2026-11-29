@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=543fe967"></script>
+    <script src="../../_static/documentation_options.js?v=fbb7f96c"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev35+gee50365a8" />
+  <meta name="docsearch:version" content="2026.12.13.dev36+ge56498d8b" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -465,7 +465,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">nullcontext</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">cached_property</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">cast</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">dask</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -1422,6 +1422,7 @@
 <span class="sd">    driver : str, optional</span>
 <span class="sd">        The driver to use to read the data, by default 'pandas': a DataFrame</span>
 <span class="sd">        from the ``.txt`` file, or ``'xarray'``: a Dataset from the ``.nc`` file.</span>
+<span class="sd">        Anything else raises a ``ValueError``.</span>
 <span class="sd">    gml_dir : str, optional</span>
 <span class="sd">        The NOAA GML data root, by default ``$LAIR_GML_DIR``.</span>
 
@@ -1501,6 +1502,8 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">lab_id</span> <span class="o">=</span> <span class="n">lab_id</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">measurement_group</span> <span class="o">=</span> <span class="n">measurement_group</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">frequency</span> <span class="o">=</span> <span class="n">frequency</span>
+        <span class="k">if</span> <span class="n">driver</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">driver_ext</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"driver must be 'pandas' or 'xarray', got </span><span class="si">{</span><span class="n">driver</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">driver</span> <span class="o">=</span> <span class="n">driver</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">ext</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">driver_ext</span><span class="p">[</span><span class="n">driver</span><span class="p">]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">gml_dir</span> <span class="o">=</span> <span class="n">get_data_dir</span><span class="p">(</span><span class="n">GML_DIR_ENV</span><span class="p">,</span> <span class="n">gml_dir</span><span class="p">)</span>
@@ -1565,12 +1568,10 @@
             <span class="c1"># pyrefly: ignore[missing-attribute]</span>
             <span class="n">data</span><span class="p">[</span><span class="s2">"datetime"</span><span class="p">]</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">tz_localize</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
             <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"datetime"</span><span class="p">])</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"datetime"</span><span class="p">)</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span>
-        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">driver</span> <span class="o">==</span> <span class="s2">"xarray"</span><span class="p">:</span>
+        <span class="k">else</span><span class="p">:</span>
             <span class="n">data</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">open_dataset</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">filepath</span><span class="p">)</span>
             <span class="n">times</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">time</span><span class="o">.</span><span class="n">values</span>
             <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">drop_vars</span><span class="p">(</span><span class="s2">"time"</span><span class="p">)</span><span class="o">.</span><span class="n">assign_coords</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="p">(</span><span class="s2">"obs"</span><span class="p">,</span> <span class="n">times</span><span class="p">))</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid driver"</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="n">data</span></div>
 
@@ -1607,7 +1608,6 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">apply_qaqc</span><span class="p">(</span>
         <span class="n">data</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span> <span class="o">|</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span>
         <span class="n">flags</span><span class="p">:</span> <span class="kc">None</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">driver</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"pandas"</span><span class="p">,</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Apply QA/QC filtering.</span>
@@ -1615,12 +1615,10 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        data : pd.DataFrame | xr.Dataset</span>
-<span class="sd">            The data.</span>
+<span class="sd">            The data, as ``GMLData.data`` gives it for either driver.</span>
 <span class="sd">        flags : None | str | list of str, optional</span>
 <span class="sd">            The allowed QA/QC flags. If None, only keep good data (qcflag == '...').</span>
 <span class="sd">            By default None.</span>
-<span class="sd">        driver : str, optional</span>
-<span class="sd">            The driver to use to read the data, by default 'pandas'.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1652,18 +1650,13 @@
                 <span class="n">flags</span> <span class="o">=</span> <span class="p">[</span><span class="n">flags</span><span class="p">]</span>
             <span class="n">allowed_flags</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">flags</span><span class="p">)</span>
 
-        <span class="k">if</span> <span class="n">driver</span> <span class="o">==</span> <span class="s2">"pandas"</span><span class="p">:</span>
-            <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">data</span><span class="o">.</span><span class="n">qcflag</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">allowed_flags</span><span class="p">)]</span>
-        <span class="k">elif</span> <span class="n">driver</span> <span class="o">==</span> <span class="s2">"xarray"</span><span class="p">:</span>
-            <span class="n">data</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">):</span>
             <span class="n">qcflag</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">qcflag</span>
             <span class="k">if</span> <span class="n">qcflag</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"S"</span><span class="p">:</span>
                 <span class="c1"># netCDF char arrays (no _Encoding) decode to bytes, e.g. b'...'</span>
                 <span class="n">qcflag</span> <span class="o">=</span> <span class="n">qcflag</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"ascii"</span><span class="p">)</span>
-            <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">qcflag</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">allowed_flags</span><span class="p">),</span> <span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid driver"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">data</span></div>
+            <span class="k">return</span> <span class="n">data</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">qcflag</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">allowed_flags</span><span class="p">),</span> <span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">data</span><span class="p">[</span><span class="n">data</span><span class="o">.</span><span class="n">qcflag</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">allowed_flags</span><span class="p">)]</span></div>
 </div>
 
 </pre></div>
