@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=3d693712"></script>
+    <script src="../../_static/documentation_options.js?v=543fe967"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev34+g5f00da0f3" />
+  <meta name="docsearch:version" content="2026.12.13.dev35+gee50365a8" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -475,7 +475,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_cache_dir</span><span class="p">,</span> <span class="n">get_data_dir</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair.parallel</span><span class="w"> </span><span class="kn">import</span> <span class="n">_allowed_cpus</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">lair.records</span><span class="w"> </span><span class="kn">import</span> <span class="n">Cacher</span><span class="p">,</span> <span class="n">ftp_download</span><span class="p">,</span> <span class="n">list_files</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lair.records</span><span class="w"> </span><span class="kn">import</span> <span class="n">Cacher</span><span class="p">,</span> <span class="n">ftp_download</span>
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
@@ -697,6 +697,12 @@
     <span class="c1">#:    column is in them.</span>
     <span class="n">units</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"ppb"</span><span class="p">,</span> <span class="s2">"ppm"</span><span class="p">]</span>
 
+    <span class="c1">#: Glob, from ``molefractions_dir``, of the files ``molefractions`` opens</span>
+    <span class="n">_molefractions_glob</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="c1">#: Name of the cache folder of ``molefractions``, below the version's</span>
+    <span class="n">_molefractions_cache_name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">parallel_parse</span><span class="p">:</span> <span class="nb">bool</span>
+
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">version</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
@@ -864,7 +870,7 @@
 
 <span class="sd">        See Also</span>
 <span class="sd">        --------</span>
-<span class="sd">        CarbonTrackerCH4.molefractions : Reads them.</span>
+<span class="sd">        CarbonTracker.molefractions : Reads them.</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -901,6 +907,67 @@
             <span class="n">shift</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span> <span class="o">-</span> <span class="n">centers</span><span class="p">,</span> <span class="n">dims</span><span class="o">=</span><span class="s2">"time"</span><span class="p">)</span>
             <span class="n">ds</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">time_bounds</span><span class="o">=</span><span class="n">ds</span><span class="p">[</span><span class="s2">"time_bounds"</span><span class="p">]</span> <span class="o">-</span> <span class="n">shift</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">ds</span><span class="o">.</span><span class="n">assign_coords</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="n">centers</span><span class="p">)</span><span class="o">.</span><span class="n">drop_vars</span><span class="p">(</span><span class="s2">"time_components"</span><span class="p">)</span>
+
+<div class="viewcode-block" id="CarbonTracker.molefractions">
+<a class="viewcode-back" href="../../_autosummary/lair.noaa.CarbonTracker.molefractions.html#lair.noaa.CarbonTracker.molefractions">[docs]</a>
+    <span class="nd">@cached_property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">molefractions</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Molefractions Dataset of every file of the version. Cached property.</span>
+
+<span class="sd">        A :class:`CarbonTrackerCO2` reads the files of its ``grid`` only. The</span>
+<span class="sd">        files open in name order, and the time steps come out in time order.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        FileNotFoundError</span>
+<span class="sd">            If the folder has no molefraction file (``*molefrac*.nc`` below</span>
+<span class="sd">            ``molefractions_dir`` for CH4, ``*molefrac_&lt;grid&gt;_*.nc`` in it for</span>
+<span class="sd">            CO2). The message names the folder and the pattern.</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If two files cover one day, such as the same day from two</span>
+<span class="sd">            releases (their names end with the same ``YYYY-MM-DD.nc``). The</span>
+<span class="sd">            message names the day and both files. The files are not opened,</span>
+<span class="sd">            and nothing is cached.</span>
+
+<span class="sd">        See Also</span>
+<span class="sd">        --------</span>
+<span class="sd">        CarbonTracker.sample : Reads only the days of the points.</span>
+<span class="sd">        CarbonTrackerCH4.calc_molefractions_pressure : Adds the pressure of</span>
+<span class="sd">            each level (CH4).</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        Each time step is labeled by the center of its 3-hour period (01:30,</span>
+<span class="sd">        04:30, ... UTC). It opens every file of the version; with</span>
+<span class="sd">        ``cache=True`` a later read loads the cache instead.</span>
+<span class="sd">        """</span>
+        <span class="n">files</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
+            <span class="nb">str</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">molefractions_dir</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_molefractions_glob</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">files</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"No molefraction files matching </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_molefractions_glob</span><span class="si">}</span><span class="s2"> in "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">molefractions_dir</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="n">_check_one_file_per_day</span><span class="p">(</span><span class="n">files</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="p">:</span>
+            <span class="n">cache_dir</span> <span class="o">=</span> <span class="n">_cache_file</span><span class="p">(</span>
+                <span class="s2">"carbontracker"</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">specie</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_molefractions_cache_name</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="n">open_mfdataset</span> <span class="o">=</span> <span class="n">Cacher</span><span class="p">(</span><span class="n">_open_mfdataset</span><span class="p">,</span> <span class="n">cache_dir</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">open_mfdataset</span> <span class="o">=</span> <span class="n">_open_mfdataset</span>
+        <span class="k">return</span> <span class="n">open_mfdataset</span><span class="p">(</span>
+            <span class="n">files</span><span class="p">,</span>
+            <span class="n">preprocess</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_preprocess_molefractions</span><span class="p">,</span>
+            <span class="n">parallel</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">parallel_parse</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_molefraction_file_for_date</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">date</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Molefraction file covering a UTC ``date`` (newest match), if present."""</span>
@@ -1155,6 +1222,9 @@
 
     <span class="n">specie</span> <span class="o">=</span> <span class="s2">"ch4"</span>
     <span class="n">units</span> <span class="o">=</span> <span class="s2">"ppb"</span>
+    <span class="c1"># The files sit in one folder for each year and month</span>
+    <span class="n">_molefractions_glob</span> <span class="o">=</span> <span class="s2">"**/*molefrac*.nc"</span>
+    <span class="n">_molefractions_cache_name</span> <span class="o">=</span> <span class="s2">"molefractions"</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -1165,53 +1235,6 @@
     <span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">version</span><span class="p">,</span> <span class="n">carbon_tracker_directory</span><span class="p">,</span> <span class="n">cache</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">parallel_parse</span> <span class="o">=</span> <span class="n">parallel_parse</span>
-
-<div class="viewcode-block" id="CarbonTrackerCH4.molefractions">
-<a class="viewcode-back" href="../../_autosummary/lair.noaa.CarbonTrackerCH4.molefractions.html#lair.noaa.CarbonTrackerCH4.molefractions">[docs]</a>
-    <span class="nd">@cached_property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">molefractions</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Molefractions Dataset of every file of the version. Cached property.</span>
-
-<span class="sd">        Raises</span>
-<span class="sd">        ------</span>
-<span class="sd">        ValueError</span>
-<span class="sd">            If two files cover one day, such as the same day from two</span>
-<span class="sd">            releases (their names end with the same ``YYYY-MM-DD.nc``). The</span>
-<span class="sd">            message names the day and both files. The files are not opened,</span>
-<span class="sd">            and nothing is cached.</span>
-
-<span class="sd">        See Also</span>
-<span class="sd">        --------</span>
-<span class="sd">        CarbonTracker.sample : Reads only the days of the points.</span>
-<span class="sd">        CarbonTrackerCH4.calc_molefractions_pressure : Adds the pressure of</span>
-<span class="sd">            each level.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Each time step is labeled by the center of its 3-hour period (01:30,</span>
-<span class="sd">        04:30, ... UTC). It opens every file of the version; with</span>
-<span class="sd">        ``cache=True`` a later read loads the cache instead.</span>
-<span class="sd">        """</span>
-        <span class="n">path</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">directory</span> <span class="o">/</span> <span class="s2">"molefractions"</span>
-
-        <span class="n">files</span> <span class="o">=</span> <span class="n">list_files</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="s2">"*nc"</span><span class="p">,</span> <span class="n">full_names</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">recursive</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="n">_check_one_file_per_day</span><span class="p">(</span><span class="n">files</span><span class="p">)</span>
-
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="p">:</span>
-            <span class="n">cache_dir</span> <span class="o">=</span> <span class="n">_cache_file</span><span class="p">(</span>
-                <span class="s2">"carbontracker"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">specie</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">,</span> <span class="s2">"molefractions"</span>
-            <span class="p">)</span>
-            <span class="n">open_mfdataset</span> <span class="o">=</span> <span class="n">Cacher</span><span class="p">(</span><span class="n">_open_mfdataset</span><span class="p">,</span> <span class="n">cache_dir</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">open_mfdataset</span> <span class="o">=</span> <span class="n">_open_mfdataset</span>
-        <span class="n">ds</span> <span class="o">=</span> <span class="n">open_mfdataset</span><span class="p">(</span>
-            <span class="n">files</span><span class="p">,</span>
-            <span class="n">preprocess</span><span class="o">=</span><span class="n">CarbonTrackerCH4</span><span class="o">.</span><span class="n">_preprocess_molefractions</span><span class="p">,</span>
-            <span class="n">parallel</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">parallel_parse</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="k">return</span> <span class="n">ds</span></div>
-
 
 <div class="viewcode-block" id="CarbonTrackerCH4.calc_molefractions_pressure">
 <a class="viewcode-back" href="../../_autosummary/lair.noaa.CarbonTrackerCH4.calc_molefractions_pressure.html#lair.noaa.CarbonTrackerCH4.calc_molefractions_pressure">[docs]</a>
@@ -1235,7 +1258,7 @@
 
 <span class="sd">        See Also</span>
 <span class="sd">        --------</span>
-<span class="sd">        CarbonTrackerCH4.molefractions : The Dataset it takes.</span>
+<span class="sd">        CarbonTracker.molefractions : The Dataset it takes.</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -1330,13 +1353,23 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">parallel_parse</span> <span class="o">=</span> <span class="n">parallel_parse</span>
 
     <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_molefractions_glob</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>  <span class="c1"># pyrefly: ignore[bad-override]</span>
+<span class="w">        </span><span class="sd">"""The files of ``self.grid``, flat in ``molefractions_dir``."""</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"*molefrac_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">grid</span><span class="si">}</span><span class="s2">_*.nc"</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_molefractions_cache_name</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>  <span class="c1"># pyrefly: ignore[bad-override]</span>
+<span class="w">        </span><span class="sd">"""Cache folder name; each grid has its own."""</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"molefractions_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">grid</span><span class="si">}</span><span class="s2">"</span>
+
+    <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">molefractions_dir</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Directory of the total-CO2 molefraction files.</span>
 
 <span class="sd">        See Also</span>
 <span class="sd">        --------</span>
-<span class="sd">        CarbonTrackerCO2.molefractions : Reads them.</span>
+<span class="sd">        CarbonTracker.molefractions : Reads them.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">directory</span> <span class="o">/</span> <span class="s2">"molefractions"</span> <span class="o">/</span> <span class="s2">"co2_total"</span>
 
@@ -1347,54 +1380,6 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">molefractions_dir</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="sa">f</span><span class="s2">"*molefrac_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">grid</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">date</span><span class="si">}</span><span class="s2">.nc"</span><span class="p">)</span>
         <span class="p">)</span>
         <span class="k">return</span> <span class="n">matches</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">matches</span> <span class="k">else</span> <span class="kc">None</span>
-
-<div class="viewcode-block" id="CarbonTrackerCO2.molefractions">
-<a class="viewcode-back" href="../../_autosummary/lair.noaa.CarbonTrackerCO2.molefractions.html#lair.noaa.CarbonTrackerCO2.molefractions">[docs]</a>
-    <span class="nd">@cached_property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">molefractions</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Molefractions Dataset on ``self.grid`` (lazy). Cached property.</span>
-
-<span class="sd">        Raises</span>
-<span class="sd">        ------</span>
-<span class="sd">        FileNotFoundError</span>
-<span class="sd">            If the folder has no file on ``self.grid``.</span>
-<span class="sd">        ValueError</span>
-<span class="sd">            If two files on ``self.grid`` cover one day, such as the same day</span>
-<span class="sd">            from two releases (their names end with the same</span>
-<span class="sd">            ``YYYY-MM-DD.nc``). The message names the day and both files. The</span>
-<span class="sd">            files are not opened, and nothing is cached.</span>
-
-<span class="sd">        See Also</span>
-<span class="sd">        --------</span>
-<span class="sd">        CarbonTracker.sample : Reads only the days of the points.</span>
-<span class="sd">        CarbonTrackerCH4.molefractions : The same for methane.</span>
-<span class="sd">        """</span>
-        <span class="n">files</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
-            <span class="nb">str</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">molefractions_dir</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="sa">f</span><span class="s2">"*molefrac_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">grid</span><span class="si">}</span><span class="s2">_*.nc"</span><span class="p">)</span>
-        <span class="p">)</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">files</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"No </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">grid</span><span class="si">}</span><span class="s2"> molefraction files in </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">molefractions_dir</span><span class="si">}</span><span class="s2">"</span>
-            <span class="p">)</span>
-        <span class="n">_check_one_file_per_day</span><span class="p">(</span><span class="n">files</span><span class="p">)</span>
-
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="p">:</span>
-            <span class="n">cache_dir</span> <span class="o">=</span> <span class="n">_cache_file</span><span class="p">(</span>
-                <span class="s2">"carbontracker"</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">specie</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">,</span>
-                <span class="sa">f</span><span class="s2">"molefractions_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">grid</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-            <span class="p">)</span>
-            <span class="n">open_mfdataset</span> <span class="o">=</span> <span class="n">Cacher</span><span class="p">(</span><span class="n">_open_mfdataset</span><span class="p">,</span> <span class="n">cache_dir</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">open_mfdataset</span> <span class="o">=</span> <span class="n">_open_mfdataset</span>
-        <span class="k">return</span> <span class="n">open_mfdataset</span><span class="p">(</span>
-            <span class="n">files</span><span class="p">,</span>
-            <span class="n">preprocess</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_preprocess_molefractions</span><span class="p">,</span>
-            <span class="n">parallel</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">parallel_parse</span><span class="p">,</span>
-        <span class="p">)</span></div>
-
 
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_preprocess_molefractions</span><span class="p">(</span><span class="n">ds</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>

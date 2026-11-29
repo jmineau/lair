@@ -17,6 +17,7 @@ lair.noaa.CarbonTracker
    :toctree:
    :nosignatures:
 
+   ~CarbonTracker.molefractions
    ~CarbonTracker.molefractions_dir
    ~CarbonTracker.units
 
