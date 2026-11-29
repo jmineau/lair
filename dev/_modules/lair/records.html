@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=bf77a7e7"></script>
+    <script src="../../_static/documentation_options.js?v=a33998dc"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev30+g2800b02fd" />
+  <meta name="docsearch:version" content="2026.12.13.dev31+g2b80dd9ef" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -992,7 +992,7 @@
 
 <span class="sd">    A function is its module, name, code, default arguments and closure; a</span>
 <span class="sd">    ``functools.partial`` is its function and arguments; a bound method is its</span>
-<span class="sd">    function (the instance is not part of it); an object with a ``__call__``</span>
+<span class="sd">    function and its instance (so it must be picklable); an object with a ``__call__``</span>
 <span class="sd">    is its class's ``__call__``; anything else (a builtin, a class) is its name.</span>
 <span class="sd">    ``active`` holds the functions being described, so that a recursive closure</span>
 <span class="sd">    ends.</span>
@@ -1020,7 +1020,7 @@
             <span class="nb">tuple</span><span class="p">(</span><span class="n">cells</span><span class="p">),</span>
         <span class="p">)</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">types</span><span class="o">.</span><span class="n">MethodType</span><span class="p">):</span>
-        <span class="k">return</span> <span class="p">(</span><span class="s2">"method"</span><span class="p">,</span> <span class="n">_fingerprint</span><span class="p">(</span><span class="n">func</span><span class="o">.</span><span class="vm">__func__</span><span class="p">,</span> <span class="n">active</span><span class="p">))</span>
+        <span class="k">return</span> <span class="p">(</span><span class="s2">"method"</span><span class="p">,</span> <span class="n">_fingerprint</span><span class="p">(</span><span class="n">func</span><span class="o">.</span><span class="vm">__func__</span><span class="p">,</span> <span class="n">active</span><span class="p">),</span> <span class="n">func</span><span class="o">.</span><span class="vm">__self__</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">functools</span><span class="o">.</span><span class="n">partial</span><span class="p">):</span>
         <span class="k">return</span> <span class="p">(</span>
             <span class="s2">"partial"</span><span class="p">,</span>
@@ -1044,19 +1044,28 @@
 <span class="w">    </span><span class="sd">"""A pickler that writes a function as its code, not its name."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">reducer_override</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">obj</span><span class="p">):</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">types</span><span class="o">.</span><span class="n">FunctionType</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="p">(</span><span class="n">types</span><span class="o">.</span><span class="n">FunctionType</span><span class="p">,</span> <span class="n">types</span><span class="o">.</span><span class="n">MethodType</span><span class="p">)):</span>
             <span class="k">return</span> <span class="nb">tuple</span><span class="p">,</span> <span class="p">(</span><span class="n">_fingerprint</span><span class="p">(</span><span class="n">obj</span><span class="p">),)</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">types</span><span class="o">.</span><span class="n">MethodType</span><span class="p">):</span>
-            <span class="c1"># the code of the function, and the instance as it always was</span>
-            <span class="k">return</span> <span class="nb">tuple</span><span class="p">,</span> <span class="p">((</span><span class="n">_fingerprint</span><span class="p">(</span><span class="n">obj</span><span class="o">.</span><span class="vm">__func__</span><span class="p">),</span> <span class="n">obj</span><span class="o">.</span><span class="vm">__self__</span><span class="p">),)</span>
         <span class="k">return</span> <span class="bp">NotImplemented</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">persistent_id</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">obj</span><span class="p">):</span>
+        <span class="c1"># a set pickles in hash order, which differs between processes; the</span>
+        <span class="c1"># pickler never gives a set to reducer_override, but does to this</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="p">(</span><span class="nb">set</span><span class="p">,</span> <span class="nb">frozenset</span><span class="p">)):</span>
+            <span class="k">return</span> <span class="nb">type</span><span class="p">(</span><span class="n">obj</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="o">*</span><span class="nb">sorted</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">_pickled</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_pickled</span><span class="p">(</span><span class="n">obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Serialize ``obj`` the way a key is: functions as code, sets in order."""</span>
+    <span class="n">buffer</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+    <span class="n">_KeyPickler</span><span class="p">(</span><span class="n">buffer</span><span class="p">)</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">obj</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">buffer</span><span class="o">.</span><span class="n">getvalue</span><span class="p">()</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_cache_key</span><span class="p">(</span><span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">args</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Serialize what decides a cached result: ``func``'s code and the arguments."""</span>
-    <span class="n">buffer</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
-    <span class="n">_KeyPickler</span><span class="p">(</span><span class="n">buffer</span><span class="p">)</span><span class="o">.</span><span class="n">dump</span><span class="p">((</span><span class="n">_fingerprint</span><span class="p">(</span><span class="n">func</span><span class="p">),</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">buffer</span><span class="o">.</span><span class="n">getvalue</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">_pickled</span><span class="p">((</span><span class="n">_fingerprint</span><span class="p">(</span><span class="n">func</span><span class="p">),</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">))</span>
 
 
 <div class="viewcode-block" id="Cacher">
@@ -1090,7 +1099,10 @@
 <span class="sd">    goes in as its compiled bytecode, its constants (a unit factor of 1000</span>
 <span class="sd">    changed to 100 is an edit), the names it uses, its default arguments and</span>
 <span class="sd">    the functions it closes over (so a decorated function is the code of the</span>
-<span class="sd">    function inside). A comment, a blank line, a renamed local variable and</span>
+<span class="sd">    function inside). A bound method is its function and its instance, pickled</span>
+<span class="sd">    like any argument, so two objects with different attributes do not share</span>
+<span class="sd">    results and an instance that cannot be pickled raises an error; a set is</span>
+<span class="sd">    pickled in sorted order. A comment, a blank line, a renamed local variable and</span>
 <span class="sd">    the function's own docstring are not part of it: those edits keep the</span>
 <span class="sd">    cached results. The key is the same in every process, on every run.</span>
 

@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=bf77a7e7"></script>
+    <script src="../_static/documentation_options.js?v=a33998dc"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev30+g2800b02fd" />
+  <meta name="docsearch:version" content="2026.12.13.dev31+g2b80dd9ef" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -838,7 +838,10 @@ and of every function in the arguments (a <code class="docutils literal notransl
 goes in as its compiled bytecode, its constants (a unit factor of 1000
 changed to 100 is an edit), the names it uses, its default arguments and
 the functions it closes over (so a decorated function is the code of the
-function inside). A comment, a blank line, a renamed local variable and
+function inside). A bound method is its function and its instance, pickled
+like any argument, so two objects with different attributes do not share
+results and an instance that cannot be pickled raises an error; a set is
+pickled in sorted order. A comment, a blank line, a renamed local variable and
 the function’s own docstring are not part of it: those edits keep the
 cached results. The key is the same in every process, on every run.</p>
 <p><strong>What it does not see.</strong> The key reaches only as far as the function
