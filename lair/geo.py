@@ -1570,6 +1570,8 @@ def regrid(
     source's outermost cell centers. A conservative regrid keeps the part of a
     cell that overlaps the source, so only a cell wholly outside it is NaN.
     ``'nearest_s2d'`` gives every cell its nearest source cell, however far.
+    A source whose longitude cells span 360 degrees is global: its last cell is
+    next to its first, so the outer cells across the dateline are reached.
 
     .. note::
         At present, `xesmf` only supports regridding lat-lon grids. self.data must be on a lat-lon grid.
@@ -1631,8 +1633,18 @@ def regrid(
 
     # Regrid the data using `xesmf`. An output cell the source does not reach is
     # NaN: xesmf's default leaves it 0, a plausible value for any field.
+    # A source whose longitude cells close the circle reaches across the dateline:
+    # xesmf needs periodic=True to interpolate there (it ignores it for the
+    # conservative methods, which find the overlap through the cell edges).
+    periodic = "lon" in ds.dims and bool(
+        np.isclose(float(np.ptp(ds["lon_bounds"].values)), 360)
+    )
     regridder = xe.Regridder(
-        ds_in=ds, ds_out=out_grid, method=method, unmapped_to_nan=True
+        ds_in=ds,
+        ds_out=out_grid,
+        method=method,
+        unmapped_to_nan=True,
+        periodic=periodic,
     )
     regridded = regridder(ds, keep_attrs=True)
 
