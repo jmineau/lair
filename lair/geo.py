@@ -91,19 +91,24 @@ __all__ = [
 # ----- BOUNDS ----- #
 
 
-def bbox2extent(bbox: list[float]) -> list[float]:
+def bbox2extent(bbox: list[float] | tuple[float, float, float, float]) -> list[float]:
     """
     Bounding box to extent.
+
+    lair names a box two ways. A ``bbox`` is ``(west, south, east, north)``,
+    the order of shapely's ``bounds``: what :func:`clip` takes to crop data. An
+    ``extent`` is ``[west, east, south, north]``, the order of cartopy's
+    ``set_extent``: what the map helpers take to set a map's view.
 
     Parameters
     ----------
     bbox : list[minx, miny, maxx, maxy]
-        Bounding box
+        Bounding box, ``(west, south, east, north)``
 
     Returns
     -------
     list[minx, maxx, miny, maxy]
-        Extent
+        Extent, ``[west, east, south, north]``
 
     See Also
     --------
@@ -112,7 +117,7 @@ def bbox2extent(bbox: list[float]) -> list[float]:
     Examples
     --------
     >>> from lair.geo import bbox2extent
-    >>> bbox2extent([-112.3, 40.4, -111.7, 41.0])
+    >>> bbox2extent((-112.3, 40.4, -111.7, 41.0))
     [-112.3, -111.7, 40.4, 41.0]
     """
     minx, miny, maxx, maxy = bbox
@@ -127,16 +132,16 @@ def extent2bbox(extent: list[float] | tuple[float, float, float, float]) -> list
     Parameters
     ----------
     extent : list[minx, maxx, miny, maxy]
-        Extent
+        Extent, ``[west, east, south, north]``
 
     Returns
     -------
     list[minx, miny, maxx, maxy]
-        Bounding box
+        Bounding box, ``[west, south, east, north]``
 
     See Also
     --------
-    bbox2extent : The other way.
+    bbox2extent : The other way, and where each order is used.
 
     Examples
     --------
