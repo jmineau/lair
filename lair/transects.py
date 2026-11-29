@@ -22,8 +22,10 @@ Mitchell et al. 2018's algorithm):
                             reversals of travel and at time gaps
 - :func:`transect_matrix` — average the samples onto ``[transit, point]``
 
-Everything is plain numpy; the platform-specific file formats live in the calling package
-(e.g. ``slv.measurements.mobile`` for TRAX). Times are POSIX seconds (float) or
+Everything is plain numpy except :func:`along_route_distance` (``pyproj``, extra ``geo``)
+and :func:`merge_route_points`, :func:`snap_to_route` and :func:`split_transits`
+(``scipy``, extra ``science``), which import theirs when called. The platform-specific
+file formats live in the calling package (e.g. ``slv.measurements.mobile`` for TRAX). Times are POSIX seconds (float) or
 datetime-like (datetime64, or pandas times with or without a time zone; naive times
 follow :ref:`the UTC rule <utc-rule>`). The builder skips samples without a time (NaN / NaT).
 """
@@ -33,6 +35,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from lair._optional import import_optional_dependency
 from lair.clock import _naive_utc
 
 __all__ = [
@@ -426,7 +429,7 @@ def along_route_distance(lon: np.ndarray, lat: np.ndarray) -> np.ndarray:
     >>> along_route_distance(lon, lat).round(2)  # doctest: +SKIP
     array([0.  , 1.11, 2.22])
     """
-    from pyproj import Geod
+    Geod = import_optional_dependency("pyproj").Geod
 
     seg = Geod(ellps="WGS84").line_lengths(np.asarray(lon), np.asarray(lat))
     return np.concatenate([[0.0], np.cumsum(seg)]) / 1000.0
@@ -476,7 +479,7 @@ def merge_route_points(
     >>> index  # doctest: +SKIP
     [array([0, 1, 2]), array([1, 2, 3])]
     """
-    from scipy.spatial import cKDTree
+    cKDTree = import_optional_dependency("scipy.spatial").cKDTree
 
     network = np.asarray(routes_xy[0], dtype=float).copy()
     index = [np.arange(len(network))]
@@ -679,7 +682,7 @@ def snap_to_route(
     >>> distance.round(1)  # doctest: +SKIP
     array([ 10. ,  11.2, 200. ])
     """
-    from scipy.spatial import cKDTree
+    cKDTree = import_optional_dependency("scipy.spatial").cKDTree
 
     xy = np.asarray(xy, dtype=float)
     d = np.full(len(xy), np.nan)
@@ -766,7 +769,7 @@ def split_transits(
     0                1    0.0  2000.0  5
     1               -1    0.0  2500.0  6
     """
-    from scipy.signal import find_peaks
+    find_peaks = import_optional_dependency("scipy.signal").find_peaks
 
     t = _time_seconds(time)
     s = np.asarray(s, dtype=float)
