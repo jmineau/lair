@@ -459,7 +459,7 @@ class CarbonTracker(metaclass=ABCMeta):
         points: pd.DataFrame, ds: xr.Dataset, variable: str, units: str = "ppb"
     ) -> pd.DataFrame:
         """
-        Evaluate ``ds[variable]`` at each row's (datetime, lati, long, zagl).
+        Evaluate ``ds[variable]`` at each row's (time, lon, lat, zagl).
 
         Vertical placement uses the geopotential-height (``gph``) layer bounds:
         the particle's height-above-ground is added to the surface gph and the
@@ -469,14 +469,14 @@ class CarbonTracker(metaclass=ABCMeta):
         """
         dim = "points"
         t = (
-            pd.DatetimeIndex(pd.to_datetime(points["datetime"], utc=True))
+            pd.DatetimeIndex(pd.to_datetime(points["time"], utc=True))
             .tz_convert(None)
             .values
         )
         sel = ds.sel(
             time=xr.DataArray(t, dims=dim),
-            latitude=xr.DataArray(points["lati"].to_numpy(), dims=dim),
-            longitude=xr.DataArray(points["long"].to_numpy(), dims=dim),
+            latitude=xr.DataArray(points["lat"].to_numpy(), dims=dim),
+            longitude=xr.DataArray(points["lon"].to_numpy(), dims=dim),
             method="nearest",
         )
         zagl = xr.DataArray(points["zagl"].to_numpy(), dims=dim)
@@ -496,7 +496,7 @@ class CarbonTracker(metaclass=ABCMeta):
 
         # Nearest-cell selection would clamp points outside the grid to its edge
         in_domain = np.ones(len(points), dtype=bool)
-        for coord, col in (("latitude", "lati"), ("longitude", "long")):
+        for coord, col in (("latitude", "lat"), ("longitude", "lon")):
             centers = ds[coord].values
             if centers.size > 1:
                 half = np.abs(np.diff(centers)).max() / 2
@@ -525,9 +525,9 @@ class CarbonTracker(metaclass=ABCMeta):
         """
         Sample the molefraction field at ``points``.
 
-        ``points`` is a DataFrame with columns ``datetime`` (UTC sample time),
-        ``lati``, ``long``, ``zagl``, as in a PYSTILT particle table (for
-        example ``particles.stilt.endpoints()``); any other columns (e.g.
+        ``points`` is a DataFrame with columns ``time`` (UTC sample time),
+        ``lon``, ``lat``, ``zagl``, as in a runtraj particle table (for
+        example ``particles.runtraj.endpoints()``); any other columns (e.g.
         ``indx``, ``receptor``) are carried through for downstream grouping. Returns one row
         per input point with ``ct_<specie>_<units>`` and the CT cell/level used.
         Points whose UTC date has no molefraction file are dropped.
@@ -540,8 +540,8 @@ class CarbonTracker(metaclass=ABCMeta):
         Parameters
         ----------
         points : pd.DataFrame
-            The points, with the columns ``datetime`` (UTC), ``lati`` and
-            ``long`` (degrees) and ``zagl`` (meters above ground).
+            The points, with the columns ``time`` (UTC), ``lat`` and
+            ``lon`` (degrees) and ``zagl`` (meters above ground).
 
         Returns
         -------
@@ -563,20 +563,18 @@ class CarbonTracker(metaclass=ABCMeta):
 
             points = pd.DataFrame(
                 {
-                    "datetime": pd.to_datetime(["2020-01-15 17:00"] * 2),  # UTC
-                    "lati": [41.5, 39.5],
-                    "long": [-114.5, -114.5],
+                    "time": pd.to_datetime(["2020-01-15 17:00"] * 2),  # UTC
+                    "lat": [41.5, 39.5],
+                    "lon": [-114.5, -114.5],
                     "zagl": [100.0, 100.0],
                 }
             )
-            ct.sample(points)[["lati", "ct_ch4_ppb", "ct_time", "ct_level"]]
+            ct.sample(points)[["lat", "ct_ch4_ppb", "ct_time", "ct_level"]]
         """
         points = points.reset_index(drop=True)
         if points.empty:
             return points
-        dates = pd.DatetimeIndex(
-            pd.to_datetime(points["datetime"], utc=True)
-        ).normalize()
+        dates = pd.DatetimeIndex(pd.to_datetime(points["time"], utc=True)).normalize()
         file_for = {d: self._molefraction_file_for_date(d) for d in dates.unique()}
         keep = dates.map(lambda d: file_for[d] is not None).to_numpy()
         points = points.loc[keep].reset_index(drop=True)
