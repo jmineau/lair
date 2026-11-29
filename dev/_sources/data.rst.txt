@@ -99,13 +99,14 @@ and WetCHARTs hold methane, and Vulcan carbon dioxide.
   ``"CH4"`` or ``"UTA"`` names a file that does not exist. A CarbonTracker
   version is a folder name too, as NOAA writes it: ``CT-CH4-2025``, not
   ``ct-ch4-2025``.
-* **A formula needs its capitals.**
-  :func:`~lair.inventories.molecular_weight` takes ``"CH4"`` and raises a
-  ``FormulaError`` for ``"ch4"``. NOx is the exception: any case gives the mass
-  of NO2. An ``Inventory`` built from data you pass in
+* **A name lair knows ignores case; any other formula needs its capitals.**
+  :func:`~lair.inventories.molecular_weight` takes ``"CH4"``, ``"ch4"`` and
+  ``"nox"`` (the mass of NO2); a string that is not one of
+  :data:`lair.pollutants.POLLUTANTS` is read as a formula, so ``"C"`` is carbon.
+  An ``Inventory`` built from data you pass in
   upper-cases a pollutant that has no capital letter (``"ch4"`` becomes
   ``"CH4"``) and keeps one that has any as you typed it (``"Ch4"`` stays, and
-  fails when lair needs its formula).
+  is looked up as ``"CH4"`` when lair needs its molar mass).
 * **A label ignores case.** :func:`lair.pollutants.get_pollutant` takes
   ``"ch4"``, ``"CH4"``, ``"nox"`` and ``"PM25"``; it reads no folder.
 
