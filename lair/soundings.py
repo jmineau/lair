@@ -557,12 +557,16 @@ def get_soundings(
     months=None,
     driver="xarray",
     download=False,
+    stop=5000,
+    interval=10,
 ):
     """
     Get upper air soundings from the Wyoming archive.
 
-    Reads the soundings that are in the station's folder. It downloads only
-    when asked: see :ref:`soundings-download`.
+    Reads the soundings of ``station`` that are in the folder: the files named
+    ``<station>_<YYYYmmddHH>.csv``, so a folder that also holds another
+    station's files is fine. It downloads only when asked: see
+    :ref:`soundings-download`.
 
     Parameters
     ----------
@@ -576,8 +580,8 @@ def get_soundings(
     end : datetime | str, optional
         The end date and time (inclusive).
     sounding_dir : str
-        The directory containing the station's sounding files. Defaults to
-        ``$LAIR_SOUNDING_DIR/<station>``.
+        The directory containing the station's sounding files (it may hold
+        other stations' too). Defaults to ``$LAIR_SOUNDING_DIR/<station>``.
     months : list[int], optional
         Only use soundings from these months (with ``download``, only download
         those).
@@ -588,6 +592,15 @@ def get_soundings(
     download : bool, optional
         Download the soundings the folder lacks, from ``start`` to ``end``,
         before reading them. The default, False, downloads nothing.
+    stop : float, optional
+        The height to stop the profiles at, in meters above sea level; like the
+        end of a ``range``, not itself a level (see
+        :meth:`Sounding.interpolate`). Default is 5000. Pass a higher one to
+        read the upper air; heights above the top of a sounding are NaN. Not
+        used with ``driver="pandas"``.
+    interval : float, optional
+        The spacing between profile levels, in meters. Default is 10. Not used
+        with ``driver="pandas"``.
 
     Returns
     -------
@@ -597,7 +610,7 @@ def get_soundings(
     Raises
     ------
     ValueError
-        If no sounding is found for the period (the message says to pass
+        If no sounding of ``station`` is found for the period (the message says to pass
         ``download=True`` when it is False); if ``download`` is True without
         ``start`` and ``end``; or for an invalid ``driver``.
 
@@ -650,8 +663,13 @@ def get_soundings(
     soundings = []
     for file in files:
         # Skip anything that isn't a <station>_<YYYYmmddHH>.csv sounding
+        # (another station's files may share the folder)
+        if not file.startswith(f"{station}_"):
+            continue
         try:
-            date = dt.datetime.strptime(file.split("_")[1].split(".")[0], "%Y%m%d%H")
+            date = dt.datetime.strptime(
+                file[len(station) + 1 :].split(".")[0], "%Y%m%d%H"
+            )
         except (IndexError, ValueError):
             continue
 
@@ -681,7 +699,11 @@ def get_soundings(
         # the profiles line up and stay evenly spaced
         lowest = min(sounding._surface_height() for sounding in soundings)
         data = xr.concat(
-            [sounding.interpolate(start=lowest) for sounding in soundings], dim="time"
+            [
+                sounding.interpolate(start=lowest, stop=stop, interval=interval)
+                for sounding in soundings
+            ],
+            dim="time",
         ).sortby("time")
     elif driver in ["pandas", "csv"]:
         data = merge(soundings)
