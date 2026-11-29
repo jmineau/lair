@@ -556,10 +556,15 @@ class TestClip:
         # The clipped grid is a strict subset of the original extent.
         assert clipped.lat.min() >= 41 and clipped.lat.max() <= 43
 
-    def test_clip_extent_matches_bbox(self, latlon_grid):
-        by_bbox = geo.clip(latlon_grid, bbox=(-113, 41, -110, 43), crs=4326)
-        by_extent = geo.clip(latlon_grid, extent=(-113, -110, 41, 43), crs=4326)
-        assert by_bbox.sizes == by_extent.sizes
+    def test_clip_takes_no_extent(self, latlon_grid):
+        extent = (-113, -110, 41, 43)
+        with pytest.raises(TypeError, match="extent2bbox"):
+            geo.clip(latlon_grid, extent=extent, crs=4326)
+        with pytest.raises(TypeError, match="extent2bbox"):
+            geo.BaseGrid(latlon_grid.emis, crs=4326).clip(extent=extent)
+        # The bridge converts it
+        by_bbox = geo.clip(latlon_grid, bbox=geo.extent2bbox(extent), crs=4326)
+        assert by_bbox.sizes == {"lat": 3, "lon": 4}
 
     def test_clip_geom(self, latlon_grid):
         from shapely.geometry import box
@@ -759,9 +764,13 @@ class TestClip:
         assert clipped.sizes == {"lat": 1, "lon": 1}
 
     def test_requires_exactly_one_selector(self, latlon_grid):
+        import shapely
+
         with pytest.raises(ValueError, match="Exactly one"):
             geo.clip(
-                latlon_grid, bbox=(-113, 41, -110, 43), extent=(-113, -110, 41, 43)
+                latlon_grid,
+                bbox=(-113, 41, -110, 43),
+                geom=shapely.box(-113, 41, -110, 43),
             )
         with pytest.raises(ValueError, match="Exactly one"):
             geo.clip(latlon_grid)

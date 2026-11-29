@@ -2816,7 +2816,6 @@ class Vulcan(Inventory):
     def clip(
         self,
         bbox: tuple[float, float, float, float] | None = None,
-        extent: tuple[float, float, float, float] | None = None,
         geom: Polygon | None = None,
         crs: Any = None,
         inplace: bool = False,
@@ -2828,16 +2827,14 @@ class Vulcan(Inventory):
         Input bounds must be in the same CRS as the data.
 
         .. note::
-            The result can be slightly different between supplying a geom and a bbox/extent.
+            The result can be slightly different between supplying a geom and a bbox.
             Clipping with a geom seems to be exclusive of the bounds,
-            while clipping with a bbox/extent seems to be inclusive of the bounds.
+            while clipping with a bbox seems to be inclusive of the bounds.
 
         Parameters
         ----------
         bbox : tuple[minx, miny, maxx, maxy]
             The bounding box to clip the data to.
-        extent : tuple[minx, maxx, miny, maxy]
-            The extent to clip the data to.
         geom : shapely.Polygon
             The geometry to clip the data to.
         crs : Any
@@ -2857,7 +2854,7 @@ class Vulcan(Inventory):
         --------
         Vulcan.reproject : Needs the data clipped first.
         """
-        clipped = super().clip(bbox, extent, geom, crs, inplace=inplace, **kwargs)
+        clipped = super().clip(bbox, geom, crs, inplace=inplace, **kwargs)
         clipped._is_clipped = True
         return clipped
 
