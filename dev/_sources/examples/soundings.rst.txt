@@ -128,8 +128,9 @@ one, all above 2200 m). ``data`` keeps every level, in the order of the file.
 Read many soundings
 -------------------
 
-:func:`~lair.soundings.get_soundings` reads every file in the folder from
-``start`` to ``end`` (both included) and returns an xarray ``Dataset`` with a
+:func:`~lair.soundings.get_soundings` reads every file of the station in the
+folder (``SLC_*.csv``, whatever else the folder holds) from ``start`` to
+``end`` (both included) and returns an xarray ``Dataset`` with a
 ``time`` and a ``height`` dimension:
 
 .. code-block:: ipython
@@ -165,8 +166,10 @@ The heights start at the ground: :meth:`Sounding.interpolate()
 <lair.soundings.Sounding.interpolate>` starts at the station's ``elevation``
 by default, or, in a file that has none, at its first level, the ground, and
 ``get_soundings`` gives every sounding the heights of the lowest ground among
-them, so that they line up. For other heights, interpolate each sounding
-yourself, for example ``snd.interpolate(start=0, interval=50)`` (levels below
+them, so that they line up. They stop at 5000 m unless you pass ``stop`` (and
+``interval``) to ``get_soundings``, for example ``stop=16000`` for the
+tropopause (heights above the top of a sounding are NaN). To start elsewhere,
+interpolate each sounding yourself, for example ``snd.interpolate(start=0, interval=50)`` (levels below
 the ground come out NaN), or pass ``driver="pandas"`` to ``get_soundings`` to get the raw levels of
 every sounding in one ``DataFrame``.
 

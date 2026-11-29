@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=5dd48eef"></script>
+    <script src="../_static/documentation_options.js?v=1b9876be"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev27+g5faabdb08" />
+  <meta name="docsearch:version" content="2026.12.13.dev28+gfe8a41d48" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -813,10 +813,12 @@
 <h1>lair.soundings.get_soundings<a class="headerlink" href="#lair-soundings-get-soundings" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="lair.soundings.get_soundings">
-<span class="sig-prename descclassname"><span class="pre">lair.soundings.</span></span><span class="sig-name descname"><span class="pre">get_soundings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">station</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'SLC'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sounding_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">months</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">driver</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'xarray'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">download</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/soundings.html#get_soundings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.soundings.get_soundings" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">lair.soundings.</span></span><span class="sig-name descname"><span class="pre">get_soundings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">station</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'SLC'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sounding_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">months</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">driver</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'xarray'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">download</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stop</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">interval</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/soundings.html#get_soundings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.soundings.get_soundings" title="Link to this definition">#</a></dt>
 <dd><p>Get upper air soundings from the Wyoming archive.</p>
-<p>Reads the soundings that are in the station’s folder. It downloads only
-when asked: see <a class="reference internal" href="../examples/soundings.html#soundings-download"><span class="std std-ref">When get_soundings downloads</span></a>.</p>
+<p>Reads the soundings of <code class="docutils literal notranslate"><span class="pre">station</span></code> that are in the folder: the files named
+<code class="docutils literal notranslate"><span class="pre">&lt;station&gt;_&lt;YYYYmmddHH&gt;.csv</span></code>, so a folder that also holds another
+station’s files is fine. It downloads only when asked: see
+<a class="reference internal" href="../examples/soundings.html#soundings-download"><span class="std std-ref">When get_soundings downloads</span></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -826,8 +828,8 @@ subdirectory of <code class="docutils literal notranslate"><span class="pre">$LA
 <a class="reference internal" href="../examples/clock.html#utc-rule"><span class="std std-ref">the UTC rule</span></a>; one with a time zone is converted to
 UTC.</p></li>
 <li><p><strong>end</strong> (<em>datetime</em><em> | </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – The end date and time (inclusive).</p></li>
-<li><p><strong>sounding_dir</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The directory containing the station’s sounding files. Defaults to
-<code class="docutils literal notranslate"><span class="pre">$LAIR_SOUNDING_DIR/&lt;station&gt;</span></code>.</p></li>
+<li><p><strong>sounding_dir</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The directory containing the station’s sounding files (it may hold
+other stations’ too). Defaults to <code class="docutils literal notranslate"><span class="pre">$LAIR_SOUNDING_DIR/&lt;station&gt;</span></code>.</p></li>
 <li><p><strong>months</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>]</em><em>, </em><em>optional</em>) – Only use soundings from these months (with <code class="docutils literal notranslate"><span class="pre">download</span></code>, only download
 those).</p></li>
 <li><p><strong>driver</strong> (<em>{'xarray'</em><em>, </em><em>'pandas'}</em><em>, </em><em>optional</em>) – Return interpolated profiles as an xarray Dataset (default), or the
@@ -835,13 +837,20 @@ merged raw soundings as a pandas DataFrame. The profiles share one set
 of heights (<a class="reference internal" href="../examples/soundings.html#soundings-heights"><span class="std std-ref">Read many soundings</span></a> says which).</p></li>
 <li><p><strong>download</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Download the soundings the folder lacks, from <code class="docutils literal notranslate"><span class="pre">start</span></code> to <code class="docutils literal notranslate"><span class="pre">end</span></code>,
 before reading them. The default, False, downloads nothing.</p></li>
+<li><p><strong>stop</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – The height to stop the profiles at, in meters above sea level; like the
+end of a <code class="docutils literal notranslate"><span class="pre">range</span></code>, not itself a level (see
+<a class="reference internal" href="lair.soundings.Sounding.interpolate.html#lair.soundings.Sounding.interpolate" title="lair.soundings.Sounding.interpolate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Sounding.interpolate()</span></code></a>). Default is 5000. Pass a higher one to
+read the upper air; heights above the top of a sounding are NaN. Not
+used with <code class="docutils literal notranslate"><span class="pre">driver=&quot;pandas&quot;</span></code>.</p></li>
+<li><p><strong>interval</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – The spacing between profile levels, in meters. Default is 10. Not used
+with <code class="docutils literal notranslate"><span class="pre">driver=&quot;pandas&quot;</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><em>xr.Dataset | pd.DataFrame</em> – The sounding data.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If no sounding is found for the period (the message says to pass
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If no sounding of <code class="docutils literal notranslate"><span class="pre">station</span></code> is found for the period (the message says to pass
     <code class="docutils literal notranslate"><span class="pre">download=True</span></code> when it is False); if <code class="docutils literal notranslate"><span class="pre">download</span></code> is True without
     <code class="docutils literal notranslate"><span class="pre">start</span></code> and <code class="docutils literal notranslate"><span class="pre">end</span></code>; or for an invalid <code class="docutils literal notranslate"><span class="pre">driver</span></code>.</p>
 </dd>
