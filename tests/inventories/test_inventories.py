@@ -315,6 +315,11 @@ class TestBaseInventory:
         integrated = inventory.integrate()
         assert integrated.sizes["time"] == 2
         assert bool((integrated.values > 0).all())
+        # The cells and the sectors each counted once, time kept.
+        expected = inventories.sum_sectors(inventory.absolute_emissions).sum(
+            ["lat", "lon"]
+        )
+        np.testing.assert_allclose(integrated.values, expected.values)
 
     def test_absolute_emissions_attrs_describe_the_emissions(self, inventory):
         # The grid's area is multiplied in; nothing of the grid comes with it.

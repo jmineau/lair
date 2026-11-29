@@ -36,7 +36,7 @@ docstr:
 
 # Run the tests in parallel (up to 8 workers; `-n 0` for serial), skipping network and slow ones
 test *args:
-    uv run pytest -n auto --maxprocesses=8 -m "not network and not slow" "$@"
+    uv run pytest -n auto --maxprocesses=8 -m "not network and not slow" --durations=20 "$@"
 
 # Install every dependency, the dev tools too, at the minimum pyproject.toml declares (the CI floors job; run `just test` next). EXTRAS: the extras to include; `just sync-floors ""` for none
 sync-floors extras="--all-extras":

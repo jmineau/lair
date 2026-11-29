@@ -18,6 +18,17 @@ geo = pytest.importorskip(
 )
 
 
+@pytest.fixture(autouse=True)
+def _agg():
+    """Draw on the headless backend and close every figure after each test."""
+    import matplotlib
+    import matplotlib.pyplot as plt
+
+    matplotlib.use("Agg")
+    yield
+    plt.close("all")
+
+
 class TestBboxExtent:
     def test_bbox2extent(self):
         # bbox [W, S, E, N] -> extent [W, E, S, N]
@@ -1327,13 +1338,6 @@ class TestOperationsLeaveTheInput:
 class TestTickHelpers:
     """Smoke-exercise the cartopy lat/lon tick formatters on a headless axis."""
 
-    @pytest.fixture(autouse=True)
-    def _close_figures(self):
-        yield
-        import matplotlib.pyplot as plt
-
-        plt.close("all")
-
     @staticmethod
     def _geo_ax(extent):
         import matplotlib
@@ -1378,15 +1382,6 @@ class TestTickHelpers:
 
 
 class TestPlotting:
-    @pytest.fixture(autouse=True)
-    def _agg(self):
-        import matplotlib
-        import matplotlib.pyplot as plt
-
-        matplotlib.use("Agg")
-        yield
-        plt.close("all")
-
     @pytest.mark.parametrize("crs", [None, 4326, "EPSG:4326", 5070])
     def test_plot_grid_crs_inputs(self, latlon_grid, crs):
         ax = geo.plot_grid(latlon_grid, crs=crs)
@@ -1419,15 +1414,6 @@ class TestAddLocatorMap:
     # cartopy downloads no Natural Earth file.
 
     MAIN_EXTENT = [-113, -110, 39, 42]
-
-    @pytest.fixture(autouse=True)
-    def _agg(self):
-        import matplotlib
-        import matplotlib.pyplot as plt
-
-        matplotlib.use("Agg")
-        yield
-        plt.close("all")
 
     @pytest.fixture
     def main_ax(self):
