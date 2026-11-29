@@ -103,6 +103,20 @@ class TestSumSectors:
         assert np.unique(total.values).tolist() == [3.0]
         assert total.attrs["units"] == "kg m-2 s-1"
 
+    def test_nan_in_every_sector_stays_nan_and_zero_stays_zero(self):
+        # outside a clip(geom=) every sector is NaN: no data, not 0 emission (#287)
+        ds = xr.Dataset(
+            {
+                "a": ("x", [1.0, np.nan, np.nan, 0.0], {"units": "kg m-2 s-1"}),
+                "b": ("x", [2.0, 3.0, np.nan, 0.0], {"units": "kg m-2 s-1"}),
+            }
+        )
+        total = inventories.sum_sectors(ds)
+        # the numbers add where some sectors are NaN; a genuine 0 stays 0
+        np.testing.assert_array_equal(total.values, [3.0, 3.0, np.nan, 0.0])
+        only_a = inventories.sum_sectors(ds, exclude=["b"])
+        np.testing.assert_array_equal(only_a.values, [1.0, np.nan, np.nan, 0.0])
+
 
 class TestConvertUnits:
     def test_substance_to_mass_flux(self):
@@ -799,6 +813,44 @@ class TestOneCellWideClip:
         np.testing.assert_allclose(
             row.integrate().values, inv.integrate().values * share, rtol=1e-9
         )
+
+
+class TestTotalEmissionsAfterClip:
+    @pytest.fixture
+    def triangle(self):
+        import pandas as pd
+
+        shapely = pytest.importorskip("shapely")
+        lat = np.round(np.arange(40.05, 40.5, 0.1), 2)
+        lon = np.round(np.arange(-112.45, -112.0, 0.1), 2)
+        ds = xr.Dataset(
+            {
+                s: (
+                    ("time", "lat", "lon"),
+                    np.full((1, 5, 5), 1e-9),
+                    {"units": "kg m-2 s-1"},
+                )
+                for s in ("energy", "waste")
+            },
+            coords={
+                "time": pd.date_range("2019-01-01", periods=1, freq="YS"),
+                "lat": lat,
+                "lon": lon,
+            },
+        )
+        geom = shapely.Polygon([(-112.5, 40.0), (-112.0, 40.0), (-112.5, 40.5)])
+        return inventories.Inventory(ds, "CH4", src_units="kg m-2 s-1").clip(geom=geom)
+
+    def test_cells_outside_the_polygon_are_nan(self, triangle):
+        outside = int(triangle.data["energy"].isnull().sum())
+        assert outside == 11
+        total = triangle.total_emissions
+        assert int(total.isnull().sum()) == outside
+        assert int((total == 0).sum()) == 0
+
+    def test_a_regional_mean_covers_the_polygon_only(self, triangle):
+        total = triangle.total_emissions
+        np.testing.assert_allclose(float(total.mean()), 2e-9)
 
 
 class TestInventoryDir:
