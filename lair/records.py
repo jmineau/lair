@@ -533,7 +533,7 @@ def _fingerprint(func: Any, active: frozenset = frozenset()) -> Any:
 
     A function is its module, name, code, default arguments and closure; a
     ``functools.partial`` is its function and arguments; a bound method is its
-    function (the instance is not part of it); an object with a ``__call__``
+    function and its instance (so it must be picklable); an object with a ``__call__``
     is its class's ``__call__``; anything else (a builtin, a class) is its name.
     ``active`` holds the functions being described, so that a recursive closure
     ends.
@@ -561,7 +561,7 @@ def _fingerprint(func: Any, active: frozenset = frozenset()) -> Any:
             tuple(cells),
         )
     if isinstance(func, types.MethodType):
-        return ("method", _fingerprint(func.__func__, active))
+        return ("method", _fingerprint(func.__func__, active), func.__self__)
     if isinstance(func, functools.partial):
         return (
             "partial",
@@ -585,19 +585,28 @@ class _KeyPickler(pickle.Pickler):
     """A pickler that writes a function as its code, not its name."""
 
     def reducer_override(self, obj):
-        if isinstance(obj, types.FunctionType):
+        if isinstance(obj, (types.FunctionType, types.MethodType)):
             return tuple, (_fingerprint(obj),)
-        if isinstance(obj, types.MethodType):
-            # the code of the function, and the instance as it always was
-            return tuple, ((_fingerprint(obj.__func__), obj.__self__),)
         return NotImplemented
+
+    def persistent_id(self, obj):
+        # a set pickles in hash order, which differs between processes; the
+        # pickler never gives a set to reducer_override, but does to this
+        if isinstance(obj, (set, frozenset)):
+            return type(obj).__name__, *sorted(obj, key=_pickled)
+        return None
+
+
+def _pickled(obj: Any) -> bytes:
+    """Serialize ``obj`` the way a key is: functions as code, sets in order."""
+    buffer = io.BytesIO()
+    _KeyPickler(buffer).dump(obj)
+    return buffer.getvalue()
 
 
 def _cache_key(func: Callable, args: tuple, kwargs: dict) -> bytes:
     """Serialize what decides a cached result: ``func``'s code and the arguments."""
-    buffer = io.BytesIO()
-    _KeyPickler(buffer).dump((_fingerprint(func), args, kwargs))
-    return buffer.getvalue()
+    return _pickled((_fingerprint(func), args, kwargs))
 
 
 class Cacher:
@@ -629,7 +638,10 @@ class Cacher:
     goes in as its compiled bytecode, its constants (a unit factor of 1000
     changed to 100 is an edit), the names it uses, its default arguments and
     the functions it closes over (so a decorated function is the code of the
-    function inside). A comment, a blank line, a renamed local variable and
+    function inside). A bound method is its function and its instance, pickled
+    like any argument, so two objects with different attributes do not share
+    results and an instance that cannot be pickled raises an error; a set is
+    pickled in sorted order. A comment, a blank line, a renamed local variable and
     the function's own docstring are not part of it: those edits keep the
     cached results. The key is the same in every process, on every run.
 

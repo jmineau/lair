@@ -375,11 +375,68 @@ class TestCacherKeyHoldsTheCode:
         assert run(3) == ["True"]
 
 
+class TestCacherSetArguments:
+    def test_set_argument_is_stable_across_processes(self, tmp_path):
+        script = tmp_path / "job.py"
+        script.write_text(
+            "import sys\n"
+            "from lair.records import Cacher\n"
+            "def f(x):\n"
+            "    print('ran')\n"
+            "    return len(x)\n"
+            "print(Cacher(f, sys.argv[1])({'ch4', 'co2', 'co', 'h2o'}))\n"
+        )
+        cache_dir = str(tmp_path / "cache")
+
+        def run(seed):
+            env = dict(os.environ, PYTHONHASHSEED=str(seed))
+            out = subprocess.run(
+                [sys.executable, str(script), cache_dir],
+                capture_output=True,
+                text=True,
+                env=env,
+                check=True,
+            )
+            return out.stdout.split()
+
+        assert run(1) == ["ran", "4"]
+        assert run(2) == ["4"]
+        assert run(3) == ["4"]
+
+    def test_set_and_frozenset_and_tuple_differ(self, tmp_path):
+        key = lambda x: records._cache_key(len, (x,), {})  # noqa: E731
+        assert key({1, 2}) == key({2, 1})
+        assert key({1, 2}) != key(frozenset({1, 2}))
+        assert key({1, 2}) != key((1, 2))
+        assert key({"a", 1}) == key({1, "a"})  # members that cannot be compared
+
+
 class Doubler:
     """An instance that pickles, for a method passed to a Cacher."""
 
     def double(self, x):
         return x * 2
+
+
+class Scaler:
+    """An instance with state, whose method is cached."""
+
+    calls = 0
+
+    def __init__(self, k):
+        self.k = k
+
+    def scale(self, x):
+        Scaler.calls += 1  # not an attribute of the instance: that is part of the key
+        return x * self.k
+
+    @staticmethod
+    def one(x):
+        return x
+
+    @classmethod
+    def named(cls, x):
+        return cls.__name__, x
 
 
 class TestCacherCallables:
@@ -408,20 +465,29 @@ class TestCacherCallables:
         assert calls == [2, 3]
 
     def test_bound_method(self, tmp_path):
-        class Scaler:
-            def __init__(self, k):
-                self.k = k
-                self.calls = 0
-
-            def scale(self, x):
-                self.calls += 1
-                return x * self.k
-
         scaler = Scaler(5)
         cache_dir = str(tmp_path / "cache")
+        before = Scaler.calls
         assert records.Cacher(scaler.scale, cache_dir)(2) == 10
         assert records.Cacher(scaler.scale, cache_dir)(2) == 10
-        assert scaler.calls == 1
+        assert Scaler.calls == before + 1
+
+    def test_bound_methods_of_different_instances_do_not_share_results(self, tmp_path):
+        cache_dir = str(tmp_path / "cache")
+        assert records.Cacher(Scaler(5).scale, cache_dir)(2) == 10
+        assert records.Cacher(Scaler(3).scale, cache_dir)(2) == 6
+        assert records.Cacher(Scaler(5).scale, cache_dir)(2) == 10  # equal state hits
+
+    def test_bound_method_of_an_unpicklable_instance_raises(self, tmp_path):
+        scaler = Scaler(5)
+        scaler.lock = threading.Lock()
+        with pytest.raises(TypeError, match="pickle"):
+            records.Cacher(scaler.scale, str(tmp_path / "cache"))(2)
+
+    def test_static_and_class_methods(self, tmp_path):
+        assert self.cached(tmp_path, Scaler.one, 1) == 1
+        assert self.cached(tmp_path, Scaler.one, 1) == 1
+        assert self.cached(tmp_path, Scaler.named, 1) == ("Scaler", 1)
 
     def test_bound_method_in_the_arguments(self, tmp_path):
         cached = records.Cacher(lambda fn, x: fn(x), str(tmp_path / "cache"))
