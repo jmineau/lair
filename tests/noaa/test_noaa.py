@@ -410,6 +410,10 @@ class TestGMLData:
         assert g.ext == "nc"
         assert g.filename == "ch4_mlo_surface-flask_1_ccgg_event.nc"
 
+    def test_invalid_driver_raises(self):
+        with pytest.raises(ValueError, match="'pandas' or 'xarray', got 'netcdf'"):
+            GMLData("ch4", "mlo", driver="netcdf", gml_dir="/data/gml")
+
     def test_gml_dir_from_env(self, monkeypatch):
         monkeypatch.setenv("LAIR_GML_DIR", "/env/gml")
         assert GMLData("ch4", "mlo").directory.as_posix() == "/env/gml/ch4/flask"
@@ -493,21 +497,17 @@ class TestApplyQAQC:
         ]
         assert GMLData.apply_qaqc(data, flags=[".X."])["value"].tolist() == [1, 2, 3]
 
-    def test_invalid_driver_raises(self, data):
-        with pytest.raises(ValueError, match="Invalid driver"):
-            GMLData.apply_qaqc(data, driver="polars")
-
-    def test_xarray_driver(self):
+    def test_xarray_dataset(self):
         ds = xr.Dataset(
             {
                 "value": ("obs", [1.0, 2.0, 3.0]),
                 "qcflag": ("obs", ["...", ".X.", "..."]),
             }
         )
-        out = GMLData.apply_qaqc(ds, driver="xarray")
+        out = GMLData.apply_qaqc(ds)
         assert out["value"].values.tolist() == [1.0, 3.0]
 
-    def test_xarray_driver_netcdf_char_flags(self, tmp_path):
+    def test_xarray_netcdf_char_flags(self, tmp_path):
         # GML/ObsPack netCDF files store qcflag as a char array (obs, nchar) with
         # no _Encoding attribute, so xarray decodes it to bytes (b'...').
         netCDF4 = pytest.importorskip("netCDF4")
@@ -523,9 +523,9 @@ class TestApplyQAQC:
             chars = np.array([list(f) for f in ["...", ".X.", "..."]], dtype="S1")
             nc.createVariable("qcflag", "S1", ("obs", "string_of_3chars"))[:] = chars
         assert g.data["qcflag"].dtype.kind == "S"
-        out = GMLData.apply_qaqc(g.data, driver="xarray")
+        out = GMLData.apply_qaqc(g.data)
         assert out["value"].values.tolist() == [1.0, 3.0]
-        out = GMLData.apply_qaqc(g.data, flags=".X.", driver="xarray")
+        out = GMLData.apply_qaqc(g.data, flags=".X.")
         assert out["value"].values.tolist() == [1.0, 2.0, 3.0]
 
 
