@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=ab505137"></script>
+    <script src="../_static/documentation_options.js?v=21b948c1"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev40+g34ca7a618" />
+  <meta name="docsearch:version" content="2026.12.13.dev41+g3b2c5fa34" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -820,7 +820,9 @@ back the same way: pint units in, pint units out; plain in, plain out, with
 the <code class="docutils literal notranslate"><span class="pre">units</span></code> attribute and the values converted and everything else (name,
 coordinates and their attributes, other attributes) as it was. A conversion
 between an amount (mol) and a mass (kg) uses the molecular weight of
-<code class="docutils literal notranslate"><span class="pre">pollutant</span></code>, through the <code class="docutils literal notranslate"><span class="pre">mass_flux</span></code> pint context.</p>
+<code class="docutils literal notranslate"><span class="pre">pollutant</span></code>, through the <code class="docutils literal notranslate"><span class="pre">mass_flux</span></code> pint context; a conversion between
+two masses, or two amounts, needs no molecular weight, so an aerosol such
+as <code class="docutils literal notranslate"><span class="pre">'BC'</span></code> converts between masses.</p>
 <p>The data has no time steps here, so a flux per year is per pint’s year of
 365.25 days, and a flux per month per a twelfth of it.
 <a class="reference internal" href="lair.inventories.Inventory.convert_units.html#lair.inventories.Inventory.convert_units" title="lair.inventories.Inventory.convert_units"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Inventory.convert_units()</span></code></a> gives a flux per year on annual data the
@@ -841,7 +843,8 @@ units.</p></li>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">data</span></code> is not an xarray DataArray or Dataset.</p></li>
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If plain data has no <code class="docutils literal notranslate"><span class="pre">units</span></code> attribute.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If plain data has no <code class="docutils literal notranslate"><span class="pre">units</span></code> attribute, or the conversion between an
+    amount and a mass is of an aerosol, which has no molecular weight.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>

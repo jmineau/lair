@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=ab505137"></script>
+    <script src="../../_static/documentation_options.js?v=21b948c1"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev40+g34ca7a618" />
+  <meta name="docsearch:version" content="2026.12.13.dev41+g3b2c5fa34" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -580,8 +580,9 @@
 <span class="sd">    A name in :data:`lair.pollutants.POLLUTANTS` gives that pollutant's</span>
 <span class="sd">    :attr:`~lair.pollutants.Pollutant.molar_mass`, whatever its case, so NOx is</span>
 <span class="sd">    taken as NO2, the usual reporting basis for NOx emissions. Any other</span>
-<span class="sd">    string, and an aerosol such as ``'BC'``, is read as a chemical formula,</span>
-<span class="sd">    with its capitals (``'C'`` for Vulcan's carbon).</span>
+<span class="sd">    string is read as a chemical formula, with its capitals (``'C'`` for</span>
+<span class="sd">    Vulcan's carbon). An aerosol (``'BC'``, ``'PM2.5'``) has no formula and no</span>
+<span class="sd">    molar mass, so it raises.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -593,6 +594,12 @@
 <span class="sd">    -------</span>
 <span class="sd">    pint.Quantity</span>
 <span class="sd">        The molecular weight.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If the pollutant is an aerosol, which has no chemical formula, or the</span>
+<span class="sd">        string is not a chemical formula.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -609,7 +616,7 @@
 <span class="sd">    """</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">get_pollutant</span><span class="p">(</span><span class="n">pollutant</span><span class="p">)</span><span class="o">.</span><span class="n">molar_mass</span>
-    <span class="k">except</span> <span class="p">(</span><span class="ne">KeyError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>  <span class="c1"># unknown, or an aerosol: read it as a formula</span>
+    <span class="k">except</span> <span class="ne">KeyError</span><span class="p">:</span>  <span class="c1"># not a known pollutant: read it as a formula</span>
         <span class="k">return</span> <span class="n">Formula</span><span class="p">(</span><span class="n">pollutant</span><span class="p">)</span><span class="o">.</span><span class="n">mass</span> <span class="o">*</span> <span class="n">units</span><span class="p">(</span><span class="s2">"g/mol"</span><span class="p">)</span></div>
 
 
@@ -626,7 +633,9 @@
 <span class="sd">    the ``units`` attribute and the values converted and everything else (name,</span>
 <span class="sd">    coordinates and their attributes, other attributes) as it was. A conversion</span>
 <span class="sd">    between an amount (mol) and a mass (kg) uses the molecular weight of</span>
-<span class="sd">    ``pollutant``, through the ``mass_flux`` pint context.</span>
+<span class="sd">    ``pollutant``, through the ``mass_flux`` pint context; a conversion between</span>
+<span class="sd">    two masses, or two amounts, needs no molecular weight, so an aerosol such</span>
+<span class="sd">    as ``'BC'`` converts between masses.</span>
 
 <span class="sd">    The data has no time steps here, so a flux per year is per pint's year of</span>
 <span class="sd">    365.25 days, and a flux per month per a twelfth of it.</span>
@@ -654,7 +663,8 @@
 <span class="sd">    TypeError</span>
 <span class="sd">        If ``data`` is not an xarray DataArray or Dataset.</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If plain data has no ``units`` attribute.</span>
+<span class="sd">        If plain data has no ``units`` attribute, or the conversion between an</span>
+<span class="sd">        amount and a mass is of an aerosol, which has no molecular weight.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -695,12 +705,13 @@
     <span class="k">if</span> <span class="n">plain</span><span class="p">:</span>
         <span class="n">_quantify_from_attrs</span><span class="p">(</span><span class="n">arrays</span><span class="p">)</span>
 
-    <span class="c1"># Calculate molecular weight of pollutant</span>
-    <span class="n">mw</span> <span class="o">=</span> <span class="n">molecular_weight</span><span class="p">(</span><span class="n">pollutant</span><span class="p">)</span>
-
-    <span class="c1"># Use custom pint context to convert mass &lt;--&gt; substance</span>
-    <span class="k">with</span> <span class="n">units</span><span class="o">.</span><span class="n">context</span><span class="p">(</span><span class="s2">"mass_flux"</span><span class="p">,</span> <span class="n">mw</span><span class="o">=</span><span class="n">mw</span><span class="p">):</span>
+    <span class="c1"># The molecular weight is needed only to convert mass &lt;--&gt; substance (through</span>
+    <span class="c1"># a custom pint context), so an aerosol converts between masses.</span>
+    <span class="k">try</span><span class="p">:</span>
         <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">dst_units</span><span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="n">pint</span><span class="o">.</span><span class="n">errors</span><span class="o">.</span><span class="n">PintError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>
+        <span class="k">with</span> <span class="n">units</span><span class="o">.</span><span class="n">context</span><span class="p">(</span><span class="s2">"mass_flux"</span><span class="p">,</span> <span class="n">mw</span><span class="o">=</span><span class="n">molecular_weight</span><span class="p">(</span><span class="n">pollutant</span><span class="p">)):</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">dst_units</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">plain</span><span class="p">:</span>
         <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">dequantify</span><span class="p">()</span>
 
