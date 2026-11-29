@@ -138,6 +138,17 @@ class TestWindsFrame:
         np.testing.assert_allclose(out["ws"], [5.0, 2.0])
         np.testing.assert_allclose(out["ws"], np.hypot(out["u"], out["v"]))
 
+    def test_rotates_away_from_reference_longitude(self):
+        import pandas as pd
+
+        # A grid-north wind at 112 W blows toward 9.03 deg west of earth north,
+        # i.e. from 170.97 deg (a flipped rotation gives 189.03).
+        out = hrrr.winds_frame(
+            [0.0], [10.0], lon=-112.0, times=pd.date_range("2024-01-01", periods=1)
+        )
+        assert out["u"].iloc[0] == pytest.approx(-1.57, abs=0.005)
+        assert out["wd"].iloc[0] == pytest.approx(170.97, abs=0.01)
+
 
 # --- chunk download/decode, hermetic -----------------------------------------
 #
