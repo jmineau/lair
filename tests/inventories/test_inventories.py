@@ -62,6 +62,21 @@ class TestOneMolarMass:
             146.05521898, rel=1e-8
         )
 
+    @pytest.mark.parametrize(
+        "name", ["BC", "bc", "PM1", "PM2.5", "PM25", "PM4", "PM10"]
+    )
+    def test_aerosol_raises(self, name):
+        shown = get_pollutant(name).name
+        with pytest.raises(ValueError, match=f"{shown} has no chemical formula"):
+            inventories.molecular_weight(name)
+
+    def test_aerosol_converts_between_masses(self):
+        a = xr.DataArray([1.0], dims="x", attrs={"units": "kg m-2 s-1"})
+        out = inventories.convert_units(a, "BC", "g m-2 s-1")
+        assert float(out[0]) == pytest.approx(1000.0)
+        with pytest.raises(ValueError, match="BC has no chemical formula"):
+            inventories.convert_units(a, "BC", "mol m-2 s-1")
+
     def test_one_source(self):
         assert not hasattr(inventories, "_MASS_BASIS")
 

@@ -134,8 +134,9 @@ def molecular_weight(pollutant: str) -> pint.Quantity:
     A name in :data:`lair.pollutants.POLLUTANTS` gives that pollutant's
     :attr:`~lair.pollutants.Pollutant.molar_mass`, whatever its case, so NOx is
     taken as NO2, the usual reporting basis for NOx emissions. Any other
-    string, and an aerosol such as ``'BC'``, is read as a chemical formula,
-    with its capitals (``'C'`` for Vulcan's carbon).
+    string is read as a chemical formula, with its capitals (``'C'`` for
+    Vulcan's carbon). An aerosol (``'BC'``, ``'PM2.5'``) has no formula and no
+    molar mass, so it raises.
 
     Parameters
     ----------
@@ -147,6 +148,12 @@ def molecular_weight(pollutant: str) -> pint.Quantity:
     -------
     pint.Quantity
         The molecular weight.
+
+    Raises
+    ------
+    ValueError
+        If the pollutant is an aerosol, which has no chemical formula, or the
+        string is not a chemical formula.
 
     See Also
     --------
@@ -163,7 +170,7 @@ def molecular_weight(pollutant: str) -> pint.Quantity:
     """
     try:
         return get_pollutant(pollutant).molar_mass
-    except (KeyError, ValueError):  # unknown, or an aerosol: read it as a formula
+    except KeyError:  # not a known pollutant: read it as a formula
         return Formula(pollutant).mass * units("g/mol")
 
 
@@ -177,7 +184,9 @@ def convert_units(data: _XarrayT, pollutant: str, dst_units: Any) -> _XarrayT:
     the ``units`` attribute and the values converted and everything else (name,
     coordinates and their attributes, other attributes) as it was. A conversion
     between an amount (mol) and a mass (kg) uses the molecular weight of
-    ``pollutant``, through the ``mass_flux`` pint context.
+    ``pollutant``, through the ``mass_flux`` pint context; a conversion between
+    two masses, or two amounts, needs no molecular weight, so an aerosol such
+    as ``'BC'`` converts between masses.
 
     The data has no time steps here, so a flux per year is per pint's year of
     365.25 days, and a flux per month per a twelfth of it.
@@ -205,7 +214,8 @@ def convert_units(data: _XarrayT, pollutant: str, dst_units: Any) -> _XarrayT:
     TypeError
         If ``data`` is not an xarray DataArray or Dataset.
     ValueError
-        If plain data has no ``units`` attribute.
+        If plain data has no ``units`` attribute, or the conversion between an
+        amount and a mass is of an aerosol, which has no molecular weight.
 
     See Also
     --------
@@ -246,12 +256,13 @@ def convert_units(data: _XarrayT, pollutant: str, dst_units: Any) -> _XarrayT:
     if plain:
         _quantify_from_attrs(arrays)
 
-    # Calculate molecular weight of pollutant
-    mw = molecular_weight(pollutant)
-
-    # Use custom pint context to convert mass <--> substance
-    with units.context("mass_flux", mw=mw):
+    # The molecular weight is needed only to convert mass <--> substance (through
+    # a custom pint context), so an aerosol converts between masses.
+    try:
         data = data.pint.to(dst_units)
+    except (pint.errors.PintError, ValueError):
+        with units.context("mass_flux", mw=molecular_weight(pollutant)):
+            data = data.pint.to(dst_units)
     if plain:
         data = data.pint.dequantify()
 
