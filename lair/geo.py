@@ -841,7 +841,6 @@ class BaseGrid:
     def clip(
         self,
         bbox: tuple[float, float, float, float] | None = None,
-        extent: tuple[float, float, float, float] | None = None,
         geom: Polygon | None = None,
         crs: Any = None,
         inplace: bool = False,
@@ -852,7 +851,7 @@ class BaseGrid:
 
         .. note::
             A cell is kept when its center is inside the bounds or on them, with
-            a ``bbox``, an ``extent`` or a ``geom``, whichever way the
+            a ``bbox`` or a ``geom``, whichever way the
             coordinates run. With a ``geom`` the cells outside it stay in the
             grid as NaN; see :func:`lair.geo.clip`.
 
@@ -860,8 +859,6 @@ class BaseGrid:
         ----------
         bbox : tuple[minx, miny, maxx, maxy]
             The bounding box to clip the data to.
-        extent : tuple[minx, maxx, miny, maxy]
-            The extent to clip the data to.
         geom : shapely.Polygon
             The geometry to clip the data to.
         crs : Any
@@ -870,7 +867,7 @@ class BaseGrid:
             Whether to modify the data in place. Default is False (returns a
             new copy with the clipped data).
         kwargs : Any
-            Additional keyword arguments for ``bbox`` and ``extent``, passed to
+            Additional keyword arguments for ``bbox``, passed to
             the rioxarray ``clip_box`` method; none are taken with ``geom``.
 
         Returns
@@ -883,7 +880,7 @@ class BaseGrid:
         clip : The same for xarray data.
         """
         crs = crs or self.crs.to_rasterio()
-        data = clip(self.data, bbox=bbox, extent=extent, geom=geom, crs=crs, **kwargs)
+        data = clip(self.data, bbox=bbox, geom=geom, crs=crs, **kwargs)
         if inplace:
             self.data = data
             return self
@@ -1033,7 +1030,6 @@ class BaseGrid:
 def clip(
     data: DataArray | Dataset,
     bbox: list[float] | tuple[float, float, float, float] | None = None,
-    extent: list[float] | tuple[float, float, float, float] | None = None,
     geom: Polygon | Iterable[Polygon] | None = None,
     crs: Any = "EPSG:4326",
     **kwargs: Any,
@@ -1043,7 +1039,7 @@ def clip(
 
     .. note::
         A cell is kept when its center is inside the bounds or on them, with a
-        ``bbox``, an ``extent`` or a ``geom``, whichever way the coordinates
+        ``bbox`` or a ``geom``, whichever way the coordinates
         run. A center exactly on an edge of the polygon (or of a hole in it)
         belongs to the polygon, on every side. A ``geom`` keeps the grid's cells
         and sets those outside it to NaN; the grid is cut down to the window
@@ -1058,15 +1054,13 @@ def clip(
         The data to clip.
     bbox : tuple[minx, miny, maxx, maxy]
         The bounding box to clip the data to.
-    extent : tuple[minx, maxx, miny, maxy]
-        The extent to clip the data to.
     geom : shapely.Polygon | Iterable[shapely.Polygon]
         The geometry, or a collection of geometries (list, array, GeoSeries),
         to clip the data to.
     crs : Any, optional
         The CRS of the input geometries. Default is 'EPSG:4326'.
     kwargs : Any
-        Additional keyword arguments for ``bbox`` and ``extent``, passed to the
+        Additional keyword arguments for ``bbox``, passed to the
         rioxarray ``clip_box`` method. None are taken with ``geom``.
 
     Returns
@@ -1077,20 +1071,21 @@ def clip(
     Raises
     ------
     ValueError
-        Unless exactly one of ``bbox``, ``extent`` and ``geom`` is given.
+        Unless exactly one of ``bbox`` and ``geom`` is given.
     TypeError
-        If ``geom`` is given with keyword arguments.
+        If ``extent`` is given (a map's view; use ``bbox``, or convert it with
+        :func:`extent2bbox`), or if ``geom`` is given with keyword arguments.
     rioxarray.exceptions.NoDataInBounds
         If no cell center is inside ``geom`` or on it.
 
     See Also
     --------
     BaseGrid.clip : The same for a grid or an inventory.
-    bbox2extent : Converts between a bbox and an extent.
+    extent2bbox : Converts a map's extent to a bbox.
 
     Examples
     --------
-    A box of 2 by 2 cells out of 4 by 4, by bbox or by extent:
+    A box of 2 by 2 cells out of 4 by 4:
 
     >>> from lair.geo import clip, generate_regular_grid, write_rio_crs
     >>> grid = generate_regular_grid(
@@ -1099,15 +1094,15 @@ def clip(
     >>> grid = write_rio_crs(grid.rio.set_spatial_dims(x_dim="lon", y_dim="lat"), 4326)
     >>> dict(clip(grid, bbox=(-112.1, 40.7, -111.9, 40.9)).sizes)
     {'lat': 2, 'lon': 2}
-    >>> dict(clip(grid, extent=(-112.1, -111.9, 40.7, 40.9)).sizes)
-    {'lat': 2, 'lon': 2}
     """
-    if (bbox is not None) + (extent is not None) + (geom is not None) != 1:
-        raise ValueError("Exactly one of bbox, extent, or geom must be provided.")
+    if "extent" in kwargs:
+        raise TypeError(
+            "clip() takes bbox=(west, south, east, north), not extent; "
+            "convert with extent2bbox()"
+        )
+    if (bbox is not None) + (geom is not None) != 1:
+        raise ValueError("Exactly one of bbox or geom must be provided.")
 
-    if extent is not None:
-        # Convert extent to bbox
-        bbox = extent2bbox(extent)
     # Store the cell size, so a clip one cell wide still has it (#244). A grid
     # already one cell wide keeps whatever transform it has.
     with contextlib.suppress(OneDimensionalRaster):
