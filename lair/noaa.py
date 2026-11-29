@@ -31,7 +31,7 @@ from xarray.backends.locks import HDF5_LOCK, NETCDFC_LOCK, combine_locks
 
 from lair.config import get_cache_dir, get_data_dir
 from lair.parallel import _allowed_cpus
-from lair.records import Cacher, ftp_download, list_files
+from lair.records import Cacher, ftp_download
 
 logger = logging.getLogger(__name__)
 
@@ -251,6 +251,12 @@ class CarbonTracker(metaclass=ABCMeta):
     #:    column is in them.
     units: Literal["ppb", "ppm"]
 
+    #: Glob, from ``molefractions_dir``, of the files ``molefractions`` opens
+    _molefractions_glob: str
+    #: Name of the cache folder of ``molefractions``, below the version's
+    _molefractions_cache_name: str
+    parallel_parse: bool
+
     def __init__(
         self,
         version: str,
@@ -409,7 +415,7 @@ class CarbonTracker(metaclass=ABCMeta):
 
         See Also
         --------
-        CarbonTrackerCH4.molefractions : Reads them.
+        CarbonTracker.molefractions : Reads them.
 
         Examples
         --------
@@ -446,6 +452,64 @@ class CarbonTracker(metaclass=ABCMeta):
             shift = xr.DataArray(ds["time"].values - centers, dims="time")
             ds = ds.assign(time_bounds=ds["time_bounds"] - shift)
         return ds.assign_coords(time=centers).drop_vars("time_components")
+
+    @cached_property
+    def molefractions(self) -> xr.Dataset:
+        """
+        Molefractions Dataset of every file of the version. Cached property.
+
+        A :class:`CarbonTrackerCO2` reads the files of its ``grid`` only. The
+        files open in name order, and the time steps come out in time order.
+
+        Raises
+        ------
+        FileNotFoundError
+            If the folder has no molefraction file (``*molefrac*.nc`` below
+            ``molefractions_dir`` for CH4, ``*molefrac_<grid>_*.nc`` in it for
+            CO2). The message names the folder and the pattern.
+        ValueError
+            If two files cover one day, such as the same day from two
+            releases (their names end with the same ``YYYY-MM-DD.nc``). The
+            message names the day and both files. The files are not opened,
+            and nothing is cached.
+
+        See Also
+        --------
+        CarbonTracker.sample : Reads only the days of the points.
+        CarbonTrackerCH4.calc_molefractions_pressure : Adds the pressure of
+            each level (CH4).
+
+        Notes
+        -----
+        Each time step is labeled by the center of its 3-hour period (01:30,
+        04:30, ... UTC). It opens every file of the version; with
+        ``cache=True`` a later read loads the cache instead.
+        """
+        files = sorted(
+            str(f) for f in self.molefractions_dir.glob(self._molefractions_glob)
+        )
+        if not files:
+            raise FileNotFoundError(
+                f"No molefraction files matching {self._molefractions_glob} in "
+                f"{self.molefractions_dir}"
+            )
+        _check_one_file_per_day(files)
+
+        if self.cache:
+            cache_dir = _cache_file(
+                "carbontracker",
+                self.specie,
+                self.version,
+                self._molefractions_cache_name,
+            )
+            open_mfdataset = Cacher(_open_mfdataset, cache_dir)
+        else:
+            open_mfdataset = _open_mfdataset
+        return open_mfdataset(
+            files,
+            preprocess=self._preprocess_molefractions,
+            parallel=self.parallel_parse,
+        )
 
     def _molefraction_file_for_date(self, date) -> Path | None:
         """Molefraction file covering a UTC ``date`` (newest match), if present."""
@@ -691,6 +755,9 @@ class CarbonTrackerCH4(CarbonTracker):
 
     specie = "ch4"
     units = "ppb"
+    # The files sit in one folder for each year and month
+    _molefractions_glob = "**/*molefrac*.nc"
+    _molefractions_cache_name = "molefractions"
 
     def __init__(
         self,
@@ -701,50 +768,6 @@ class CarbonTrackerCH4(CarbonTracker):
     ):
         super().__init__(version, carbon_tracker_directory, cache)
         self.parallel_parse = parallel_parse
-
-    @cached_property
-    def molefractions(self) -> xr.Dataset:
-        """
-        Molefractions Dataset of every file of the version. Cached property.
-
-        Raises
-        ------
-        ValueError
-            If two files cover one day, such as the same day from two
-            releases (their names end with the same ``YYYY-MM-DD.nc``). The
-            message names the day and both files. The files are not opened,
-            and nothing is cached.
-
-        See Also
-        --------
-        CarbonTracker.sample : Reads only the days of the points.
-        CarbonTrackerCH4.calc_molefractions_pressure : Adds the pressure of
-            each level.
-
-        Notes
-        -----
-        Each time step is labeled by the center of its 3-hour period (01:30,
-        04:30, ... UTC). It opens every file of the version; with
-        ``cache=True`` a later read loads the cache instead.
-        """
-        path = self.directory / "molefractions"
-
-        files = list_files(str(path), "*nc", full_names=True, recursive=True)
-        _check_one_file_per_day(files)
-
-        if self.cache:
-            cache_dir = _cache_file(
-                "carbontracker", self.specie, self.version, "molefractions"
-            )
-            open_mfdataset = Cacher(_open_mfdataset, cache_dir)
-        else:
-            open_mfdataset = _open_mfdataset
-        ds = open_mfdataset(
-            files,
-            preprocess=CarbonTrackerCH4._preprocess_molefractions,
-            parallel=self.parallel_parse,
-        )
-        return ds
 
     @staticmethod
     def calc_molefractions_pressure(molefractions) -> xr.Dataset:
@@ -766,7 +789,7 @@ class CarbonTrackerCH4(CarbonTracker):
 
         See Also
         --------
-        CarbonTrackerCH4.molefractions : The Dataset it takes.
+        CarbonTracker.molefractions : The Dataset it takes.
 
         Examples
         --------
@@ -857,13 +880,23 @@ class CarbonTrackerCO2(CarbonTracker):
         self.parallel_parse = parallel_parse
 
     @property
+    def _molefractions_glob(self) -> str:  # pyrefly: ignore[bad-override]
+        """The files of ``self.grid``, flat in ``molefractions_dir``."""
+        return f"*molefrac_{self.grid}_*.nc"
+
+    @property
+    def _molefractions_cache_name(self) -> str:  # pyrefly: ignore[bad-override]
+        """Cache folder name; each grid has its own."""
+        return f"molefractions_{self.grid}"
+
+    @property
     def molefractions_dir(self) -> Path:
         """
         Directory of the total-CO2 molefraction files.
 
         See Also
         --------
-        CarbonTrackerCO2.molefractions : Reads them.
+        CarbonTracker.molefractions : Reads them.
         """
         return self.directory / "molefractions" / "co2_total"
 
@@ -874,51 +907,6 @@ class CarbonTrackerCO2(CarbonTracker):
             self.molefractions_dir.glob(f"*molefrac_{self.grid}_{date}.nc")
         )
         return matches[-1] if matches else None
-
-    @cached_property
-    def molefractions(self) -> xr.Dataset:
-        """
-        Molefractions Dataset on ``self.grid`` (lazy). Cached property.
-
-        Raises
-        ------
-        FileNotFoundError
-            If the folder has no file on ``self.grid``.
-        ValueError
-            If two files on ``self.grid`` cover one day, such as the same day
-            from two releases (their names end with the same
-            ``YYYY-MM-DD.nc``). The message names the day and both files. The
-            files are not opened, and nothing is cached.
-
-        See Also
-        --------
-        CarbonTracker.sample : Reads only the days of the points.
-        CarbonTrackerCH4.molefractions : The same for methane.
-        """
-        files = sorted(
-            str(f) for f in self.molefractions_dir.glob(f"*molefrac_{self.grid}_*.nc")
-        )
-        if not files:
-            raise FileNotFoundError(
-                f"No {self.grid} molefraction files in {self.molefractions_dir}"
-            )
-        _check_one_file_per_day(files)
-
-        if self.cache:
-            cache_dir = _cache_file(
-                "carbontracker",
-                self.specie,
-                self.version,
-                f"molefractions_{self.grid}",
-            )
-            open_mfdataset = Cacher(_open_mfdataset, cache_dir)
-        else:
-            open_mfdataset = _open_mfdataset
-        return open_mfdataset(
-            files,
-            preprocess=self._preprocess_molefractions,
-            parallel=self.parallel_parse,
-        )
 
     @staticmethod
     def _preprocess_molefractions(ds: xr.Dataset) -> xr.Dataset:

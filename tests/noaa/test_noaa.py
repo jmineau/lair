@@ -822,6 +822,46 @@ class TestMolefractionsProperty:
         with pytest.raises(FileNotFoundError, match="nam1x1"):
             _ = ct.molefractions
 
+    def test_ch4_without_files_raises(self, tmp_path):
+        # #303: xarray's bare "no files to open" OSError, with no folder named
+        ct = CarbonTrackerCH4(carbon_tracker_directory=tmp_path)
+        with pytest.raises(FileNotFoundError, match="molefractions"):
+            _ = ct.molefractions
+
+    @pytest.mark.parametrize("gas", ["ch4", "co2"])
+    def test_files_open_in_name_order_and_stray_names_are_left_alone(
+        self, gas, request, monkeypatch
+    ):
+        # #303: the CH4 list came in os.walk order, and any name ending in
+        # "nc" went in
+        ct = request.getfixturevalue(f"ct_{gas}")
+        if gas == "ch4":  # fixture: 2020-01-01 and 2020-01-02 in a month folder
+            folder = ct.molefractions_dir / "2020" / "01"
+            name, days = "CTCH4_2025.molefrac_glb3x2", ("2020-01-04", "2020-01-03")
+        else:  # fixture: 2015-06-01 in the flat folder
+            folder = ct.molefractions_dir
+            name, days = "CT2019B.molefrac_nam1x1", ("2015-06-03", "2015-06-02")
+        for day in days:  # made after the fixture's files, out of order
+            _molefraction_day(day, (1.0, 1.0), gas, ch4_time=False).to_netcdf(
+                folder / f"{name}_{day}.nc"
+            )
+        (folder / "notanc").touch()
+        (folder / "README.nc").touch()
+
+        opened = []
+        real = noaa._open_mfdataset
+
+        def spy(files, *args, **kwargs):
+            opened.extend(files)
+            return real(files, *args, **kwargs)
+
+        monkeypatch.setattr(noaa, "_open_mfdataset", spy)
+        ds = ct.molefractions
+        assert len(opened) == (4 if gas == "ch4" else 3)
+        assert opened == sorted(opened)
+        assert all("molefrac" in f for f in opened)
+        assert pd.DatetimeIndex(ds.time.values).is_monotonic_increasing
+
 
 class TestOneFilePerDay:
     """``molefractions`` stops when two files cover one day, before it opens any."""
