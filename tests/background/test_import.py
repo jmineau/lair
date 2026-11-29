@@ -1,6 +1,8 @@
 """
 How lair.background gets, or fails to get, the NOAA CCG filter.
 
+What setup_ccg_filter does with the download (checksums, the skip variable, the
+zip's contents) is tested in tests/test_pkg.py; these tests cover the import.
 Kept apart from test_background.py, which skips entirely when the filter is not
 installed: these tests fake the download and the cache folder, so they run
 either way and never reach NOAA.
@@ -37,12 +39,14 @@ def cache(tmp_path, monkeypatch):
 
 
 def fake_ftp(monkeypatch, source=SOURCE, calls=None):
-    """Replace lair.ftp_download with one that writes a zip holding ``source``."""
+    """Replace lair.ftp_download with one that writes the zip it is asked for."""
 
     def ftp_download(host, paths, download_dir, **kwargs):
         if calls is not None:
             calls.append(host)
-        with zipfile.ZipFile(os.path.join(download_dir, "ccg_filter.zip"), "w") as z:
+        with zipfile.ZipFile(
+            os.path.join(download_dir, os.path.basename(paths)), "w"
+        ) as z:
             z.writestr("ccg_filter.py", source)
         return True
 
@@ -108,25 +112,6 @@ def test_failed_download_says_why(cache, monkeypatch):
     assert "FTP unreachable" in str(info.value)
     assert isinstance(info.value.__cause__, OSError)
     assert not (cache / "ccg_filter" / "ccg_filter.py").exists()
-
-
-def test_bad_checksum_is_refused_and_not_imported(cache, monkeypatch):
-    fake_ftp(monkeypatch, source="def ccgFilter():\n    return 'tampered'\n")
-    with pytest.raises(ImportError, match="SHA-256") as info:
-        import_background()
-    assert isinstance(info.value.__cause__, ValueError)
-    assert not (cache / "ccg_filter" / "ccg_filter.py").exists()
-    assert MODULE not in sys.modules
-
-
-def test_cached_file_with_wrong_checksum_is_not_run(cache, monkeypatch):
-    # A file edited after it was fetched must not be executed
-    (cache / "ccg_filter").mkdir(parents=True)
-    bad = cache / "ccg_filter" / "ccg_filter.py"
-    bad.write_text("raise SystemExit('ran an unchecked file')\n")
-    monkeypatch.setenv("LAIR_SKIP_CCG_DOWNLOAD", "1")
-    with pytest.raises(ImportError, match=r"lair\.setup_ccg_filter\(\)"):
-        import_background()
 
 
 def test_missing_dependency_of_the_filter_is_not_masked(cache, monkeypatch):
