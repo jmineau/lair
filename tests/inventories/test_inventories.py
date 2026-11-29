@@ -17,6 +17,8 @@ inventories = pytest.importorskip(
     "lair.inventories", reason="requires the `geo` extra", exc_type=ImportError
 )
 
+from lair.pollutants import POLLUTANTS, get_pollutant  # noqa: E402
+
 
 class TestMolecularWeight:
     def test_methane(self):
@@ -28,6 +30,45 @@ class TestMolecularWeight:
         assert inventories.molecular_weight("CO2").to(
             "g/mol"
         ).magnitude == pytest.approx(44.0096, abs=1e-3)
+
+
+class TestOneMolarMass:
+    @pytest.mark.parametrize(
+        "name, g_per_mol",
+        [
+            ("CO2", 44.00955),
+            ("CH4", 16.042504),
+            ("N2O", 44.012811),  # not a known pollutant: read as a formula
+            ("C", 12.01074),  # Vulcan's carbon
+            ("NOx", 46.005513),  # NO2 basis
+        ],
+    )
+    def test_value_unchanged(self, name, g_per_mol):
+        assert inventories.molecular_weight(name).magnitude == pytest.approx(
+            g_per_mol, rel=1e-8
+        )
+
+    def test_known_name_ignores_case(self):
+        assert inventories.molecular_weight("ch4") == get_pollutant("CH4").molar_mass
+        assert inventories.molecular_weight("nox") == get_pollutant("NO2").molar_mass
+
+    def test_known_names_are_the_pollutants_molar_mass(self):
+        for name, p in POLLUTANTS.items():
+            if p.formula is not None:
+                assert inventories.molecular_weight(name) == p.molar_mass
+
+    def test_unknown_formula_is_read_by_molmass(self):
+        assert inventories.molecular_weight("SF6").magnitude == pytest.approx(
+            146.05521898, rel=1e-8
+        )
+
+    def test_one_source(self):
+        assert not hasattr(inventories, "_MASS_BASIS")
+
+    def test_convert_units_with_a_lower_case_name(self):
+        a = xr.DataArray([1.0], dims="x", attrs={"units": "kg m-2 s-1"})
+        out = inventories.convert_units(a, "ch4", "kg km-2 d-1")
+        assert float(out[0]) == pytest.approx(86400e6)
 
 
 class TestSumSectors:

@@ -40,6 +40,7 @@ from lair import units
 from lair._optional import import_optional_dependency
 from lair.config import get_data_dir
 from lair.geo import CRS, PC, BaseGrid, round_latlon, wrap_lons, write_rio_crs
+from lair.pollutants import get_pollutant
 
 # Optional dependency for chemistry calculations
 molmass = import_optional_dependency("molmass")
@@ -115,9 +116,6 @@ def _keep_attrs(func: Callable[_P, _R]) -> Callable[_P, _R]:
     return wrapper
 
 
-#: Pollutants whose emissions are reported as the mass of another species
-_MASS_BASIS = {"NOX": "NO2"}  # NOx is conventionally reported as NO2 mass
-
 #: The pint unit of one time step. A flux per this unit integrates over exactly
 #: one step (quarterly has no pint unit and always goes through seconds).
 _STEP_UNITS = {
@@ -133,12 +131,17 @@ def molecular_weight(pollutant: str) -> pint.Quantity:
     """
     Calculate the molecular weight of a pollutant.
 
-    NOx is taken as NO2, the usual reporting basis for NOx emissions.
+    A name in :data:`lair.pollutants.POLLUTANTS` gives that pollutant's
+    :attr:`~lair.pollutants.Pollutant.molar_mass`, whatever its case, so NOx is
+    taken as NO2, the usual reporting basis for NOx emissions. Any other
+    string, and an aerosol such as ``'BC'``, is read as a chemical formula,
+    with its capitals (``'C'`` for Vulcan's carbon).
 
     Parameters
     ----------
     pollutant : str
-        The pollutant, as a chemical formula (case-sensitive, e.g. ``'CH4'``).
+        A known pollutant (``'ch4'``, ``'NOx'``) or a chemical formula
+        (``'C'``).
 
     Returns
     -------
@@ -158,8 +161,10 @@ def molecular_weight(pollutant: str) -> pint.Quantity:
     >>> f"{molecular_weight('NOx'):.3f~P}"  # as NO2
     '46.006 g/mol'
     """
-    formula = _MASS_BASIS.get(pollutant.upper(), pollutant)
-    return Formula(formula).mass * units("g/mol")
+    try:
+        return get_pollutant(pollutant).molar_mass
+    except (KeyError, ValueError):  # unknown, or an aerosol: read it as a formula
+        return Formula(pollutant).mass * units("g/mol")
 
 
 def convert_units(data: _XarrayT, pollutant: str, dst_units: Any) -> _XarrayT:

@@ -88,8 +88,8 @@ class Pollutant:
 
         See Also
         --------
-        lair.inventories.molecular_weight : The same number from a formula
-            (case-sensitive).
+        lair.inventories.molecular_weight : The same number, for any name or
+            formula.
         lair.units : The registry whose ``mass_flux`` context takes it as ``mw``.
 
         Examples
