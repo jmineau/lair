@@ -33,6 +33,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pint
+import pyproj
 import xarray as xr
 from xarray import DataArray, Dataset
 
@@ -1099,8 +1100,8 @@ class Inventory(BaseGrid):
         Returns
         -------
         Inventory
-            The regridded inventory. If `inplace=True` returns `self`,
-            otherwise returns a new Inventory copy.
+            The regridded inventory, on EPSG:4326 lat/lon. If `inplace=True`
+            returns `self`, otherwise returns a new Inventory copy.
 
         See Also
         --------
@@ -1111,8 +1112,15 @@ class Inventory(BaseGrid):
         -----
         :doc:`The inventory example </examples/inventory>` checks that a
         conservative regrid keeps the total.
+
+        On a projected grid (Vulcan's) the total is the flux times each cell's
+        projected area, ``dx * dy``, which is smaller or larger than the ground
+        under the cell. The flux is multiplied by the projection's areal scale
+        first, so the lat/lon grid holds the same total; its flux per square
+        kilometer of ground is that much different from the native one (about
+        1% near Salt Lake City, 5% at 25 N).
         """
-        grid = self._nan_as_zero(inplace)
+        grid = self._prepare_regrid(inplace)
         return cast(Self, BaseGrid.regrid(grid, out_grid, method=method, inplace=True))
 
     # Emission inventories only allow mass-conserving (conservative) regridding
@@ -1147,12 +1155,13 @@ class Inventory(BaseGrid):
         Returns
         -------
         Inventory
-            The resampled inventory. If `inplace=True` returns `self`,
-            otherwise returns a new Inventory copy.
+            The resampled inventory, on EPSG:4326 lat/lon. If `inplace=True`
+            returns `self`, otherwise returns a new Inventory copy.
 
         See Also
         --------
-        Inventory.regrid : To a grid you give.
+        Inventory.regrid : To a grid you give; its Notes say what happens to the
+            total on a projected grid, as in ``reproject``.
         lair.geo.resample : The same for any field, bilinear by default.
 
         Examples
@@ -1162,7 +1171,7 @@ class Inventory(BaseGrid):
 
             fine = inv.resample(0.01)
         """
-        grid = self._nan_as_zero(inplace)
+        grid = self._prepare_regrid(inplace)
         return cast(
             Self, BaseGrid.resample(grid, resolution, regrid_method, inplace=True)
         )
@@ -1199,25 +1208,38 @@ class Inventory(BaseGrid):
 
         See Also
         --------
+        Inventory.regrid : Its Notes say what happens to the total on a projected
+            grid.
         Vulcan.reproject : The one inventory not on lat/lon (it is on a Lambert
             conformal grid).
         """
-        grid = self._nan_as_zero(inplace)
+        grid = self._prepare_regrid(inplace)
         return cast(
             Self, BaseGrid.reproject(grid, resolution, regrid_method, inplace=True)
         )
 
-    def _nan_as_zero(self, inplace: bool) -> Self:
+    def _prepare_regrid(self, inplace: bool) -> Self:
         """
-        Return self (or a copy) with NaN cells as 0, for the regrids.
+        Return self (or a copy) with the data ready for a regrid to lat/lon.
 
         A NaN cell has no emissions here, as after ``clip(geom=)``; xesmf's
         conservative regrid would turn every target cell touching one into NaN
         and lose its emissions (#243).
+
+        On a projected grid a cell is ``dx * dy`` (:func:`lair.geo.gridcell_area`),
+        but xesmf weighs the flux by true area. Multiplying the flux by the
+        projection's areal scale (map area over true area) makes it per true
+        area, so ``integrate()`` gives the same mass before and after.
         """
         grid = self if inplace else copy.copy(self)
         with xr.set_options(keep_attrs=True):
-            grid.data = grid.data.fillna(0)
+            data = grid.data.fillna(0)
+            if not grid.crs.to_pyproj().is_geographic:
+                factors = pyproj.Proj(grid.crs.to_pyproj()).get_factors(
+                    data.lon.values, data.lat.values
+                )
+                data = data * xr.DataArray(factors.areal_scale, dims=data.lat.dims)
+            grid.data = data
         return grid
 
     @_keep_attrs

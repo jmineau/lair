@@ -1310,19 +1310,32 @@ class TestOperationsLeaveTheInput:
         return geo.BaseGrid(geo.write_rio_crs(ds, 32612), crs=32612)
 
     @staticmethod
-    def _call(name, bgrid):
+    def _call(name, bgrid, **kwargs):
         if name == "clip":
-            return bgrid.clip(bbox=(-113, 41, -110, 43))
+            return bgrid.clip(bbox=(-113, 41, -110, 43), **kwargs)
         if name == "regrid":
             out_grid = geo.generate_regular_grid(
                 -114, -108, 2.0, 40, 45, 2.0, x_label="lon", y_label="lat"
             )
             out_grid.lat.attrs["units"] = "degrees_north"
             out_grid.lon.attrs["units"] = "degrees_east"
-            return bgrid.regrid(out_grid)
+            return bgrid.regrid(out_grid, **kwargs)
         if name == "resample":
-            return bgrid.resample(2.0)
-        return bgrid.reproject(0.02)
+            return bgrid.resample(2.0, **kwargs)
+        return bgrid.reproject(0.02, **kwargs)
+
+    @pytest.mark.parametrize("name", ["regrid", "resample", "reproject"])
+    @pytest.mark.parametrize("inplace", [False, True])
+    def test_the_result_is_on_lat_lon(self, name, inplace):
+        # the data is written on EPSG:4326, so the grid's crs says so (#282)
+        pytest.importorskip("xesmf")
+        bgrid = self._utm_grid()
+        if name == "resample":  # _call's 2 degrees is wider than this 10 km patch
+            out = bgrid.resample(0.02, inplace=inplace)
+        else:
+            out = self._call(name, bgrid, inplace=inplace)
+        assert (out is bgrid) == inplace
+        assert out.crs.epsg == out.data.rio.crs.to_epsg() == 4326
 
     @pytest.mark.parametrize("name", ["clip", "regrid", "resample", "reproject"])
     def test_the_input_is_not_changed(self, name, latlon_grid):

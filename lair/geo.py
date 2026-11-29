@@ -923,7 +923,7 @@ class BaseGrid:
         Returns
         -------
         BaseGrid
-            The regridded grid
+            The regridded grid, on EPSG:4326 lat/lon whatever its CRS was.
 
         See Also
         --------
@@ -931,13 +931,7 @@ class BaseGrid:
         BaseGrid.resample : To a new resolution over the same area.
         """
         data = regrid(self.data, out_grid=out_grid, method=method)
-        if inplace:
-            self.data = data
-            return self
-        else:
-            new = copy.copy(self)
-            new.data = data
-            return new
+        return self._with_latlon_data(data, inplace)
 
     def resample(
         self,
@@ -964,7 +958,7 @@ class BaseGrid:
         Returns
         -------
         BaseGrid
-            The resampled grid
+            The resampled grid, on EPSG:4326 lat/lon whatever its CRS was.
 
         See Also
         --------
@@ -972,13 +966,7 @@ class BaseGrid:
         lair.inventories.Inventory.resample : Conservative by default, for a flux.
         """
         data = resample(self.data, resolution=resolution, regrid_method=regrid_method)
-        if inplace:
-            self.data = data
-            return self
-        else:
-            new = copy.copy(self)
-            new.data = data
-            return new
+        return self._with_latlon_data(data, inplace)
 
     def reproject(
         self,
@@ -1021,15 +1009,14 @@ class BaseGrid:
             self.data, resolution=resolution, regrid_method=regrid_method
         )
 
-        if inplace:
-            self.crs = CRS("EPSG:4326")
-            self.data = write_rio_crs(resampled_data, self.crs)
-            return self
-        else:
-            new = copy.copy(self)
-            new.crs = CRS("EPSG:4326")
-            new.data = write_rio_crs(resampled_data, new.crs)
-            return new
+        return self._with_latlon_data(resampled_data, inplace)
+
+    def _with_latlon_data(self, data: Any, inplace: bool) -> Self:
+        """Give the grid (or a shallow copy) the regridded data and EPSG:4326."""
+        new = self if inplace else copy.copy(self)
+        new.crs = CRS("EPSG:4326")
+        new.data = write_rio_crs(data, new.crs)
+        return new
 
 
 def clip(
@@ -1755,7 +1742,14 @@ def resample(
     dx = resolution[0]
     dy = resolution[1]
     if len(data.lon.dims) == 2:
-        out_grid = xe.util.grid_2d(xmin, xmax, dx, ymin, ymax, dy)
+        out_grid = xe.util.grid_2d(
+            xmin,
+            _end_of_last_cell(xmin, xmax, dx) if cover else xmax,
+            dx,
+            ymin,
+            _end_of_last_cell(ymin, ymax, dy) if cover else ymax,
+            dy,
+        )
     else:
         out_grid = generate_regular_grid(
             xmin=xmin,
