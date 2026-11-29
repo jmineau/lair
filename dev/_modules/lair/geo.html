@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=a33998dc"></script>
+    <script src="../../_static/documentation_options.js?v=c10075fb"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev31+g2b80dd9ef" />
+  <meta name="docsearch:version" content="2026.12.13.dev32+g42a308f37" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -2082,6 +2082,8 @@
 <span class="sd">    source's outermost cell centers. A conservative regrid keeps the part of a</span>
 <span class="sd">    cell that overlaps the source, so only a cell wholly outside it is NaN.</span>
 <span class="sd">    ``'nearest_s2d'`` gives every cell its nearest source cell, however far.</span>
+<span class="sd">    A source whose longitude cells span 360 degrees is global: its last cell is</span>
+<span class="sd">    next to its first, so the outer cells across the dateline are reached.</span>
 
 <span class="sd">    .. note::</span>
 <span class="sd">        At present, `xesmf` only supports regridding lat-lon grids. self.data must be on a lat-lon grid.</span>
@@ -2143,8 +2145,18 @@
 
     <span class="c1"># Regrid the data using `xesmf`. An output cell the source does not reach is</span>
     <span class="c1"># NaN: xesmf's default leaves it 0, a plausible value for any field.</span>
+    <span class="c1"># A source whose longitude cells close the circle reaches across the dateline:</span>
+    <span class="c1"># xesmf needs periodic=True to interpolate there (it ignores it for the</span>
+    <span class="c1"># conservative methods, which find the overlap through the cell edges).</span>
+    <span class="n">periodic</span> <span class="o">=</span> <span class="s2">"lon"</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">dims</span> <span class="ow">and</span> <span class="nb">bool</span><span class="p">(</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ptp</span><span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="s2">"lon_bounds"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">)),</span> <span class="mi">360</span><span class="p">)</span>
+    <span class="p">)</span>
     <span class="n">regridder</span> <span class="o">=</span> <span class="n">xe</span><span class="o">.</span><span class="n">Regridder</span><span class="p">(</span>
-        <span class="n">ds_in</span><span class="o">=</span><span class="n">ds</span><span class="p">,</span> <span class="n">ds_out</span><span class="o">=</span><span class="n">out_grid</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">,</span> <span class="n">unmapped_to_nan</span><span class="o">=</span><span class="kc">True</span>
+        <span class="n">ds_in</span><span class="o">=</span><span class="n">ds</span><span class="p">,</span>
+        <span class="n">ds_out</span><span class="o">=</span><span class="n">out_grid</span><span class="p">,</span>
+        <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">,</span>
+        <span class="n">unmapped_to_nan</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">periodic</span><span class="o">=</span><span class="n">periodic</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">regridded</span> <span class="o">=</span> <span class="n">regridder</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">keep_attrs</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
