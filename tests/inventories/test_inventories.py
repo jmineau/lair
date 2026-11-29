@@ -1750,11 +1750,11 @@ INVENTORY_CASES = {
     "EPAv1 annual": ("epa_v1_dir", lambda d: inventories.EPAv1(inventory_dir=d)),
     "EPAv1 monthly": (
         "epa_v1_dir",
-        lambda d: inventories.EPAv1("Monthly", inventory_dir=d),
+        lambda d: inventories.EPAv1(time_step="Monthly", inventory_dir=d),
     ),
     "EPAv1 daily": (
         "epa_v1_dir",
-        lambda d: inventories.EPAv1("Daily", inventory_dir=d),
+        lambda d: inventories.EPAv1(time_step="Daily", inventory_dir=d),
     ),
     "EPAv2 annual": ("epa_v2_dir", lambda d: inventories.EPAv2(inventory_dir=d)),
     "EPAv2 monthly": (
@@ -1765,7 +1765,7 @@ INVENTORY_CASES = {
     "Vulcan annual": ("vulcan_dir", lambda d: inventories.Vulcan(inventory_dir=d)),
     "Vulcan hourly": (
         "vulcan_hourly_dir",
-        lambda d: inventories.Vulcan("hourly", inventory_dir=d),
+        lambda d: inventories.Vulcan(time_step="hourly", inventory_dir=d),
     ),
     "WetCHARTs": ("wetcharts_dir", lambda d: inventories.WetCHARTs(inventory_dir=d)),
 }
@@ -1804,7 +1804,7 @@ class TestTimeLabels:
         assert jan.time.values == np.datetime64(day)
 
     def test_sel_top_of_hour(self, vulcan_hourly_dir):
-        v = inventories.Vulcan("hourly", inventory_dir=vulcan_hourly_dir)
+        v = inventories.Vulcan(time_step="hourly", inventory_dir=vulcan_hourly_dir)
         assert v.data.sizes["time"] == 48
         one_am = v.data.sel(time=np.datetime64("2015-01-02T01:00"))
         assert "time" not in one_am.dims
@@ -2090,15 +2090,43 @@ class TestMultiModelDataset:
 # --- Loaders ----------------------------------------------------------------
 
 
+class TestLoaderArguments:
+    @pytest.mark.parametrize(
+        "loader, args",
+        [
+            (inventories.EDGARv7, ("CH4", "/inventories")),
+            (inventories.EDGARv8, ("CH4", "/inventories")),
+            (inventories.EDGARv8, ("CH4", "monthly")),
+            (inventories.EPAv1, ("Monthly",)),
+            (inventories.EPAv2, (True,)),
+            (inventories.GFEIv1, ("/inventories",)),
+            (inventories.GFEIv2, ("/inventories",)),
+            (inventories.Vulcan, ("hourly",)),
+            (inventories.WetCHARTs, ("median",)),
+        ],
+    )
+    def test_everything_after_the_pollutant_is_a_keyword(self, loader, args):
+        with pytest.raises(TypeError, match="positional argument"):
+            loader(*args)
+
+    @pytest.mark.parametrize(
+        "loader, args, allowed",
+        [
+            (inventories.EDGARv8, ("CH4",), "['annual', 'monthly']"),
+            (inventories.EPAv1, (), "['annual', 'monthly', 'daily']"),
+            (inventories.Vulcan, (), "['annual', 'hourly']"),
+        ],
+    )
+    def test_a_bad_time_step_raises_naming_the_allowed_ones(
+        self, loader, args, allowed, tmp_path
+    ):
+        with pytest.raises(ValueError, match="time_step must be one of") as err:
+            loader(*args, time_step="weekly", inventory_dir=tmp_path)
+        assert allowed in str(err.value)
+        assert "'weekly'" in str(err.value)
+
+
 class TestEPALoaders:
-    def test_a_time_step_without_a_reader_raises(self, epa_v1_dir):
-        import shutil
-
-        folder = epa_v1_dir / "EPA" / "v1"
-        shutil.copy(folder / "GEPA_Annual.nc", folder / "GEPA_Hourly.nc")
-        with pytest.raises(ValueError, match="Time step hourly not supported"):
-            inventories.EPAv1("Hourly", inventory_dir=epa_v1_dir)
-
     @pytest.mark.parametrize(
         "name, prefix, expected",
         [
@@ -2233,6 +2261,6 @@ class TestVulcanErrors:
             inventories.Vulcan(region="AK", inventory_dir=vulcan_dir)
 
     def test_uncertainties_are_annual_only(self, vulcan_hourly_dir):
-        v = inventories.Vulcan("hourly", inventory_dir=vulcan_hourly_dir)
+        v = inventories.Vulcan(time_step="hourly", inventory_dir=vulcan_hourly_dir)
         with pytest.raises(ValueError, match="only available for annual data"):
             v.get_uncertainties("lower")

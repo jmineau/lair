@@ -25,7 +25,7 @@ import logging
 import os
 import re
 from abc import ABCMeta
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any, Literal, ParamSpec, Self, TypeVar, cast
 
@@ -477,6 +477,13 @@ def _seconds_per_step(data: Dataset, time_step: str) -> DataArray:
     if isinstance(seconds_per_step, xr.DataArray):
         seconds_per_step = seconds_per_step.data
     return data.assign(sec_per_step=("time", seconds_per_step)).sec_per_step
+
+
+def _check_time_step(time_step: str, allowed: Iterable[str]) -> None:
+    """Raise a ``ValueError`` naming the allowed values unless ``time_step`` is one."""
+    allowed = list(allowed)
+    if time_step not in allowed:
+        raise ValueError(f"time_step must be one of {allowed}, not {time_step!r}")
 
 
 def _is_per_step(unit: Any, time_step: str) -> bool:
@@ -1794,6 +1801,7 @@ class EDGARv7(EDGAR):
     def __init__(
         self,
         pollutant: str,
+        *,
         inventory_dir: str | None = None,
         start: int | None = None,
         end: int | None = None,
@@ -1873,6 +1881,8 @@ class EDGARv8(EDGAR):
 
     Raises
     ------
+    ValueError
+        If ``time_step`` is not ``'annual'`` or ``'monthly'``.
     FileNotFoundError
         If there are no files for the years from ``start`` to ``end``.
     TypeError
@@ -1919,12 +1929,14 @@ class EDGARv8(EDGAR):
     def __init__(
         self,
         pollutant: str,
+        *,
         time_step: Literal["annual", "monthly"] = "annual",
         inventory_dir: str | None = None,
         start: int | None = None,
         end: int | None = None,
     ):
         """Initialize the EDGAR inventory; the class docstring describes the parameters."""
+        _check_time_step(time_step, ["annual", "monthly"])
         self._set_years(start, end)
         self.edgar_dir = os.path.join(
             get_data_dir(INVENTORY_DIR_ENV, inventory_dir), "EDGAR"
@@ -2123,6 +2135,11 @@ class EPAv1(EPA):
     inventory_dir : str, optional
         Root of the inventory archive, by default ``$LAIR_INVENTORY_DIR``.
 
+    Raises
+    ------
+    ValueError
+        If ``time_step`` is not one of those.
+
     See Also
     --------
     EPAv2 : The gridded GHGI of the years after.
@@ -2154,12 +2171,15 @@ class EPAv1(EPA):
 
     _emissions_prefix: str = "emissions"
 
-    def __init__(self, time_step="Annual", inventory_dir: str | None = None) -> None:
+    def __init__(
+        self, *, time_step: str = "Annual", inventory_dir: str | None = None
+    ) -> None:
         """Initialize the inventory; the class docstring describes the parameters."""
+        self.time_step = time_step.lower()
+        _check_time_step(self.time_step, ["annual", "monthly", "daily"])
         self.epa_dir = os.path.join(
             get_data_dir(INVENTORY_DIR_ENV, inventory_dir), "EPA"
         )
-        self.time_step = time_step.lower()
         path = os.path.join(
             self.epa_dir, self.version, f"GEPA_{self.time_step.capitalize()}.nc"
         )
@@ -2188,8 +2208,6 @@ class EPAv1(EPA):
                     for i in range(366)
                 ]
             )
-        else:
-            raise ValueError(f"Time step {self.time_step} not supported")
         return data
 
 
@@ -2275,6 +2293,7 @@ class EPAv2(EPA):
 
     def __init__(
         self,
+        *,
         express: bool = False,
         scale_by_month: bool = False,
         inventory_dir: str | None = None,
@@ -2400,7 +2419,7 @@ class GFEI(Inventory, metaclass=ABCMeta):
 
     _file_prefix: str
 
-    def __init__(self, inventory_dir: str | None = None) -> None:
+    def __init__(self, *, inventory_dir: str | None = None) -> None:
         """Initialize the inventory; the class docstring describes the parameters."""
         path = os.path.join(
             get_data_dir(INVENTORY_DIR_ENV, inventory_dir), "GFEI", str(self.version)
@@ -2663,6 +2682,12 @@ class Vulcan(Inventory):
     inventory_dir : str, optional
         Root of the inventory archive, by default ``$LAIR_INVENTORY_DIR``.
 
+    Raises
+    ------
+    ValueError
+        If ``time_step`` is not ``'annual'`` or ``'hourly'``, or ``region`` is
+        ``'AK'``.
+
     See Also
     --------
     Vulcan.clip : Clip in the native Lambert conformal coordinates first.
@@ -2704,11 +2729,13 @@ class Vulcan(Inventory):
 
     def __init__(
         self,
+        *,
         time_step: Literal["annual", "hourly"] = "annual",
         region: Literal["US", "AK"] = "US",
         inventory_dir: str | None = None,
     ) -> None:
         """Initialize the inventory; the class docstring describes the parameters."""
+        _check_time_step(time_step, self._time_step_dict)
         self.vulcan_dir = os.path.join(
             get_data_dir(INVENTORY_DIR_ENV, inventory_dir), "vulcan"
         )
@@ -2959,7 +2986,7 @@ class WetCHARTs(MultiModelInventory):
     time_step = "monthly"
 
     def __init__(
-        self, model: int | str | None = None, inventory_dir: str | None = None
+        self, *, model: int | str | None = None, inventory_dir: str | None = None
     ):
         """Initialize the inventory; the class docstring describes the parameters."""
         self.wetcharts_dir = os.path.join(
