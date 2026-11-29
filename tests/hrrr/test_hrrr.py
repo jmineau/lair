@@ -331,6 +331,35 @@ def test_get_nearest_point_on_hrrr_projection():
     assert str(north.chunk_id.values) == "3.2"
 
 
+def _lonlat_beyond_east_edge(index, cells, spacing=3000.0):
+    """Lon/lat of a point ``cells`` cells east of the index's last column."""
+    import cartopy.crs as ccrs
+
+    x = float(index.x.max()) + cells * spacing
+    y = float(index.y.mean())
+    return ccrs.PlateCarree().transform_point(x, y, hrrr.PROJECTION)
+
+
+def test_get_nearest_point_within_half_a_cell_of_the_edge():
+    index = _chunk_index(-97.5, 38.5)
+    lon, lat = _lonlat_beyond_east_edge(index, 0.4)
+    point = hrrr.get_nearest_point(lon, lat, index)
+    assert str(point.chunk_id.values).endswith(".4")
+
+
+@pytest.mark.parametrize("cells", [0.6, 50])
+def test_get_nearest_point_outside_the_domain_raises(cells):
+    index = _chunk_index(-97.5, 38.5)
+    lon, lat = _lonlat_beyond_east_edge(index, cells)
+    with pytest.raises(ValueError, match=rf"lon={lon}, lat={lat}.*outside"):
+        hrrr.get_nearest_point(lon, lat, index)
+
+
+def test_get_nearest_point_london_raises():
+    with pytest.raises(ValueError, match=r"lon=-0\.1, lat=51\.5.*outside"):
+        hrrr.get_nearest_point(-0.1, 51.5, _chunk_index(-97.5, 38.5))
+
+
 def test_winds_end_to_end(monkeypatch):
     """Winds wires chunk index -> nearest point -> chunk download -> frame."""
     import xarray as xr

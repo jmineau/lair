@@ -2,12 +2,16 @@ Get HRRR winds at a point
 =========================
 
 This example downloads six hours of HRRR's 10 m winds over the University of
-Utah campus. Two rules come out of it:
+Utah campus. Three rules come out of it:
 
 * **Winds downloads as it is created.** :class:`~lair.hrrr.Winds` fetches the
   wind analysis at the HRRR grid point nearest to the point you give, several
   hours at once (``max_workers``), from a public archive on AWS. Nothing is saved to disk, and no
   ``LAIR_*`` variable is needed.
+* **The point must be inside the HRRR domain** (the contiguous United States
+  and nearby areas). A point more than half a grid cell outside it raises a
+  ``ValueError`` that names the point, instead of returning the nearest edge
+  cell.
 * **Times follow** :ref:`the UTC rule <utc-rule>`. A time with a time zone is
   converted to UTC to choose the hour, and ``data`` keeps it as you gave it, so
   you can ask in local time and get local time back (see `Local time`_).
