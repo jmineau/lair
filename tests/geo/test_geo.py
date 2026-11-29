@@ -947,6 +947,47 @@ class TestResampleRegrid:
         assert out.isel(lat=0).isnull().all() and out.isel(lon=-1).isnull().all()
         np.testing.assert_allclose(out.isel(lat=slice(1, -1), lon=slice(1, -1)), 280.0)
 
+    @staticmethod
+    def _longitudes(lon0, width):
+        """A 280 K field on 10 degree cells from ``lon0`` over ``width`` degrees of longitude."""
+        import xarray as xr
+
+        lon = lon0 + 5 + 10.0 * np.arange(int(width // 10))
+        lat = np.arange(-85.0, 90, 10.0)
+        field = xr.DataArray(
+            np.full((lat.size, lon.size), 280.0),
+            dims=("lat", "lon"),
+            coords={"lat": lat, "lon": lon},
+        )
+        return geo.write_rio_crs(
+            field.rio.set_spatial_dims(x_dim="lon", y_dim="lat"), 4326
+        )
+
+    @pytest.mark.parametrize("lon0", [-180.0, 0.0])
+    def test_bilinear_resample_of_a_global_field_wraps(self, lon0):
+        # Without periodic=True the columns next to the dateline (or the 0/360
+        # seam) were NaN: the source does reach across it
+        pytest.importorskip("xesmf")
+        out = geo.resample(self._longitudes(lon0, 360), 5.0)
+        assert out.sizes["lon"] == 72
+        np.testing.assert_allclose(out.isel(lat=slice(1, -1)), 280.0)
+
+    def test_bilinear_resample_of_a_field_with_a_gap_is_not_periodic(self):
+        # 350 degrees of longitude leave a gap of one cell: the edge columns of
+        # the output stay NaN, as outside any source
+        pytest.importorskip("xesmf")
+        out = geo.resample(self._longitudes(-180.0, 350), 5.0)
+        assert out.isel(lon=0).isnull().all() and out.isel(lon=-1).isnull().all()
+        np.testing.assert_allclose(out.isel(lat=slice(1, -1), lon=slice(1, -1)), 280.0)
+
+    @pytest.mark.parametrize("method", ["conservative", "conservative_normed"])
+    def test_conservative_resample_of_a_global_field(self, method):
+        # xesmf ignores periodic for these: no NaN, the total is kept
+        pytest.importorskip("xesmf")
+        field = self._longitudes(-180.0, 360)
+        out = geo.resample(field, 5.0, regrid_method=method)
+        np.testing.assert_allclose(out, 280.0)
+
     def test_regrid_to_target_grid(self, latlon_grid):
         out_grid = geo.generate_regular_grid(
             -114, -108, 2.0, 40, 45, 2.0, x_label="lon", y_label="lat"
