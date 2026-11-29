@@ -435,6 +435,39 @@ class TestGetSoundings:
         with pytest.raises(ValueError, match="No soundings found"):
             soundings.get_soundings("SLC", sounding_dir=str(tmp_path / "missing"))
 
+    def test_reads_only_the_requested_station(self, tmp_path):
+        t = pd.Timestamp("2024-01-15 12:00")
+        _write_sounding(tmp_path, "SLC", t, elevation=1289.0)
+        _write_sounding(tmp_path, "BOI", t, elevation=874.0)
+        for driver in ["xarray", "pandas"]:
+            out = soundings.get_soundings(
+                "SLC", sounding_dir=str(tmp_path), driver=driver
+            )
+            times = out.time.values if driver == "xarray" else out.time.unique()
+            assert len(times) == 1
+        ds = soundings.get_soundings("SLC", sounding_dir=str(tmp_path))
+        assert ds.attrs["station"] == "SLC"
+        assert ds.height.values[0] == 1289.0  # not BOI's lower ground
+        assert (
+            soundings.get_soundings("BOI", sounding_dir=str(tmp_path)).sizes["time"]
+            == 1
+        )
+
+    def test_station_with_no_files_in_a_shared_folder_raises(self, tmp_path):
+        _write_sounding(tmp_path, "BOI", pd.Timestamp("2024-01-15 12:00"))
+        with pytest.raises(ValueError, match="No soundings found"):
+            soundings.get_soundings("SLC", sounding_dir=str(tmp_path))
+
+    def test_stop_and_interval_reach_the_profiles(self, tmp_path):
+        _write_sounding(tmp_path, "SLC", pd.Timestamp("2024-01-15 12:00"), top=12000.0)
+        ds = soundings.get_soundings(
+            "SLC", sounding_dir=str(tmp_path), stop=12000, interval=50
+        )
+        assert ds.height.values[0] == 1289.0
+        assert ds.height.values[-1] == 11989.0
+        np.testing.assert_array_equal(np.diff(ds.height.values), 50.0)
+        assert ds.temperature.notnull().all()
+
     def test_default_dir_is_env_root_plus_station(self, tmp_path, monkeypatch):
         (tmp_path / "SLC").mkdir()
         _write_sounding(tmp_path / "SLC", "SLC", pd.Timestamp("2024-01-01"))
