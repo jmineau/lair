@@ -90,6 +90,17 @@ class TestRotateWinds:
         assert v_out == pytest.approx(v_ref)
         assert v_out > 0  # a southerly grid wind stays southerly at 112 W
 
+    def test_rotation_direction_at_112_west(self):
+        # NCEP's Lambert conformal formula: angle = sin(38.5 deg) * (lon - lov),
+        # lov = -97.5, so -112 gives -9.03 deg. West of lov true north is
+        # clockwise from grid north, so a grid-north wind gets a westward (u < 0)
+        # earth-relative component: (u, v) = (sin(angle), cos(angle)) * 10.
+        angle = np.sin(np.radians(38.5)) * np.radians(-112.0 + 97.5)
+        u_out, v_out = air.rotate_winds(0.0, 10.0, lon=-112.0)
+        assert u_out == pytest.approx(10 * np.sin(angle), abs=1e-3)
+        assert v_out == pytest.approx(10 * np.cos(angle), abs=1e-3)
+        assert (u_out, v_out) == pytest.approx((-1.57, 9.88), abs=0.005)
+
     def test_longitude_array(self):
         u_out, v_out = air.rotate_winds(
             np.zeros(2), np.full(2, 10.0), lon=np.array([-112.0, 248.0])
