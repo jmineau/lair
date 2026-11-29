@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=21b948c1"></script>
+    <script src="../_static/documentation_options.js?v=c4531afa"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev41+g3b2c5fa34" />
+  <meta name="docsearch:version" content="2026.12.13.dev42+gfbc178733" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -812,12 +812,12 @@
 <h1>lair.geo.clip<a class="headerlink" href="#lair-geo-clip" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="lair.geo.clip">
-<span class="sig-prename descclassname"><span class="pre">lair.geo.</span></span><span class="sig-name descname"><span class="pre">clip</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bbox</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">geom</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'EPSG:4326'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/geo.html#clip"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.geo.clip" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">lair.geo.</span></span><span class="sig-name descname"><span class="pre">clip</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bbox</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">geom</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'EPSG:4326'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/geo.html#clip"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.geo.clip" title="Link to this definition">#</a></dt>
 <dd><p>Clip the data to the given bounds.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>A cell is kept when its center is inside the bounds or on them, with a
-<code class="docutils literal notranslate"><span class="pre">bbox</span></code>, an <code class="docutils literal notranslate"><span class="pre">extent</span></code> or a <code class="docutils literal notranslate"><span class="pre">geom</span></code>, whichever way the coordinates
+<code class="docutils literal notranslate"><span class="pre">bbox</span></code> or a <code class="docutils literal notranslate"><span class="pre">geom</span></code>, whichever way the coordinates
 run. A center exactly on an edge of the polygon (or of a hole in it)
 belongs to the polygon, on every side. A <code class="docutils literal notranslate"><span class="pre">geom</span></code> keeps the grid’s cells
 and sets those outside it to NaN; the grid is cut down to the window
@@ -831,11 +831,10 @@ it is with a <code class="docutils literal notranslate"><span class="pre">bbox</
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>data</strong> (<em>xr.DataArray</em><em> | </em><em>xr.Dataset</em>) – The data to clip.</p></li>
 <li><p><strong>bbox</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><em>minx</em><em>, </em><em>miny</em><em>, </em><em>maxx</em><em>, </em><em>maxy</em><em>]</em>) – The bounding box to clip the data to.</p></li>
-<li><p><strong>extent</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><em>minx</em><em>, </em><em>maxx</em><em>, </em><em>miny</em><em>, </em><em>maxy</em><em>]</em>) – The extent to clip the data to.</p></li>
 <li><p><strong>geom</strong> (<em>shapely.Polygon</em><em> | </em><em>Iterable</em><em>[</em><em>shapely.Polygon</em><em>]</em>) – The geometry, or a collection of geometries (list, array, GeoSeries),
 to clip the data to.</p></li>
 <li><p><strong>crs</strong> (<em>Any</em><em>, </em><em>optional</em>) – The CRS of the input geometries. Default is ‘EPSG:4326’.</p></li>
-<li><p><strong>kwargs</strong> (<em>Any</em>) – Additional keyword arguments for <code class="docutils literal notranslate"><span class="pre">bbox</span></code> and <code class="docutils literal notranslate"><span class="pre">extent</span></code>, passed to the
+<li><p><strong>kwargs</strong> (<em>Any</em>) – Additional keyword arguments for <code class="docutils literal notranslate"><span class="pre">bbox</span></code>, passed to the
 rioxarray <code class="docutils literal notranslate"><span class="pre">clip_box</span></code> method. None are taken with <code class="docutils literal notranslate"><span class="pre">geom</span></code>.</p></li>
 </ul>
 </dd>
@@ -844,8 +843,9 @@ rioxarray <code class="docutils literal notranslate"><span class="pre">clip_box<
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – Unless exactly one of <code class="docutils literal notranslate"><span class="pre">bbox</span></code>, <code class="docutils literal notranslate"><span class="pre">extent</span></code> and <code class="docutils literal notranslate"><span class="pre">geom</span></code> is given.</p></li>
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">geom</span></code> is given with keyword arguments.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – Unless exactly one of <code class="docutils literal notranslate"><span class="pre">bbox</span></code> and <code class="docutils literal notranslate"><span class="pre">geom</span></code> is given.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">extent</span></code> is given (a map’s view; use <code class="docutils literal notranslate"><span class="pre">bbox</span></code>, or convert it with
+    <a class="reference internal" href="lair.geo.extent2bbox.html#lair.geo.extent2bbox" title="lair.geo.extent2bbox"><code class="xref py py-func docutils literal notranslate"><span class="pre">extent2bbox()</span></code></a>), or if <code class="docutils literal notranslate"><span class="pre">geom</span></code> is given with keyword arguments.</p></li>
 <li><p><strong>rioxarray.exceptions.NoDataInBounds</strong> – If no cell center is inside <code class="docutils literal notranslate"><span class="pre">geom</span></code> or on it.</p></li>
 </ul>
 </dd>
@@ -858,20 +858,18 @@ rioxarray <code class="docutils literal notranslate"><span class="pre">clip_box<
 <dl class="simple">
 <dt><a class="reference internal" href="lair.geo.BaseGrid.clip.html#lair.geo.BaseGrid.clip" title="lair.geo.BaseGrid.clip"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BaseGrid.clip</span></code></a></dt><dd><p>The same for a grid or an inventory.</p>
 </dd>
-<dt><a class="reference internal" href="lair.geo.bbox2extent.html#lair.geo.bbox2extent" title="lair.geo.bbox2extent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bbox2extent</span></code></a></dt><dd><p>Converts between a bbox and an extent.</p>
+<dt><a class="reference internal" href="lair.geo.extent2bbox.html#lair.geo.extent2bbox" title="lair.geo.extent2bbox"><code class="xref py py-obj docutils literal notranslate"><span class="pre">extent2bbox</span></code></a></dt><dd><p>Converts a map’s extent to a bbox.</p>
 </dd>
 </dl>
 </div>
 <p class="rubric">Examples</p>
-<p>A box of 2 by 2 cells out of 4 by 4, by bbox or by extent:</p>
+<p>A box of 2 by 2 cells out of 4 by 4:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lair.geo</span><span class="w"> </span><span class="kn">import</span> <span class="n">clip</span><span class="p">,</span> <span class="n">generate_regular_grid</span><span class="p">,</span> <span class="n">write_rio_crs</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">grid</span> <span class="o">=</span> <span class="n">generate_regular_grid</span><span class="p">(</span>
 <span class="gp">... </span>    <span class="o">-</span><span class="mf">112.2</span><span class="p">,</span> <span class="o">-</span><span class="mf">111.8</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">40.6</span><span class="p">,</span> <span class="mf">41.0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="n">x_label</span><span class="o">=</span><span class="s2">"lon"</span><span class="p">,</span> <span class="n">y_label</span><span class="o">=</span><span class="s2">"lat"</span>
 <span class="gp">... </span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">grid</span> <span class="o">=</span> <span class="n">write_rio_crs</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">set_spatial_dims</span><span class="p">(</span><span class="n">x_dim</span><span class="o">=</span><span class="s2">"lon"</span><span class="p">,</span> <span class="n">y_dim</span><span class="o">=</span><span class="s2">"lat"</span><span class="p">),</span> <span class="mi">4326</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">dict</span><span class="p">(</span><span class="n">clip</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">bbox</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">112.1</span><span class="p">,</span> <span class="mf">40.7</span><span class="p">,</span> <span class="o">-</span><span class="mf">111.9</span><span class="p">,</span> <span class="mf">40.9</span><span class="p">))</span><span class="o">.</span><span class="n">sizes</span><span class="p">)</span>
-<span class="go">{'lat': 2, 'lon': 2}</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">dict</span><span class="p">(</span><span class="n">clip</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">112.1</span><span class="p">,</span> <span class="o">-</span><span class="mf">111.9</span><span class="p">,</span> <span class="mf">40.7</span><span class="p">,</span> <span class="mf">40.9</span><span class="p">))</span><span class="o">.</span><span class="n">sizes</span><span class="p">)</span>
 <span class="go">{'lat': 2, 'lon': 2}</span>
 </pre></div>
 </div>

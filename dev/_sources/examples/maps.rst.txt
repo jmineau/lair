@@ -14,8 +14,8 @@ inventory. Three rules come out of it:
   features, and :func:`~lair.geo.add_latlon_ticks` writes the tick labels in
   degrees (see `State lines and tick labels`_).
 * **The map helpers take an extent**, ``[west, east, south, north]``. ``clip``
-  takes one too, or a bbox (:ref:`the inventory example <inventory-clip>` has
-  its order). :func:`~lair.geo.bbox2extent` converts.
+  takes a bbox, ``(west, south, east, north)`` (:ref:`the inventory example
+  <inventory-clip>`). :func:`~lair.geo.bbox2extent` converts.
 
 .. note::
 
@@ -73,8 +73,8 @@ the year (see :doc:`inventory`). Reading one year is far quicker:
 State lines and tick labels
 ---------------------------
 
-A whole-globe map is no use for Utah, so clip first. This extent, in degrees
-and in the order the map helpers want, holds 60 by 60 cells of 0.1 degrees:
+A whole-globe map is no use for Utah, so clip first. This bbox, in degrees,
+holds 60 by 60 cells of 0.1 degrees:
 
 .. code-block:: ipython
 
@@ -82,8 +82,8 @@ and in the order the map helpers want, holds 60 by 60 cells of 0.1 degrees:
       ...:
       ...: from lair import geo
       ...:
-      ...: extent = [-114.5, -108.5, 36.5, 42.5]  # west, east, south, north
-      ...: utah = inv.clip(extent=extent)
+      ...: bbox = (-114.5, 36.5, -108.5, 42.5)  # west, south, east, north
+      ...: utah = inv.clip(bbox=bbox)
       ...: utah.data.sizes
    Out[3]: Frozen({'time': 53, 'lat': 60, 'lon': 60})
 
@@ -99,7 +99,7 @@ so set a title of your own. ``plot`` returns the axes, and ``add_feature`` and
    In [4]: ax = utah.plot(time="2022-01-01", robust=True, cmap="YlOrRd")
       ...: ax.set_title("EDGAR v8 methane, 2022")
       ...: ax.add_feature(cfeature.STATES, edgecolor="black", facecolor="none")
-      ...: geo.add_latlon_ticks(ax, extent)
+      ...: geo.add_latlon_ticks(ax, geo.bbox2extent(bbox))
       ...: ax.figure.savefig("maps_inventory.png", dpi=100, bbox_inches="tight")
 
 .. image:: maps_inventory.png
@@ -143,12 +143,12 @@ labels:
 
 .. code-block:: ipython
 
-   In [6]: slv_extent = [-112.3, -111.7, 40.4, 41.0]
-      ...: slv = inv.clip(extent=slv_extent)
+   In [6]: slv_bbox = (-112.3, 40.4, -111.7, 41.0)
+      ...: slv = inv.clip(bbox=slv_bbox)
       ...: ax = slv.plot(time="2022-01-01", robust=True, cmap="YlOrRd")
       ...: ax.set_title("EDGAR v8 methane, 2022")
       ...: geo.plot_grid(slv.data, ax=ax, add_colorbar=False)
-      ...: geo.add_latlon_ticks(ax, slv_extent, x_rotation=45)
+      ...: geo.add_latlon_ticks(ax, geo.bbox2extent(slv_bbox), x_rotation=45)
       ...: ax.figure.savefig("maps_grid.png", dpi=100, bbox_inches="tight")
 
 .. image:: maps_grid.png

@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=21b948c1"></script>
+    <script src="../_static/documentation_options.js?v=c4531afa"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev41+g3b2c5fa34" />
+  <meta name="docsearch:version" content="2026.12.13.dev42+gfbc178733" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -485,8 +485,7 @@ axes with only the field on it. State lines and coastlines are cartopy
 features, and <a class="reference internal" href="../_autosummary/lair.geo.add_latlon_ticks.html#lair.geo.add_latlon_ticks" title="lair.geo.add_latlon_ticks"><code class="xref py py-func docutils literal notranslate"><span class="pre">add_latlon_ticks()</span></code></a> writes the tick labels in
 degrees (see <a class="reference internal" href="#state-lines-and-tick-labels">State lines and tick labels</a>).</p></li>
 <li><p><strong>The map helpers take an extent</strong>, <code class="docutils literal notranslate"><span class="pre">[west,</span> <span class="pre">east,</span> <span class="pre">south,</span> <span class="pre">north]</span></code>. <code class="docutils literal notranslate"><span class="pre">clip</span></code>
-takes one too, or a bbox (<a class="reference internal" href="inventory.html#inventory-clip"><span class="std std-ref">the inventory example</span></a> has
-its order). <a class="reference internal" href="../_autosummary/lair.geo.bbox2extent.html#lair.geo.bbox2extent" title="lair.geo.bbox2extent"><code class="xref py py-func docutils literal notranslate"><span class="pre">bbox2extent()</span></code></a> converts.</p></li>
+takes a bbox, <code class="docutils literal notranslate"><span class="pre">(west,</span> <span class="pre">south,</span> <span class="pre">east,</span> <span class="pre">north)</span></code> (<a class="reference internal" href="inventory.html#inventory-clip"><span class="std std-ref">the inventory example</span></a>). <a class="reference internal" href="../_autosummary/lair.geo.bbox2extent.html#lair.geo.bbox2extent" title="lair.geo.bbox2extent"><code class="xref py py-func docutils literal notranslate"><span class="pre">bbox2extent()</span></code></a> converts.</p></li>
 </ul>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
@@ -534,14 +533,14 @@ the year (see <a class="reference internal" href="inventory.html"><span class="d
 </section>
 <section id="state-lines-and-tick-labels">
 <h2>State lines and tick labels<a class="headerlink" href="#state-lines-and-tick-labels" title="Link to this heading">#</a></h2>
-<p>A whole-globe map is no use for Utah, so clip first. This extent, in degrees
-and in the order the map helpers want, holds 60 by 60 cells of 0.1 degrees:</p>
+<p>A whole-globe map is no use for Utah, so clip first. This bbox, in degrees,
+holds 60 by 60 cells of 0.1 degrees:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [3]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">cartopy.feature</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cfeature</span>
 <span class="gp">   ...:</span>
 <span class="gp">   ...: </span><span class="kn">from</span><span class="w"> </span><span class="nn">lair</span><span class="w"> </span><span class="kn">import</span> <span class="n">geo</span>
 <span class="gp">   ...:</span>
-<span class="gp">   ...: </span><span class="n">extent</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mf">114.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">108.5</span><span class="p">,</span> <span class="mf">36.5</span><span class="p">,</span> <span class="mf">42.5</span><span class="p">]</span>  <span class="c1"># west, east, south, north</span>
-<span class="gp">   ...: </span><span class="n">utah</span> <span class="o">=</span> <span class="n">inv</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">extent</span><span class="o">=</span><span class="n">extent</span><span class="p">)</span>
+<span class="gp">   ...: </span><span class="n">bbox</span> <span class="o">=</span> <span class="p">(</span><span class="o">-</span><span class="mf">114.5</span><span class="p">,</span> <span class="mf">36.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">108.5</span><span class="p">,</span> <span class="mf">42.5</span><span class="p">)</span>  <span class="c1"># west, south, east, north</span>
+<span class="gp">   ...: </span><span class="n">utah</span> <span class="o">=</span> <span class="n">inv</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">bbox</span><span class="o">=</span><span class="n">bbox</span><span class="p">)</span>
 <span class="gp">   ...: </span><span class="n">utah</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">sizes</span>
 <span class="gh">Out[3]: </span><span class="go">Frozen({'time': 53, 'lat': 60, 'lon': 60})</span>
 </pre></div>
@@ -555,7 +554,7 @@ so set a title of your own. <code class="docutils literal notranslate"><span cla
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [4]: </span><span class="n">ax</span> <span class="o">=</span> <span class="n">utah</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="s2">"2022-01-01"</span><span class="p">,</span> <span class="n">robust</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"YlOrRd"</span><span class="p">)</span>
 <span class="gp">   ...: </span><span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"EDGAR v8 methane, 2022"</span><span class="p">)</span>
 <span class="gp">   ...: </span><span class="n">ax</span><span class="o">.</span><span class="n">add_feature</span><span class="p">(</span><span class="n">cfeature</span><span class="o">.</span><span class="n">STATES</span><span class="p">,</span> <span class="n">edgecolor</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span> <span class="n">facecolor</span><span class="o">=</span><span class="s2">"none"</span><span class="p">)</span>
-<span class="gp">   ...: </span><span class="n">geo</span><span class="o">.</span><span class="n">add_latlon_ticks</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">extent</span><span class="p">)</span>
+<span class="gp">   ...: </span><span class="n">geo</span><span class="o">.</span><span class="n">add_latlon_ticks</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">geo</span><span class="o">.</span><span class="n">bbox2extent</span><span class="p">(</span><span class="n">bbox</span><span class="p">))</span>
 <span class="gp">   ...: </span><span class="n">ax</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">"maps_inventory.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s2">"tight"</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -590,12 +589,12 @@ outlines the Salt Lake Valley box of <a class="reference internal" href="invento
 over a map of its emissions. A
 small map has many close ticks, so <code class="docutils literal notranslate"><span class="pre">x_rotation=45</span></code> tilts the longitude
 labels:</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [6]: </span><span class="n">slv_extent</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mf">112.3</span><span class="p">,</span> <span class="o">-</span><span class="mf">111.7</span><span class="p">,</span> <span class="mf">40.4</span><span class="p">,</span> <span class="mf">41.0</span><span class="p">]</span>
-<span class="gp">   ...: </span><span class="n">slv</span> <span class="o">=</span> <span class="n">inv</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">extent</span><span class="o">=</span><span class="n">slv_extent</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [6]: </span><span class="n">slv_bbox</span> <span class="o">=</span> <span class="p">(</span><span class="o">-</span><span class="mf">112.3</span><span class="p">,</span> <span class="mf">40.4</span><span class="p">,</span> <span class="o">-</span><span class="mf">111.7</span><span class="p">,</span> <span class="mf">41.0</span><span class="p">)</span>
+<span class="gp">   ...: </span><span class="n">slv</span> <span class="o">=</span> <span class="n">inv</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">bbox</span><span class="o">=</span><span class="n">slv_bbox</span><span class="p">)</span>
 <span class="gp">   ...: </span><span class="n">ax</span> <span class="o">=</span> <span class="n">slv</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="s2">"2022-01-01"</span><span class="p">,</span> <span class="n">robust</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"YlOrRd"</span><span class="p">)</span>
 <span class="gp">   ...: </span><span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"EDGAR v8 methane, 2022"</span><span class="p">)</span>
 <span class="gp">   ...: </span><span class="n">geo</span><span class="o">.</span><span class="n">plot_grid</span><span class="p">(</span><span class="n">slv</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">add_colorbar</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="gp">   ...: </span><span class="n">geo</span><span class="o">.</span><span class="n">add_latlon_ticks</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">slv_extent</span><span class="p">,</span> <span class="n">x_rotation</span><span class="o">=</span><span class="mi">45</span><span class="p">)</span>
+<span class="gp">   ...: </span><span class="n">geo</span><span class="o">.</span><span class="n">add_latlon_ticks</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">geo</span><span class="o">.</span><span class="n">bbox2extent</span><span class="p">(</span><span class="n">slv_bbox</span><span class="p">),</span> <span class="n">x_rotation</span><span class="o">=</span><span class="mi">45</span><span class="p">)</span>
 <span class="gp">   ...: </span><span class="n">ax</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">"maps_grid.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s2">"tight"</span><span class="p">)</span>
 </pre></div>
 </div>

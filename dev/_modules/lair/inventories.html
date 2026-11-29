@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=21b948c1"></script>
+    <script src="../../_static/documentation_options.js?v=c4531afa"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev41+g3b2c5fa34" />
+  <meta name="docsearch:version" content="2026.12.13.dev42+gfbc178733" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -3357,7 +3357,6 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">clip</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">bbox</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">extent</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">geom</span><span class="p">:</span> <span class="n">Polygon</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">crs</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">inplace</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
@@ -3369,16 +3368,14 @@
 <span class="sd">        Input bounds must be in the same CRS as the data.</span>
 
 <span class="sd">        .. note::</span>
-<span class="sd">            The result can be slightly different between supplying a geom and a bbox/extent.</span>
+<span class="sd">            The result can be slightly different between supplying a geom and a bbox.</span>
 <span class="sd">            Clipping with a geom seems to be exclusive of the bounds,</span>
-<span class="sd">            while clipping with a bbox/extent seems to be inclusive of the bounds.</span>
+<span class="sd">            while clipping with a bbox seems to be inclusive of the bounds.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        bbox : tuple[minx, miny, maxx, maxy]</span>
 <span class="sd">            The bounding box to clip the data to.</span>
-<span class="sd">        extent : tuple[minx, maxx, miny, maxy]</span>
-<span class="sd">            The extent to clip the data to.</span>
 <span class="sd">        geom : shapely.Polygon</span>
 <span class="sd">            The geometry to clip the data to.</span>
 <span class="sd">        crs : Any</span>
@@ -3398,7 +3395,7 @@
 <span class="sd">        --------</span>
 <span class="sd">        Vulcan.reproject : Needs the data clipped first.</span>
 <span class="sd">        """</span>
-        <span class="n">clipped</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">bbox</span><span class="p">,</span> <span class="n">extent</span><span class="p">,</span> <span class="n">geom</span><span class="p">,</span> <span class="n">crs</span><span class="p">,</span> <span class="n">inplace</span><span class="o">=</span><span class="n">inplace</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="n">clipped</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">bbox</span><span class="p">,</span> <span class="n">geom</span><span class="p">,</span> <span class="n">crs</span><span class="p">,</span> <span class="n">inplace</span><span class="o">=</span><span class="n">inplace</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
         <span class="n">clipped</span><span class="o">.</span><span class="n">_is_clipped</span> <span class="o">=</span> <span class="kc">True</span>
         <span class="k">return</span> <span class="n">clipped</span></div>
 
