@@ -48,18 +48,15 @@ nothing else referenced `tests/foo/`, the rest of the lair suite still passes.
 
 ## Markers
 
-Registered in `pyproject.toml` (`[tool.pytest]`; markers are strict, so an
-unregistered one is an error):
-
-| Marker     | Meaning                                                              |
-|------------|----------------------------------------------------------------------|
-| `network`  | needs live network (NOAA GML/FTP, AWS S3, MesoWest, soundings)       |
-| `slow`     | expensive runtime / bandwidth / disk; excluded from the default run |
+`network` (needs live network access) and `slow` (expensive in time, bandwidth
+or disk) are registered in `pyproject.toml` (`[tool.pytest]`; markers are
+strict, so an unregistered one is an error). No test uses either, so `just test`
+and CI run everything. The first test that gets one also needs
+`-m "not network and not slow"` in the `justfile` and `tests.yml`.
 
 ```bash
-just test                                   # everything except network and slow (as CI)
-uv run pytest -m "not network and not slow" # the same, serially
-uv run pytest tests/clock                   # just one module
+just test                  # the whole suite, in parallel (as CI)
+uv run pytest tests/clock  # just one module
 ```
 
 ## Network code is tested against fakes

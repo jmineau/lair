@@ -112,7 +112,7 @@ jobs:
         run: pixi run python -c "import lair; lair.setup_ccg_filter()"
 
       - name: Test
-        run: pixi run pytest -n auto --maxprocesses=8 -m "not network and not slow" --cov --cov-report=xml
+        run: pixi run pytest -n auto --maxprocesses=8 --cov --cov-report=xml
 
       # The modules behind the extras run only here, so without this upload
       # Codecov counts them as untested. Codecov merges it with the upload of
