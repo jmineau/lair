@@ -847,7 +847,7 @@ class BaseGrid:
         self,
         bbox: tuple[float, float, float, float] | None = None,
         geom: Polygon | None = None,
-        crs: Any = None,
+        crs: Any = "EPSG:4326",
         inplace: bool = False,
         **kwargs: Any,
     ) -> Self:
@@ -866,8 +866,10 @@ class BaseGrid:
             The bounding box to clip the data to.
         geom : shapely.Polygon
             The geometry to clip the data to.
-        crs : Any
-            The CRS of the input geometries. If not provided, the CRS of the data is used.
+        crs : Any, optional
+            The CRS of the bounds. Default is 'EPSG:4326' (longitude and
+            latitude), whatever the data's CRS; pass ``self.crs`` for bounds in
+            the data's own units.
         inplace : bool, optional
             Whether to modify the data in place. Default is False (returns a
             new copy with the clipped data).
@@ -884,8 +886,9 @@ class BaseGrid:
         --------
         clip : The same for xarray data.
         """
-        crs = crs or self.crs.to_rasterio()
-        data = clip(self.data, bbox=bbox, geom=geom, crs=crs, **kwargs)
+        data = clip(
+            self.data, bbox=bbox, geom=geom, crs=CRS(crs).to_rasterio(), **kwargs
+        )
         if inplace:
             self.data = data
             return self

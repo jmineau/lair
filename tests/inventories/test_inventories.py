@@ -832,7 +832,8 @@ class TestOperationsLeaveTheInventory:
     def test_reproject_leaves_the_input(self, vulcan_dir):
         pytest.importorskip("xesmf")
         clipped = inventories.Vulcan(inventory_dir=vulcan_dir).clip(
-            bbox=(-1.5e6, 4e5, -1.5e6 + 9_000, 4e5 + 7_000)
+            bbox=(-1.5e6, 4e5, -1.5e6 + 9_000, 4e5 + 7_000),
+            crs=inventories.Vulcan.native_crs,
         )
         before, crs = clipped.data.copy(deep=True), clipped.crs
 
@@ -1131,7 +1132,7 @@ class TestVulcan:
     def test_clip_returns_clipped_copy(self, vulcan_dir):
         v = inventories.Vulcan(inventory_dir=vulcan_dir)
         bbox = (-1.5e6, 4e5, -1.5e6 + 4_000, 4e5 + 3_000)  # data CRS (meters)
-        clipped = v.clip(bbox=bbox)
+        clipped = v.clip(bbox=bbox, crs=v.crs)
         assert clipped is not v
         assert clipped._is_clipped and not v._is_clipped
         assert clipped.data.sizes["x"] < v.data.sizes["x"]
@@ -1139,7 +1140,9 @@ class TestVulcan:
 
     def test_clip_inplace(self, vulcan_dir):
         v = inventories.Vulcan(inventory_dir=vulcan_dir)
-        same = v.clip(bbox=(-1.5e6, 4e5, -1.5e6 + 4_000, 4e5 + 3_000), inplace=True)
+        same = v.clip(
+            bbox=(-1.5e6, 4e5, -1.5e6 + 4_000, 4e5 + 3_000), crs=v.crs, inplace=True
+        )
         assert same is v and v._is_clipped
         assert v.data.sizes["x"] < 10
 
@@ -1165,7 +1168,7 @@ class TestVulcan:
         # should load it (#27)
         dask_array = pytest.importorskip("dask.array")
         v = inventories.Vulcan(inventory_dir=vulcan_dir)
-        clipped = v.clip(bbox=(-1.5e6, 4e5, -1.5e6 + 9_000, 4e5 + 7_000))
+        clipped = v.clip(bbox=(-1.5e6, 4e5, -1.5e6 + 9_000, 4e5 + 7_000), crs=v.crs)
         for inv in (v, clipped):
             for var in inv.data.data_vars.values():
                 assert isinstance(var.data, dask_array.Array)
@@ -1174,7 +1177,9 @@ class TestVulcan:
     def test_reproject_returns_latlon(self, vulcan_dir):
         pytest.importorskip("xesmf")
         v = inventories.Vulcan(inventory_dir=vulcan_dir)
-        out = v.clip(bbox=(-1.5e6, 4e5, -1.5e6 + 9_000, 4e5 + 7_000)).reproject(0.02)
+        out = v.clip(
+            bbox=(-1.5e6, 4e5, -1.5e6 + 9_000, 4e5 + 7_000), crs=v.crs
+        ).reproject(0.02)
         assert out.crs.epsg == 4326
         assert {"lat", "lon"} <= set(out.data.dims)
 
@@ -1182,7 +1187,7 @@ class TestVulcan:
         # NaN "no emission" cells must not wipe out neighboring point sources
         pytest.importorskip("xesmf")
         v = inventories.Vulcan(inventory_dir=vulcan_dir)
-        clipped = v.clip(bbox=(-1.5e6, 4e5, -1.5e6 + 9_000, 4e5 + 7_000))
+        clipped = v.clip(bbox=(-1.5e6, 4e5, -1.5e6 + 9_000, 4e5 + 7_000), crs=v.crs)
         out = clipped.reproject(0.02)
 
         def elec_total(inv, dims):

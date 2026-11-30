@@ -1187,6 +1187,31 @@ class TestGridcellAreaCRS:
 
 
 class TestBaseGridOperations:
+    def test_clip_reads_bbox_in_degrees_on_a_projected_grid(self):
+        # The same lon/lat box keeps the same cells with geo.clip and
+        # BaseGrid.clip; before #292 BaseGrid read it in meters (no data)
+        import pyproj
+
+        lcc = "+proj=lcc +lat_1=33 +lat_2=45 +lat_0=40 +lon_0=-97 +ellps=WGS84 +units=m"
+        to_lcc = pyproj.Transformer.from_crs(4326, lcc, always_xy=True)
+        x0, y0 = to_lcc.transform(-111.9, 40.75)
+        steps = 1000 * np.arange(-10, 10) + 500
+        p = geo.write_rio_crs(
+            DataArray(
+                np.ones((20, 20)),
+                dims=("y", "x"),
+                coords={"x": x0 + steps, "y": y0 + steps},
+            ),
+            lcc,
+        )
+        bb = (-111.95, 40.70, -111.85, 40.80)
+        grid = geo.BaseGrid(p, lcc)
+        expected = dict(geo.clip(p, bbox=bb).sizes)
+        assert dict(grid.clip(bbox=bb).data.sizes) == expected
+        # bounds in the data's own meters still work with crs=
+        x_bounds = (x0 - 3000, y0 - 3000, x0 + 3000, y0 + 3000)
+        assert grid.clip(bbox=x_bounds, crs=grid.crs).data.sizes["x"] == 6
+
     def test_clip_returns_new_grid(self, latlon_grid):
         bgrid = geo.BaseGrid(latlon_grid, crs=4326)
         clipped = bgrid.clip(bbox=(-113, 41, -110, 43))
