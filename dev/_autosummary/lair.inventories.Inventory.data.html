@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=df3822e9"></script>
+    <script src="../_static/documentation_options.js?v=a27fe5e9"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev49+g3e1ada653" />
+  <meta name="docsearch:version" content="2026.12.13.dev50+g400122331" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -817,12 +817,14 @@
 <dt class="sig sig-object py" id="lair.inventories.Inventory.data">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Inventory.</span></span><span class="sig-name descname"><span class="pre">data</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset" title="(in xarray v2026.9.0)"><span class="pre">Dataset</span></a></span><a class="headerlink" href="#lair.inventories.Inventory.data" title="Link to this definition">#</a></dt>
 <dd><p>The inventory data.</p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p><cite>pint</cite> units have been dequantified and stored in variable attributes.</p>
-</div>
-<p>Setting it takes a dataset whose variables have a <code class="docutils literal notranslate"><span class="pre">units</span></code> attribute
-and quantifies them again.</p>
+<p>The inventory’s own dataset, not a copy: an edit to it
+(<code class="docutils literal notranslate"><span class="pre">inv.data[&quot;energy&quot;]</span> <span class="pre">=</span> <span class="pre">inv.data[&quot;energy&quot;]</span> <span class="pre">*</span> <span class="pre">2</span></code>, or to an attribute)
+stays, and <a class="reference internal" href="lair.inventories.Inventory.quantify.html#lair.inventories.Inventory.quantify" title="lair.inventories.Inventory.quantify"><code class="xref py py-meth docutils literal notranslate"><span class="pre">quantify()</span></code></a>, <a class="reference internal" href="lair.inventories.Inventory.absolute_emissions.html#lair.inventories.Inventory.absolute_emissions" title="lair.inventories.Inventory.absolute_emissions"><code class="xref py py-attr docutils literal notranslate"><span class="pre">absolute_emissions</span></code></a>,
+<a class="reference internal" href="lair.inventories.Inventory.integrate.html#lair.inventories.Inventory.integrate" title="lair.inventories.Inventory.integrate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">integrate()</span></code></a> and the others read it. A variable keeps its units in
+its <code class="docutils literal notranslate"><span class="pre">units</span></code> attribute, which they read: change a variable’s values and
+its <code class="docutils literal notranslate"><span class="pre">units</span></code> together.</p>
+<p>Setting it replaces the dataset: it takes one whose variables have a
+<code class="docutils literal notranslate"><span class="pre">units</span></code> attribute.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><em>xr.Dataset</em> – The inventory data, one variable per sector, each with its units in

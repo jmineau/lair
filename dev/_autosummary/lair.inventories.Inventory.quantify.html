@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=df3822e9"></script>
+    <script src="../_static/documentation_options.js?v=a27fe5e9"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev49+g3e1ada653" />
+  <meta name="docsearch:version" content="2026.12.13.dev50+g400122331" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -819,8 +819,9 @@
 <dd><p>Quantify the data using <cite>pint</cite> units for each variable.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>xr.Dataset</em> – The quantified data: the inventory’s own dataset, not a copy, with
-pint units on the variables and plain coordinates.</p>
+<dd class="field-odd"><p><em>xr.Dataset</em> – The data with pint units on the variables and plain coordinates,
+made from <a class="reference internal" href="lair.inventories.Inventory.data.html#lair.inventories.Inventory.data" title="lair.inventories.Inventory.data"><code class="xref py py-attr docutils literal notranslate"><span class="pre">data</span></code></a> at each call: an edit to it does not reach
+the inventory, edit <a class="reference internal" href="lair.inventories.Inventory.data.html#lair.inventories.Inventory.data" title="lair.inventories.Inventory.data"><code class="xref py py-attr docutils literal notranslate"><span class="pre">data</span></code></a>.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset" title="(in xarray v2026.9.0)"><em>Dataset</em></a></p>

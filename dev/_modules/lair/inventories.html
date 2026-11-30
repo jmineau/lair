@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=df3822e9"></script>
+    <script src="../../_static/documentation_options.js?v=a27fe5e9"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev49+g3e1ada653" />
+  <meta name="docsearch:version" content="2026.12.13.dev50+g400122331" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1159,8 +1159,9 @@
         <span class="n">ds</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">set_spatial_dims</span><span class="p">(</span><span class="n">x_dim</span><span class="o">=</span><span class="n">x_dim</span><span class="p">,</span> <span class="n">y_dim</span><span class="o">=</span><span class="n">y_dim</span><span class="p">)</span>
         <span class="n">ds</span> <span class="o">=</span> <span class="n">write_rio_crs</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
 
-        <span class="c1"># Store the data</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">:</span> <span class="n">Dataset</span> <span class="o">=</span> <span class="n">ds</span>
+        <span class="c1"># Store the data with its units in attributes: `data` hands out this very</span>
+        <span class="c1"># object, so an edit to it stays. `quantify` makes the pint view.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">:</span> <span class="n">Dataset</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">dequantify</span><span class="p">(</span><span class="n">DEFAULT_PINT_FMT</span><span class="p">)</span>
 
 <div class="viewcode-block" id="Inventory.get_standard_name">
 <a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.get_standard_name.html#lair.inventories.Inventory.get_standard_name">[docs]</a>
@@ -1250,13 +1251,13 @@
 <span class="sd">            inv.get_units(pint=True)  # quantities of 1 kg, 1 m**2 and 1 s</span>
 <span class="sd">        """</span>
         <span class="c1"># The area and time units of the first variable are used for all of them</span>
-        <span class="n">_require_same_units</span><span class="p">(</span>
-            <span class="p">{</span><span class="nb">str</span><span class="p">(</span><span class="n">var</span><span class="p">):</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">[</span><span class="n">var</span><span class="p">]</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">units</span> <span class="k">for</span> <span class="n">var</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="o">.</span><span class="n">data_vars</span><span class="p">}</span>
-        <span class="p">)</span>
-        <span class="n">var</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="o">.</span><span class="n">data_vars</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">quantify</span><span class="p">()</span>
+        <span class="n">_require_same_units</span><span class="p">({</span><span class="nb">str</span><span class="p">(</span><span class="n">var</span><span class="p">):</span> <span class="n">data</span><span class="p">[</span><span class="n">var</span><span class="p">]</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">units</span> <span class="k">for</span> <span class="n">var</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">data_vars</span><span class="p">})</span>
+        <span class="n">var</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">data_vars</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
         <span class="n">data_units</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">[</span><span class="n">var</span><span class="p">]</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">units</span><span class="si">:</span><span class="s2"> ~C</span><span class="si">}</span><span class="s2">"</span>  <span class="c1"># compact symbols like "kg/km**2/day"</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">data</span><span class="p">[</span><span class="n">var</span><span class="p">]</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">units</span><span class="si">:</span><span class="s2"> ~C</span><span class="si">}</span><span class="s2">"</span>  <span class="c1"># compact symbols like "kg/km**2/day"</span>
         <span class="p">)</span>
+
         <span class="n">quantity_unit</span><span class="p">,</span> <span class="n">area_unit</span><span class="p">,</span> <span class="n">time_unit</span> <span class="o">=</span> <span class="n">data_units</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="n">pint</span><span class="p">:</span>
@@ -1315,14 +1316,15 @@
         <span class="n">_</span><span class="p">,</span> <span class="n">area_unit</span><span class="p">,</span> <span class="n">time_unit</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_units</span><span class="p">(</span><span class="n">pint</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
         <span class="c1"># Multiply by the gridcell area to get mass|substance per time per time step</span>
-        <span class="n">absolute</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data</span> <span class="o">*</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gridcell_area</span> <span class="o">*</span> <span class="n">units</span><span class="p">(</span><span class="s2">"km**2"</span><span class="p">))</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">area_unit</span><span class="p">)</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">quantify</span><span class="p">()</span>
+        <span class="n">absolute</span> <span class="o">=</span> <span class="n">data</span> <span class="o">*</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gridcell_area</span> <span class="o">*</span> <span class="n">units</span><span class="p">(</span><span class="s2">"km**2"</span><span class="p">))</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">area_unit</span><span class="p">)</span>
 
         <span class="c1"># A rate per time step covers exactly one step: cancel the time unit</span>
         <span class="n">step_unit</span> <span class="o">=</span> <span class="n">_STEP_UNITS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">time_step</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">step_unit</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">units</span><span class="o">.</span><span class="n">Unit</span><span class="p">(</span><span class="n">time_unit</span><span class="p">)</span> <span class="o">==</span> <span class="n">units</span><span class="o">.</span><span class="n">Unit</span><span class="p">(</span><span class="n">step_unit</span><span class="p">):</span>
             <span class="n">absolute</span> <span class="o">=</span> <span class="n">absolute</span> <span class="o">*</span> <span class="n">units</span><span class="p">(</span><span class="n">time_unit</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">seconds_per_step</span> <span class="o">=</span> <span class="n">_seconds_per_step</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">time_step</span><span class="p">)</span>
+            <span class="n">seconds_per_step</span> <span class="o">=</span> <span class="n">_seconds_per_step</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">time_step</span><span class="p">)</span>
             <span class="c1"># Multiply by the time in the time step to get mass|substance per gridcell</span>
             <span class="n">absolute</span> <span class="o">=</span> <span class="n">absolute</span> <span class="o">*</span> <span class="p">(</span><span class="n">seconds_per_step</span> <span class="o">*</span> <span class="n">units</span><span class="p">(</span><span class="s2">"s"</span><span class="p">))</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">time_unit</span><span class="p">)</span>
 
@@ -1376,8 +1378,10 @@
 <span class="sd">        --------</span>
 <span class="sd">        Inventory.total_emissions : The sectors summed.</span>
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="o">.</span><span class="n">to_dataarray</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="s2">"sector"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"emissions"</span><span class="p">)</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">dequantify</span><span class="p">(</span>
-            <span class="n">DEFAULT_PINT_FMT</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">quantify</span><span class="p">()</span>
+            <span class="o">.</span><span class="n">to_dataarray</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="s2">"sector"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"emissions"</span><span class="p">)</span>
+            <span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">dequantify</span><span class="p">(</span><span class="n">DEFAULT_PINT_FMT</span><span class="p">)</span>
         <span class="p">)</span>
 
     <span class="c1"># A property here, a plain attribute on BaseGrid</span>
@@ -1386,11 +1390,15 @@
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        The inventory data.</span>
 
-<span class="sd">        .. note::</span>
-<span class="sd">            `pint` units have been dequantified and stored in variable attributes.</span>
+<span class="sd">        The inventory's own dataset, not a copy: an edit to it</span>
+<span class="sd">        (``inv.data["energy"] = inv.data["energy"] * 2``, or to an attribute)</span>
+<span class="sd">        stays, and :meth:`quantify`, :attr:`absolute_emissions`,</span>
+<span class="sd">        :meth:`integrate` and the others read it. A variable keeps its units in</span>
+<span class="sd">        its ``units`` attribute, which they read: change a variable's values and</span>
+<span class="sd">        its ``units`` together.</span>
 
-<span class="sd">        Setting it takes a dataset whose variables have a ``units`` attribute</span>
-<span class="sd">        and quantifies them again.</span>
+<span class="sd">        Setting it replaces the dataset: it takes one whose variables have a</span>
+<span class="sd">        ``units`` attribute.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1403,12 +1411,12 @@
 <span class="sd">        Inventory.quantify : The same data with pint units.</span>
 <span class="sd">        Inventory.total_emissions : The sectors summed.</span>
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">dequantify</span><span class="p">(</span><span class="n">DEFAULT_PINT_FMT</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data</span>
 
     <span class="nd">@data</span><span class="o">.</span><span class="n">setter</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Dataset</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="c1"># Reattach pint units to the data from attrs, leaving coords plain</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_data</span> <span class="o">=</span> <span class="n">_quantify_data_only</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+        <span class="c1"># Check the units attributes and write them in one form</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_data</span> <span class="o">=</span> <span class="n">_quantify_data_only</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">dequantify</span><span class="p">(</span><span class="n">DEFAULT_PINT_FMT</span><span class="p">)</span>
 
 <div class="viewcode-block" id="Inventory.quantify">
 <a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.quantify.html#lair.inventories.Inventory.quantify">[docs]</a>
@@ -1419,14 +1427,15 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        xr.Dataset</span>
-<span class="sd">            The quantified data: the inventory's own dataset, not a copy, with</span>
-<span class="sd">            pint units on the variables and plain coordinates.</span>
+<span class="sd">            The data with pint units on the variables and plain coordinates,</span>
+<span class="sd">            made from :attr:`data` at each call: an edit to it does not reach</span>
+<span class="sd">            the inventory, edit :attr:`data`.</span>
 
 <span class="sd">        See Also</span>
 <span class="sd">        --------</span>
 <span class="sd">        Inventory.data : The same data, with the units in attributes.</span>
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data</span></div>
+        <span class="k">return</span> <span class="n">_quantify_data_only</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Inventory.convert_units">
@@ -1484,8 +1493,8 @@
 <span class="sd">        array([365., 366.])</span>
 <span class="sd">        """</span>
         <span class="n">data</span> <span class="o">=</span> <span class="n">_convert_units_by_step</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">pollutant</span><span class="p">,</span> <span class="n">dst_units</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">time_step</span>
-        <span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">quantify</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">pollutant</span><span class="p">,</span> <span class="n">dst_units</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">time_step</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">dequantify</span><span class="p">(</span><span class="n">DEFAULT_PINT_FMT</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">inplace</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_data</span> <span class="o">=</span> <span class="n">data</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">src_units</span> <span class="o">=</span> <span class="n">dst_units</span>
