@@ -71,46 +71,41 @@ def test_transit_times_and_profile(matrix):
 
 
 class TestProfileTimeZone:
-    """A time-zone-aware time is the moment it names, shifted once by tz_offset_hours."""
+    """A naive time is UTC; a time-zone-aware time is binned in its own zone."""
 
-    # three transits at 18:00 UTC, which is 11:00 in MST (UTC-7)
-    utc = pd.DatetimeIndex(["2020-01-01 18:00", "2020-01-02 18:00", "2020-01-03 18:00"])
+    # three transits at 21:00 UTC, which is 14:00 in Denver in January (UTC-7)
+    utc = pd.DatetimeIndex(["2024-01-15 21:00", "2024-01-16 21:00", "2024-01-17 21:00"])
 
     @staticmethod
-    def _hours_with_data(times, tz_offset_hours):
-        enh = np.ones((3, 1))
-        bins, freq, _ = transects.profile(
-            enh, times, min_transits=1, tz_offset_hours=tz_offset_hours
-        )
+    def _bins_with_data(times, by="hour"):
+        bins, freq, _ = transects.profile(np.ones((3, 1)), times, by=by, min_transits=1)
         return bins[~np.isnan(freq[:, 0])].tolist()
 
-    @pytest.mark.parametrize(
-        "times",
-        [
-            utc,
-            utc.tz_localize("UTC"),
-            utc.tz_localize("UTC").tz_convert("America/Denver"),
-            utc.tz_localize("UTC").tz_convert("Asia/Kolkata"),
-        ],
-        ids=["naive UTC", "UTC", "Denver", "Kolkata"],
-    )
-    def test_the_offset_shifts_the_utc_hour_once(self, times):
-        assert self._hours_with_data(times, 0) == [18]
-        assert self._hours_with_data(times, -7) == [11]
+    def test_naive_and_utc_times_bin_by_the_utc_hour(self):
+        assert self._bins_with_data(self.utc) == [21]
+        assert self._bins_with_data(self.utc.tz_localize("UTC")) == [21]
 
-    def test_other_bins_use_the_utc_moment_too(self):
-        # 2020-01-01 10:00 UTC is 03:00 on Wednesday 1 January in MST; shifted
-        # twice it would be Tuesday 31 December
-        local = pd.DatetimeIndex(["2020-01-01 10:00"]).tz_localize("UTC")
-        for by, expected in [("weekday", 2), ("month", 1)]:
-            bins, freq, _ = transects.profile(
-                np.ones((1, 1)),
-                local.tz_convert("America/Denver"),
-                by=by,
-                min_transits=1,
-                tz_offset_hours=-7,
-            )
-            assert bins[~np.isnan(freq[:, 0])].tolist() == [expected]
+    @pytest.mark.parametrize(
+        ("zone", "hour"), [("America/Denver", 14), ("Asia/Kolkata", 2)]
+    )
+    def test_aware_times_bin_by_their_own_hour(self, zone, hour):
+        local = self.utc.tz_localize("UTC").tz_convert(zone)
+        assert self._bins_with_data(local) == [hour]
+
+    def test_local_hour_follows_daylight_saving_time(self):
+        # 14:00 in Denver in January (21:00 UTC) and in July (20:00 UTC)
+        local = pd.DatetimeIndex(
+            ["2024-01-15 14:00", "2024-07-15 14:00", "2024-07-16 14:00"],
+            tz="America/Denver",
+        )
+        assert self._bins_with_data(local) == [14]
+
+    def test_other_bins_use_the_zone_too(self):
+        # 2024-01-15 03:00 UTC is Sunday 14 January 20:00 in Denver
+        local = pd.DatetimeIndex(["2024-01-15 03:00"] * 3).tz_localize("UTC")
+        local = local.tz_convert("America/Denver")
+        assert self._bins_with_data(local, "weekday") == [6]
+        assert self._bins_with_data(local.tz_convert("UTC"), "weekday") == [0]
 
 
 def test_along_route_distance():
