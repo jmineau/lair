@@ -2739,9 +2739,7 @@ class Vulcan(Inventory):
 
     >>> from lair.inventories import Vulcan
     >>> vulcan = Vulcan()  # doctest: +SKIP
-    >>> box = vulcan.clip(  # doctest: +SKIP
-    ...     bbox=(-112.3, 40.4, -111.7, 41.0), crs="EPSG:4326"
-    ... )
+    >>> box = vulcan.clip(bbox=(-112.3, 40.4, -111.7, 41.0))  # doctest: +SKIP
     >>> latlon = box.reproject(0.01)  # doctest: +SKIP
     """
 
@@ -2839,14 +2837,12 @@ class Vulcan(Inventory):
         self,
         bbox: tuple[float, float, float, float] | None = None,
         geom: Polygon | None = None,
-        crs: Any = None,
+        crs: Any = "EPSG:4326",
         inplace: bool = False,
         **kwargs: Any,
     ) -> Self:
         """
         Clip the data to the given bounds.
-
-        Input bounds must be in the same CRS as the data.
 
         .. note::
             The result can be slightly different between supplying a geom and a bbox.
@@ -2859,8 +2855,10 @@ class Vulcan(Inventory):
             The bounding box to clip the data to.
         geom : shapely.Polygon
             The geometry to clip the data to.
-        crs : Any
-            The CRS of the input geometries. If not provided, the CRS of the data is used.
+        crs : Any, optional
+            The CRS of the bounds. Default is 'EPSG:4326' (longitude and
+            latitude); pass ``self.crs`` for bounds in Vulcan's Lambert
+            conformal meters.
         inplace : bool, optional
             Whether to modify the data in place. Default is False (returns a
             new, clipped inventory).
