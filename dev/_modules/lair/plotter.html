@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=cdf2e207"></script>
+    <script src="../../_static/documentation_options.js?v=961730ee"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev47+g33227ca57" />
+  <meta name="docsearch:version" content="2026.12.13.dev48+gafdd34861" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -660,6 +660,11 @@
 
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_with_units</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return ``name [units]``, or ``name`` when ``units`` is None."""</span>
+    <span class="k">return</span> <span class="n">name</span> <span class="k">if</span> <span class="n">units</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> [</span><span class="si">{</span><span class="n">units</span><span class="si">}</span><span class="s2">]"</span>
+
+
 <div class="viewcode-block" id="diurnalPlot">
 <a class="viewcode-back" href="../../_autosummary/lair.plotter.diurnalPlot.html#lair.plotter.diurnalPlot">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">diurnalPlot</span><span class="p">(</span>
@@ -807,10 +812,7 @@
     <span class="n">labels</span> <span class="o">=</span> <span class="p">[</span><span class="n">key</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">legend_elements</span><span class="p">]</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">handles</span><span class="p">,</span> <span class="n">labels</span><span class="p">)</span>
 
-    <span class="n">ylabel</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">param</span><span class="si">}</span><span class="s2">"</span>
-    <span class="k">if</span> <span class="n">units</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">ylabel</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">" [</span><span class="si">{</span><span class="n">units</span><span class="si">}</span><span class="s2">]"</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Time [</span><span class="si">{</span><span class="n">tz</span><span class="si">}</span><span class="s2">]"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="n">ylabel</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Time [</span><span class="si">{</span><span class="n">tz</span><span class="si">}</span><span class="s2">]"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="n">_with_units</span><span class="p">(</span><span class="n">param</span><span class="p">,</span> <span class="n">units</span><span class="p">))</span>
 
     <span class="k">return</span> <span class="n">ax</span></div>
 
@@ -820,8 +822,8 @@
 <a class="viewcode-back" href="../../_autosummary/lair.plotter.seasonalPlot.html#lair.plotter.seasonalPlot">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">seasonalPlot</span><span class="p">(</span>
     <span class="n">data</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
-    <span class="n">param</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"CH4"</span><span class="p">,</span>
-    <span class="n">units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"ppm"</span><span class="p">,</span>
+    <span class="n">param</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">ax</span><span class="p">:</span> <span class="n">plt</span><span class="o">.</span><span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">plt</span><span class="o">.</span><span class="n">Axes</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -863,14 +865,12 @@
 <span class="sd">       &gt;&gt;&gt; from lair.plotter import seasonalPlot</span>
 <span class="sd">       &gt;&gt;&gt; rng = np.random.default_rng(0)</span>
 <span class="sd">       &gt;&gt;&gt; time = pd.date_range("2021-01-01", "2023-12-31", freq="1D")</span>
-<span class="sd">       &gt;&gt;&gt; trend = 1.9 + 0.00004 * np.arange(len(time))</span>
-<span class="sd">       &gt;&gt;&gt; annual = 0.06 * np.cos(</span>
-<span class="sd">       ...     2 * np.pi * (time.day_of_year.to_numpy() - 20) / 365.25</span>
-<span class="sd">       ... )</span>
+<span class="sd">       &gt;&gt;&gt; trend = 1900 + 0.04 * np.arange(len(time))</span>
+<span class="sd">       &gt;&gt;&gt; annual = 60 * np.cos(2 * np.pi * (time.day_of_year.to_numpy() - 20) / 365.25)</span>
 <span class="sd">       &gt;&gt;&gt; data = pd.DataFrame(</span>
-<span class="sd">       ...     {"CH4": trend + annual + rng.normal(0, 0.02, len(time))}, index=time</span>
+<span class="sd">       ...     {"CH4": trend + annual + rng.normal(0, 20, len(time))}, index=time</span>
 <span class="sd">       ... )</span>
-<span class="sd">       &gt;&gt;&gt; ax = seasonalPlot(data)</span>
+<span class="sd">       &gt;&gt;&gt; ax = seasonalPlot(data, "CH4", units="ppb")</span>
 <span class="sd">    """</span>
     <span class="c1"># TODO need to add a year or int x formatter</span>
     <span class="n">colors</span> <span class="o">=</span> <span class="n">SEASON_COLORS</span>
@@ -895,7 +895,7 @@
             <span class="n">edgecolor</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span>
         <span class="p">)</span>
 
-    <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Year"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">param</span><span class="si">}</span><span class="s2"> [</span><span class="si">{</span><span class="n">units</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Year"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="n">_with_units</span><span class="p">(</span><span class="n">param</span><span class="p">,</span> <span class="n">units</span><span class="p">))</span>
 
     <span class="k">return</span> <span class="n">ax</span></div>
 
@@ -987,11 +987,11 @@
 <a class="viewcode-back" href="../../_autosummary/lair.plotter.polarPlot.html#lair.plotter.polarPlot">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">polarPlot</span><span class="p">(</span>
     <span class="n">data</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
-    <span class="n">param</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"CH4"</span><span class="p">,</span>
+    <span class="n">param</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">x</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"ws"</span><span class="p">,</span>
     <span class="n">wd</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"wd"</span><span class="p">,</span>
     <span class="n">statistic</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mean"</span><span class="p">,</span>
-    <span class="n">units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"ppm"</span><span class="p">,</span>
+    <span class="n">units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">min_bin</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
     <span class="n">xbins</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span>
     <span class="n">scale_angle</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -1003,16 +1003,17 @@
 <span class="sd">    ----------</span>
 <span class="sd">    data : pd.DataFrame</span>
 <span class="sd">        Data to plot.</span>
-<span class="sd">    param : str, optional</span>
-<span class="sd">        Parameter to plot. Defaults to 'CH4'.</span>
+<span class="sd">    param : str</span>
+<span class="sd">        Parameter to plot.</span>
 <span class="sd">    x : str, optional</span>
 <span class="sd">        Variable to bin in the radial axis. Defaults to 'ws'.</span>
 <span class="sd">    wd : str, optional</span>
 <span class="sd">        Variable to bin in the angular axis. Defaults to 'wd'.</span>
 <span class="sd">    statistic : str, optional</span>
 <span class="sd">        Statistic to plot. Defaults to 'mean'.</span>
-<span class="sd">    units : str, optional</span>
-<span class="sd">        Units of the parameter for the colorbar label. Defaults to 'ppm'.</span>
+<span class="sd">    units : str | None, optional</span>
+<span class="sd">        Units of the parameter for the colorbar label. Defaults to None (no</span>
+<span class="sd">        units in the label).</span>
 <span class="sd">    min_bin : int, optional</span>
 <span class="sd">        Minimum count in each bin to plot. Defaults to 1.</span>
 <span class="sd">    xbins : int, optional</span>
@@ -1048,11 +1049,11 @@
 <span class="sd">       ...     }</span>
 <span class="sd">       ... )</span>
 <span class="sd">       &gt;&gt;&gt; data["CH4"] = (</span>
-<span class="sd">       ...     2.0</span>
-<span class="sd">       ...     + 0.03 * data["ws"] * (1 + np.cos(np.radians(data["wd"] - 90)))</span>
-<span class="sd">       ...     + rng.normal(0, 0.02, n)</span>
+<span class="sd">       ...     2000</span>
+<span class="sd">       ...     + 30 * data["ws"] * (1 + np.cos(np.radians(data["wd"] - 90)))</span>
+<span class="sd">       ...     + rng.normal(0, 20, n)</span>
 <span class="sd">       ... )</span>
-<span class="sd">       &gt;&gt;&gt; ax = polarPlot(data, min_bin=10)</span>
+<span class="sd">       &gt;&gt;&gt; ax = polarPlot(data, "CH4", units="ppb", min_bin=10)</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">lair.air</span><span class="w"> </span><span class="kn">import</span> <span class="n">bin_polar</span><span class="p">,</span> <span class="n">circularize_radial_data</span><span class="p">,</span> <span class="n">sector_radians</span>
 
@@ -1080,7 +1081,9 @@
     <span class="n">ax</span> <span class="o">=</span> <span class="n">create_polar_ax</span><span class="p">()</span>
 
     <span class="n">p</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">contourf</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"YlOrRd"</span><span class="p">)</span>
-    <span class="n">cb</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mf">0.07</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">statistic</span><span class="o">.</span><span class="n">capitalize</span><span class="p">()</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">param</span><span class="si">}</span><span class="s2"> [</span><span class="si">{</span><span class="n">units</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
+    <span class="n">cb</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span>
+        <span class="n">p</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mf">0.07</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">_with_units</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">statistic</span><span class="o">.</span><span class="n">capitalize</span><span class="p">()</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">param</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">units</span><span class="p">)</span>
+    <span class="p">)</span>
     <span class="c1"># Keep the colorbar on the axes so callers can adjust it</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">colorbar</span> <span class="o">=</span> <span class="n">cb</span>  <span class="c1"># pyrefly: ignore[missing-attribute]</span>
 

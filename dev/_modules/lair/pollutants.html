@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=cdf2e207"></script>
+    <script src="../../_static/documentation_options.js?v=961730ee"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev47+g33227ca57" />
+  <meta name="docsearch:version" content="2026.12.13.dev48+gafdd34861" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -455,7 +455,7 @@
 <span class="sd">&gt;&gt;&gt; from lair.pollutants import get_pollutant</span>
 <span class="sd">&gt;&gt;&gt; ch4 = get_pollutant("ch4")</span>
 <span class="sd">&gt;&gt;&gt; print(ch4.label())</span>
-<span class="sd">$\mathrm{CH_4}$ [ppm]</span>
+<span class="sd">$\mathrm{CH_4}$ [ppb]</span>
 <span class="sd">&gt;&gt;&gt; ax.set_ylabel(get_pollutant("PM25").label())  # doctest: +SKIP</span>
 <span class="sd">"""</span>
 
@@ -511,7 +511,7 @@
 <span class="sd">    &gt;&gt;&gt; from lair.pollutants import get_pollutant</span>
 <span class="sd">    &gt;&gt;&gt; ch4 = get_pollutant("CH4")</span>
 <span class="sd">    &gt;&gt;&gt; ch4.long_name, ch4.units, ch4.expected_range</span>
-<span class="sd">    ('methane', 'ppm', (1.7, 5.0))</span>
+<span class="sd">    ('methane', 'ppb', (1700, 5000))</span>
 <span class="sd">    """</span>
 
     <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
@@ -557,14 +557,14 @@
 <a class="viewcode-back" href="../../_autosummary/lair.pollutants.Pollutant.label.html#lair.pollutants.Pollutant.label">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">label</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">units</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">latex</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
-<span class="sd">        Build an axis label, e.g. ``'$\mathrm{CH_4}$ [ppm]'``.</span>
+<span class="sd">        Build an axis label, e.g. ``'$\mathrm{CH_4}$ [ppb]'``.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        units : bool</span>
 <span class="sd">            Append the units in brackets. Default True.</span>
 <span class="sd">        latex : bool</span>
-<span class="sd">            Use the mathtext forms. Default True; False gives ``'CH4 [ppm]'``.</span>
+<span class="sd">            Use the mathtext forms. Default True; False gives ``'CH4 [ppb]'``.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -611,7 +611,7 @@
     <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">p</span>
     <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">[</span>
         <span class="n">_gas</span><span class="p">(</span><span class="s2">"CO2"</span><span class="p">,</span> <span class="s2">"carbon dioxide"</span><span class="p">,</span> <span class="sa">r</span><span class="s2">"$\mathrm</span><span class="si">{CO_2}</span><span class="s2">$"</span><span class="p">,</span> <span class="s2">"ppm"</span><span class="p">,</span> <span class="p">(</span><span class="mi">350</span><span class="p">,</span> <span class="mi">1000</span><span class="p">)),</span>
-        <span class="n">_gas</span><span class="p">(</span><span class="s2">"CH4"</span><span class="p">,</span> <span class="s2">"methane"</span><span class="p">,</span> <span class="sa">r</span><span class="s2">"$\mathrm</span><span class="si">{CH_4}</span><span class="s2">$"</span><span class="p">,</span> <span class="s2">"ppm"</span><span class="p">,</span> <span class="p">(</span><span class="mf">1.7</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">)),</span>
+        <span class="n">_gas</span><span class="p">(</span><span class="s2">"CH4"</span><span class="p">,</span> <span class="s2">"methane"</span><span class="p">,</span> <span class="sa">r</span><span class="s2">"$\mathrm</span><span class="si">{CH_4}</span><span class="s2">$"</span><span class="p">,</span> <span class="s2">"ppb"</span><span class="p">,</span> <span class="p">(</span><span class="mi">1700</span><span class="p">,</span> <span class="mi">5000</span><span class="p">)),</span>
         <span class="n">_gas</span><span class="p">(</span><span class="s2">"CO"</span><span class="p">,</span> <span class="s2">"carbon monoxide"</span><span class="p">,</span> <span class="sa">r</span><span class="s2">"$\mathrm</span><span class="si">{CO}</span><span class="s2">$"</span><span class="p">,</span> <span class="s2">"ppb"</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">5000</span><span class="p">)),</span>
         <span class="n">_gas</span><span class="p">(</span><span class="s2">"H2O"</span><span class="p">,</span> <span class="s2">"water vapor"</span><span class="p">,</span> <span class="sa">r</span><span class="s2">"$\mathrm</span><span class="si">{H_2O}</span><span class="s2">$"</span><span class="p">,</span> <span class="s2">"ppm"</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">40000</span><span class="p">)),</span>
         <span class="n">_gas</span><span class="p">(</span><span class="s2">"O3"</span><span class="p">,</span> <span class="s2">"ozone"</span><span class="p">,</span> <span class="sa">r</span><span class="s2">"$\mathrm</span><span class="si">{O_3}</span><span class="s2">$"</span><span class="p">,</span> <span class="s2">"ppb"</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">200</span><span class="p">)),</span>

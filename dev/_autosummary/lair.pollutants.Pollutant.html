@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=cdf2e207"></script>
+    <script src="../_static/documentation_options.js?v=961730ee"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev47+g33227ca57" />
+  <meta name="docsearch:version" content="2026.12.13.dev48+gafdd34861" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -846,7 +846,7 @@ given as NO2, the usual reporting basis for NOx mass.</p></li>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lair.pollutants</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_pollutant</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">ch4</span> <span class="o">=</span> <span class="n">get_pollutant</span><span class="p">(</span><span class="s2">"CH4"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">ch4</span><span class="o">.</span><span class="n">long_name</span><span class="p">,</span> <span class="n">ch4</span><span class="o">.</span><span class="n">units</span><span class="p">,</span> <span class="n">ch4</span><span class="o">.</span><span class="n">expected_range</span>
-<span class="go">('methane', 'ppm', (1.7, 5.0))</span>
+<span class="go">('methane', 'ppb', (1700, 5000))</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -864,7 +864,7 @@ given as NO2, the usual reporting basis for NOx mass.</p></li>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="lair.pollutants.Pollutant.label.html#lair.pollutants.Pollutant.label" title="lair.pollutants.Pollutant.label"><code class="xref py py-obj docutils literal notranslate"><span class="pre">label</span></code></a>([units, latex])</p></td>
-<td><p>Build an axis label, e.g. <code class="docutils literal notranslate"><span class="pre">'$\mathrm{CH_4}$</span> <span class="pre">[ppm]'</span></code>.</p></td>
+<td><p>Build an axis label, e.g. <code class="docutils literal notranslate"><span class="pre">'$\mathrm{CH_4}$</span> <span class="pre">[ppb]'</span></code>.</p></td>
 </tr>
 </tbody>
 </table>
