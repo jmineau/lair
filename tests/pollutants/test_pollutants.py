@@ -21,7 +21,7 @@ class TestGetPollutant:
 
 class TestLabel:
     def test_latex_with_units(self):
-        assert get_pollutant("CH4").label() == r"$\mathrm{CH_4}$ [ppm]"
+        assert get_pollutant("CH4").label() == r"$\mathrm{CH_4}$ [ppb]"
         assert (
             get_pollutant("PM2.5").label() == r"$\mathrm{PM_{2.5}}$ [$\mu$g m$^{-3}$]"
         )
@@ -29,6 +29,15 @@ class TestLabel:
     def test_plain(self):
         assert get_pollutant("PM2.5").label(latex=False) == "PM2.5 [ug/m3]"
         assert get_pollutant("O3").label(units=False, latex=False) == "O3"
+
+
+class TestUnits:
+    def test_ch4_is_in_the_units_of_lair_ch4_readers(self):
+        # one source of truth: the table says what CarbonTrackerCH4 returns
+        noaa = pytest.importorskip("lair.noaa")
+        ch4 = get_pollutant("CH4")
+        assert ch4.units == noaa.CarbonTrackerCH4.units
+        assert ch4.expected_range == (1700, 5000)
 
 
 class TestRegistry:

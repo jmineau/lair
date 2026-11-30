@@ -196,6 +196,14 @@ class TestPlots:
         ax = plotter.seasonalPlot(df, "CH4")
         assert ax is not None
 
+    def test_seasonal_plot_label_has_the_units_it_is_given_and_no_default(self, rng):
+        df = pd.DataFrame(
+            {"CH4": rng.normal(2000, 20, 36)},
+            index=pd.date_range("2022-01-31", periods=36, freq="ME"),
+        )
+        assert plotter.seasonalPlot(df, "CH4").get_ylabel() == "CH4"
+        assert plotter.seasonalPlot(df, "CH4", "ppb").get_ylabel() == "CH4 [ppb]"
+
     def test_seasonal_plot_djf_at_january_year(self):
         # Constant within each DJF so the line value identifies the season-year
         idx = pd.date_range("2023-01-31", "2024-12-31", freq="ME")
@@ -217,6 +225,9 @@ class TestPlots:
         )
         ax = plotter.polarPlot(df, "CH4")
         assert ax.name == "polar"
+        assert ax.colorbar.ax.get_ylabel() == "Mean CH4"  # no default units
+        ax = plotter.polarPlot(df, "CH4", units="ppb")
+        assert ax.colorbar.ax.get_ylabel() == "Mean CH4 [ppb]"
 
     @pytest.mark.parametrize("min_bin", [1, 3])
     def test_polar_plot_min_bin_is_inclusive(self, rng, monkeypatch, min_bin):

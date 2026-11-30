@@ -204,6 +204,11 @@ def terrain_cmap(
     return truncate_colormap("terrain", minval=minval, maxval=maxval, n=n)
 
 
+def _with_units(name: str, units: str | None) -> str:
+    """Return ``name [units]``, or ``name`` when ``units`` is None."""
+    return name if units is None else f"{name} [{units}]"
+
+
 def diurnalPlot(
     data: pd.DataFrame,
     param: str,
@@ -349,18 +354,15 @@ def diurnalPlot(
     labels = [key for key in legend_elements]
     ax.legend(handles, labels)
 
-    ylabel = f"{param}"
-    if units is not None:
-        ylabel += f" [{units}]"
-    ax.set(xlabel=f"Time [{tz}]", ylabel=ylabel)
+    ax.set(xlabel=f"Time [{tz}]", ylabel=_with_units(param, units))
 
     return ax
 
 
 def seasonalPlot(
     data: pd.DataFrame,
-    param: str = "CH4",
-    units: str = "ppm",
+    param: str,
+    units: str | None = None,
     ax: plt.Axes | None = None,
 ) -> plt.Axes:
     """
@@ -402,14 +404,12 @@ def seasonalPlot(
        >>> from lair.plotter import seasonalPlot
        >>> rng = np.random.default_rng(0)
        >>> time = pd.date_range("2021-01-01", "2023-12-31", freq="1D")
-       >>> trend = 1.9 + 0.00004 * np.arange(len(time))
-       >>> annual = 0.06 * np.cos(
-       ...     2 * np.pi * (time.day_of_year.to_numpy() - 20) / 365.25
-       ... )
+       >>> trend = 1900 + 0.04 * np.arange(len(time))
+       >>> annual = 60 * np.cos(2 * np.pi * (time.day_of_year.to_numpy() - 20) / 365.25)
        >>> data = pd.DataFrame(
-       ...     {"CH4": trend + annual + rng.normal(0, 0.02, len(time))}, index=time
+       ...     {"CH4": trend + annual + rng.normal(0, 20, len(time))}, index=time
        ... )
-       >>> ax = seasonalPlot(data)
+       >>> ax = seasonalPlot(data, "CH4", units="ppb")
     """
     # TODO need to add a year or int x formatter
     colors = SEASON_COLORS
@@ -434,7 +434,7 @@ def seasonalPlot(
             edgecolor="none",
         )
 
-    ax.set(xlabel="Year", ylabel=f"{param} [{units}]")
+    ax.set(xlabel="Year", ylabel=_with_units(param, units))
 
     return ax
 
@@ -517,11 +517,11 @@ def format_radial_axis(ax: PolarAxes, x: str, scale_angle: float | None) -> None
 
 def polarPlot(
     data: pd.DataFrame,
-    param: str = "CH4",
+    param: str,
     x: str = "ws",
     wd: str = "wd",
     statistic: str = "mean",
-    units: str = "ppm",
+    units: str | None = None,
     min_bin: int = 1,
     xbins: int = 30,
     scale_angle: float | None = None,
@@ -533,16 +533,17 @@ def polarPlot(
     ----------
     data : pd.DataFrame
         Data to plot.
-    param : str, optional
-        Parameter to plot. Defaults to 'CH4'.
+    param : str
+        Parameter to plot.
     x : str, optional
         Variable to bin in the radial axis. Defaults to 'ws'.
     wd : str, optional
         Variable to bin in the angular axis. Defaults to 'wd'.
     statistic : str, optional
         Statistic to plot. Defaults to 'mean'.
-    units : str, optional
-        Units of the parameter for the colorbar label. Defaults to 'ppm'.
+    units : str | None, optional
+        Units of the parameter for the colorbar label. Defaults to None (no
+        units in the label).
     min_bin : int, optional
         Minimum count in each bin to plot. Defaults to 1.
     xbins : int, optional
@@ -578,11 +579,11 @@ def polarPlot(
        ...     }
        ... )
        >>> data["CH4"] = (
-       ...     2.0
-       ...     + 0.03 * data["ws"] * (1 + np.cos(np.radians(data["wd"] - 90)))
-       ...     + rng.normal(0, 0.02, n)
+       ...     2000
+       ...     + 30 * data["ws"] * (1 + np.cos(np.radians(data["wd"] - 90)))
+       ...     + rng.normal(0, 20, n)
        ... )
-       >>> ax = polarPlot(data, min_bin=10)
+       >>> ax = polarPlot(data, "CH4", units="ppb", min_bin=10)
     """
     from lair.air import bin_polar, circularize_radial_data, sector_radians
 
@@ -610,7 +611,9 @@ def polarPlot(
     ax = create_polar_ax()
 
     p = ax.contourf(theta, r, c, cmap="YlOrRd")
-    cb = plt.colorbar(p, pad=0.07, label=f"{statistic.capitalize()} {param} [{units}]")
+    cb = plt.colorbar(
+        p, pad=0.07, label=_with_units(f"{statistic.capitalize()} {param}", units)
+    )
     # Keep the colorbar on the axes so callers can adjust it
     ax.colorbar = cb  # pyrefly: ignore[missing-attribute]
 
