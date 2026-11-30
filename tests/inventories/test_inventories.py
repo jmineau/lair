@@ -843,6 +843,89 @@ class TestOperationsLeaveTheInventory:
         xr.testing.assert_identical(clipped.data, before)
 
 
+def _lcc_inventory(n=20):
+    """
+    Make n x n km of Vulcan's Lambert conformal grid around Salt Lake City.
+
+    The flux is 1 Mg km-2 a-1. A map cell there is about 1% smaller than the
+    ground under it.
+    """
+    import pandas as pd
+    import pyproj
+
+    lcc = inventories.Vulcan.native_crs
+    x0, y0 = pyproj.Transformer.from_crs(4326, lcc, always_xy=True).transform(
+        -111.9, 40.75
+    )
+    x = x0 + 1000.0 * (np.arange(n) - n // 2) + 500
+    y = y0 + 1000.0 * (np.arange(n) - n // 2) + 500
+    lon, lat = pyproj.Transformer.from_crs(lcc, 4326, always_xy=True).transform(
+        *np.meshgrid(x, y)
+    )
+    ds = xr.Dataset(
+        {"elec": (("time", "y", "x"), np.ones((1, n, n)))},
+        coords={
+            "time": pd.date_range("2015-01-01", periods=1, freq="YS"),
+            "x": x,
+            "y": y,
+            "lat": (("y", "x"), lat, {"units": "degrees_north"}),
+            "lon": (("y", "x"), lon, {"units": "degrees_east"}),
+        },
+    )
+    return inventories.Inventory(ds, "CO2", src_units="Mg km-2 a-1", crs=lcc)
+
+
+class TestProjectedInventory:
+    """regrid, resample and reproject of an inventory on a projected grid (#282)."""
+
+    @staticmethod
+    def _call(inv, name, resolution=0.01, **kwargs):
+        if name == "regrid":
+            out_grid = xr.Dataset(
+                coords={
+                    "lat": (
+                        "lat",
+                        np.arange(40.6, 40.9, 0.01),
+                        {"units": "degrees_north"},
+                    ),
+                    "lon": (
+                        "lon",
+                        np.arange(-112.1, -111.7, 0.01),
+                        {"units": "degrees_east"},
+                    ),
+                }
+            )
+            return inv.regrid(out_grid, **kwargs)
+        return getattr(inv, name)(resolution, **kwargs)
+
+    @pytest.mark.parametrize("name", ["regrid", "resample", "reproject"])
+    @pytest.mark.parametrize("inplace", [False, True])
+    def test_the_result_is_on_lat_lon(self, name, inplace):
+        pytest.importorskip("xesmf")
+        inv = _lcc_inventory()
+        out = self._call(inv, name, inplace=inplace)
+        assert out.crs.epsg == out.data.rio.crs.to_epsg() == 4326
+
+    def test_a_resampled_inventory_clips_in_degrees_and_is_not_reprojected(self):
+        pytest.importorskip("xesmf")
+        out = _lcc_inventory().resample(0.01)
+        box = out.clip(bbox=(-111.95, 40.70, -111.85, 40.80))
+        assert box.data.sizes["lat"] > 0 and box.data.sizes["lon"] > 0
+        with pytest.raises(ValueError, match="already in lat lon"):
+            out.reproject(0.01)
+
+    @pytest.mark.parametrize("name", ["regrid", "resample", "reproject"])
+    @pytest.mark.parametrize("resolution", [0.01, 0.0158])
+    def test_the_total_is_kept(self, name, resolution):
+        # 400 Mg: 400 cells of 1 km2 at 1 Mg km-2 a-1. The ground under a map cell
+        # is about 1% larger, and 0.0158 degrees leaves a strip at the far edge.
+        pytest.importorskip("xesmf")
+        inv = _lcc_inventory()
+        assert float(inv.integrate()[0]) == pytest.approx(400.0)
+        out = self._call(inv, name, resolution)
+        assert float(out.integrate()[0]) == pytest.approx(400.0, rel=1e-4)
+
+
 class TestOneCellWideClip:
     def test_integrate_a_row_clipped_by_polygon(self):
         # gridcell_area could not size a grid one cell wide (#244)
