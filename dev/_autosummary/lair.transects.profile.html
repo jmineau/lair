@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=b3e48410"></script>
+    <script src="../_static/documentation_options.js?v=738ee49a"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev44+g8425eefeb" />
+  <meta name="docsearch:version" content="2026.12.13.dev45+g538c44e52" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -812,21 +812,21 @@
 <h1>lair.transects.profile<a class="headerlink" href="#lair-transects-profile" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="lair.transects.profile">
-<span class="sig-prename descclassname"><span class="pre">lair.transects.</span></span><span class="sig-name descname"><span class="pre">profile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">enh</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'hour'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_transits</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tz_offset_hours</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/transects.html#profile"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.transects.profile" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">lair.transects.</span></span><span class="sig-name descname"><span class="pre">profile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">enh</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'hour'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_transits</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/transects.html#profile"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.transects.profile" title="Link to this definition">#</a></dt>
 <dd><p>Return the detection frequency and median magnitude per point, binned by time.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>enh</strong> (<em>np.ndarray</em>) – Enhancement matrix <code class="docutils literal notranslate"><span class="pre">enh[transit,</span> <span class="pre">point]</span></code>, as from <a class="reference internal" href="lair.transects.enhancement.html#lair.transects.enhancement" title="lair.transects.enhancement"><code class="xref py py-func docutils literal notranslate"><span class="pre">enhancement()</span></code></a>.</p></li>
-<li><p><strong>times</strong> (<em>pd.DatetimeIndex</em>) – One time per transit, as from <a class="reference internal" href="lair.transects.transit_times.html#lair.transects.transit_times" title="lair.transects.transit_times"><code class="xref py py-func docutils literal notranslate"><span class="pre">transit_times()</span></code></a>. A naive time is
-UTC; a time-zone-aware time is converted to UTC first, so
-<code class="docutils literal notranslate"><span class="pre">tz_offset_hours</span></code> is the only shift.</p></li>
+<li><p><strong>times</strong> (<em>pd.DatetimeIndex</em>) – One time per transit, as from <a class="reference internal" href="lair.transects.transit_times.html#lair.transects.transit_times" title="lair.transects.transit_times"><code class="xref py py-func docutils literal notranslate"><span class="pre">transit_times()</span></code></a>. The bins are read
+from the times as given: a naive time is UTC, and a time-zone-aware
+time is binned in its own zone. For local-time bins, convert first
+(<code class="docutils literal notranslate"><span class="pre">times.tz_localize(&quot;UTC&quot;).tz_convert(&quot;America/Denver&quot;)</span></code>), which
+follows daylight saving time.</p></li>
 <li><p><strong>by</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – The bins: <code class="docutils literal notranslate"><span class="pre">&quot;hour&quot;</span></code> (the default), <code class="docutils literal notranslate"><span class="pre">&quot;weekday&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;month&quot;</span></code> of the
 transit time.</p></li>
 <li><p><strong>threshold</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Enhancement above which a transit counts as a detection. Default 0.</p></li>
 <li><p><strong>min_transits</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Fewest transits with data a point needs in a bin. Default 10.</p></li>
-<li><p><strong>tz_offset_hours</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Hours added to the UTC times before binning, to bin by local time (e.g.
--7 for MST). Default 0.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -866,12 +866,13 @@ hour has one transit, so <code class="docutils literal notranslate"><span class=
 <span class="go">       [nan, nan]])</span>
 </pre></div>
 </div>
-<p>A time with a time zone is converted to UTC first, so the same moments give
-the same bins:</p>
+<p>A time with a time zone is binned in its own zone. At 00:00 UTC in January
+it is 17:00 the day before in Denver, so the enhanced transits (the first 12)
+fall in the hours 17 to 23 and 0 to 4:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">local</span> <span class="o">=</span> <span class="n">times</span><span class="o">.</span><span class="n">tz_localize</span><span class="p">(</span><span class="s2">"UTC"</span><span class="p">)</span><span class="o">.</span><span class="n">tz_convert</span><span class="p">(</span><span class="s2">"America/Denver"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">bins</span><span class="p">,</span> <span class="n">freq_local</span><span class="p">,</span> <span class="n">mag_local</span> <span class="o">=</span> <span class="n">profile</span><span class="p">(</span><span class="n">enh</span><span class="p">,</span> <span class="n">local</span><span class="p">,</span> <span class="n">min_transits</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">freq</span><span class="p">,</span> <span class="n">freq_local</span><span class="p">,</span> <span class="n">equal_nan</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
-<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">bins</span><span class="p">[</span><span class="n">freq_local</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[0, 1, 2, 3, 4, 17, 18, 19, 20, 21, 22, 23]</span>
 </pre></div>
 </div>
 </dd></dl>
