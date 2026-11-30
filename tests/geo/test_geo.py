@@ -836,12 +836,14 @@ class TestGridcellArea:
 
 class TestResampleRegrid:
     def test_resample_centres_not_rounded(self, latlon_grid):
+        pytest.importorskip("xesmf")
         # 0.25 deg cells starting at the 39.5 edge are centred on 39.625, not 39.62
         fine = geo.resample(latlon_grid, 0.25)
         assert fine.lat.values[0] == pytest.approx(39.625, abs=1e-12)
         np.testing.assert_allclose(np.diff(fine.lat.values), 0.25)
 
     def test_resample_coarsens(self, latlon_grid):
+        pytest.importorskip("xesmf")
         coarse = geo.resample(latlon_grid, 2.0)
         # Coarser resolution -> fewer cells than the 1-degree input.
         assert coarse.sizes["lat"] < latlon_grid.sizes["lat"]
@@ -1009,6 +1011,7 @@ class TestResampleRegrid:
         np.testing.assert_allclose(out, 280.0)
 
     def test_regrid_to_target_grid(self, latlon_grid):
+        pytest.importorskip("xesmf")
         out_grid = geo.generate_regular_grid(
             -114, -108, 2.0, 40, 45, 2.0, x_label="lon", y_label="lat"
         )
@@ -1049,6 +1052,7 @@ class TestDataArrayInput:
         np.testing.assert_allclose(geo.gridcell_area(da).values, 2.0)
 
     def test_resample(self, latlon_grid, da):
+        pytest.importorskip("xesmf")
         out = geo.resample(da, 2.0)
         assert isinstance(out, DataArray)
         assert out.name == "emis"
@@ -1057,11 +1061,13 @@ class TestDataArrayInput:
         np.testing.assert_allclose(out, geo.resample(latlon_grid, 2.0).emis)
 
     def test_resample_unnamed(self, da):
+        pytest.importorskip("xesmf")
         out = geo.resample(da.rename(None), 2.0)
         assert isinstance(out, DataArray)
         assert out.name is None
 
     def test_regrid(self, latlon_grid, da):
+        pytest.importorskip("xesmf")
         out_grid = geo.generate_regular_grid(
             -114, -108, 2.0, 40, 45, 2.0, x_label="lon", y_label="lat"
         )
@@ -1073,6 +1079,7 @@ class TestDataArrayInput:
         np.testing.assert_allclose(out, geo.regrid(latlon_grid, out_grid).emis)
 
     def test_basegrid(self, da):
+        pytest.importorskip("xesmf")
         bgrid = geo.BaseGrid(da, crs=4326)
         coarse = bgrid.resample(2.0)
         assert isinstance(coarse.data, DataArray)
@@ -1227,11 +1234,13 @@ class TestBaseGridOperations:
         assert bgrid.data.sizes == {"lat": 3, "lon": 4}
 
     def test_resample(self, latlon_grid):
+        pytest.importorskip("xesmf")
         bgrid = geo.BaseGrid(latlon_grid, crs=4326)
         coarse = bgrid.resample(2.0)
         assert coarse.data.sizes["lat"] < latlon_grid.sizes["lat"]
 
     def test_regrid_to_target(self, latlon_grid):
+        pytest.importorskip("xesmf")
         out_grid = geo.generate_regular_grid(
             -114, -108, 2.0, 40, 45, 2.0, x_label="lon", y_label="lat"
         )
@@ -1242,6 +1251,7 @@ class TestBaseGridOperations:
         assert regridded.data.sizes["lat"] == out_grid.sizes["lat"]
 
     def test_regrid_inplace(self, latlon_grid):
+        pytest.importorskip("xesmf")
         out_grid = geo.generate_regular_grid(
             -114, -108, 2.0, 40, 45, 2.0, x_label="lon", y_label="lat"
         )
@@ -1252,12 +1262,14 @@ class TestBaseGridOperations:
         assert bgrid.data.sizes["lat"] == out_grid.sizes["lat"]
 
     def test_resample_inplace(self, latlon_grid):
+        pytest.importorskip("xesmf")
         bgrid = geo.BaseGrid(latlon_grid, crs=4326)
         assert bgrid.resample(2.0, inplace=True) is bgrid
         assert bgrid.data.sizes["lat"] < latlon_grid.sizes["lat"]
 
     @pytest.mark.parametrize("inplace", [False, True])
     def test_reproject_a_constant_field_stays_constant(self, inplace):
+        pytest.importorskip("xesmf")
         # UTM 12N cells of 1 km around Salt Lake City, a field of 3: a bilinear
         # regrid onto lat/lon cannot make any other value where it has a source
         import xarray as xr

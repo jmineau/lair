@@ -7,6 +7,8 @@ loaders (EDGAR, EPA, GFEI, Vulcan, WetCHARTs) on tiny synthetic archives shaped
 like the real files, including their time encodings (checked with ncdump -h).
 """
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 import xarray as xr
@@ -1456,7 +1458,7 @@ class TestEDGARv7:
         assert set(e.data.data_vars) == {"Enteric_fermentation"}
         assert float(e.data["Enteric_fermentation"].max()) == pytest.approx(1.0)
         assert "leaves out 2 file(s)" in caplog.text
-        assert "ENF/notes.nc" in caplog.text
+        assert str(Path("ENF", "notes.nc")) in caplog.text
         assert "v7.0_FT2021_CH4_2021_ENF.0.1x0.1_copy.nc" in caplog.text
 
     def test_stray_file_is_left_out_with_years(self, tmp_path, caplog):
@@ -1465,7 +1467,7 @@ class TestEDGARv7:
         with caplog.at_level("WARNING", logger="lair.inventories"):
             e = inventories.EDGARv7("CH4", inventory_dir=tmp_path, start=2021, end=2021)
         assert set(e.data.data_vars) == {"Enteric_fermentation"}
-        assert "ENF/notes_2021_x.nc" in caplog.text
+        assert str(Path("ENF", "notes_2021_x.nc")) in caplog.text
 
     def test_only_stray_files_raises_file_not_found(self, tmp_path, caplog):
         self._stray(tmp_path, "notes.nc")
@@ -1510,7 +1512,7 @@ def _edgar_years_archive(root, years, unreadable=()):
             f.parent.mkdir(parents=True, exist_ok=True)
             if year in unreadable:
                 f.write_bytes(b"not a NetCDF file")
-            elif "/v7/" in str(f):
+            elif "v7" in f.parts:
                 xr.Dataset(
                     {
                         "emi_ch4": (
