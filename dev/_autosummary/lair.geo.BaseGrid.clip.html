@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=a04b8a19"></script>
+    <script src="../_static/documentation_options.js?v=cdf2e207"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev46+g1e4ec897e" />
+  <meta name="docsearch:version" content="2026.12.13.dev47+g33227ca57" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -815,7 +815,7 @@
 <h1>lair.geo.BaseGrid.clip<a class="headerlink" href="#lair-geo-basegrid-clip" title="Link to this heading">#</a></h1>
 <dl class="py method">
 <dt class="sig sig-object py" id="lair.geo.BaseGrid.clip">
-<span class="sig-prename descclassname"><span class="pre">BaseGrid.</span></span><span class="sig-name descname"><span class="pre">clip</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bbox</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">geom</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inplace</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/geo.html#BaseGrid.clip"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.geo.BaseGrid.clip" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">BaseGrid.</span></span><span class="sig-name descname"><span class="pre">clip</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bbox</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">geom</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'EPSG:4326'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inplace</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/geo.html#BaseGrid.clip"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.geo.BaseGrid.clip" title="Link to this definition">#</a></dt>
 <dd><p>Clip the data to the given bounds.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
@@ -829,7 +829,9 @@ grid as NaN; see <a class="reference internal" href="lair.geo.clip.html#lair.geo
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>bbox</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><em>minx</em><em>, </em><em>miny</em><em>, </em><em>maxx</em><em>, </em><em>maxy</em><em>]</em>) – The bounding box to clip the data to.</p></li>
 <li><p><strong>geom</strong> (<em>shapely.Polygon</em>) – The geometry to clip the data to.</p></li>
-<li><p><strong>crs</strong> (<em>Any</em>) – The CRS of the input geometries. If not provided, the CRS of the data is used.</p></li>
+<li><p><strong>crs</strong> (<em>Any</em><em>, </em><em>optional</em>) – The CRS of the bounds. Default is ‘EPSG:4326’ (longitude and
+latitude), whatever the data’s CRS; pass <code class="docutils literal notranslate"><span class="pre">self.crs</span></code> for bounds in
+the data’s own units.</p></li>
 <li><p><strong>inplace</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Whether to modify the data in place. Default is False (returns a
 new copy with the clipped data).</p></li>
 <li><p><strong>kwargs</strong> (<em>Any</em>) – Additional keyword arguments for <code class="docutils literal notranslate"><span class="pre">bbox</span></code>, passed to
