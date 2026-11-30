@@ -11,7 +11,7 @@ Examples
 >>> from lair.pollutants import get_pollutant
 >>> ch4 = get_pollutant("ch4")
 >>> print(ch4.label())
-$\mathrm{CH_4}$ [ppm]
+$\mathrm{CH_4}$ [ppb]
 >>> ax.set_ylabel(get_pollutant("PM25").label())  # doctest: +SKIP
 """
 
@@ -65,7 +65,7 @@ class Pollutant:
     >>> from lair.pollutants import get_pollutant
     >>> ch4 = get_pollutant("CH4")
     >>> ch4.long_name, ch4.units, ch4.expected_range
-    ('methane', 'ppm', (1.7, 5.0))
+    ('methane', 'ppb', (1700, 5000))
     """
 
     name: str
@@ -109,14 +109,14 @@ class Pollutant:
 
     def label(self, units: bool = True, latex: bool = True) -> str:
         r"""
-        Build an axis label, e.g. ``'$\mathrm{CH_4}$ [ppm]'``.
+        Build an axis label, e.g. ``'$\mathrm{CH_4}$ [ppb]'``.
 
         Parameters
         ----------
         units : bool
             Append the units in brackets. Default True.
         latex : bool
-            Use the mathtext forms. Default True; False gives ``'CH4 [ppm]'``.
+            Use the mathtext forms. Default True; False gives ``'CH4 [ppb]'``.
 
         Returns
         -------
@@ -161,7 +161,7 @@ POLLUTANTS: dict[str, Pollutant] = {
     p.name: p
     for p in [
         _gas("CO2", "carbon dioxide", r"$\mathrm{CO_2}$", "ppm", (350, 1000)),
-        _gas("CH4", "methane", r"$\mathrm{CH_4}$", "ppm", (1.7, 5.0)),
+        _gas("CH4", "methane", r"$\mathrm{CH_4}$", "ppb", (1700, 5000)),
         _gas("CO", "carbon monoxide", r"$\mathrm{CO}$", "ppb", (0, 5000)),
         _gas("H2O", "water vapor", r"$\mathrm{H_2O}$", "ppm", (0, 40000)),
         _gas("O3", "ozone", r"$\mathrm{O_3}$", "ppb", (0, 200)),
