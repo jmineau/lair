@@ -30,6 +30,8 @@ def log10formatter(x, pos, deci=0) -> str:
     ----------
     x : float
         Tick value.
+    pos : int
+        Tick position. Matplotlib passes it to a formatter; it is not used.
     deci : int, optional
         Number of decimals to display. Defaults to 0.
 

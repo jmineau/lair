@@ -33,7 +33,7 @@ _EXTRA_OF = {
 
 # lair is installed from GitHub: the `lair` on PyPI is an unrelated project.
 _SOURCE = "git+https://github.com/jmineau/lair.git"
-_INSTALL_DOCS = "https://jmineau.github.io/lair/#installation"
+_INSTALL_DOCS = "https://jmineau.github.io/lair/install.html"
 
 
 def import_optional_dependency(name: str):

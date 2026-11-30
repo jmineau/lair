@@ -30,27 +30,20 @@ project. It needs Python 3.11 or newer and git:
 pip install "lair[requests,formats,geo,science] @ git+https://github.com/jmineau/lair.git"
 ```
 
-The [installation section of the documentation](https://jmineau.github.io/lair/#installation)
+The [installation page of the documentation](https://jmineau.github.io/lair/install.html)
 has the rest: what each extra is for, conda for regridding (ESMF), uv, a release
 or no git, the file the first `import lair` downloads, and the steps for CHPC
 (University of Utah).
 
 # Logging
 
-`lair` logs through Python's standard `logging` module, under the `lair` logger
-(one child logger per module, e.g. `lair.records`). Warnings are shown by
-default; progress messages are logged at `INFO` and hidden unless you ask for
-them:
-
-```python
-import logging
-logging.basicConfig(level=logging.INFO)                 # everything, incl. lair
-logging.getLogger("lair").setLevel(logging.INFO)        # or tune lair alone
-```
+`lair` logs through Python's standard `logging` module, under the `lair` logger; the
+[front page of the documentation](https://jmineau.github.io/lair/#logging) shows how to see the
+progress messages.
 
 # Acknowledgements
 
-This package was partially inspired and uses some code generously provided by [Brian Blaylock's Carpenter Workshop python package](https://github.com/blaylockbk/Carpenter_Workshop).
+This package was partially inspired by, and uses some code generously provided by, [Brian Blaylock's Carpenter Workshop](https://github.com/blaylockbk/Carpenter_Workshop). Background filtering wraps NOAA GML's [CCG curve-fitting code](https://gml.noaa.gov/ccgg/mbl/crvfit/crvfit.html).
 
 # Use of AI coding agents
 
