@@ -377,6 +377,22 @@ class TestBaseInventory:
         )
         np.testing.assert_allclose(integrated.values, expected.values)
 
+    @pytest.mark.parametrize("src_units", ["Mg yr-1", "kg m-2", "kg"])
+    def test_integrate_needs_a_flux_per_area_and_time(self, src_units):
+        import pandas as pd
+
+        ds = xr.Dataset(
+            {"energy": (("time", "lat", "lon"), np.ones((1, 2, 2)))},
+            coords={
+                "time": [pd.Timestamp("2019-01-01")],
+                "lat": [40.05, 40.15],
+                "lon": [-111.95, -111.85],
+            },
+        )
+        inv = inventories.Inventory(ds, pollutant="CH4", src_units=src_units)
+        with pytest.raises(ValueError, match="flux per area and time.*got"):
+            inv.integrate()
+
     def test_absolute_emissions_attrs_describe_the_emissions(self, inventory):
         # The grid's area is multiplied in; nothing of the grid comes with it.
         # axis: 'Y' on a data variable marks it as the Y coordinate (issue #136).
