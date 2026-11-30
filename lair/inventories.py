@@ -2845,9 +2845,9 @@ class Vulcan(Inventory):
         Clip the data to the given bounds.
 
         .. note::
-            The result can be slightly different between supplying a geom and a bbox.
-            Clipping with a geom seems to be exclusive of the bounds,
-            while clipping with a bbox seems to be inclusive of the bounds.
+            A cell is kept when its center is inside the bounds or on them, with
+            a ``bbox`` or a ``geom``. A lon/lat box is curved on Vulcan's grid,
+            so the cells outside it are NaN; see :func:`lair.geo.clip`.
 
         Parameters
         ----------
@@ -2863,7 +2863,7 @@ class Vulcan(Inventory):
             Whether to modify the data in place. Default is False (returns a
             new, clipped inventory).
         kwargs : Any
-            Additional keyword arguments to pass to the rioxarray clip method.
+            None are taken; see :func:`lair.geo.clip`.
 
         Returns
         -------

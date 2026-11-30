@@ -763,6 +763,30 @@ class TestClip:
         clipped = geo.clip(da, geom=box, crs="EPSG:32612")
         assert clipped.sizes == {"lat": 1, "lon": 1}
 
+    def test_bbox_keeps_the_same_cells_as_the_box_as_a_geom(self, edge_grid, lcc_grid):
+        # A bbox used to keep every cell it overlapped, a geom only the cells
+        # whose centers are in it (#292)
+        import shapely
+        import xarray as xr
+        from rioxarray.exceptions import NoDataInBounds
+
+        grid = edge_grid()
+        bb = (-112.12, 40.68, -111.92, 40.88)  # cuts through the edge cells
+        by_bbox = geo.clip(grid, bbox=bb)
+        assert by_bbox.sizes == {"lat": 2, "lon": 2}  # 3 by 3 on main
+        xr.testing.assert_equal(by_bbox, geo.clip(grid, geom=shapely.box(*bb)))
+        with pytest.raises(NoDataInBounds):  # holds no cell center
+            geo.clip(grid, bbox=(-112.14, 40.76, -112.06, 40.84))
+
+        bb = (-114.05, 37.0, -109.05, 42.0)  # curved on the Lambert grid
+        xr.testing.assert_equal(
+            geo.clip(lcc_grid, bbox=bb), geo.clip(lcc_grid, geom=shapely.box(*bb))
+        )
+
+    def test_bbox_takes_no_keyword_arguments(self, latlon_grid):
+        with pytest.raises(TypeError, match="no keyword arguments"):
+            geo.clip(latlon_grid, bbox=(-113, 41, -110, 43), auto_expand=True)
+
     def test_requires_exactly_one_selector(self, latlon_grid):
         import shapely
 
