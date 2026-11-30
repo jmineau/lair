@@ -94,8 +94,8 @@ For a region that is not a rectangle, ``clip(geom=)`` takes a `shapely
 <https://shapely.readthedocs.io>`_ polygon, with its corners as (lon, lat). This
 triangle inside the box gives a smaller grid, 3 by 4 cells. Its cells outside the
 triangle stay in the grid, empty (NaN): ``integrate()`` adds nothing for them and
-``total_emissions`` is NaN there, not 0 (:meth:`~lair.geo.BaseGrid.clip` says how a polygon and a box differ at the
-edges). The rest of this page uses the box.
+``total_emissions`` is NaN there, not 0. A box and a polygon keep a cell by the same
+rule, its center inside or on the edge (:meth:`~lair.geo.BaseGrid.clip`). The rest of this page uses the box.
 
 .. code-block:: ipython
 

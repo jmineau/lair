@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=961730ee"></script>
+    <script src="../_static/documentation_options.js?v=df3822e9"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev48+gafdd34861" />
+  <meta name="docsearch:version" content="2026.12.13.dev49+g3e1ada653" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -819,9 +819,9 @@
 <dd><p>Clip the data to the given bounds.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The result can be slightly different between supplying a geom and a bbox.
-Clipping with a geom seems to be exclusive of the bounds,
-while clipping with a bbox seems to be inclusive of the bounds.</p>
+<p>A cell is kept when its center is inside the bounds or on them, with
+a <code class="docutils literal notranslate"><span class="pre">bbox</span></code> or a <code class="docutils literal notranslate"><span class="pre">geom</span></code>. A lon/lat box is curved on Vulcan’s grid,
+so the cells outside it are NaN; see <a class="reference internal" href="lair.geo.clip.html#lair.geo.clip" title="lair.geo.clip"><code class="xref py py-func docutils literal notranslate"><span class="pre">lair.geo.clip()</span></code></a>.</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -833,7 +833,7 @@ latitude); pass <code class="docutils literal notranslate"><span class="pre">sel
 conformal meters.</p></li>
 <li><p><strong>inplace</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Whether to modify the data in place. Default is False (returns a
 new, clipped inventory).</p></li>
-<li><p><strong>kwargs</strong> (<em>Any</em>) – Additional keyword arguments to pass to the rioxarray clip method.</p></li>
+<li><p><strong>kwargs</strong> (<em>Any</em>) – None are taken; see <a class="reference internal" href="lair.geo.clip.html#lair.geo.clip" title="lair.geo.clip"><code class="xref py py-func docutils literal notranslate"><span class="pre">lair.geo.clip()</span></code></a>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

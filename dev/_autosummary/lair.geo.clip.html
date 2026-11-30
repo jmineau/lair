@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=961730ee"></script>
+    <script src="../_static/documentation_options.js?v=df3822e9"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev48+gafdd34861" />
+  <meta name="docsearch:version" content="2026.12.13.dev49+g3e1ada653" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -816,15 +816,16 @@
 <dd><p>Clip the data to the given bounds.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>A cell is kept when its center is inside the bounds or on them, with a
-<code class="docutils literal notranslate"><span class="pre">bbox</span></code> or a <code class="docutils literal notranslate"><span class="pre">geom</span></code>, whichever way the coordinates
-run. A center exactly on an edge of the polygon (or of a hole in it)
-belongs to the polygon, on every side. A <code class="docutils literal notranslate"><span class="pre">geom</span></code> keeps the grid’s cells
-and sets those outside it to NaN; the grid is cut down to the window
-around the cells it keeps. A <code class="docutils literal notranslate"><span class="pre">geom</span></code> in another CRS than the data’s is
-densified to one cell along its edges before it is moved into the
-data’s CRS, so a straight edge in <code class="docutils literal notranslate"><span class="pre">crs</span></code> is curved in the data’s, as
-it is with a <code class="docutils literal notranslate"><span class="pre">bbox</span></code>.</p>
+<p>A cell is kept when its center is inside the bounds or on them,
+whichever way the coordinates run; a cell that only overlaps them is
+not. A <code class="docutils literal notranslate"><span class="pre">bbox</span></code> is the polygon <code class="docutils literal notranslate"><span class="pre">shapely.box(*bbox)</span></code>, so it keeps the
+same cells as that <code class="docutils literal notranslate"><span class="pre">geom</span></code>. A center exactly on an edge of the polygon
+(or of a hole in it) belongs to the polygon, on every side. The grid is
+cut down to the window around the cells kept, and a cell in that window
+but outside the polygon is NaN. Bounds in another CRS than the data’s
+are densified to one cell along their edges before they are moved into
+the data’s CRS, so a box straight in <code class="docutils literal notranslate"><span class="pre">crs</span></code> is curved in the data’s,
+and on a projected grid the cells outside the curve are NaN.</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -834,8 +835,8 @@ it is with a <code class="docutils literal notranslate"><span class="pre">bbox</
 <li><p><strong>geom</strong> (<em>shapely.Polygon</em><em> | </em><em>Iterable</em><em>[</em><em>shapely.Polygon</em><em>]</em>) – The geometry, or a collection of geometries (list, array, GeoSeries),
 to clip the data to.</p></li>
 <li><p><strong>crs</strong> (<em>Any</em><em>, </em><em>optional</em>) – The CRS of the input geometries. Default is ‘EPSG:4326’.</p></li>
-<li><p><strong>kwargs</strong> (<em>Any</em>) – Additional keyword arguments for <code class="docutils literal notranslate"><span class="pre">bbox</span></code>, passed to the
-rioxarray <code class="docutils literal notranslate"><span class="pre">clip_box</span></code> method. None are taken with <code class="docutils literal notranslate"><span class="pre">geom</span></code>.</p></li>
+<li><p><strong>kwargs</strong> (<em>Any</em>) – None are taken; <code class="docutils literal notranslate"><span class="pre">extent=</span></code> raises a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> that names
+<a class="reference internal" href="lair.geo.extent2bbox.html#lair.geo.extent2bbox" title="lair.geo.extent2bbox"><code class="xref py py-func docutils literal notranslate"><span class="pre">extent2bbox()</span></code></a>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -845,8 +846,8 @@ rioxarray <code class="docutils literal notranslate"><span class="pre">clip_box<
 <dd class="field-odd"><ul class="simple">
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – Unless exactly one of <code class="docutils literal notranslate"><span class="pre">bbox</span></code> and <code class="docutils literal notranslate"><span class="pre">geom</span></code> is given.</p></li>
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">extent</span></code> is given (a map’s view; use <code class="docutils literal notranslate"><span class="pre">bbox</span></code>, or convert it with
-    <a class="reference internal" href="lair.geo.extent2bbox.html#lair.geo.extent2bbox" title="lair.geo.extent2bbox"><code class="xref py py-func docutils literal notranslate"><span class="pre">extent2bbox()</span></code></a>), or if <code class="docutils literal notranslate"><span class="pre">geom</span></code> is given with keyword arguments.</p></li>
-<li><p><strong>rioxarray.exceptions.NoDataInBounds</strong> – If no cell center is inside <code class="docutils literal notranslate"><span class="pre">geom</span></code> or on it.</p></li>
+    <a class="reference internal" href="lair.geo.extent2bbox.html#lair.geo.extent2bbox" title="lair.geo.extent2bbox"><code class="xref py py-func docutils literal notranslate"><span class="pre">extent2bbox()</span></code></a>), or if any other keyword argument is given.</p></li>
+<li><p><strong>rioxarray.exceptions.NoDataInBounds</strong> – If no cell center is inside the bounds or on them.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>

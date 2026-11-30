@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=961730ee"></script>
+    <script src="../../_static/documentation_options.js?v=df3822e9"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev48+gafdd34861" />
+  <meta name="docsearch:version" content="2026.12.13.dev49+g3e1ada653" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -3386,9 +3386,9 @@
 <span class="sd">        Clip the data to the given bounds.</span>
 
 <span class="sd">        .. note::</span>
-<span class="sd">            The result can be slightly different between supplying a geom and a bbox.</span>
-<span class="sd">            Clipping with a geom seems to be exclusive of the bounds,</span>
-<span class="sd">            while clipping with a bbox seems to be inclusive of the bounds.</span>
+<span class="sd">            A cell is kept when its center is inside the bounds or on them, with</span>
+<span class="sd">            a ``bbox`` or a ``geom``. A lon/lat box is curved on Vulcan's grid,</span>
+<span class="sd">            so the cells outside it are NaN; see :func:`lair.geo.clip`.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -3404,7 +3404,7 @@
 <span class="sd">            Whether to modify the data in place. Default is False (returns a</span>
 <span class="sd">            new, clipped inventory).</span>
 <span class="sd">        kwargs : Any</span>
-<span class="sd">            Additional keyword arguments to pass to the rioxarray clip method.</span>
+<span class="sd">            None are taken; see :func:`lair.geo.clip`.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
