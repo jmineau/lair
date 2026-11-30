@@ -704,8 +704,9 @@ class Inventory(BaseGrid):
         ds = ds.rio.set_spatial_dims(x_dim=x_dim, y_dim=y_dim)
         ds = write_rio_crs(ds, self.crs)
 
-        # Store the data
-        self._data: Dataset = ds
+        # Store the data with its units in attributes: `data` hands out this very
+        # object, so an edit to it stays. `quantify` makes the pint view.
+        self._data: Dataset = ds.pint.dequantify(DEFAULT_PINT_FMT)
 
     def get_standard_name(self) -> str:
         """
@@ -787,13 +788,13 @@ class Inventory(BaseGrid):
             inv.get_units(pint=True)  # quantities of 1 kg, 1 m**2 and 1 s
         """
         # The area and time units of the first variable are used for all of them
-        _require_same_units(
-            {str(var): self._data[var].pint.units for var in self._data.data_vars}
-        )
-        var = list(self._data.data_vars)[0]
+        data = self.quantify()
+        _require_same_units({str(var): data[var].pint.units for var in data.data_vars})
+        var = list(data.data_vars)[0]
         data_units = (
-            f"{self._data[var].pint.units: ~C}"  # compact symbols like "kg/km**2/day"
+            f"{data[var].pint.units: ~C}"  # compact symbols like "kg/km**2/day"
         )
+
         quantity_unit, area_unit, time_unit = data_units.split("/")
 
         if pint:
@@ -851,14 +852,15 @@ class Inventory(BaseGrid):
         _, area_unit, time_unit = self.get_units(pint=False)
 
         # Multiply by the gridcell area to get mass|substance per time per time step
-        absolute = self._data * (self.gridcell_area * units("km**2")).pint.to(area_unit)
+        data = self.quantify()
+        absolute = data * (self.gridcell_area * units("km**2")).pint.to(area_unit)
 
         # A rate per time step covers exactly one step: cancel the time unit
         step_unit = _STEP_UNITS.get(self.time_step)
         if step_unit is not None and units.Unit(time_unit) == units.Unit(step_unit):
             absolute = absolute * units(time_unit)
         else:
-            seconds_per_step = _seconds_per_step(self._data, self.time_step)
+            seconds_per_step = _seconds_per_step(data, self.time_step)
             # Multiply by the time in the time step to get mass|substance per gridcell
             absolute = absolute * (seconds_per_step * units("s")).pint.to(time_unit)
 
@@ -912,8 +914,10 @@ class Inventory(BaseGrid):
         --------
         Inventory.total_emissions : The sectors summed.
         """
-        return self._data.to_dataarray(dim="sector", name="emissions").pint.dequantify(
-            DEFAULT_PINT_FMT
+        return (
+            self.quantify()
+            .to_dataarray(dim="sector", name="emissions")
+            .pint.dequantify(DEFAULT_PINT_FMT)
         )
 
     # A property here, a plain attribute on BaseGrid
@@ -922,11 +926,15 @@ class Inventory(BaseGrid):
         """
         The inventory data.
 
-        .. note::
-            `pint` units have been dequantified and stored in variable attributes.
+        The inventory's own dataset, not a copy: an edit to it
+        (``inv.data["energy"] = inv.data["energy"] * 2``, or to an attribute)
+        stays, and :meth:`quantify`, :attr:`absolute_emissions`,
+        :meth:`integrate` and the others read it. A variable keeps its units in
+        its ``units`` attribute, which they read: change a variable's values and
+        its ``units`` together.
 
-        Setting it takes a dataset whose variables have a ``units`` attribute
-        and quantifies them again.
+        Setting it replaces the dataset: it takes one whose variables have a
+        ``units`` attribute.
 
         Returns
         -------
@@ -939,12 +947,12 @@ class Inventory(BaseGrid):
         Inventory.quantify : The same data with pint units.
         Inventory.total_emissions : The sectors summed.
         """
-        return self._data.pint.dequantify(DEFAULT_PINT_FMT)
+        return self._data
 
     @data.setter
     def data(self, data: Dataset) -> None:
-        # Reattach pint units to the data from attrs, leaving coords plain
-        self._data = _quantify_data_only(data)
+        # Check the units attributes and write them in one form
+        self._data = _quantify_data_only(data).pint.dequantify(DEFAULT_PINT_FMT)
 
     def quantify(self) -> Dataset:
         """
@@ -953,14 +961,15 @@ class Inventory(BaseGrid):
         Returns
         -------
         xr.Dataset
-            The quantified data: the inventory's own dataset, not a copy, with
-            pint units on the variables and plain coordinates.
+            The data with pint units on the variables and plain coordinates,
+            made from :attr:`data` at each call: an edit to it does not reach
+            the inventory, edit :attr:`data`.
 
         See Also
         --------
         Inventory.data : The same data, with the units in attributes.
         """
-        return self._data
+        return _quantify_data_only(self._data)
 
     def convert_units(self, dst_units: str, inplace: bool = False) -> Self:
         """
@@ -1015,8 +1024,8 @@ class Inventory(BaseGrid):
         array([365., 366.])
         """
         data = _convert_units_by_step(
-            self._data, self.pollutant, dst_units, self.time_step
-        )
+            self.quantify(), self.pollutant, dst_units, self.time_step
+        ).pint.dequantify(DEFAULT_PINT_FMT)
         if inplace:
             self._data = data
             self.src_units = dst_units

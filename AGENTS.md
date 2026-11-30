@@ -154,6 +154,8 @@ does. CI fails on a stale `pixi.lock`, which is `merge=binary`: after a conflict
   quantified with its own `units` attribute. `tests/inventories` checks every
   loader (`INVENTORY_CASES`) on tiny synthetic archives shaped like the real
   files; add new loaders there.
+- **`Inventory.data` is the stored dataset**, units in attributes, so an edit to it
+  stays; `quantify()` builds the pint view from it at each call.
 - **ESMF:** regridding (`geo.regrid`, `geo.resample` and the grids'
   `regrid`/`resample`) needs xesmf, and xesmf needs conda-forge's
   `esmf=*=nompi*` (pip installs xesmf without ESMF; the MPICH build can kill

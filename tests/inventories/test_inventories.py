@@ -547,6 +547,27 @@ class TestConvertUnitsCalendar:
         out = inventories.convert_units(flux, "CH4", "kg/m**2/yr")
         np.testing.assert_allclose(out.values, [365.25 * 86400])
 
+    def test_edits_to_data_stay(self):
+        # data is the stored dataset, so an edit to it is not lost (#293)
+        inv = _flux_of_one("annual", "YS", "kg/m**2/s")
+        inv.data["energy"] = inv.data["energy"] * 2
+        inv.data["energy"].attrs["long_name"] = "doubled"
+        assert inv.data is inv.data
+        np.testing.assert_allclose(_values(inv), 2.0)
+        assert inv.data["energy"].attrs["long_name"] == "doubled"
+        # what reads the data sees the edit
+        assert float(inv.total_emissions.max()) == 2.0
+        assert float(inv.quantify()["energy"].max().data.magnitude) == 2.0
+
+    def test_data_edit_in_other_units_is_read(self):
+        # the units attribute is what quantify reads: change it with the values
+        inv = _flux_of_one("annual", "YS", "kg/m**2/s")
+        inv.data["energy"] = inv.data["energy"] * 1000
+        inv.data["energy"].attrs["units"] = "g/m**2/s"
+        np.testing.assert_allclose(
+            inv.convert_units("kg/m**2/s").data["energy"].values, 1.0
+        )
+
 
 # --- Attributes ----------------------------------------------------------------
 # lair.inventories must not change xarray's global options (GitHub issue #38):
@@ -1687,8 +1708,8 @@ class TestPerVariableUnits:
 
     def test_each_variable_keeps_its_units(self):
         inv = inventories.Inventory(self._ds("mol m-2 s-1"), pollutant="CH4")
-        assert inv._data["a"].pint.units == inventories.units("kg m-2 s-1")
-        assert inv._data["b"].pint.units == inventories.units("mol m-2 s-1")
+        assert inv.quantify()["a"].pint.units == inventories.units("kg m-2 s-1")
+        assert inv.quantify()["b"].pint.units == inventories.units("mol m-2 s-1")
 
     def test_common_units_become_src_units(self):
         inv = inventories.Inventory(self._ds("kg m-2 s-1"), pollutant="CH4")
@@ -1702,7 +1723,7 @@ class TestPerVariableUnits:
         inv = inventories.Inventory(
             self._ds("mol m-2 s-1"), pollutant="CH4", src_units="kg m-2 s-1"
         )
-        assert inv._data["b"].pint.units == inventories.units("kg m-2 s-1")
+        assert inv.quantify()["b"].pint.units == inventories.units("kg m-2 s-1")
 
     def test_totals_of_mixed_units_raise(self):
         # kg + g added as plain numbers gave 2 kg instead of 1.001 kg
