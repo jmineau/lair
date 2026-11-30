@@ -855,10 +855,10 @@ class BaseGrid:
         Clip the data to the given bounds.
 
         .. note::
-            A cell is kept when its center is inside the bounds or on them, with
-            a ``bbox`` or a ``geom``, whichever way the
-            coordinates run. With a ``geom`` the cells outside it stay in the
-            grid as NaN; see :func:`lair.geo.clip`.
+            A cell is kept when its center is inside the bounds or on them; a
+            ``bbox`` keeps the same cells as ``geom=shapely.box(*bbox)``. Cells
+            in the window kept but outside the bounds are NaN; see
+            :func:`lair.geo.clip`.
 
         Parameters
         ----------
@@ -874,8 +874,7 @@ class BaseGrid:
             Whether to modify the data in place. Default is False (returns a
             new copy with the clipped data).
         kwargs : Any
-            Additional keyword arguments for ``bbox``, passed to
-            the rioxarray ``clip_box`` method; none are taken with ``geom``.
+            None are taken; see :func:`lair.geo.clip`.
 
         Returns
         -------
@@ -1033,15 +1032,16 @@ def clip(
     Clip the data to the given bounds.
 
     .. note::
-        A cell is kept when its center is inside the bounds or on them, with a
-        ``bbox`` or a ``geom``, whichever way the coordinates
-        run. A center exactly on an edge of the polygon (or of a hole in it)
-        belongs to the polygon, on every side. A ``geom`` keeps the grid's cells
-        and sets those outside it to NaN; the grid is cut down to the window
-        around the cells it keeps. A ``geom`` in another CRS than the data's is
-        densified to one cell along its edges before it is moved into the
-        data's CRS, so a straight edge in ``crs`` is curved in the data's, as
-        it is with a ``bbox``.
+        A cell is kept when its center is inside the bounds or on them,
+        whichever way the coordinates run; a cell that only overlaps them is
+        not. A ``bbox`` is the polygon ``shapely.box(*bbox)``, so it keeps the
+        same cells as that ``geom``. A center exactly on an edge of the polygon
+        (or of a hole in it) belongs to the polygon, on every side. The grid is
+        cut down to the window around the cells kept, and a cell in that window
+        but outside the polygon is NaN. Bounds in another CRS than the data's
+        are densified to one cell along their edges before they are moved into
+        the data's CRS, so a box straight in ``crs`` is curved in the data's,
+        and on a projected grid the cells outside the curve are NaN.
 
     Parameters
     ----------
@@ -1055,8 +1055,8 @@ def clip(
     crs : Any, optional
         The CRS of the input geometries. Default is 'EPSG:4326'.
     kwargs : Any
-        Additional keyword arguments for ``bbox``, passed to the
-        rioxarray ``clip_box`` method. None are taken with ``geom``.
+        None are taken; ``extent=`` raises a ``TypeError`` that names
+        :func:`extent2bbox`.
 
     Returns
     -------
@@ -1069,9 +1069,9 @@ def clip(
         Unless exactly one of ``bbox`` and ``geom`` is given.
     TypeError
         If ``extent`` is given (a map's view; use ``bbox``, or convert it with
-        :func:`extent2bbox`), or if ``geom`` is given with keyword arguments.
+        :func:`extent2bbox`), or if any other keyword argument is given.
     rioxarray.exceptions.NoDataInBounds
-        If no cell center is inside ``geom`` or on it.
+        If no cell center is inside the bounds or on them.
 
     See Also
     --------
@@ -1102,16 +1102,12 @@ def clip(
     # already one cell wide keeps whatever transform it has.
     with contextlib.suppress(OneDimensionalRaster):
         data = data.rio.write_transform(data.rio.transform(recalc=True))
-    if bbox is not None:
-        data = data.rio.clip_box(*bbox, crs=crs, **kwargs)
-    elif geom is not None:
-        if kwargs:
-            raise TypeError(
-                f"clip(geom=) takes no keyword arguments besides crs, got {sorted(kwargs)}"
-            )
-        data = _clip_to_geom(data, geom, crs)
-
-    return data
+    if kwargs:
+        raise TypeError(
+            f"clip() takes no keyword arguments besides crs, got {sorted(kwargs)}"
+        )
+    # A bbox is the same box as a polygon: one rule for which cells are kept (#292)
+    return _clip_to_geom(data, geom if bbox is None else shapely.box(*bbox), crs)
 
 
 def _cell_size_in(
