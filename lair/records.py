@@ -176,9 +176,9 @@ def read_kml(path: str) -> "KML":
         return kml.KML.parse(path)
 
     # fastkml < 1.0: from_string fills the instance in place
-    with open(path) as f:
+    with open(path, "rb") as f:
         k = kml.KML()
-        k.from_string(f.read().encode("utf-8"))
+        k.from_string(f.read())
     return k
 
 
