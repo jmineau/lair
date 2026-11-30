@@ -55,6 +55,21 @@ class TestMassFluxContext:
         assert moles.magnitude == pytest.approx(1 / 0.01604)
 
     @pytest.mark.parametrize(
+        "mol, mass",
+        [("mol", "g"), ("mol/s", "g/s"), ("mol/m**2", "g/m**2")],
+        ids=["amount", "rate", "amount per area"],
+    )
+    def test_converts_an_amount_and_a_rate_both_ways(self, mol, mass):
+        from lair import units
+
+        mw = 16.04 * units("g/mol")
+        with units.context("mass_flux", mw=mw):
+            grams = (1.0 * units(mol)).to(mass)
+            moles = (1.0 * units(mass)).to(mol)
+        assert grams.magnitude == pytest.approx(16.04)
+        assert moles.magnitude == pytest.approx(1 / 16.04)
+
+    @pytest.mark.parametrize(
         "src, dst",
         [("mol/m**2/s", "kg/m**2/s"), ("kg/m**2/s", "mol/m**2/s")],
         ids=["moles to mass", "mass to moles"],

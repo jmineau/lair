@@ -186,6 +186,28 @@ class TestConvertUnits:
             0.0160425, abs=1e-6
         )
 
+    @pytest.mark.parametrize(
+        "src, dst, expected",
+        [
+            ("mol", "kg", 0.0160425),
+            ("mol s-1", "g s-1", 16.0425),
+            ("mol m-2", "kg m-2", 0.0160425),
+            ("mol m-2 s-1", "g m-2 s-1", 16.0425),
+            ("kg", "mol", 1000 / 16.0425),
+            ("g s-1", "mol s-1", 1 / 16.0425),
+        ],
+    )
+    def test_amount_and_rate_between_moles_and_mass(self, src, dst, expected):
+        da = xr.DataArray([1.0], dims="x", attrs={"units": src})
+        out = inventories.convert_units(da, "CH4", dst)
+        assert float(out[0]) == pytest.approx(expected, rel=1e-5)
+        assert out.attrs["units"] == dst
+
+    def test_amount_of_an_aerosol_raises_and_names_it(self):
+        da = xr.DataArray([1.0], dims="x", attrs={"units": "mol"})
+        with pytest.raises(ValueError, match="BC"):
+            inventories.convert_units(da, "BC", "kg")
+
     def test_pint_units_in_pint_units_out(self):
         da = xr.DataArray(np.ones((2, 2)), dims=["y", "x"]).pint.quantify(
             "mole/meter**2/second"
