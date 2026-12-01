@@ -774,7 +774,8 @@ class Inventory(BaseGrid):
         ------
         ValueError
             If the sectors are in different units, which have no single quantity,
-            area and time unit.
+            area and time unit, or the units are not a flux per area and time
+            (``Mg/yr``, ``kg/m**2``).
 
         See Also
         --------
@@ -795,7 +796,14 @@ class Inventory(BaseGrid):
             f"{data[var].pint.units: ~C}"  # compact symbols like "kg/km**2/day"
         )
 
-        quantity_unit, area_unit, time_unit = data_units.split("/")
+        parts = data_units.split("/")
+        if len(parts) != 3:
+            raise ValueError(
+                "The inventory's units must be a flux per area and time "
+                "(such as 'kg m-2 s-1'), which integrate() needs; "
+                f"got {data_units.strip()!r}."
+            )
+        quantity_unit, area_unit, time_unit = parts
 
         if pint:
             return units(quantity_unit), units(area_unit), units(time_unit)
@@ -1064,6 +1072,12 @@ class Inventory(BaseGrid):
         --------
         Inventory.absolute_emissions : The mass in each cell, by sector.
         Inventory.total_emissions : The flux in each cell, every sector added.
+
+        Raises
+        ------
+        ValueError
+            If the units are not a flux per area and time (``Mg/yr``, a mass
+            per cell, has no area to multiply by the cell's area).
         """
         x_dim, y_dim = self.data.rio.x_dim, self.data.rio.y_dim
         cells = self.absolute_emissions.sum([x_dim, y_dim])
