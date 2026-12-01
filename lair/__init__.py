@@ -96,12 +96,13 @@ def _molar_mass(mw):
     return mw
 
 
-#: The pint context that converts a flux between moles and mass, given ``mw``.
+#: The pint context that converts between moles and mass, given ``mw``.
 #:
-#: It converts ``[substance]/[area]/[time]`` to ``[mass]/[area]/[time]`` and
-#: back, multiplying or dividing by ``mw``, the molar mass as a quantity in
-#: g/mol: ``units.context("mass_flux", mw=16.04 * units("g/mol"))``. Without
-#: ``mw``, or with a plain number, the conversion raises a ``TypeError`` that
+#: It converts an amount (mol), a rate (mol s-1), an amount per area (mol m-2)
+#: and a flux (mol m-2 s-1) to the same quantity in mass and back, multiplying
+#: or dividing by ``mw``, the molar mass as a quantity in g/mol:
+#: ``units.context("mass_flux", mw=16.04 * units("g/mol"))``. Without ``mw``,
+#: or with a plain number, the conversion raises a ``TypeError`` that
 #: names ``mw``. Importing lair adds it to :data:`units`; :doc:`/examples/units`
 #: shows it on a methane flux.
 #:
@@ -129,19 +130,20 @@ def _molar_mass(mw):
 #:
 #: :meta hide-value:
 mass_flux = pint.Context("mass_flux")
-mass_flux.add_transformation(
-    "[substance] / [area] / [time]",
-    "[mass] / [area] / [time]",
-    # pint types the callback narrowly; (units, value, mw) is what it calls
-    # pyrefly: ignore[bad-argument-type]
-    lambda units, substance, mw=None: substance * _molar_mass(mw),
-)
-mass_flux.add_transformation(
-    "[mass] / [area] / [time]",
-    "[substance] / [area] / [time]",
-    # pyrefly: ignore[bad-argument-type]
-    lambda units, mass, mw=None: mass / _molar_mass(mw),
-)
+for _per in ("", " / [time]", " / [area]", " / [area] / [time]"):
+    mass_flux.add_transformation(
+        "[substance]" + _per,
+        "[mass]" + _per,
+        # pint types the callback narrowly; (units, value, mw) is what it calls
+        # pyrefly: ignore[bad-argument-type]
+        lambda units, substance, mw=None: substance * _molar_mass(mw),
+    )
+    mass_flux.add_transformation(
+        "[mass]" + _per,
+        "[substance]" + _per,
+        # pyrefly: ignore[bad-argument-type]
+        lambda units, mass, mw=None: mass / _molar_mass(mw),
+    )
 units.add_context(mass_flux)
 
 # Set default pint sorting function to sort by dimensionality.

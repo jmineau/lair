@@ -65,6 +65,16 @@ The same context goes the other way, from mass to moles. This returns the
        back = flux_kg.to("nmol m-2 s-1")
    print(f"{back:~P.2f}")
 
+The context is not only for fluxes. An amount (``mol``), a rate (``mol s-1``)
+and an amount per area (``mol m-2``) go between moles and mass the same way, for
+example the total from :meth:`~lair.inventories.Inventory.integrate`:
+
+.. ipython:: python
+
+   with units.context("mass_flux", mw=mw):
+       amount = (2 * units("mol")).to("g")
+   print(f"{amount:~P.2f}")
+
 To check the result by hand, convert one unit at a time. 10 nmol is 10e-9 mol,
 which weighs 10e-9 mol x 16.04 g/mol in grams, and 1000 g is 1 kg. Per square
 meter becomes per square kilometer by multiplying by 1e6, since a square
