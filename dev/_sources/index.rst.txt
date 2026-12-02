@@ -36,7 +36,7 @@ download the code). Install lair into a new environment, so that its packages
 stay apart from the rest of your work.
 
 The commands on this page were run on 64-bit Linux. lair's own tests also run on
-macOS and Windows, without the extras.
+macOS and Windows, with every extra except ``regridding``.
 
 Pick a route
 ^^^^^^^^^^^^
