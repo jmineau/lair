@@ -43,13 +43,17 @@ jobs:
           version: "0.12.23"
           python-version: ${{ matrix.python-version }}
 
+      # Every extra with wheels on all three systems. `regridding` (xesmf) is left
+      # out: it needs conda-forge's ESMF, so its tests skip here and run in the
+      # pixi job. tests/background also skips here: this job does not download
+      # the CCG filter (the pixi job does).
       - name: Install
-        run: uv sync --locked
+        run: uv sync --locked --extra requests --extra formats --extra geo --extra science
 
       - name: Test
         run: uv run just cov
 
-      # A job that runs tests this one skips (say, one with optional extras
+      # A job that runs tests this one skips (say, one with xesmf
       # installed) should upload its own coverage.xml the same way: Codecov merges
       # the uploads, and a line run in either job counts as covered. Without it,
       # the modules behind the extras show as untested.
@@ -68,8 +72,9 @@ jobs:
           files: junit.xml
           report_type: test_results
 
-  # The job above installs no extras, so the tests of the modules behind them
-  # skip. This job runs the whole suite in the pixi environment (`[tool.pixi]`
+  # The job above leaves out the `regridding` extra, so the regrid tests skip,
+  # and the CCG filter, so tests/background skips. This job runs the whole suite
+  # in the pixi environment (`[tool.pixi]`
   # in pyproject.toml, locked in pixi.lock), which has every extra: xesmf needs
   # conda-forge's ESMF, so it cannot come from uv.lock.
   pixi:

@@ -18,8 +18,10 @@ uv sync                    # .venv with the package (editable) and the dev tools
 uv run pre-commit install  # run the hooks on every commit
 ```
 
-The uv environment is lean: it does not install the optional extras (`geo`,
-`formats`, `regridding`, ...), so the tests of the modules behind them skip.
+`uv sync` is lean: it installs no optional extras. CI's test matrix installs
+every extra except `regridding` (`uv sync --locked --extra requests --extra
+formats --extra geo --extra science`), so only the regrid tests and
+`tests/background` (which needs NOAA's CCG filter) skip there.
 For full coverage, use the [pixi](https://pixi.sh) environment, which has
 every extra (the `regridding` extra needs conda-forge's ESMF, which uv cannot
 install). It is locked in `pixi.lock`, for 64-bit Linux:
