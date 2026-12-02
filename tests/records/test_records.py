@@ -568,9 +568,17 @@ def test_read_kml_with_fastkml_before_1_0(tmp_path, monkeypatch):
     Before 1.0, fastkml has no ``KML.parse``: ``from_string`` fills a new instance.
 
     The installed fastkml is replaced by a stand-in with the old interface, which
-    records the bytes it is given.
+    records the bytes it is given. ``open`` is patched to decode text as cp1252, as
+    Windows does, so the test fails on any system if the file is read as text.
     """
     kml_module = pytest.importorskip("fastkml.kml")
+
+    def windows_open(file, mode="r", *args, **kwargs):
+        if "b" not in mode:
+            kwargs.setdefault("encoding", "cp1252")
+        return open(file, mode, *args, **kwargs)
+
+    monkeypatch.setattr(records, "open", windows_open, raising=False)
     text = '<kml xmlns="http://www.opengis.net/kml/2.2"><name>Cañón</name></kml>'
 
     class OldKML:
