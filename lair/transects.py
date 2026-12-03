@@ -36,6 +36,7 @@ import numpy as np
 import pandas as pd
 
 from lair._optional import import_optional_dependency
+from lair.clock import to_naive_utc
 
 __all__ = [
     "enhancement",
@@ -559,8 +560,8 @@ def _time_seconds(time) -> np.ndarray:
     t = np.asarray(time)
     if t.dtype.kind in "biuf":
         return t.astype(float)
-    dt = pd.DatetimeIndex(pd.to_datetime(t, utc=True))
-    return ((dt - pd.Timestamp(0, tz="UTC")) / pd.Timedelta(seconds=1)).to_numpy(float)
+    dt = to_naive_utc(t)
+    return ((dt - pd.Timestamp(0)) / pd.Timedelta(seconds=1)).to_numpy(float)
 
 
 def _runs(t: np.ndarray, max_gap_s: float) -> np.ndarray:

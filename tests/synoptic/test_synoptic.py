@@ -97,7 +97,8 @@ class TestTimeseries:
         }
         df = synoptic.timeseries("2024-01-01", "2024-01-02", bbox="x")
         assert list(df.stid.unique()) == ["A", "B"]
-        assert str(df.Time.dt.tz) == "UTC"
+        assert df.Time.dt.tz is None
+        assert df.Time[0] == pd.Timestamp("2024-01-01 00:00")
         assert len(df) == 4
 
     def test_numeric_strings_become_numbers_text_stays(self, api):

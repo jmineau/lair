@@ -3,6 +3,7 @@ Times and time zones.
 
 :func:`convert_timezones` moves times between zones (a time without a zone
 needs ``fromtz``), and :func:`UTC2MTN` and its siblings are its common cases.
+:func:`to_naive_utc` puts times in lair's form: naive UTC.
 The remaining functions turn times into decimal years (:func:`dt2decimalDate`),
 intervals, and diurnal and seasonal aggregates.
 :doc:`/examples/clock` shows the time-zone rules and the afternoon mean.
@@ -31,6 +32,7 @@ __all__ = [
     "dt2decimalDate",
     "decimalDate2dt",
     "convert_timezones",
+    "to_naive_utc",
     "UTC2",
     "UTC2MST",
     "UTC2MTN",
@@ -241,9 +243,40 @@ def datetime_accessor(obj, accessor="dt"):
     return obj
 
 
-def _naive_utc(t):
-    """Convert a tz-aware Timestamp or DatetimeIndex to naive UTC; naive passes through."""
-    return t.tz_convert("UTC").tz_localize(None) if t.tz is not None else t
+def to_naive_utc(t):
+    """
+    Convert times to naive UTC, lair's form of a time.
+
+    A time with a time zone is converted to UTC and the zone dropped; a time
+    without one is taken as UTC (the :ref:`UTC rule <utc-rule>`) and kept.
+
+    Parameters
+    ----------
+    t : str | dt.datetime | pd.Timestamp | list | pd.DatetimeIndex | pd.Series
+        A single time, or many: anything ``pd.to_datetime`` reads. A list may
+        mix zones.
+
+    Returns
+    -------
+    pd.Timestamp | pd.DatetimeIndex | pd.Series
+        The times in naive UTC: a ``pd.Timestamp`` for a single time, a
+        ``pd.Series`` for a Series, and a ``pd.DatetimeIndex`` otherwise.
+
+    See Also
+    --------
+    convert_timezones : Converts between any two zones.
+
+    Examples
+    --------
+    >>> import pandas as pd
+    >>> from lair.clock import to_naive_utc
+    >>> to_naive_utc(pd.Timestamp("2024-07-15 12:00", tz="America/Denver"))
+    Timestamp('2024-07-15 18:00:00')
+    >>> to_naive_utc("2024-07-15 18:00")
+    Timestamp('2024-07-15 18:00:00')
+    """
+    t = pd.to_datetime(t, utc=True)
+    return t.dt.tz_localize(None) if isinstance(t, pd.Series) else t.tz_localize(None)
 
 
 def regular_times_to_intervals(

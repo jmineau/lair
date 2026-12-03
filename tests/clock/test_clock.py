@@ -78,15 +78,27 @@ class TestDecimalDate:
         )
 
 
-class TestNaiveUTC:
-    def test_aware_scalar_and_index_become_naive_utc(self):
-        t = pd.Timestamp("2024-06-01 12:00", tz="America/Denver")
-        assert clock._naive_utc(t) == pd.Timestamp("2024-06-01 18:00")
-        assert clock._naive_utc(pd.DatetimeIndex([t])).tz is None
+class TestToNaiveUTC:
+    aware = pd.Timestamp("2024-06-01 12:00", tz="America/Denver")
+    utc = pd.Timestamp("2024-06-01 18:00")
 
-    def test_naive_passes_through(self):
-        t = pd.Timestamp("2024-06-01 12:00")
-        assert clock._naive_utc(t) is t
+    def test_aware_scalar_and_index_become_naive_utc(self):
+        assert clock.to_naive_utc(self.aware) == self.utc
+        out = clock.to_naive_utc(pd.DatetimeIndex([self.aware]))
+        assert out.tz is None and out[0] == self.utc
+
+    def test_naive_is_kept(self):
+        assert clock.to_naive_utc(self.utc) == self.utc
+        assert clock.to_naive_utc("2024-06-01 18:00") == self.utc
+
+    def test_series_stays_a_series(self):
+        out = clock.to_naive_utc(pd.Series([self.aware, pd.NaT]))
+        assert isinstance(out, pd.Series) and out.dt.tz is None
+        assert out[0] == self.utc and out[1] is pd.NaT
+
+    def test_list_may_mix_zones(self):
+        times = [self.aware, dt.datetime(2024, 6, 1, 18)]
+        assert list(clock.to_naive_utc(times)) == [self.utc, self.utc]
 
 
 class TestTimer:

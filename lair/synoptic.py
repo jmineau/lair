@@ -27,6 +27,7 @@ import pandas as pd
 
 from lair._optional import import_optional_dependency
 from lair.air import wind_components, wind_direction
+from lair.clock import to_naive_utc
 
 BASE_URL = "https://api.synopticdata.com/v2"
 
@@ -46,10 +47,7 @@ def _token(token: str | None) -> str:
 
 def _time(t) -> str:
     """Format a time as the API takes it: YYYYmmddHHMM in UTC."""
-    ts = pd.Timestamp(t)
-    if ts.tzinfo is not None:
-        ts = ts.tz_convert("UTC")
-    return ts.strftime("%Y%m%d%H%M")
+    return to_naive_utc(t).strftime("%Y%m%d%H%M")
 
 
 def _redact(text: str, secret: str) -> str:
@@ -150,7 +148,7 @@ def metadata(token: str | None = None, timeout: float = 120, **query) -> pd.Data
     if df.empty:
         return df
     for col in ("record_start", "record_end"):
-        df[col] = pd.to_datetime(df[col], utc=True).dt.tz_localize(None)
+        df[col] = to_naive_utc(df[col])
     return df.set_index("stid").sort_index()
 
 
@@ -183,7 +181,8 @@ def timeseries(
     Returns
     -------
     pd.DataFrame
-        Columns ``stid``, ``Time`` (UTC, tz-aware) and one column per returned
+        Columns ``stid``, ``Time`` (naive UTC, as
+        :func:`metadata`'s record times) and one column per returned
         variable in the API's naming (``wind_speed_set_1``, ...). Stations with no
         observations in the window are omitted.
 
@@ -213,7 +212,7 @@ def timeseries(
         if not obs.get("date_time"):
             continue
         df = pd.DataFrame(obs).rename(columns={"date_time": "Time"})
-        df["Time"] = pd.to_datetime(df["Time"], utc=True)
+        df["Time"] = to_naive_utc(df["Time"])
         for col in df.columns.drop("Time"):
             df[col] = _numeric_if_possible(df[col])
         df.insert(0, "stid", st.get("STID"))
@@ -284,9 +283,7 @@ def hourly_mean(
     >>> from lair.synoptic import hourly_mean
     >>> obs = pd.DataFrame(
     ...     {
-    ...         "Time": pd.to_datetime(
-    ...             ["2024-01-15 12:00", "2024-01-15 12:30"], utc=True
-    ...         ),
+    ...         "Time": pd.to_datetime(["2024-01-15 12:00", "2024-01-15 12:30"]),
     ...         "wind_speed_set_1": [4.0, 4.0],
     ...         "wind_direction_set_1": [350.0, 10.0],
     ...     }

@@ -126,8 +126,8 @@ CONTRIBUTING.md, "Checks"). Tests of modules behind a missing extra
   pandas 2. `'1h'` (`'1H'` raises), `'D'`, `sep=r'\s+'`, no chained assignment.
 - **Time:** a naive time is UTC (`examples/clock` has the rest). A time
   formatted into a request, an S3 key or a file name is converted to UTC first,
-  since `strftime` writes a tz-aware time in its own zone
-  (`soundings._naive_utc`, `hrrr.create_s3_group_url`).
+  since `strftime` writes a tz-aware time in its own zone. `clock.to_naive_utc`
+  does it.
 - **Attribution:** code adapted from Brian Blaylock's Carpenter Workshop
   (credited in the README and docs), NOAA GML's CCG filter, and StackOverflow
   (linked in docstrings) keeps its credit when refactored.
