@@ -1154,7 +1154,7 @@ class Inventory(BaseGrid):
     def resample(
         self,
         resolution: float | tuple[float, float],
-        regrid_method: _Regrid_Methods = "conservative",
+        method: _Regrid_Methods = "conservative",
         inplace: bool = False,
     ) -> Self:
         """
@@ -1173,7 +1173,7 @@ class Inventory(BaseGrid):
         resolution : float | tuple[x_res, y_res]
             The new resolution in degrees. If a single value is provided, the resolution
             is assumed to be the same in both dimensions.
-        regrid_method : str, optional
+        method : str, optional
             The regridding method, by default 'conservative'.
         inplace : bool, optional
             Whether to modify the data in place, by default False.
@@ -1198,16 +1198,14 @@ class Inventory(BaseGrid):
             fine = inv.resample(0.01)
         """
         grid = self._prepare_regrid(inplace)
-        return cast(
-            Self, BaseGrid.resample(grid, resolution, regrid_method, inplace=True)
-        )
+        return cast(Self, BaseGrid.resample(grid, resolution, method, inplace=True))
 
     # Emission inventories only allow mass-conserving (conservative) regridding
     # pyrefly: ignore[bad-override]
     def reproject(
         self,
         resolution: float | tuple[float, float],
-        regrid_method: _Regrid_Methods = "conservative",
+        method: _Regrid_Methods = "conservative",
         inplace: bool = False,
     ) -> Self:
         """
@@ -1221,7 +1219,7 @@ class Inventory(BaseGrid):
         resolution : float | tuple[x_res, y_res]
             The new resolution in degrees. If a single value is provided, the resolution
             is assumed to be the same in both dimensions.
-        regrid_method : str, optional
+        method : str, optional
             The regridding method, by default 'conservative'.
         inplace : bool, optional
             Whether to modify the data in place, by default False.
@@ -1240,9 +1238,7 @@ class Inventory(BaseGrid):
             conformal grid).
         """
         grid = self._prepare_regrid(inplace)
-        return cast(
-            Self, BaseGrid.reproject(grid, resolution, regrid_method, inplace=True)
-        )
+        return cast(Self, BaseGrid.reproject(grid, resolution, method, inplace=True))
 
     def _prepare_regrid(self, inplace: bool) -> Self:
         """
@@ -2195,8 +2191,8 @@ class EPAv1(EPA):
     Parameters
     ----------
     time_step : str, optional
-        The time step of the data, by default 'Annual': ``'Annual'``,
-        ``'Monthly'`` or ``'Daily'``, in any case.
+        The time step of the data, by default 'annual': ``'annual'``,
+        ``'monthly'`` or ``'daily'``, in any case.
     inventory_dir : str or os.PathLike, optional
         Root of the inventory archive, by default ``$LAIR_INVENTORY_DIR``.
 
@@ -2239,7 +2235,7 @@ class EPAv1(EPA):
     def __init__(
         self,
         *,
-        time_step: str = "Annual",
+        time_step: str = "annual",
         inventory_dir: str | os.PathLike | None = None,
     ) -> None:
         """Initialize the inventory; the class docstring describes the parameters."""
@@ -2922,7 +2918,7 @@ class Vulcan(Inventory):
     def reproject(
         self,
         resolution: float | tuple[float, float] = 0.01,
-        regrid_method: _Regrid_Methods = "conservative",
+        method: _Regrid_Methods = "conservative",
         inplace: bool = False,
         force: bool = False,
     ) -> Self:
@@ -2938,7 +2934,7 @@ class Vulcan(Inventory):
         resolution : float | tuple[x_res, y_res]
             The new resolution in degrees. If a single value is provided, the resolution
             is assumed to be the same in both dimensions.
-        regrid_method : str, optional
+        method : str, optional
             The regridding method, by default 'conservative'.
         inplace : bool, optional
             Whether to modify the object in place. Default is False.
@@ -2963,7 +2959,7 @@ class Vulcan(Inventory):
             raise ValueError(
                 "Data must be clipped before reprojecting! Set force=True to override"
             )
-        return super().reproject(resolution, regrid_method, inplace=inplace)
+        return super().reproject(resolution, method, inplace=inplace)
 
     def _preprocess(self, ds: Dataset) -> Dataset:
         # Rename variables

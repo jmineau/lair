@@ -318,8 +318,8 @@ above, ``lair.geo.resample`` with its default lost 6.6% of the 2022 total at
 outermost cell centers, came out NaN: bilinear interpolation does not reach them.
 
 So send a flux through the inventory's own ``regrid`` or ``resample``, or pass
-the method yourself: ``method="conservative"`` to ``lair.geo.regrid``, and
-``regrid_method="conservative"`` to ``lair.geo.resample``. The two defaults
+the method yourself: ``method="conservative"`` to ``lair.geo.regrid`` or
+``lair.geo.resample``. The two defaults
 differ on purpose: ``lair.geo`` handles any field, and not every field is
 conserved, while an inventory always holds fluxes.
 

@@ -969,7 +969,7 @@ class BaseGrid:
     def resample(
         self,
         resolution: float | tuple[float, float],
-        regrid_method: _XESMF_Regrid_Methods = "bilinear",
+        method: _XESMF_Regrid_Methods = "bilinear",
         inplace: bool = False,
     ) -> Self:
         """
@@ -983,7 +983,7 @@ class BaseGrid:
         resolution : float | tuple[x_res, y_res]
             The new resolution in degrees. If a single value is provided, the resolution
             is assumed to be the same in both dimensions.
-        regrid_method : str, optional
+        method : str, optional
             The regridding method, by default 'bilinear'.
         inplace : bool, optional
             Whether to modify the object in-place. Default is False.
@@ -998,13 +998,13 @@ class BaseGrid:
         resample : The same for xarray data, and the methods.
         lair.inventories.Inventory.resample : Conservative by default, for a flux.
         """
-        data = resample(self.data, resolution=resolution, regrid_method=regrid_method)
+        data = resample(self.data, resolution=resolution, method=method)
         return self._with_latlon_data(data, inplace)
 
     def reproject(
         self,
         resolution: float | tuple[float, float],
-        regrid_method: _XESMF_Regrid_Methods = "bilinear",
+        method: _XESMF_Regrid_Methods = "bilinear",
         inplace: bool = False,
     ) -> Self:
         """
@@ -1015,7 +1015,7 @@ class BaseGrid:
         resolution : float | tuple[x_res, y_res]
             The new resolution in degrees. If a single value is provided, the resolution
             is assumed to be the same in both dimensions.
-        regrid_method : str, optional
+        method : str, optional
             The regridding method, by default 'bilinear'.
         inplace : bool, optional
             Whether to modify the object in-place. Default is False.
@@ -1038,9 +1038,7 @@ class BaseGrid:
         if self.crs.to_pyproj().is_geographic:
             raise ValueError("Data is already in lat lon")
 
-        resampled_data = resample(
-            self.data, resolution=resolution, regrid_method=regrid_method
-        )
+        resampled_data = resample(self.data, resolution=resolution, method=method)
 
         return self._with_latlon_data(resampled_data, inplace)
 
@@ -1709,7 +1707,7 @@ def regrid(
 def resample(
     data: _XarrayT,
     resolution: float | tuple[float, float],
-    regrid_method: _XESMF_Regrid_Methods = "bilinear",
+    method: _XESMF_Regrid_Methods = "bilinear",
 ) -> _XarrayT:
     """
     Resample the data to a new resolution.
@@ -1738,7 +1736,7 @@ def resample(
     resolution : float | tuple[x_res, y_res]
         The new resolution in degrees. If a single value is provided, the resolution
         is assumed to be the same in both dimensions.
-    regrid_method : str, optional
+    method : str, optional
         The regridding method, by default 'bilinear'.
 
     Returns
@@ -1750,7 +1748,7 @@ def resample(
     Raises
     ------
     ValueError
-        If ``regrid_method`` is ``'bilinear'`` or ``'patch'`` and ``data`` is
+        If ``method`` is ``'bilinear'`` or ``'patch'`` and ``data`` is
         one cell wide along an axis (:func:`regrid`).
 
     See Also
@@ -1778,7 +1776,7 @@ def resample(
            [nan,  1.,  1., nan],
            [nan,  1.,  1., nan],
            [nan, nan, nan, nan]])
-    >>> conservative = resample(flux, 0.05, regrid_method="conservative")
+    >>> conservative = resample(flux, 0.05, method="conservative")
     >>> float(conservative.min().round(3)), float(conservative.max().round(3))
     (1.0, 1.0)
     """
@@ -1790,7 +1788,7 @@ def resample(
 
     # Calculate the new grid. A conservative regrid must cover the whole source or
     # the strip left over by a resolution that does not divide it is lost
-    cover = regrid_method == "conservative"
+    cover = method == "conservative"
     names = _lonlat_names(data)
     x, y = names  # the data's names for its longitude and latitude
     bounds = _with_bounds(_as_dataset(data), [y, x])
@@ -1835,7 +1833,7 @@ def resample(
             )
             out_grid[name].attrs["bounds"] = f"{name}_bounds"
 
-    out = regrid(data, out_grid=out_grid, method=regrid_method)
+    out = regrid(data, out_grid=out_grid, method=method)
     if projected:
         return out
     # Store the cell size, which a grid one cell wide cannot show (#244)
