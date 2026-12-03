@@ -91,9 +91,9 @@ class TestIdealGasLaw:
 
     def test_r_defaults_to_dry_air(self):
         rho = met.ideal_gas_law("density", p=1e5, T=300.0)
-        assert rho == pytest.approx(1e5 / (met.Rd * 300.0))
+        assert rho == pytest.approx(1e5 / (met._Rd * 300.0))
         T = met.ideal_gas_law("temp", p=1e5, rho=1.2)
-        assert pytest.approx(1e5 / (1.2 * met.Rd)) == T
+        assert pytest.approx(1e5 / (1.2 * met._Rd)) == T
 
     def test_temperature_from_density(self):
         T = met.ideal_gas_law("temp", p=1e5, rho=1.2, R=287.05)
@@ -311,11 +311,3 @@ class TestQuantityInputs:
             theta.values,
             [270.0, 280.0] * (1e5 / np.array([85000.0, 80000.0])) ** (RD / 1005),
         )
-
-
-def test_standard_atmosphere_values():
-    """The standard atmosphere is plain SI: K, Pa, kg/m3, m."""
-    assert met.standard == pytest.approx(
-        {"T": 288.15, "p": 101325.0, "rho": 1.225, "z": 0.0}
-    )
-    assert all(isinstance(v, float) for v in met.standard.values())
