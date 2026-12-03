@@ -51,9 +51,6 @@ from shapely import Polygon  # noqa: E402
 
 __all__ = [
     "INVENTORY_DIR_ENV",
-    "DST_UNITS",
-    "DEFAULT_PINT_FMT",
-    "Regrid_Methods",
     "molecular_weight",
     "convert_units",
     "sum_sectors",
@@ -84,15 +81,15 @@ INVENTORY_DIR_ENV = "LAIR_INVENTORY_DIR"
 #: The units ``standardize_units=True`` converts an :class:`Inventory` to.
 #:
 #: .. seealso:: :meth:`Inventory.convert_units`, which converts to any units.
-DST_UNITS: str = "kg km-2 d-1"
+_DST_UNITS: str = "kg km-2 d-1"
 
 #: The pint format of the ``units`` attribute an :class:`Inventory` writes:
 #: abbreviated and compact, as in ``kg/km**2/d``.
 #:
 #: .. seealso:: :attr:`Inventory.data`, whose variables carry it.
-DEFAULT_PINT_FMT = "~C"
+_DEFAULT_PINT_FMT = "~C"
 
-Regrid_Methods = Literal["conservative", "conservative_normed"]
+_Regrid_Methods = Literal["conservative", "conservative_normed"]
 
 _XarrayT = TypeVar("_XarrayT", bound=DataArray | Dataset)
 _P = ParamSpec("_P")
@@ -595,7 +592,7 @@ class Inventory(BaseGrid):
     standardize_units : bool, optional
         Whether to standardize the units of all variables to the same units, by default False.
         If True, all variables are assumed to be emissions and are converted to
-        :data:`DST_UNITS` (``kg km-2 d-1``) as :meth:`convert_units` converts them.
+        ``kg km-2 d-1`` as :meth:`convert_units` converts them.
         If False, the units of each variable are retained as-is.
 
     Raises
@@ -696,7 +693,7 @@ class Inventory(BaseGrid):
         self.src_units: str | pint.registry.Unit | None = src_units
         ds = self._quantify(ds)
         if standardize_units:
-            ds = _convert_units_by_step(ds, self.pollutant, DST_UNITS, self.time_step)
+            ds = _convert_units_by_step(ds, self.pollutant, _DST_UNITS, self.time_step)
 
         # Set the rioxarray CRS. Projected inventories (e.g. Vulcan) are on x/y
         # with 2D lat/lon coords; the rest are on 1D lat/lon.
@@ -706,7 +703,7 @@ class Inventory(BaseGrid):
 
         # Store the data with its units in attributes: `data` hands out this very
         # object, so an edit to it stays. `quantify` makes the pint view.
-        self._data: Dataset = ds.pint.dequantify(DEFAULT_PINT_FMT)
+        self._data: Dataset = ds.pint.dequantify(_DEFAULT_PINT_FMT)
 
     def get_standard_name(self) -> str:
         """
@@ -876,7 +873,7 @@ class Inventory(BaseGrid):
             "long_name": "Absolute Emissions",
             "standard_name": f"{self.time_step.lower()}_emissions_per_gridcell",
         }
-        return absolute.pint.dequantify(DEFAULT_PINT_FMT)
+        return absolute.pint.dequantify(_DEFAULT_PINT_FMT)
 
     @property
     def total_emissions(self) -> DataArray:
@@ -925,7 +922,7 @@ class Inventory(BaseGrid):
         return (
             self.quantify()
             .to_dataarray(dim="sector", name="emissions")
-            .pint.dequantify(DEFAULT_PINT_FMT)
+            .pint.dequantify(_DEFAULT_PINT_FMT)
         )
 
     # A property here, a plain attribute on BaseGrid
@@ -960,7 +957,7 @@ class Inventory(BaseGrid):
     @data.setter
     def data(self, data: Dataset) -> None:
         # Check the units attributes and write them in one form
-        self._data = _quantify_data_only(data).pint.dequantify(DEFAULT_PINT_FMT)
+        self._data = _quantify_data_only(data).pint.dequantify(_DEFAULT_PINT_FMT)
 
     def quantify(self) -> Dataset:
         """
@@ -1033,7 +1030,7 @@ class Inventory(BaseGrid):
         """
         data = _convert_units_by_step(
             self.quantify(), self.pollutant, dst_units, self.time_step
-        ).pint.dequantify(DEFAULT_PINT_FMT)
+        ).pint.dequantify(_DEFAULT_PINT_FMT)
         if inplace:
             self._data = data
             self.src_units = dst_units
@@ -1090,7 +1087,7 @@ class Inventory(BaseGrid):
     def regrid(
         self,
         out_grid: Dataset,
-        method: Regrid_Methods = "conservative",
+        method: _Regrid_Methods = "conservative",
         inplace: bool = False,
     ) -> Self:
         """
@@ -1151,7 +1148,7 @@ class Inventory(BaseGrid):
     def resample(
         self,
         resolution: float | tuple[float, float],
-        regrid_method: Regrid_Methods = "conservative",
+        regrid_method: _Regrid_Methods = "conservative",
         inplace: bool = False,
     ) -> Self:
         """
@@ -1204,7 +1201,7 @@ class Inventory(BaseGrid):
     def reproject(
         self,
         resolution: float | tuple[float, float],
-        regrid_method: Regrid_Methods = "conservative",
+        regrid_method: _Regrid_Methods = "conservative",
         inplace: bool = False,
     ) -> Self:
         """
@@ -2915,7 +2912,7 @@ class Vulcan(Inventory):
     def reproject(
         self,
         resolution: float | tuple[float, float] = 0.01,
-        regrid_method: Regrid_Methods = "conservative",
+        regrid_method: _Regrid_Methods = "conservative",
         inplace: bool = False,
         force: bool = False,
     ) -> Self:

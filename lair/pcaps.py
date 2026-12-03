@@ -15,13 +15,7 @@ import pandas as pd
 import xarray as xr
 
 from lair.clock import to_naive_utc
-from lair.constants import Rd as _Rd
-from lair.constants import cp as _cp
-from lair.meteorology import hypsometric, ideal_gas_law, poisson
-
-# Plain SI floats (lair.meteorology is plain SI in, plain SI out)
-Rd = float(_Rd.m_as("J / kg / K"))
-cp = float(_cp.m_as("J / kg / K"))
+from lair.meteorology import _cp, _Rd, hypsometric, ideal_gas_law, poisson
 
 
 def valleyheatdeficit(data: xr.Dataset, integration_height: float) -> pd.Series:
@@ -123,11 +117,11 @@ def valleyheatdeficit(data: xr.Dataset, integration_height: float) -> pd.Series:
     Tv = xr.DataArray(Tv, coords=T.coords, dims=T.dims)
 
     # Calculate the density using the ideal gas law
-    rho = ideal_gas_law(solve_for="rho", p=p, T=Tv, R=Rd)  # kg/m3
+    rho = ideal_gas_law(solve_for="rho", p=p, T=Tv, R=_Rd)  # kg/m3
 
     # Integrate each sounding with the trapezoid method over its own levels:
     # a layer with a missing end (below that sounding's ground) adds nothing
-    integrand = (cp * rho * (theta_h - theta)).transpose("time", "height")
+    integrand = (_cp * rho * (theta_h - theta)).transpose("time", "height")
     f = integrand.values
     layers = (f[:, 1:] + f[:, :-1]) / 2 * np.diff(integrand["height"].values)
     heat_deficit = xr.DataArray(

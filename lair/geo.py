@@ -70,7 +70,6 @@ __all__ = [
     "add_lon_ticks",
     "add_latlon_ticks",
     "add_locator_map",
-    "XESMF_Regrid_Methods",
     "BaseGrid",
     "clip",
     "gridcell_area",
@@ -720,7 +719,7 @@ def add_locator_map(
 
 # ----- XARRAY UTILITIES ----- #
 
-XESMF_Regrid_Methods = Literal[
+_XESMF_Regrid_Methods = Literal[
     "bilinear",
     "conservative",
     "conservative_normed",
@@ -899,7 +898,7 @@ class BaseGrid:
     def regrid(
         self,
         out_grid: Dataset,
-        method: XESMF_Regrid_Methods = "bilinear",
+        method: _XESMF_Regrid_Methods = "bilinear",
         inplace: bool = False,
     ) -> Self:
         """
@@ -938,7 +937,7 @@ class BaseGrid:
     def resample(
         self,
         resolution: float | tuple[float, float],
-        regrid_method: XESMF_Regrid_Methods = "bilinear",
+        regrid_method: _XESMF_Regrid_Methods = "bilinear",
         inplace: bool = False,
     ) -> Self:
         """
@@ -973,7 +972,7 @@ class BaseGrid:
     def reproject(
         self,
         resolution: float | tuple[float, float],
-        regrid_method: XESMF_Regrid_Methods = "bilinear",
+        regrid_method: _XESMF_Regrid_Methods = "bilinear",
         inplace: bool = False,
     ) -> Self:
         """
@@ -1546,7 +1545,7 @@ def _end_of_last_cell(vmin: float, vmax: float, d: float) -> float:
 def regrid(
     data: _XarrayT,
     out_grid: DataArray | Dataset,
-    method: XESMF_Regrid_Methods = "bilinear",
+    method: _XESMF_Regrid_Methods = "bilinear",
 ) -> _XarrayT:
     """
     Regrid data to a new grid. Uses `xesmf` for regridding.
@@ -1658,7 +1657,7 @@ def regrid(
 def resample(
     data: _XarrayT,
     resolution: float | tuple[float, float],
-    regrid_method: XESMF_Regrid_Methods = "bilinear",
+    regrid_method: _XESMF_Regrid_Methods = "bilinear",
 ) -> _XarrayT:
     """
     Resample the data to a new resolution.

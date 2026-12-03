@@ -35,21 +35,12 @@ from lair import constants
 Numeric = Any
 
 # Physical constants as plain SI floats
-Rstar = float(constants.Rstar.m_as("J / K / mol"))
-Rd = float(constants.Rd.m_as("J / kg / K"))
-kb = float(constants.kb.m_as("J / K"))
-cp = float(constants.cp.m_as("J / kg / K"))
-g = float(constants.g.m_as("m / s**2"))
-epsilon = float(constants.epsilon.m_as("dimensionless"))
-
-
-#: Standard Atmosphere, in SI: T [K], p [Pa], rho [kg/m^3], z [m]
-standard: dict[str, float] = {
-    "T": 288.15,
-    "p": 101325.0,
-    "rho": 1.225,
-    "z": 0.0,
-}
+_Rstar = float(constants.Rstar.m_as("J / K / mol"))
+_Rd = float(constants.Rd.m_as("J / kg / K"))
+_kb = float(constants.kb.m_as("J / K"))
+_cp = float(constants.cp.m_as("J / kg / K"))
+_g = float(constants.g.m_as("m / s**2"))
+_epsilon = float(constants.epsilon.m_as("dimensionless"))
 
 _P = ParamSpec("_P")
 _R = TypeVar("_R")
@@ -98,7 +89,7 @@ def ideal_gas_law(
     N: Numeric = None,
     rho: Numeric = None,
     alpha: Numeric = None,
-    R: Numeric = Rd,
+    R: Numeric = _Rd,
 ) -> Numeric:
     """
     Solve the ideal gas law for one variable.
@@ -179,18 +170,18 @@ def ideal_gas_law(
             x = rho * R * T
         else:
             if n is not None:
-                x = n * Rstar * T / V
+                x = n * _Rstar * T / V
             elif m is not None:
                 x = m * R * T / V
             else:
-                x = N * kb * T / V
+                x = N * _kb * T / V
     elif solve_for in ["volume", "vol", "V"]:
         if n is not None:
-            x = n * Rstar * T / p
+            x = n * _Rstar * T / p
         elif m is not None:
             x = m * R * T / p
         else:
-            x = N * kb * T / p
+            x = N * _kb * T / p
     elif solve_for in ["temperature", "temp", "T"]:
         if V is None:
             if rho is None:
@@ -198,19 +189,19 @@ def ideal_gas_law(
             x = p / (rho * R)
         else:
             if n is not None:
-                x = p * V / (n * Rstar)
+                x = p * V / (n * _Rstar)
             elif m is not None:
                 x = p * V / (m * R)
             else:
-                x = p * V / (N * kb)
+                x = p * V / (N * _kb)
     elif solve_for in ["density", "rho"]:
         x = p / (R * T)
     elif solve_for in ["mass", "m"]:
         x = p * V / (R * T)
     elif solve_for in ["moles", "n"]:
-        x = p * V / (Rstar * T)
+        x = p * V / (_Rstar * T)
     elif solve_for in ["number", "N"]:
-        x = p * V / (kb * T)
+        x = p * V / (_kb * T)
     else:
         raise ValueError("Invalid solve_for")
 
@@ -282,18 +273,18 @@ def hypsometric(
             deltaz = Z2 - Z1
 
         if Tv is None:
-            return deltaz * g / (Rd * np.log(p1 / p2))
+            return deltaz * _g / (_Rd * np.log(p1 / p2))
         elif p1 is None:
-            return p2 * np.exp(deltaz * g / (Rd * Tv))
+            return p2 * np.exp(deltaz * _g / (_Rd * Tv))
         elif p2 is None:
-            return p1 * np.exp(-deltaz * g / (Rd * Tv))
+            return p1 * np.exp(-deltaz * _g / (_Rd * Tv))
 
     elif Z1 is None and Z2 is None:
-        return Rd * Tv * np.log(p1 / p2) / g
+        return _Rd * Tv * np.log(p1 / p2) / _g
     elif Z1 is None:
-        return Z2 - Rd * Tv * np.log(p1 / p2) / g
+        return Z2 - _Rd * Tv * np.log(p1 / p2) / _g
     elif Z2 is None:
-        return Z1 + Rd * Tv * np.log(p1 / p2) / g
+        return Z1 + _Rd * Tv * np.log(p1 / p2) / _g
 
     raise ValueError("Invalid input combination")
 
@@ -363,7 +354,7 @@ def poisson(T: Numeric, p: Numeric, p0: Numeric = 1e5) -> Numeric:
     >>> round(float(poisson(T=0 * units.degC, p=850 * units.hPa)), 2)
     286.13
     """
-    return T * (p0 / p) ** (Rd / cp)
+    return T * (p0 / p) ** (_Rd / _cp)
 
 
 @_si_inputs
@@ -397,7 +388,7 @@ def inv_poisson(p: Numeric, theta: Numeric, p0: Numeric = 1e5) -> Numeric:
     >>> round(float(inv_poisson(p=85000.0, theta=286.67)), 2)
     273.67
     """
-    return theta * (p / p0) ** (Rd / cp)
+    return theta * (p / p0) ** (_Rd / _cp)
 
 
 @_si_inputs
@@ -496,7 +487,7 @@ def mixing_ratio(e: Numeric, p: Numeric) -> Numeric:
     >>> round(float(mixing_ratio(sat_vapor_pres(293.15), 101325.0)), 5)
     0.01485
     """
-    return epsilon * e / (p - e)
+    return _epsilon * e / (p - e)
 
 
 @_si_inputs

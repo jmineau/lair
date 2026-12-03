@@ -27,7 +27,6 @@ import dask
 import numpy as np
 import pandas as pd
 import xarray as xr
-from xarray.backends.locks import HDF5_LOCK, NETCDFC_LOCK, combine_locks
 
 from lair.config import get_cache_dir, get_data_dir
 from lair.parallel import _allowed_cpus
@@ -82,6 +81,8 @@ def _open_mfdataset(files, preprocess=None, parallel: bool = False) -> xr.Datase
         )
         parallel = False
     if parallel:
+        from xarray.backends.locks import HDF5_LOCK, NETCDFC_LOCK, combine_locks
+
         # The lock xarray's netCDF4 backend uses for local files
         lock = combine_locks([NETCDFC_LOCK, HDF5_LOCK])
         workers = max(1, min(len(files), _allowed_cpus()))
