@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=072d303b"></script>
+    <script src="../_static/documentation_options.js?v=1678712f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev70+gec61b6fd7" />
+  <meta name="docsearch:version" content="2026.12.13.dev72+gff87b008a" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -807,7 +807,7 @@
 <h1>lair.noaa.CarbonTracker<a class="headerlink" href="#lair-noaa-carbontracker" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="lair.noaa.CarbonTracker">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">lair.noaa.</span></span><span class="sig-name descname"><span class="pre">CarbonTracker</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">version</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">carbon_tracker_directory</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/noaa.html#CarbonTracker"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.noaa.CarbonTracker" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">lair.noaa.</span></span><span class="sig-name descname"><span class="pre">CarbonTracker</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">version</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">carbon_tracker_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/noaa.html#CarbonTracker"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.noaa.CarbonTracker" title="Link to this definition">#</a></dt>
 <dd><p>NOAA CarbonTracker</p>
 <p>The base of <a class="reference internal" href="lair.noaa.CarbonTrackerCH4.html#lair.noaa.CarbonTrackerCH4" title="lair.noaa.CarbonTrackerCH4"><code class="xref py py-class docutils literal notranslate"><span class="pre">CarbonTrackerCH4</span></code></a> and <a class="reference internal" href="lair.noaa.CarbonTrackerCO2.html#lair.noaa.CarbonTrackerCO2" title="lair.noaa.CarbonTrackerCO2"><code class="xref py py-class docutils literal notranslate"><span class="pre">CarbonTrackerCO2</span></code></a>, which
 are the classes to make (or <a class="reference internal" href="lair.noaa.CarbonTracker.from_version.html#lair.noaa.CarbonTracker.from_version" title="lair.noaa.CarbonTracker.from_version"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_version()</span></code></a>).</p>
@@ -816,7 +816,7 @@ are the classes to make (or <a class="reference internal" href="lair.noaa.Carbon
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>version</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The version of CarbonTracker data to download.
 Visit <a class="reference external" href="https://gml.noaa.gov/aftp/products/carbontracker/">https://gml.noaa.gov/aftp/products/carbontracker/</a> to see available versions.</p></li>
-<li><p><strong>carbon_tracker_directory</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – The CarbonTracker data root, by default <code class="docutils literal notranslate"><span class="pre">$LAIR_CARBONTRACKER_DIR</span></code>.</p></li>
+<li><p><strong>carbon_tracker_dir</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a><em>, </em><em>optional</em>) – The CarbonTracker data root, by default <code class="docutils literal notranslate"><span class="pre">$LAIR_CARBONTRACKER_DIR</span></code>.</p></li>
 <li><p><strong>cache</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Whether to cache the data, by default True. The cache is a file in
 <code class="docutils literal notranslate"><span class="pre">LAIR_CACHE_DIR</span></code> (default <code class="docutils literal notranslate"><span class="pre">~/.cache/lair</span></code>), and the folder is
 made the first time the data is read, so <code class="docutils literal notranslate"><span class="pre">cache=False</span></code> needs no
@@ -830,7 +830,7 @@ writable folder.</p></li>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>specie</strong> (<em>Literal</em><em>[</em><em>'ch4'</em><em>, </em><em>'co2'</em><em>]</em>) – The greenhouse gas specie.</p></li>
 <li><p><strong>version</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The CarbonTracker version.</p></li>
-<li><p><strong>directory</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The directory for the version: <code class="docutils literal notranslate"><span class="pre">&lt;root&gt;/&lt;specie&gt;/&lt;version&gt;</span></code>.</p></li>
+<li><p><strong>directory</strong> (<em>Path</em>) – The directory for the version: <code class="docutils literal notranslate"><span class="pre">&lt;root&gt;/&lt;specie&gt;/&lt;version&gt;</span></code>.</p></li>
 <li><p><strong>cache</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether to cache the data (in <code class="docutils literal notranslate"><span class="pre">LAIR_CACHE_DIR</span></code>).</p></li>
 </ul>
 </dd>
@@ -870,7 +870,7 @@ writable folder.</p></li>
 <tr class="row-even"><td><p><a class="reference internal" href="lair.noaa.CarbonTracker.download.html#lair.noaa.CarbonTracker.download" title="lair.noaa.CarbonTracker.download"><code class="xref py py-obj docutils literal notranslate"><span class="pre">download</span></code></a>([sub_dirs, pattern])</p></td>
 <td><p>Download CarbonTracker data from the NOAA GML FTP server.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lair.noaa.CarbonTracker.from_version.html#lair.noaa.CarbonTracker.from_version" title="lair.noaa.CarbonTracker.from_version"><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_version</span></code></a>(version[, carbon_tracker_directory])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lair.noaa.CarbonTracker.from_version.html#lair.noaa.CarbonTracker.from_version" title="lair.noaa.CarbonTracker.from_version"><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_version</span></code></a>(version[, carbon_tracker_dir])</p></td>
 <td><p>Create a CarbonTracker object from the version.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="lair.noaa.CarbonTracker.get_specie_from_version.html#lair.noaa.CarbonTracker.get_specie_from_version" title="lair.noaa.CarbonTracker.get_specie_from_version"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_specie_from_version</span></code></a>(version)</p></td>

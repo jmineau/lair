@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=072d303b"></script>
+    <script src="../_static/documentation_options.js?v=1678712f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev70+gec61b6fd7" />
+  <meta name="docsearch:version" content="2026.12.13.dev72+gff87b008a" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -768,8 +768,8 @@ above, <code class="docutils literal notranslate"><span class="pre">lair.geo.res
 0.01 degrees. The 1,100 new cells along the edges of the box, outside the
 outermost cell centers, came out NaN: bilinear interpolation does not reach them.</p>
 <p>So send a flux through the inventory’s own <code class="docutils literal notranslate"><span class="pre">regrid</span></code> or <code class="docutils literal notranslate"><span class="pre">resample</span></code>, or pass
-the method yourself: <code class="docutils literal notranslate"><span class="pre">method=&quot;conservative&quot;</span></code> to <code class="docutils literal notranslate"><span class="pre">lair.geo.regrid</span></code>, and
-<code class="docutils literal notranslate"><span class="pre">regrid_method=&quot;conservative&quot;</span></code> to <code class="docutils literal notranslate"><span class="pre">lair.geo.resample</span></code>. The two defaults
+the method yourself: <code class="docutils literal notranslate"><span class="pre">method=&quot;conservative&quot;</span></code> to <code class="docutils literal notranslate"><span class="pre">lair.geo.regrid</span></code> or
+<code class="docutils literal notranslate"><span class="pre">lair.geo.resample</span></code>. The two defaults
 differ on purpose: <code class="docutils literal notranslate"><span class="pre">lair.geo</span></code> handles any field, and not every field is
 conserved, while an inventory always holds fluxes.</p>
 </section>

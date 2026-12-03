@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=072d303b"></script>
+    <script src="../_static/documentation_options.js?v=1678712f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev70+gec61b6fd7" />
+  <meta name="docsearch:version" content="2026.12.13.dev72+gff87b008a" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -855,7 +855,7 @@ file per sector and day of 2015:</p>
 <li><p><strong>time_step</strong> (<em>Literal</em><em>[</em><em>'annual'</em><em>, </em><em>'hourly'</em><em>]</em><em>, </em><em>optional</em>) – The time step of the data, by default ‘annual’.</p></li>
 <li><p><strong>region</strong> (<em>Literal</em><em>[</em><em>'US'</em><em>, </em><em>'AK'</em><em>]</em><em>, </em><em>optional</em>) – The region of the data, by default ‘US’. <code class="docutils literal notranslate"><span class="pre">'AK'</span></code> raises a
 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>: Alaska crosses the 180th meridian.</p></li>
-<li><p><strong>inventory_dir</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Root of the inventory archive, by default <code class="docutils literal notranslate"><span class="pre">$LAIR_INVENTORY_DIR</span></code>.</p></li>
+<li><p><strong>inventory_dir</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a><em>, </em><em>optional</em>) – Root of the inventory archive, by default <code class="docutils literal notranslate"><span class="pre">$LAIR_INVENTORY_DIR</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
@@ -896,7 +896,7 @@ when the docs build:</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="lair.inventories.Vulcan.get_uncertainties.html#lair.inventories.Vulcan.get_uncertainties" title="lair.inventories.Vulcan.get_uncertainties"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_uncertainties</span></code></a>(uncertainty)</p></td>
 <td><p>Get the lower or upper 95% confidence bound of the emissions.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lair.inventories.Vulcan.reproject.html#lair.inventories.Vulcan.reproject" title="lair.inventories.Vulcan.reproject"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reproject</span></code></a>([resolution, regrid_method, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="lair.inventories.Vulcan.reproject.html#lair.inventories.Vulcan.reproject" title="lair.inventories.Vulcan.reproject"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reproject</span></code></a>([resolution, method, inplace, force])</p></td>
 <td><p>Reproject the data to a lat lon rectilinear grid.</p></td>
 </tr>
 </tbody>

@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=072d303b"></script>
+    <script src="../_static/documentation_options.js?v=1678712f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev70+gec61b6fd7" />
+  <meta name="docsearch:version" content="2026.12.13.dev72+gff87b008a" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -814,7 +814,7 @@
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>host</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The FTP server host.</p></li>
 <li><p><strong>paths</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>) – The path(s) to download from the FTP server.</p></li>
-<li><p><strong>download_dir</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The local directory to download files to.</p></li>
+<li><p><strong>download_dir</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a>) – The local directory to download files to.</p></li>
 <li><p><strong>username</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – The username to use for the FTP server. Defaults to ‘anonymous’.</p></li>
 <li><p><strong>password</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – The password to use for the FTP server. Defaults to ‘’.</p></li>
 <li><p><strong>prefix</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – The common prefix to use for the local directory structure. Defaults to None.
@@ -829,9 +829,6 @@ Defaults to None (all files).</p></li>
 <li><p><strong>overwrite</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Fetch every file again, even one already in <code class="docutils literal notranslate"><span class="pre">download_dir</span></code> with the
 size the server reports. Defaults to False.</p></li>
 </ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>bool</em> – True when the download finishes. A failed transfer raises.</p>
 </dd>
 </dl>
 <div class="admonition seealso">
@@ -859,7 +856,6 @@ file.</p>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">ftp_download</span><span class="p">(</span>
 <span class="gp">... </span>    <span class="s2">"ftp.gml.noaa.gov"</span><span class="p">,</span> <span class="s2">"user/thoning/ccgcrv/ccg_filter.zip"</span><span class="p">,</span> <span class="s2">"downloads"</span>
 <span class="gp">... </span><span class="p">)</span>
-<span class="go">True</span>
 </pre></div>
 </div>
 </dd></dl>

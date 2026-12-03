@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=072d303b"></script>
+    <script src="../../_static/documentation_options.js?v=1678712f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev70+gec61b6fd7" />
+  <meta name="docsearch:version" content="2026.12.13.dev72+gff87b008a" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -472,6 +472,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">multiprocessing</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABCMeta</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
@@ -666,7 +667,7 @@
 <span class="sd">    version : str</span>
 <span class="sd">        The version of CarbonTracker data to download.</span>
 <span class="sd">        Visit https://gml.noaa.gov/aftp/products/carbontracker/ to see available versions.</span>
-<span class="sd">    carbon_tracker_directory : str, optional</span>
+<span class="sd">    carbon_tracker_dir : str or os.PathLike, optional</span>
 <span class="sd">        The CarbonTracker data root, by default ``$LAIR_CARBONTRACKER_DIR``.</span>
 <span class="sd">    cache : bool, optional</span>
 <span class="sd">        Whether to cache the data, by default True. The cache is a file in</span>
@@ -685,7 +686,7 @@
 <span class="sd">        The greenhouse gas specie.</span>
 <span class="sd">    version : str</span>
 <span class="sd">        The CarbonTracker version.</span>
-<span class="sd">    directory : str</span>
+<span class="sd">    directory : Path</span>
 <span class="sd">        The directory for the version: ``&lt;root&gt;/&lt;specie&gt;/&lt;version&gt;``.</span>
 <span class="sd">    cache : bool</span>
 <span class="sd">        Whether to cache the data (in ``LAIR_CACHE_DIR``).</span>
@@ -694,7 +695,7 @@
 <span class="sd">    -------</span>
 <span class="sd">    get_specie_from_version(version)</span>
 <span class="sd">        Get the specie from the version.</span>
-<span class="sd">    from_version(version, carbon_tracker_directory=None)</span>
+<span class="sd">    from_version(version, carbon_tracker_dir=None)</span>
 <span class="sd">        Create a CarbonTracker object from the version.</span>
 <span class="sd">    download(sub_dirs=['fluxes', 'molefractions'], pattern=None)</span>
 <span class="sd">        Download CarbonTracker data from the NOAA GML FTP server.</span>
@@ -721,7 +722,7 @@
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">version</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-        <span class="n">carbon_tracker_directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">carbon_tracker_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">cache</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Initialize a CarbonTracker; the class docstring describes the parameters."""</span>
@@ -732,10 +733,8 @@
             <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">version</span> <span class="o">=</span> <span class="n">version</span>
 
-        <span class="n">carbon_tracker_directory</span> <span class="o">=</span> <span class="n">get_data_dir</span><span class="p">(</span>
-            <span class="n">CARBONTRACKER_DIR_ENV</span><span class="p">,</span> <span class="n">carbon_tracker_directory</span>
-        <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">directory</span> <span class="o">=</span> <span class="n">carbon_tracker_directory</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">specie</span> <span class="o">/</span> <span class="n">version</span>
+        <span class="n">carbon_tracker_dir</span> <span class="o">=</span> <span class="n">get_data_dir</span><span class="p">(</span><span class="n">CARBONTRACKER_DIR_ENV</span><span class="p">,</span> <span class="n">carbon_tracker_dir</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">directory</span> <span class="o">=</span> <span class="n">carbon_tracker_dir</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">specie</span> <span class="o">/</span> <span class="n">version</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">cache</span> <span class="o">=</span> <span class="n">cache</span>
 
@@ -781,7 +780,7 @@
 <div class="viewcode-block" id="CarbonTracker.from_version">
 <a class="viewcode-back" href="../../_autosummary/lair.noaa.CarbonTracker.from_version.html#lair.noaa.CarbonTracker.from_version">[docs]</a>
     <span class="nd">@staticmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">from_version</span><span class="p">(</span><span class="n">version</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">carbon_tracker_directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_version</span><span class="p">(</span><span class="n">version</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">carbon_tracker_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Create a CarbonTracker object from the version.</span>
 
@@ -790,7 +789,7 @@
 <span class="sd">        version : str</span>
 <span class="sd">            The version of CarbonTracker data to download.</span>
 <span class="sd">            Visit https://gml.noaa.gov/aftp/products/carbontracker/ to see available versions.</span>
-<span class="sd">        carbon_tracker_directory : str, optional</span>
+<span class="sd">        carbon_tracker_dir : str or os.PathLike, optional</span>
 <span class="sd">            The CarbonTracker data root, by default ``$LAIR_CARBONTRACKER_DIR``.</span>
 
 <span class="sd">        Returns</span>
@@ -813,9 +812,9 @@
 <span class="sd">        """</span>
         <span class="n">specie</span> <span class="o">=</span> <span class="n">CarbonTracker</span><span class="o">.</span><span class="n">get_specie_from_version</span><span class="p">(</span><span class="n">version</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">specie</span> <span class="o">==</span> <span class="s2">"co2"</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">CarbonTrackerCO2</span><span class="p">(</span><span class="n">version</span><span class="p">,</span> <span class="n">carbon_tracker_directory</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">CarbonTrackerCO2</span><span class="p">(</span><span class="n">version</span><span class="p">,</span> <span class="n">carbon_tracker_dir</span><span class="p">)</span>
         <span class="k">elif</span> <span class="n">specie</span> <span class="o">==</span> <span class="s2">"ch4"</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">CarbonTrackerCH4</span><span class="p">(</span><span class="n">version</span><span class="p">,</span> <span class="n">carbon_tracker_directory</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">CarbonTrackerCH4</span><span class="p">(</span><span class="n">version</span><span class="p">,</span> <span class="n">carbon_tracker_dir</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid specie"</span><span class="p">)</span></div>
 
@@ -856,7 +855,7 @@
 <span class="sd">        docs build:</span>
 
 <span class="sd">        &gt;&gt;&gt; from lair.noaa import CarbonTrackerCH4</span>
-<span class="sd">        &gt;&gt;&gt; ct = CarbonTrackerCH4(carbon_tracker_directory="carbontracker")</span>
+<span class="sd">        &gt;&gt;&gt; ct = CarbonTrackerCH4(carbon_tracker_dir="carbontracker")</span>
 <span class="sd">        &gt;&gt;&gt; ct.download(  # doctest: +SKIP</span>
 <span class="sd">        ...     sub_dirs=["molefractions"], pattern="*2020-01-15*"</span>
 <span class="sd">        ... )</span>
@@ -890,7 +889,7 @@
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
 <span class="sd">        &gt;&gt;&gt; from lair.noaa import CarbonTrackerCH4</span>
-<span class="sd">        &gt;&gt;&gt; ct = CarbonTrackerCH4(carbon_tracker_directory="carbontracker")</span>
+<span class="sd">        &gt;&gt;&gt; ct = CarbonTrackerCH4(carbon_tracker_dir="carbontracker")</span>
 <span class="sd">        &gt;&gt;&gt; ct.molefractions_dir.as_posix()</span>
 <span class="sd">        'carbontracker/ch4/CT-CH4-2025/molefractions'</span>
 <span class="sd">        """</span>
@@ -1204,7 +1203,7 @@
 <span class="sd">    ----------</span>
 <span class="sd">    version : str, optional</span>
 <span class="sd">        The version, by default ``'CT-CH4-2025'``.</span>
-<span class="sd">    carbon_tracker_directory : str, optional</span>
+<span class="sd">    carbon_tracker_dir : str or os.PathLike, optional</span>
 <span class="sd">        The CarbonTracker data root, by default ``$LAIR_CARBONTRACKER_DIR``.</span>
 <span class="sd">    cache : bool, optional</span>
 <span class="sd">        Whether to cache the data, by default True (see :class:`CarbonTracker`).</span>
@@ -1231,7 +1230,7 @@
 <span class="sd">    Nothing is read until the data is used:</span>
 
 <span class="sd">    &gt;&gt;&gt; from lair.noaa import CarbonTrackerCH4</span>
-<span class="sd">    &gt;&gt;&gt; print(CarbonTrackerCH4(carbon_tracker_directory="carbontracker"))</span>
+<span class="sd">    &gt;&gt;&gt; print(CarbonTrackerCH4(carbon_tracker_dir="carbontracker"))</span>
 <span class="sd">    CarbonTrackerCH4(CT-CH4-2025)</span>
 <span class="sd">    """</span>
 
@@ -1244,11 +1243,11 @@
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">version</span><span class="o">=</span><span class="s2">"CT-CH4-2025"</span><span class="p">,</span>
-        <span class="n">carbon_tracker_directory</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">carbon_tracker_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">cache</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="n">parallel_parse</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="p">):</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">version</span><span class="p">,</span> <span class="n">carbon_tracker_directory</span><span class="p">,</span> <span class="n">cache</span><span class="p">)</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">version</span><span class="p">,</span> <span class="n">carbon_tracker_dir</span><span class="p">,</span> <span class="n">cache</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">parallel_parse</span> <span class="o">=</span> <span class="n">parallel_parse</span>
 
 <div class="viewcode-block" id="CarbonTrackerCH4.calc_molefractions_pressure">
@@ -1321,7 +1320,7 @@
 <span class="sd">    ----------</span>
 <span class="sd">    version : str</span>
 <span class="sd">        The version, such as ``'CT2019B'``.</span>
-<span class="sd">    carbon_tracker_directory : str, optional</span>
+<span class="sd">    carbon_tracker_dir : str or os.PathLike, optional</span>
 <span class="sd">        The CarbonTracker data root, by default ``$LAIR_CARBONTRACKER_DIR``.</span>
 <span class="sd">    cache : bool, optional</span>
 <span class="sd">        Whether to cache the data, by default True (see :class:`CarbonTracker`).</span>
@@ -1358,12 +1357,12 @@
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">version</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-        <span class="n">carbon_tracker_directory</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">carbon_tracker_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">cache</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="n">grid</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"nam1x1"</span><span class="p">,</span>
         <span class="n">parallel_parse</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="p">):</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">version</span><span class="p">,</span> <span class="n">carbon_tracker_directory</span><span class="p">,</span> <span class="n">cache</span><span class="p">)</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">version</span><span class="p">,</span> <span class="n">carbon_tracker_dir</span><span class="p">,</span> <span class="n">cache</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">grid</span> <span class="o">=</span> <span class="n">grid</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">parallel_parse</span> <span class="o">=</span> <span class="n">parallel_parse</span>
 
@@ -1438,16 +1437,16 @@
 <span class="sd">        The driver to use to read the data, by default 'pandas': a DataFrame</span>
 <span class="sd">        from the ``.txt`` file, or ``'xarray'``: a Dataset from the ``.nc`` file.</span>
 <span class="sd">        Anything else raises a ``ValueError``.</span>
-<span class="sd">    gml_dir : str, optional</span>
+<span class="sd">    gml_dir : str or os.PathLike, optional</span>
 <span class="sd">        The NOAA GML data root, by default ``$LAIR_GML_DIR``.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
-<span class="sd">    directory : str</span>
+<span class="sd">    directory : Path</span>
 <span class="sd">        The directory for the data.</span>
 <span class="sd">    filename : str</span>
 <span class="sd">        The filename for the data.</span>
-<span class="sd">    filepath : str</span>
+<span class="sd">    filepath : Path</span>
 <span class="sd">        The filepath for the data.</span>
 <span class="sd">    data : pd.DataFrame | xr.Dataset</span>
 <span class="sd">        The data.</span>
@@ -1507,7 +1506,7 @@
         <span class="n">measurement_group</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"ccgg"</span><span class="p">,</span> <span class="s2">"sil"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"ccgg"</span><span class="p">,</span>
         <span class="n">frequency</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"event"</span><span class="p">,</span> <span class="s2">"month"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"event"</span><span class="p">,</span>
         <span class="n">driver</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"pandas"</span><span class="p">,</span> <span class="s2">"xarray"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"pandas"</span><span class="p">,</span>
-        <span class="n">gml_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">gml_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Initialize a GMLData; the class docstring describes the parameters."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">specie</span> <span class="o">=</span> <span class="n">specie</span>
@@ -1534,7 +1533,7 @@
 
 <div class="viewcode-block" id="GMLData.download">
 <a class="viewcode-back" href="../../_autosummary/lair.noaa.GMLData.download.html#lair.noaa.GMLData.download">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">download</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">download</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Download the file from NOAA GML's FTP server and return its path.</span>
 
@@ -1548,12 +1547,12 @@
 
 <span class="sd">        &gt;&gt;&gt; from lair.noaa import GMLData</span>
 <span class="sd">        &gt;&gt;&gt; GMLData("ch4", "uta", gml_dir="gml").download()  # doctest: +SKIP</span>
-<span class="sd">        'gml/ch4/flask/ch4_uta_surface-flask_1_ccgg_event.txt'</span>
+<span class="sd">        PosixPath('gml/ch4/flask/ch4_uta_surface-flask_1_ccgg_event.txt')</span>
 <span class="sd">        """</span>
         <span class="n">host</span> <span class="o">=</span> <span class="s2">"ftp.gml.noaa.gov"</span>
         <span class="n">path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"/data/trace_gases/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">specie</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">sample_type</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">platform</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">ext</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span>
         <span class="n">ftp_download</span><span class="p">(</span><span class="n">host</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">directory</span><span class="p">))</span>
-        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">filepath</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">filepath</span></div>
 
 
 <div class="viewcode-block" id="GMLData.data">

@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=072d303b"></script>
+    <script src="../_static/documentation_options.js?v=1678712f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev70+gec61b6fd7" />
+  <meta name="docsearch:version" content="2026.12.13.dev72+gff87b008a" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -807,7 +807,7 @@
 <h1>lair.soundings.download_sounding<a class="headerlink" href="#lair-soundings-download-sounding" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="lair.soundings.download_sounding">
-<span class="sig-prename descclassname"><span class="pre">lair.soundings.</span></span><span class="sig-name descname"><span class="pre">download_sounding</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">station</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dst</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/soundings.html#download_sounding"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.soundings.download_sounding" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">lair.soundings.</span></span><span class="sig-name descname"><span class="pre">download_sounding</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">station</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sounding_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/soundings.html#download_sounding"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.soundings.download_sounding" title="Link to this definition">#</a></dt>
 <dd><p>Download an upper air sounding from the Wyoming archive.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -818,18 +818,18 @@ service via siphon. Also used as the file-name prefix.</p></li>
 rule</span></a>; one with a time zone is converted to UTC. Wyoming
 reads the time as UTC, and the file is named for the UTC hour
 (<code class="docutils literal notranslate"><span class="pre">SLC_2024011512.csv</span></code> for 12 UTC).</p></li>
-<li><p><strong>dst</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The destination directory. Defaults to <code class="docutils literal notranslate"><span class="pre">$LAIR_SOUNDING_DIR/&lt;station&gt;</span></code>.</p></li>
+<li><p><strong>sounding_dir</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a><em>, </em><em>optional</em>) – The destination directory. Defaults to <code class="docutils literal notranslate"><span class="pre">$LAIR_SOUNDING_DIR/&lt;station&gt;</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>str</em> – The path to the downloaded sounding data.</p>
+<dd class="field-even"><p><em>Path</em> – The path to the downloaded sounding data.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the unit siphon reports for <code class="docutils literal notranslate"><span class="pre">speed</span></code>, <code class="docutils literal notranslate"><span class="pre">u_wind</span></code> or <code class="docutils literal notranslate"><span class="pre">v_wind</span></code> is
     missing or is not a speed unit that pint knows. No file is written.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><em>Path</em></a></p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
@@ -839,7 +839,7 @@ so <code class="docutils literal notranslate"><span class="pre">speed</span></co
 unit siphon reports for each. Wyoming no longer sends the station’s
 <code class="docutils literal notranslate"><span class="pre">elevation</span></code>, so it is saved as the height of the first level, the ground.
 <code class="docutils literal notranslate"><span class="pre">pw</span></code> and <code class="docutils literal notranslate"><span class="pre">station_number</span></code> are saved only if Wyoming sends them, which
-it no longer does. A file that is already in <code class="docutils literal notranslate"><span class="pre">dst</span></code> is not downloaded
+it no longer does. A file that is already in <code class="docutils literal notranslate"><span class="pre">sounding_dir</span></code> is not downloaded
 again or changed.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
@@ -856,9 +856,9 @@ own. It needs the network, so it is not run when the docs build:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dt</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lair.soundings</span><span class="w"> </span><span class="kn">import</span> <span class="n">download_sounding</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">download_sounding</span><span class="p">(</span>
-<span class="gp">... </span>    <span class="s2">"SLC"</span><span class="p">,</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2024</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="n">dst</span><span class="o">=</span><span class="s2">"soundings/SLC"</span>
+<span class="gp">... </span>    <span class="s2">"SLC"</span><span class="p">,</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2024</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="n">sounding_dir</span><span class="o">=</span><span class="s2">"soundings/SLC"</span>
 <span class="gp">... </span><span class="p">)</span>
-<span class="go">'soundings/SLC/SLC_2024011512.csv'</span>
+<span class="go">PosixPath('soundings/SLC/SLC_2024011512.csv')</span>
 </pre></div>
 </div>
 </dd></dl>

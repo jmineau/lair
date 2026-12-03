@@ -37,7 +37,7 @@ per station:
        SLC_2024011512.csv
        ...
 
-The functions take that folder as ``sounding_dir`` (``dst`` for the downloads),
+The functions take that folder as ``sounding_dir``,
 or use ``$LAIR_SOUNDING_DIR/<station>`` (see :ref:`data-locations`).
 
 Download
@@ -54,7 +54,7 @@ period.
       ...:
       ...: from lair.soundings import download_soundings
       ...:
-      ...: download_soundings("SLC", "2024-01-15 00:00", "2024-01-15 12:00", dst="soundings/SLC")
+      ...: download_soundings("SLC", "2024-01-15 00:00", "2024-01-15 12:00", sounding_dir="soundings/SLC")
       ...: sorted(os.listdir("soundings/SLC"))
    Out[1]: ['SLC_2024011500.csv', 'SLC_2024011512.csv']
 

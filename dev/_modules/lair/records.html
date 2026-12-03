@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=072d303b"></script>
+    <script src="../../_static/documentation_options.js?v=1678712f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev70+gec61b6fd7" />
+  <meta name="docsearch:version" content="2026.12.13.dev72+gff87b008a" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -487,7 +487,7 @@
 
 <div class="viewcode-block" id="unzip">
 <a class="viewcode-back" href="../../_autosummary/lair.records.unzip.html#lair.records.unzip">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">unzip</span><span class="p">(</span><span class="n">zf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">dir_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">unzip</span><span class="p">(</span><span class="n">zf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">extract_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Unzip a file into a folder.</span>
 
@@ -495,7 +495,7 @@
 <span class="sd">    ----------</span>
 <span class="sd">    zf : str</span>
 <span class="sd">        Path to zip file</span>
-<span class="sd">    dir_path : str, optional</span>
+<span class="sd">    extract_dir : str or os.PathLike, optional</span>
 <span class="sd">        Folder to unzip into; by default the folder that holds the zip file.</span>
 
 <span class="sd">    See Also</span>
@@ -517,7 +517,7 @@
     <span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
 
     <span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">zf</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">)</span> <span class="k">as</span> <span class="n">zip_ref</span><span class="p">:</span>
-        <span class="n">zip_ref</span><span class="o">.</span><span class="n">extractall</span><span class="p">(</span><span class="n">dir_path</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">zf</span><span class="p">))</span></div>
+        <span class="n">zip_ref</span><span class="o">.</span><span class="n">extractall</span><span class="p">(</span><span class="n">extract_dir</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">zf</span><span class="p">))</span></div>
 
 
 
@@ -653,7 +653,7 @@
 <a class="viewcode-back" href="../../_autosummary/lair.records.wget_download.html#lair.records.wget_download">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">wget_download</span><span class="p">(</span>
     <span class="n">urls</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
-    <span class="n">download_dir</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">download_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">,</span>
     <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">num_threads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
     <span class="n">unzip</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
@@ -665,7 +665,7 @@
 <span class="sd">    ----------</span>
 <span class="sd">    urls : str | list[str]</span>
 <span class="sd">        List of URLs to download.</span>
-<span class="sd">    download_dir : str</span>
+<span class="sd">    download_dir : str or os.PathLike</span>
 <span class="sd">        The local directory to download files to.</span>
 <span class="sd">    prefix : str, optional</span>
 <span class="sd">        The common prefix to use for the local directory structure. Defaults to None.</span>
@@ -760,7 +760,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">ftp_download</span><span class="p">(</span>
     <span class="n">host</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">paths</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
-    <span class="n">download_dir</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">download_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">,</span>
     <span class="n">username</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"anonymous"</span><span class="p">,</span>
     <span class="n">password</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
     <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -776,7 +776,7 @@
 <span class="sd">        The FTP server host.</span>
 <span class="sd">    paths : str | list[str]</span>
 <span class="sd">        The path(s) to download from the FTP server.</span>
-<span class="sd">    download_dir : str</span>
+<span class="sd">    download_dir : str or os.PathLike</span>
 <span class="sd">        The local directory to download files to.</span>
 <span class="sd">    username : str, optional</span>
 <span class="sd">        The username to use for the FTP server. Defaults to 'anonymous'.</span>
@@ -796,11 +796,6 @@
 <span class="sd">    overwrite : bool, optional</span>
 <span class="sd">        Fetch every file again, even one already in ``download_dir`` with the</span>
 <span class="sd">        size the server reports. Defaults to False.</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    bool</span>
-<span class="sd">        True when the download finishes. A failed transfer raises.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -825,7 +820,6 @@
 <span class="sd">    &gt;&gt;&gt; ftp_download(</span>
 <span class="sd">    ...     "ftp.gml.noaa.gov", "user/thoning/ccgcrv/ccg_filter.zip", "downloads"</span>
 <span class="sd">    ... )  # doctest: +SKIP</span>
-<span class="sd">    True</span>
 <span class="sd">    """</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">ftplib</span>
 
@@ -933,9 +927,7 @@
                             <span class="n">ftp</span><span class="o">.</span><span class="n">cwd</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
                     <span class="k">return</span> <span class="s2">"d"</span>
 
-            <span class="n">download</span><span class="p">(</span><span class="n">PATH</span><span class="p">)</span>
-
-    <span class="k">return</span> <span class="kc">True</span></div>
+            <span class="n">download</span><span class="p">(</span><span class="n">PATH</span><span class="p">)</span></div>
 
 
 

@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=072d303b"></script>
+    <script src="../../_static/documentation_options.js?v=1678712f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev70+gec61b6fd7" />
+  <meta name="docsearch:version" content="2026.12.13.dev72+gff87b008a" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1476,7 +1476,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">resample</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">resolution</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
-        <span class="n">regrid_method</span><span class="p">:</span> <span class="n">_XESMF_Regrid_Methods</span> <span class="o">=</span> <span class="s2">"bilinear"</span><span class="p">,</span>
+        <span class="n">method</span><span class="p">:</span> <span class="n">_XESMF_Regrid_Methods</span> <span class="o">=</span> <span class="s2">"bilinear"</span><span class="p">,</span>
         <span class="n">inplace</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -1490,7 +1490,7 @@
 <span class="sd">        resolution : float | tuple[x_res, y_res]</span>
 <span class="sd">            The new resolution in degrees. If a single value is provided, the resolution</span>
 <span class="sd">            is assumed to be the same in both dimensions.</span>
-<span class="sd">        regrid_method : str, optional</span>
+<span class="sd">        method : str, optional</span>
 <span class="sd">            The regridding method, by default 'bilinear'.</span>
 <span class="sd">        inplace : bool, optional</span>
 <span class="sd">            Whether to modify the object in-place. Default is False.</span>
@@ -1505,7 +1505,7 @@
 <span class="sd">        resample : The same for xarray data, and the methods.</span>
 <span class="sd">        lair.inventories.Inventory.resample : Conservative by default, for a flux.</span>
 <span class="sd">        """</span>
-        <span class="n">data</span> <span class="o">=</span> <span class="n">resample</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">resolution</span><span class="o">=</span><span class="n">resolution</span><span class="p">,</span> <span class="n">regrid_method</span><span class="o">=</span><span class="n">regrid_method</span><span class="p">)</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">resample</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">resolution</span><span class="o">=</span><span class="n">resolution</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_with_latlon_data</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">inplace</span><span class="p">)</span></div>
 
 
@@ -1514,7 +1514,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">reproject</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">resolution</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
-        <span class="n">regrid_method</span><span class="p">:</span> <span class="n">_XESMF_Regrid_Methods</span> <span class="o">=</span> <span class="s2">"bilinear"</span><span class="p">,</span>
+        <span class="n">method</span><span class="p">:</span> <span class="n">_XESMF_Regrid_Methods</span> <span class="o">=</span> <span class="s2">"bilinear"</span><span class="p">,</span>
         <span class="n">inplace</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -1525,7 +1525,7 @@
 <span class="sd">        resolution : float | tuple[x_res, y_res]</span>
 <span class="sd">            The new resolution in degrees. If a single value is provided, the resolution</span>
 <span class="sd">            is assumed to be the same in both dimensions.</span>
-<span class="sd">        regrid_method : str, optional</span>
+<span class="sd">        method : str, optional</span>
 <span class="sd">            The regridding method, by default 'bilinear'.</span>
 <span class="sd">        inplace : bool, optional</span>
 <span class="sd">            Whether to modify the object in-place. Default is False.</span>
@@ -1548,9 +1548,7 @@
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">crs</span><span class="o">.</span><span class="n">to_pyproj</span><span class="p">()</span><span class="o">.</span><span class="n">is_geographic</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Data is already in lat lon"</span><span class="p">)</span>
 
-        <span class="n">resampled_data</span> <span class="o">=</span> <span class="n">resample</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">resolution</span><span class="o">=</span><span class="n">resolution</span><span class="p">,</span> <span class="n">regrid_method</span><span class="o">=</span><span class="n">regrid_method</span>
-        <span class="p">)</span>
+        <span class="n">resampled_data</span> <span class="o">=</span> <span class="n">resample</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">resolution</span><span class="o">=</span><span class="n">resolution</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_with_latlon_data</span><span class="p">(</span><span class="n">resampled_data</span><span class="p">,</span> <span class="n">inplace</span><span class="p">)</span></div>
 
@@ -2238,7 +2236,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">resample</span><span class="p">(</span>
     <span class="n">data</span><span class="p">:</span> <span class="n">_XarrayT</span><span class="p">,</span>
     <span class="n">resolution</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
-    <span class="n">regrid_method</span><span class="p">:</span> <span class="n">_XESMF_Regrid_Methods</span> <span class="o">=</span> <span class="s2">"bilinear"</span><span class="p">,</span>
+    <span class="n">method</span><span class="p">:</span> <span class="n">_XESMF_Regrid_Methods</span> <span class="o">=</span> <span class="s2">"bilinear"</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_XarrayT</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Resample the data to a new resolution.</span>
@@ -2267,7 +2265,7 @@
 <span class="sd">    resolution : float | tuple[x_res, y_res]</span>
 <span class="sd">        The new resolution in degrees. If a single value is provided, the resolution</span>
 <span class="sd">        is assumed to be the same in both dimensions.</span>
-<span class="sd">    regrid_method : str, optional</span>
+<span class="sd">    method : str, optional</span>
 <span class="sd">        The regridding method, by default 'bilinear'.</span>
 
 <span class="sd">    Returns</span>
@@ -2279,7 +2277,7 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If ``regrid_method`` is ``'bilinear'`` or ``'patch'`` and ``data`` is</span>
+<span class="sd">        If ``method`` is ``'bilinear'`` or ``'patch'`` and ``data`` is</span>
 <span class="sd">        one cell wide along an axis (:func:`regrid`).</span>
 
 <span class="sd">    See Also</span>
@@ -2307,7 +2305,7 @@
 <span class="sd">           [nan,  1.,  1., nan],</span>
 <span class="sd">           [nan,  1.,  1., nan],</span>
 <span class="sd">           [nan, nan, nan, nan]])</span>
-<span class="sd">    &gt;&gt;&gt; conservative = resample(flux, 0.05, regrid_method="conservative")</span>
+<span class="sd">    &gt;&gt;&gt; conservative = resample(flux, 0.05, method="conservative")</span>
 <span class="sd">    &gt;&gt;&gt; float(conservative.min().round(3)), float(conservative.max().round(3))</span>
 <span class="sd">    (1.0, 1.0)</span>
 <span class="sd">    """</span>
@@ -2319,7 +2317,7 @@
 
     <span class="c1"># Calculate the new grid. A conservative regrid must cover the whole source or</span>
     <span class="c1"># the strip left over by a resolution that does not divide it is lost</span>
-    <span class="n">cover</span> <span class="o">=</span> <span class="n">regrid_method</span> <span class="o">==</span> <span class="s2">"conservative"</span>
+    <span class="n">cover</span> <span class="o">=</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"conservative"</span>
     <span class="n">names</span> <span class="o">=</span> <span class="n">_lonlat_names</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
     <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">names</span>  <span class="c1"># the data's names for its longitude and latitude</span>
     <span class="n">bounds</span> <span class="o">=</span> <span class="n">_with_bounds</span><span class="p">(</span><span class="n">_as_dataset</span><span class="p">(</span><span class="n">data</span><span class="p">),</span> <span class="p">[</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">])</span>
@@ -2364,7 +2362,7 @@
             <span class="p">)</span>
             <span class="n">out_grid</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"bounds"</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_bounds"</span>
 
-    <span class="n">out</span> <span class="o">=</span> <span class="n">regrid</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">out_grid</span><span class="o">=</span><span class="n">out_grid</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">regrid_method</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">regrid</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">out_grid</span><span class="o">=</span><span class="n">out_grid</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">projected</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">out</span>
     <span class="c1"># Store the cell size, which a grid one cell wide cannot show (#244)</span>

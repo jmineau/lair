@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=072d303b"></script>
+    <script src="../_static/documentation_options.js?v=1678712f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev70+gec61b6fd7" />
+  <meta name="docsearch:version" content="2026.12.13.dev72+gff87b008a" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -530,11 +530,11 @@ order for a day, and so do not stop.</p>
 <section id="download">
 <h2>Download<a class="headerlink" href="#download" title="Link to this heading">#</a></h2>
 <p><a class="reference internal" href="../_autosummary/lair.noaa.CarbonTrackerCH4.html#lair.noaa.CarbonTrackerCH4" title="lair.noaa.CarbonTrackerCH4"><code class="xref py py-class docutils literal notranslate"><span class="pre">CarbonTrackerCH4</span></code></a> takes the version (<code class="docutils literal notranslate"><span class="pre">CT-CH4-2025</span></code> by
-default) and the folder, as <code class="docutils literal notranslate"><span class="pre">carbon_tracker_directory</span></code> or
+default) and the folder, as <code class="docutils literal notranslate"><span class="pre">carbon_tracker_dir</span></code> or
 <code class="docutils literal notranslate"><span class="pre">$LAIR_CARBONTRACKER_DIR</span></code> (see <a class="reference internal" href="../data.html#data-locations"><span class="std std-ref">Data locations</span></a>):</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [1]: </span><span class="kn">from</span><span class="w"> </span><span class="nn">lair.noaa</span><span class="w"> </span><span class="kn">import</span> <span class="n">CarbonTrackerCH4</span>
 <span class="gp">   ...:</span>
-<span class="gp">   ...: </span><span class="n">ct</span> <span class="o">=</span> <span class="n">CarbonTrackerCH4</span><span class="p">(</span><span class="n">carbon_tracker_directory</span><span class="o">=</span><span class="s2">"carbontracker"</span><span class="p">)</span>
+<span class="gp">   ...: </span><span class="n">ct</span> <span class="o">=</span> <span class="n">CarbonTrackerCH4</span><span class="p">(</span><span class="n">carbon_tracker_dir</span><span class="o">=</span><span class="s2">"carbontracker"</span><span class="p">)</span>
 <span class="gp">   ...: </span><span class="n">ct</span>
 <span class="gh">Out[1]: </span><span class="go">CarbonTrackerCH4(version=CT-CH4-2025, directory=carbontracker/ch4/CT-CH4-2025)</span>
 </pre></div>

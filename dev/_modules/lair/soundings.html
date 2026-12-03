@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=072d303b"></script>
+    <script src="../../_static/documentation_options.js?v=1678712f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev70+gec61b6fd7" />
+  <meta name="docsearch:version" content="2026.12.13.dev72+gff87b008a" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -470,6 +470,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">time</span><span class="w"> </span><span class="kn">import</span> <span class="n">sleep</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -852,7 +853,9 @@
 
 <div class="viewcode-block" id="download_sounding">
 <a class="viewcode-back" href="../../_autosummary/lair.soundings.download_sounding.html#lair.soundings.download_sounding">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">download_sounding</span><span class="p">(</span><span class="n">station</span><span class="p">,</span> <span class="n">date</span><span class="p">,</span> <span class="n">dst</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">download_sounding</span><span class="p">(</span>
+    <span class="n">station</span><span class="p">,</span> <span class="n">date</span><span class="p">,</span> <span class="n">sounding_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Download an upper air sounding from the Wyoming archive.</span>
 
@@ -866,12 +869,12 @@
 <span class="sd">        rule &lt;utc-rule&gt;`; one with a time zone is converted to UTC. Wyoming</span>
 <span class="sd">        reads the time as UTC, and the file is named for the UTC hour</span>
 <span class="sd">        (``SLC_2024011512.csv`` for 12 UTC).</span>
-<span class="sd">    dst : str</span>
+<span class="sd">    sounding_dir : str or os.PathLike, optional</span>
 <span class="sd">        The destination directory. Defaults to ``$LAIR_SOUNDING_DIR/&lt;station&gt;``.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    str</span>
+<span class="sd">    Path</span>
 <span class="sd">        The path to the downloaded sounding data.</span>
 
 <span class="sd">    Raises</span>
@@ -888,7 +891,7 @@
 <span class="sd">    unit siphon reports for each. Wyoming no longer sends the station's</span>
 <span class="sd">    ``elevation``, so it is saved as the height of the first level, the ground.</span>
 <span class="sd">    ``pw`` and ``station_number`` are saved only if Wyoming sends them, which</span>
-<span class="sd">    it no longer does. A file that is already in ``dst`` is not downloaded</span>
+<span class="sd">    it no longer does. A file that is already in ``sounding_dir`` is not downloaded</span>
 <span class="sd">    again or changed.</span>
 
 <span class="sd">    See Also</span>
@@ -904,17 +907,17 @@
 <span class="sd">    &gt;&gt;&gt; import datetime as dt</span>
 <span class="sd">    &gt;&gt;&gt; from lair.soundings import download_sounding</span>
 <span class="sd">    &gt;&gt;&gt; download_sounding(  # doctest: +SKIP</span>
-<span class="sd">    ...     "SLC", dt.datetime(2024, 1, 15, 12), dst="soundings/SLC"</span>
+<span class="sd">    ...     "SLC", dt.datetime(2024, 1, 15, 12), sounding_dir="soundings/SLC"</span>
 <span class="sd">    ... )</span>
-<span class="sd">    'soundings/SLC/SLC_2024011512.csv'</span>
+<span class="sd">    PosixPath('soundings/SLC/SLC_2024011512.csv')</span>
 <span class="sd">    """</span>
     <span class="n">date</span> <span class="o">=</span> <span class="n">to_naive_utc</span><span class="p">(</span><span class="n">date</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">dst</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">dst</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">get_data_dir</span><span class="p">(</span><span class="n">SOUNDING_DIR_ENV</span><span class="p">),</span> <span class="n">station</span><span class="p">)</span>
-    <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">dst</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sounding_dir</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">sounding_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">get_data_dir</span><span class="p">(</span><span class="n">SOUNDING_DIR_ENV</span><span class="p">),</span> <span class="n">station</span><span class="p">)</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">sounding_dir</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
-    <span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dst</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">station</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">date</span><span class="si">:</span><span class="s2">%Y%m%d%H</span><span class="si">}</span><span class="s2">.csv"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">sounding_dir</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">station</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">date</span><span class="si">:</span><span class="s2">%Y%m%d%H</span><span class="si">}</span><span class="s2">.csv"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Downloading </span><span class="si">%s</span><span class="s2"> on </span><span class="si">%s</span><span class="s2">..."</span><span class="p">,</span> <span class="n">station</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">date</span><span class="si">:</span><span class="s2">%Y-%m-%d %H:%M</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">df</span> <span class="o">=</span> <span class="n">_winds_to_knots</span><span class="p">(</span><span class="n">WyomingUpperAir</span><span class="o">.</span><span class="n">request_data</span><span class="p">(</span><span class="n">date</span><span class="p">,</span> <span class="n">station</span><span class="p">))</span>
         <span class="k">if</span> <span class="s2">"elevation"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
@@ -932,7 +935,9 @@
 
 <div class="viewcode-block" id="download_soundings">
 <a class="viewcode-back" href="../../_autosummary/lair.soundings.download_soundings.html#lair.soundings.download_soundings">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">download_soundings</span><span class="p">(</span><span class="n">station</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">dst</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">months</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">download_soundings</span><span class="p">(</span>
+    <span class="n">station</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">sounding_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">months</span><span class="o">=</span><span class="kc">None</span>
+<span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Download upper air soundings from the Wyoming archive.</span>
 
@@ -950,7 +955,7 @@
 <span class="sd">        time zone is converted to UTC.</span>
 <span class="sd">    end : datetime</span>
 <span class="sd">        The end date and time (inclusive), read like ``start``.</span>
-<span class="sd">    dst : str</span>
+<span class="sd">    sounding_dir : str or os.PathLike, optional</span>
 <span class="sd">        The destination directory. Defaults to ``$LAIR_SOUNDING_DIR/&lt;station&gt;``.</span>
 <span class="sd">    months : list</span>
 <span class="sd">        The months to download (1 to 12), by default every month.</span>
@@ -979,7 +984,7 @@
 
 <span class="sd">    &gt;&gt;&gt; from lair.soundings import download_soundings</span>
 <span class="sd">    &gt;&gt;&gt; download_soundings(  # doctest: +SKIP</span>
-<span class="sd">    ...     "SLC", "2024-01-01", "2024-01-31 12:00", dst="soundings/SLC"</span>
+<span class="sd">    ...     "SLC", "2024-01-01", "2024-01-31 12:00", sounding_dir="soundings/SLC"</span>
 <span class="sd">    ... )</span>
 <span class="sd">    """</span>
     <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Downloading soundings..."</span><span class="p">)</span>
@@ -997,7 +1002,7 @@
         <span class="n">stamp</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">date</span><span class="si">:</span><span class="s2">%Y-%m-%d %H:%M</span><span class="si">}</span><span class="s2">"</span>
         <span class="k">for</span> <span class="n">attempt</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">_MAX_ATTEMPTS</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
             <span class="k">try</span><span class="p">:</span>
-                <span class="n">download_sounding</span><span class="p">(</span><span class="n">station</span><span class="p">,</span> <span class="n">date</span><span class="p">,</span> <span class="n">dst</span><span class="p">)</span>
+                <span class="n">download_sounding</span><span class="p">(</span><span class="n">station</span><span class="p">,</span> <span class="n">date</span><span class="p">,</span> <span class="n">sounding_dir</span><span class="p">)</span>
             <span class="k">except</span> <span class="ne">IndexError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
                 <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Error downloading </span><span class="si">%s</span><span class="s2"> on </span><span class="si">%s</span><span class="s2">: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">station</span><span class="p">,</span> <span class="n">stamp</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
             <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
@@ -1028,7 +1033,7 @@
     <span class="n">station</span><span class="p">,</span>
     <span class="n">start</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">end</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-    <span class="n">sounding_dir</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">sounding_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">months</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">driver</span><span class="o">=</span><span class="s2">"xarray"</span><span class="p">,</span>
     <span class="n">download</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
@@ -1054,7 +1059,7 @@
 <span class="sd">        UTC.</span>
 <span class="sd">    end : datetime | str, optional</span>
 <span class="sd">        The end date and time (inclusive).</span>
-<span class="sd">    sounding_dir : str</span>
+<span class="sd">    sounding_dir : str or os.PathLike, optional</span>
 <span class="sd">        The directory containing the station's sounding files (it may hold</span>
 <span class="sd">        other stations' too). Defaults to ``$LAIR_SOUNDING_DIR/&lt;station&gt;``.</span>
 <span class="sd">    months : list[int], optional</span>

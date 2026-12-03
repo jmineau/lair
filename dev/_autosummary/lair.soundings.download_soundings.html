@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=072d303b"></script>
+    <script src="../_static/documentation_options.js?v=1678712f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev70+gec61b6fd7" />
+  <meta name="docsearch:version" content="2026.12.13.dev72+gff87b008a" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -807,7 +807,7 @@
 <h1>lair.soundings.download_soundings<a class="headerlink" href="#lair-soundings-download-soundings" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="lair.soundings.download_soundings">
-<span class="sig-prename descclassname"><span class="pre">lair.soundings.</span></span><span class="sig-name descname"><span class="pre">download_soundings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">station</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dst</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">months</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/soundings.html#download_soundings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.soundings.download_soundings" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">lair.soundings.</span></span><span class="sig-name descname"><span class="pre">download_soundings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">station</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sounding_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">months</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/soundings.html#download_soundings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.soundings.download_soundings" title="Link to this definition">#</a></dt>
 <dd><p>Download upper air soundings from the Wyoming archive.</p>
 <p>Each one is saved as <a class="reference internal" href="lair.soundings.download_sounding.html#lair.soundings.download_sounding" title="lair.soundings.download_sounding"><code class="xref py py-func docutils literal notranslate"><span class="pre">download_sounding()</span></code></a> saves it, in the units of
 <code class="docutils literal notranslate"><span class="pre">Sounding.units</span></code>.</p>
@@ -820,7 +820,7 @@ one requested is the first of those at or after <code class="docutils literal no
 without a time zone follows <a class="reference internal" href="../examples/clock.html#utc-rule"><span class="std std-ref">the UTC rule</span></a>; one with a
 time zone is converted to UTC.</p></li>
 <li><p><strong>end</strong> (<em>datetime</em>) – The end date and time (inclusive), read like <code class="docutils literal notranslate"><span class="pre">start</span></code>.</p></li>
-<li><p><strong>dst</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The destination directory. Defaults to <code class="docutils literal notranslate"><span class="pre">$LAIR_SOUNDING_DIR/&lt;station&gt;</span></code>.</p></li>
+<li><p><strong>sounding_dir</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a><em>, </em><em>optional</em>) – The destination directory. Defaults to <code class="docutils literal notranslate"><span class="pre">$LAIR_SOUNDING_DIR/&lt;station&gt;</span></code>.</p></li>
 <li><p><strong>months</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>) – The months to download (1 to 12), by default every month.</p></li>
 </ul>
 </dd>
@@ -850,7 +850,7 @@ time zone is converted to UTC.</p></li>
 it is not run when the docs build:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lair.soundings</span><span class="w"> </span><span class="kn">import</span> <span class="n">download_soundings</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">download_soundings</span><span class="p">(</span>
-<span class="gp">... </span>    <span class="s2">"SLC"</span><span class="p">,</span> <span class="s2">"2024-01-01"</span><span class="p">,</span> <span class="s2">"2024-01-31 12:00"</span><span class="p">,</span> <span class="n">dst</span><span class="o">=</span><span class="s2">"soundings/SLC"</span>
+<span class="gp">... </span>    <span class="s2">"SLC"</span><span class="p">,</span> <span class="s2">"2024-01-01"</span><span class="p">,</span> <span class="s2">"2024-01-31 12:00"</span><span class="p">,</span> <span class="n">sounding_dir</span><span class="o">=</span><span class="s2">"soundings/SLC"</span>
 <span class="gp">... </span><span class="p">)</span>
 </pre></div>
 </div>
