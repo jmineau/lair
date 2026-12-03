@@ -50,14 +50,14 @@ Download
 --------
 
 :class:`~lair.noaa.CarbonTrackerCH4` takes the version (``CT-CH4-2025`` by
-default) and the folder, as ``carbon_tracker_directory`` or
+default) and the folder, as ``carbon_tracker_dir`` or
 ``$LAIR_CARBONTRACKER_DIR`` (see :ref:`data-locations`):
 
 .. code-block:: ipython
 
    In [1]: from lair.noaa import CarbonTrackerCH4
       ...:
-      ...: ct = CarbonTrackerCH4(carbon_tracker_directory="carbontracker")
+      ...: ct = CarbonTrackerCH4(carbon_tracker_dir="carbontracker")
       ...: ct
    Out[1]: CarbonTrackerCH4(version=CT-CH4-2025, directory=carbontracker/ch4/CT-CH4-2025)
 

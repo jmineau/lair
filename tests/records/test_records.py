@@ -30,14 +30,14 @@ class TestUnzip:
         self._make_zip(zf, {"a.txt": "hello", "sub/b.txt": "world"})
         out = tmp_path / "out"
         out.mkdir()
-        records.unzip(str(zf), str(out))
+        records.unzip(str(zf), out)
         assert (out / "a.txt").read_text() == "hello"
         assert (out / "sub" / "b.txt").read_text() == "world"
 
     def test_defaults_to_archive_dir(self, tmp_path):
         zf = tmp_path / "bundle.zip"
         self._make_zip(zf, {"only.txt": "data"})
-        records.unzip(str(zf))  # no dir_path -> extract alongside the archive
+        records.unzip(str(zf))  # no extract_dir -> extract alongside the archive
         assert (tmp_path / "only.txt").read_text() == "data"
 
 
@@ -785,7 +785,7 @@ class TestFtpDownload:
         }
 
     def test_directory_is_mirrored_under_its_name(self, tmp_path, ftp):
-        assert records.ftp_download("ftp.example.com", "/pub/data", str(tmp_path))
+        assert records.ftp_download("ftp.example.com", "/pub/data", tmp_path) is None
         assert self._local(tmp_path) == {
             "data/2015/a_2015-06.nc": b"a",
             "data/2015/b_2015-07.nc": b"b",
@@ -948,7 +948,7 @@ class TestFtpDownload:
 
         _FakeFTP.instances = []
         monkeypatch.setattr(ftplib, "FTP", lambda host: _Dropped(self.TREE, host))
-        assert records.ftp_download("h", "/pub/data/readme.txt", str(tmp_path))
+        records.ftp_download("h", "/pub/data/readme.txt", str(tmp_path))
         assert self._local(tmp_path) == {"readme.txt": b"r"}
         assert _FakeFTP.instances[-1].closed
 

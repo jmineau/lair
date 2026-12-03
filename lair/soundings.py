@@ -12,6 +12,7 @@ temperature. The module needs the ``requests`` extra.
 import datetime as dt
 import logging
 import os
+from pathlib import Path
 from time import sleep
 
 import numpy as np
@@ -383,7 +384,9 @@ def _winds_to_knots(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def download_sounding(station, date, dst=None) -> str:
+def download_sounding(
+    station, date, sounding_dir: str | os.PathLike | None = None
+) -> Path:
     """
     Download an upper air sounding from the Wyoming archive.
 
@@ -397,12 +400,12 @@ def download_sounding(station, date, dst=None) -> str:
         rule <utc-rule>`; one with a time zone is converted to UTC. Wyoming
         reads the time as UTC, and the file is named for the UTC hour
         (``SLC_2024011512.csv`` for 12 UTC).
-    dst : str
+    sounding_dir : str or os.PathLike, optional
         The destination directory. Defaults to ``$LAIR_SOUNDING_DIR/<station>``.
 
     Returns
     -------
-    str
+    Path
         The path to the downloaded sounding data.
 
     Raises
@@ -419,7 +422,7 @@ def download_sounding(station, date, dst=None) -> str:
     unit siphon reports for each. Wyoming no longer sends the station's
     ``elevation``, so it is saved as the height of the first level, the ground.
     ``pw`` and ``station_number`` are saved only if Wyoming sends them, which
-    it no longer does. A file that is already in ``dst`` is not downloaded
+    it no longer does. A file that is already in ``sounding_dir`` is not downloaded
     again or changed.
 
     See Also
@@ -435,17 +438,17 @@ def download_sounding(station, date, dst=None) -> str:
     >>> import datetime as dt
     >>> from lair.soundings import download_sounding
     >>> download_sounding(  # doctest: +SKIP
-    ...     "SLC", dt.datetime(2024, 1, 15, 12), dst="soundings/SLC"
+    ...     "SLC", dt.datetime(2024, 1, 15, 12), sounding_dir="soundings/SLC"
     ... )
-    'soundings/SLC/SLC_2024011512.csv'
+    PosixPath('soundings/SLC/SLC_2024011512.csv')
     """
     date = to_naive_utc(date)
-    if dst is None:
-        dst = os.path.join(get_data_dir(SOUNDING_DIR_ENV), station)
-    os.makedirs(dst, exist_ok=True)
+    if sounding_dir is None:
+        sounding_dir = os.path.join(get_data_dir(SOUNDING_DIR_ENV), station)
+    os.makedirs(sounding_dir, exist_ok=True)
 
-    path = os.path.join(dst, f"{station}_{date:%Y%m%d%H}.csv")
-    if not os.path.exists(path):
+    path = Path(sounding_dir, f"{station}_{date:%Y%m%d%H}.csv")
+    if not path.exists():
         logger.info("Downloading %s on %s...", station, f"{date:%Y-%m-%d %H:%M}")
         df = _winds_to_knots(WyomingUpperAir.request_data(date, station))
         if "elevation" not in df.columns:
@@ -460,7 +463,9 @@ def download_sounding(station, date, dst=None) -> str:
 _MAX_ATTEMPTS = 10  # requests per sounding while Wyoming says "try again later"
 
 
-def download_soundings(station, start, end, dst=None, months=None):
+def download_soundings(
+    station, start, end, sounding_dir: str | os.PathLike | None = None, months=None
+):
     """
     Download upper air soundings from the Wyoming archive.
 
@@ -478,7 +483,7 @@ def download_soundings(station, start, end, dst=None, months=None):
         time zone is converted to UTC.
     end : datetime
         The end date and time (inclusive), read like ``start``.
-    dst : str
+    sounding_dir : str or os.PathLike, optional
         The destination directory. Defaults to ``$LAIR_SOUNDING_DIR/<station>``.
     months : list
         The months to download (1 to 12), by default every month.
@@ -507,7 +512,7 @@ def download_soundings(station, start, end, dst=None, months=None):
 
     >>> from lair.soundings import download_soundings
     >>> download_soundings(  # doctest: +SKIP
-    ...     "SLC", "2024-01-01", "2024-01-31 12:00", dst="soundings/SLC"
+    ...     "SLC", "2024-01-01", "2024-01-31 12:00", sounding_dir="soundings/SLC"
     ... )
     """
     logger.info("Downloading soundings...")
@@ -525,7 +530,7 @@ def download_soundings(station, start, end, dst=None, months=None):
         stamp = f"{date:%Y-%m-%d %H:%M}"
         for attempt in range(1, _MAX_ATTEMPTS + 1):
             try:
-                download_sounding(station, date, dst)
+                download_sounding(station, date, sounding_dir)
             except IndexError as e:
                 logger.warning("Error downloading %s on %s: %s", station, stamp, e)
             except ValueError as e:
@@ -553,7 +558,7 @@ def get_soundings(
     station,
     start=None,
     end=None,
-    sounding_dir=None,
+    sounding_dir: str | os.PathLike | None = None,
     months=None,
     driver="xarray",
     download=False,
@@ -579,7 +584,7 @@ def get_soundings(
         UTC.
     end : datetime | str, optional
         The end date and time (inclusive).
-    sounding_dir : str
+    sounding_dir : str or os.PathLike, optional
         The directory containing the station's sounding files (it may hold
         other stations' too). Defaults to ``$LAIR_SOUNDING_DIR/<station>``.
     months : list[int], optional

@@ -35,20 +35,18 @@ class TestVersionDispatch:
         assert CarbonTracker.get_specie_from_version(version) == specie
 
     def test_from_version_returns_ch4_subclass(self):
-        ct = CarbonTracker.from_version(
-            "CT-CH4-2025", carbon_tracker_directory="/tmp/ct"
-        )
+        ct = CarbonTracker.from_version("CT-CH4-2025", carbon_tracker_dir="/tmp/ct")
         assert isinstance(ct, CarbonTrackerCH4)
         assert ct.specie == "ch4"
 
     def test_from_version_returns_co2_subclass(self):
-        ct = CarbonTracker.from_version("CT2019B", carbon_tracker_directory="/tmp/ct")
+        ct = CarbonTracker.from_version("CT2019B", carbon_tracker_dir="/tmp/ct")
         assert isinstance(ct, CarbonTrackerCO2)
         assert ct.directory.as_posix() == "/tmp/ct/co2/CT2019B"
 
     def test_base_class_needs_a_specie(self):
         with pytest.raises(TypeError, match="from_version"):
-            CarbonTracker("CT2019B", carbon_tracker_directory="/tmp/ct")
+            CarbonTracker("CT2019B", carbon_tracker_dir="/tmp/ct")
 
 
 class TestCarbonTrackerPaths:
@@ -63,24 +61,20 @@ class TestCarbonTrackerPaths:
             CarbonTrackerCH4(version="CT-CH4-2025")
 
     def test_directory_layout(self):
-        ct = CarbonTrackerCH4(
-            version="CT-CH4-2025", carbon_tracker_directory="/data/ct"
-        )
+        ct = CarbonTrackerCH4(version="CT-CH4-2025", carbon_tracker_dir="/data/ct")
         assert ct.directory.as_posix() == "/data/ct/ch4/CT-CH4-2025"
         assert (
             ct.molefractions_dir.as_posix() == "/data/ct/ch4/CT-CH4-2025/molefractions"
         )
 
     def test_repr_and_str(self):
-        ct = CarbonTrackerCH4(
-            version="CT-CH4-2025", carbon_tracker_directory="/data/ct"
-        )
+        ct = CarbonTrackerCH4(version="CT-CH4-2025", carbon_tracker_dir="/data/ct")
         assert "CarbonTrackerCH4" in repr(ct)
         assert "CT-CH4-2025" in repr(ct)
         assert str(ct) == "CarbonTrackerCH4(CT-CH4-2025)"
 
     def test_molefraction_file_for_date(self, tmp_path):
-        ct = CarbonTrackerCH4(version="CT-CH4-2025", carbon_tracker_directory=tmp_path)
+        ct = CarbonTrackerCH4(version="CT-CH4-2025", carbon_tracker_dir=tmp_path)
         month = ct.molefractions_dir / "2020" / "01"
         month.mkdir(parents=True)
         target = month / "CT-CH4-2025.molefrac_glb3x2_2020-01-15.nc"
@@ -295,7 +289,7 @@ class TestSampleField:
 
 class TestCarbonTrackerCO2:
     def test_file_lookup_flat_layout_and_grid(self, tmp_path):
-        ct = CarbonTrackerCO2("CT2019B", carbon_tracker_directory=tmp_path)
+        ct = CarbonTrackerCO2("CT2019B", carbon_tracker_dir=tmp_path)
         d = ct.molefractions_dir
         assert d.as_posix().endswith("co2/CT2019B/molefractions/co2_total")
         d.mkdir(parents=True)
@@ -305,9 +299,7 @@ class TestCarbonTrackerCO2:
             ct._molefraction_file_for_date("2015-06-01").name
             == "CT2019B.molefrac_nam1x1_2015-06-01.nc"
         )
-        glb = CarbonTrackerCO2(
-            "CT2019B", carbon_tracker_directory=tmp_path, grid="glb3x2"
-        )
+        glb = CarbonTrackerCO2("CT2019B", carbon_tracker_dir=tmp_path, grid="glb3x2")
         assert "glb3x2" in glb._molefraction_file_for_date("2015-06-01").name
         assert ct._molefraction_file_for_date("2015-06-02") is None
 
@@ -316,7 +308,7 @@ class TestCarbonTrackerCO2:
             def sample(self, points):
                 return pd.DataFrame({"ct_co2_ppm": [400.0, 402.0]})
 
-        out = _FakeCO2("CT2019B", carbon_tracker_directory="/tmp/ct").background(
+        out = _FakeCO2("CT2019B", carbon_tracker_dir="/tmp/ct").background(
             pd.DataFrame({"x": [1]})
         )
         assert out["background_ppm"].iloc[0] == pytest.approx(401.0)
@@ -332,20 +324,20 @@ class TestDownload:
             "ftp_download",
             lambda host, paths, *args, **kwargs: calls.append(paths),
         )
-        ct = CarbonTrackerCH4(carbon_tracker_directory="/tmp/ct")
+        ct = CarbonTrackerCH4(carbon_tracker_dir="/tmp/ct")
         ct.download(sub_dirs=None)
         assert calls == [[f"/products/carbontracker/{ct.specie}/{ct.version}"]]
 
 
 class TestSample:
     def test_empty_points(self):
-        ct = CarbonTrackerCH4(carbon_tracker_directory="/tmp/ct")
+        ct = CarbonTrackerCH4(carbon_tracker_dir="/tmp/ct")
         empty = pd.DataFrame(columns=["time", "lon", "lat", "zagl"])
         assert ct.sample(empty).empty
 
     def test_drops_points_without_molefraction_files(self, tmp_path):
         # molefractions_dir exists but holds no files -> all points dropped.
-        ct = CarbonTrackerCH4(carbon_tracker_directory=tmp_path)
+        ct = CarbonTrackerCH4(carbon_tracker_dir=tmp_path)
         ct.molefractions_dir.mkdir(parents=True)
         points = pd.DataFrame(
             {
@@ -362,7 +354,7 @@ class TestBackground:
     """background() averages the sampled field; output is ppm (field is ppb)."""
 
     def test_no_molefraction_files_gives_nan(self, tmp_path):
-        ct = CarbonTrackerCH4(carbon_tracker_directory=tmp_path)
+        ct = CarbonTrackerCH4(carbon_tracker_dir=tmp_path)
         ct.molefractions_dir.mkdir(parents=True)
         points = pd.DataFrame(
             {
@@ -383,14 +375,14 @@ class TestBackground:
             )
 
     def test_overall_summary(self):
-        ct = self._FakeCT(carbon_tracker_directory="/tmp/ct")
+        ct = self._FakeCT(carbon_tracker_dir="/tmp/ct")
         out = ct.background(pd.DataFrame({"x": [1]}))
         assert out["background_ppm"].iloc[0] == pytest.approx(2.0)
         assert out["sigma_ppm"].iloc[0] == pytest.approx(0.1)
         assert out["n_endpoints"].iloc[0] == 3
 
     def test_grouped_summary(self):
-        ct = self._FakeCT(carbon_tracker_directory="/tmp/ct")
+        ct = self._FakeCT(carbon_tracker_dir="/tmp/ct")
         out = ct.background(pd.DataFrame({"x": [1]}), by="run_time")
         assert out.loc["a", "background_ppm"] == pytest.approx(2.0)
         assert out.loc["a", "n_endpoints"] == 2
@@ -580,7 +572,7 @@ def ct_ch4(tmp_path):
     """CT-CH4 with files for 2020-01-01 and 2020-01-02 (none for 01-05)."""
     ct = CarbonTrackerCH4(
         version="CT-CH4-2023",
-        carbon_tracker_directory=tmp_path,
+        carbon_tracker_dir=tmp_path,
         cache=False,
         parallel_parse=False,
     )
@@ -600,7 +592,7 @@ def ct_ch4(tmp_path):
 def ct_co2(tmp_path):
     """CT2019B with nam1x1 and glb3x2 files for 2015-06-01."""
     ct = CarbonTrackerCO2(
-        "CT2019B", carbon_tracker_directory=tmp_path, cache=False, parallel_parse=False
+        "CT2019B", carbon_tracker_dir=tmp_path, cache=False, parallel_parse=False
     )
     ct.molefractions_dir.mkdir(parents=True)
     day = "2015-06-01"
@@ -662,7 +654,7 @@ class TestSampleFromFiles:
         # A CT-CH4-2025 file as NOAA writes it: time and time_bounds encoded
         # 1.5 h late, time_components at the centers (#143)
         ct = CarbonTrackerCH4(
-            carbon_tracker_directory=tmp_path, cache=False, parallel_parse=False
+            carbon_tracker_dir=tmp_path, cache=False, parallel_parse=False
         )
         month = ct.molefractions_dir / "2015" / "06"
         month.mkdir(parents=True)
@@ -769,7 +761,7 @@ class TestMolefractionsProperty:
         monkeypatch.setattr(noaa.xr, "open_mfdataset", fail)
         again = CarbonTrackerCH4(
             version="CT-CH4-2023",
-            carbon_tracker_directory=tmp_path,
+            carbon_tracker_dir=tmp_path,
             parallel_parse=False,
         )
         xr.testing.assert_identical(again.molefractions, first)
@@ -796,7 +788,7 @@ class TestMolefractionsProperty:
         )
         again = CarbonTrackerCH4(
             version="CT-CH4-2023",
-            carbon_tracker_directory=tmp_path,
+            carbon_tracker_dir=tmp_path,
             parallel_parse=False,
         )
         shift = pd.DatetimeIndex(again.molefractions.time.values) - pd.DatetimeIndex(
@@ -818,13 +810,13 @@ class TestMolefractionsProperty:
         assert len(list(folder.glob("*.pkl"))) == 1
 
     def test_co2_without_files_raises(self, tmp_path):
-        ct = CarbonTrackerCO2("CT2019B", carbon_tracker_directory=tmp_path)
+        ct = CarbonTrackerCO2("CT2019B", carbon_tracker_dir=tmp_path)
         with pytest.raises(FileNotFoundError, match="nam1x1"):
             _ = ct.molefractions
 
     def test_ch4_without_files_raises(self, tmp_path):
         # #303: xarray's bare "no files to open" OSError, with no folder named
-        ct = CarbonTrackerCH4(carbon_tracker_directory=tmp_path)
+        ct = CarbonTrackerCH4(carbon_tracker_dir=tmp_path)
         with pytest.raises(FileNotFoundError, match="molefractions"):
             _ = ct.molefractions
 
@@ -942,7 +934,7 @@ class TestParallelParse:
         # at once crashed the process or raised an HDF error nearly every time,
         # and loading files opened by different worker processes, each with
         # its own lock, crashed it too.
-        ct = CarbonTrackerCH4(carbon_tracker_directory=tmp_path, cache=False)
+        ct = CarbonTrackerCH4(carbon_tracker_dir=tmp_path, cache=False)
         month = ct.molefractions_dir / "2020" / "01"
         month.mkdir(parents=True)
         attrs = {f"attribute_{k}": f"value {k}" for k in range(10)}
@@ -955,7 +947,7 @@ class TestParallelParse:
         assert ct.parallel_parse
         parallel = ct.molefractions.load()
         one_at_a_time = CarbonTrackerCH4(
-            carbon_tracker_directory=tmp_path, cache=False, parallel_parse=False
+            carbon_tracker_dir=tmp_path, cache=False, parallel_parse=False
         ).molefractions.load()
         xr.testing.assert_identical(parallel, one_at_a_time)
         assert parallel.sizes["time"] == 120
@@ -972,9 +964,7 @@ class TestParallelParse:
 
 def _read_molefractions_in_a_worker(root):
     """Read ``molefractions`` with the default ``parallel_parse`` (module level to pickle)."""
-    ct = CarbonTrackerCH4(
-        version="CT-CH4-2023", carbon_tracker_directory=root, cache=False
-    )
+    ct = CarbonTrackerCH4(version="CT-CH4-2023", carbon_tracker_dir=root, cache=False)
     assert ct.parallel_parse
     ds = ct.molefractions.load()
     return dict(ds.sizes), float(ds["ch4"].sum())
@@ -1105,7 +1095,7 @@ class TestDownloadRequests:
         return calls
 
     def test_default_sub_dirs_and_pattern(self, calls, tmp_path):
-        ct = CarbonTrackerCO2("CT2019B", carbon_tracker_directory=tmp_path)
+        ct = CarbonTrackerCO2("CT2019B", carbon_tracker_dir=tmp_path)
         ct.download(pattern="*2015-06*")
         version = "/products/carbontracker/co2/CT2019B"
         assert calls == [
@@ -1121,7 +1111,7 @@ class TestDownloadRequests:
 
     def test_gml_download_path(self, calls, tmp_path):
         g = GMLData("ch4", "uta", sample_type="pfp", gml_dir=str(tmp_path))
-        assert g.download() == str(g.filepath)
+        assert g.download() == g.filepath
         assert calls == [
             (
                 (
