@@ -112,11 +112,13 @@ ipython_savefig_dir = "_build/savefig"
 
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
-    "numpy": ("https://numpy.org/doc/stable", None),
-    "pandas": ("https://pandas.pydata.org/pandas-docs/stable", None),
-    "xarray": ("https://docs.xarray.dev/en/stable", None),
+    "numpy": ("https://numpy.org/doc/stable/", None),
+    # The rest come from the `docs_intersphinx` Copier answer (name: docs URL);
+    # change them with `copier update --data docs_intersphinx=...`, not here.
     "matplotlib": ("https://matplotlib.org/stable", None),
+    "pandas": ("https://pandas.pydata.org/pandas-docs/stable", None),
     "pint": ("https://pint.readthedocs.io/en/stable", None),
+    "xarray": ("https://docs.xarray.dev/en/stable", None),
 }
 
 todo_include_todos = True
