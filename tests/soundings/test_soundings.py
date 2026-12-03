@@ -496,7 +496,7 @@ class TestDownloadSoundings:
         monkeypatch.setattr(
             soundings,
             "download_sounding",
-            lambda station, date, dst=None: times.append(pd.Timestamp(date)),
+            lambda station, date, sounding_dir=None: times.append(pd.Timestamp(date)),
         )
         return times
 
@@ -647,7 +647,7 @@ class TestDownloadSounding:
         date = dt.datetime(2024, 1, 1, 12)
         path = soundings.download_sounding("SLC", date, str(tmp_path))
 
-        assert path == str(tmp_path / "SLC_2024010112.csv")
+        assert path == tmp_path / "SLC_2024010112.csv"
         assert wyoming.requests == [(pd.Timestamp(date), "SLC")]
         snd = soundings.Sounding(path)
         assert snd.station == "SLC"
@@ -663,10 +663,12 @@ class TestDownloadSounding:
         soundings.download_sounding("SLC", date, str(tmp_path))
         assert len(wyoming.requests) == 1
 
-    def test_default_dst_is_env_root_plus_station(self, tmp_path, monkeypatch, wyoming):
+    def test_default_sounding_dir_is_env_root_plus_station(
+        self, tmp_path, monkeypatch, wyoming
+    ):
         monkeypatch.setenv("LAIR_SOUNDING_DIR", str(tmp_path))
         path = soundings.download_sounding("SLC", dt.datetime(2024, 1, 1))
-        assert path == str(tmp_path / "SLC" / "SLC_2024010100.csv")
+        assert path == tmp_path / "SLC" / "SLC_2024010100.csv"
         assert (tmp_path / "SLC" / "SLC_2024010100.csv").is_file()
 
     @pytest.mark.parametrize(
@@ -706,7 +708,7 @@ class TestDownloadSounding:
         path = soundings.download_sounding("SLC", date, str(tmp_path))
 
         assert wyoming.formatted == [f"{expected:%Y-%m-%d %H:%M:%S}"]
-        assert path == str(tmp_path / f"SLC_{expected:%Y%m%d%H}.csv")
+        assert path == tmp_path / f"SLC_{expected:%Y%m%d%H}.csv"
         assert soundings.Sounding(path).time == expected.to_pydatetime()
 
     def test_same_instant_in_two_zones_is_one_file(self, tmp_path, wyoming):

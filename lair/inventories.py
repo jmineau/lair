@@ -1812,7 +1812,7 @@ class EDGARv7(EDGAR):
     ----------
     pollutant : str
         The pollutant, as the name of its folder (``'CH4'``).
-    inventory_dir : str, optional
+    inventory_dir : str or os.PathLike, optional
         Root of the inventory archive, by default ``$LAIR_INVENTORY_DIR``.
     start : int, optional
         The first year to read, by default the first year the archive has.
@@ -1867,7 +1867,7 @@ class EDGARv7(EDGAR):
         self,
         pollutant: str,
         *,
-        inventory_dir: str | None = None,
+        inventory_dir: str | os.PathLike | None = None,
         start: int | None = None,
         end: int | None = None,
     ) -> None:
@@ -1935,7 +1935,7 @@ class EDGARv8(EDGAR):
         The pollutant, as the name of its folder (``'CH4'``).
     time_step : Literal['annual', 'monthly'], optional
         The time step of the data, by default 'annual'.
-    inventory_dir : str, optional
+    inventory_dir : str or os.PathLike, optional
         Root of the inventory archive, by default ``$LAIR_INVENTORY_DIR``.
     start : int, optional
         The first year to read, by default the first year the archive has.
@@ -1996,7 +1996,7 @@ class EDGARv8(EDGAR):
         pollutant: str,
         *,
         time_step: Literal["annual", "monthly"] = "annual",
-        inventory_dir: str | None = None,
+        inventory_dir: str | os.PathLike | None = None,
         start: int | None = None,
         end: int | None = None,
     ):
@@ -2197,7 +2197,7 @@ class EPAv1(EPA):
     time_step : str, optional
         The time step of the data, by default 'Annual': ``'Annual'``,
         ``'Monthly'`` or ``'Daily'``, in any case.
-    inventory_dir : str, optional
+    inventory_dir : str or os.PathLike, optional
         Root of the inventory archive, by default ``$LAIR_INVENTORY_DIR``.
 
     Raises
@@ -2237,7 +2237,10 @@ class EPAv1(EPA):
     _emissions_prefix: str = "emissions"
 
     def __init__(
-        self, *, time_step: str = "Annual", inventory_dir: str | None = None
+        self,
+        *,
+        time_step: str = "Annual",
+        inventory_dir: str | os.PathLike | None = None,
     ) -> None:
         """Initialize the inventory; the class docstring describes the parameters."""
         self.time_step = time_step.lower()
@@ -2309,7 +2312,7 @@ class EPAv2(EPA):
         Whether to scale emissions by month, by default False. The data is then
         monthly: each year's flux times EPA's monthly scale factors
         (:meth:`get_monthly_scale_factors`).
-    inventory_dir : str, optional
+    inventory_dir : str or os.PathLike, optional
         Root of the inventory archive, by default ``$LAIR_INVENTORY_DIR``.
 
     See Also
@@ -2361,7 +2364,7 @@ class EPAv2(EPA):
         *,
         express: bool = False,
         scale_by_month: bool = False,
-        inventory_dir: str | None = None,
+        inventory_dir: str | os.PathLike | None = None,
     ) -> None:
         """Initialize the inventory; the class docstring describes the parameters."""
         self.epa_dir = os.path.join(
@@ -2470,7 +2473,7 @@ class GFEI(Inventory, metaclass=ABCMeta):
 
     Parameters
     ----------
-    inventory_dir : str, optional
+    inventory_dir : str or os.PathLike, optional
         Root of the inventory archive, by default ``$LAIR_INVENTORY_DIR``.
 
     See Also
@@ -2484,7 +2487,7 @@ class GFEI(Inventory, metaclass=ABCMeta):
 
     _file_prefix: str
 
-    def __init__(self, *, inventory_dir: str | None = None) -> None:
+    def __init__(self, *, inventory_dir: str | os.PathLike | None = None) -> None:
         """Initialize the inventory; the class docstring describes the parameters."""
         path = os.path.join(
             get_data_dir(INVENTORY_DIR_ENV, inventory_dir), "GFEI", str(self.version)
@@ -2576,7 +2579,7 @@ class GFEIv1(GFEI):
 
     Parameters
     ----------
-    inventory_dir : str, optional
+    inventory_dir : str or os.PathLike, optional
         Root of the inventory archive, by default ``$LAIR_INVENTORY_DIR``.
 
     See Also
@@ -2669,7 +2672,7 @@ class GFEIv2(GFEI):
 
     Parameters
     ----------
-    inventory_dir : str, optional
+    inventory_dir : str or os.PathLike, optional
         Root of the inventory archive, by default ``$LAIR_INVENTORY_DIR``.
 
     See Also
@@ -2744,7 +2747,7 @@ class Vulcan(Inventory):
     region : Literal['US', 'AK'], optional
         The region of the data, by default 'US'. ``'AK'`` raises a
         ``ValueError``: Alaska crosses the 180th meridian.
-    inventory_dir : str, optional
+    inventory_dir : str or os.PathLike, optional
         Root of the inventory archive, by default ``$LAIR_INVENTORY_DIR``.
 
     Raises
@@ -2795,7 +2798,7 @@ class Vulcan(Inventory):
         *,
         time_step: Literal["annual", "hourly"] = "annual",
         region: Literal["US", "AK"] = "US",
-        inventory_dir: str | None = None,
+        inventory_dir: str | os.PathLike | None = None,
     ) -> None:
         """Initialize the inventory; the class docstring describes the parameters."""
         _check_time_step(time_step, self._time_step_dict)
@@ -3034,7 +3037,7 @@ class WetCHARTs(MultiModelInventory):
         The model to select, by default None: a four-digit ensemble member
         code (e.g. ``1913`` or ``'1913'``), ``'mean'`` or ``'median'``.
         If None, the ensemble mean is used.
-    inventory_dir : str, optional
+    inventory_dir : str or os.PathLike, optional
         Root of the inventory archive, by default ``$LAIR_INVENTORY_DIR``.
 
     See Also
@@ -3057,7 +3060,10 @@ class WetCHARTs(MultiModelInventory):
     time_step = "monthly"
 
     def __init__(
-        self, *, model: int | str | None = None, inventory_dir: str | None = None
+        self,
+        *,
+        model: int | str | None = None,
+        inventory_dir: str | os.PathLike | None = None,
     ):
         """Initialize the inventory; the class docstring describes the parameters."""
         self.wetcharts_dir = os.path.join(

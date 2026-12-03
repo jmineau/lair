@@ -27,7 +27,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-def unzip(zf: str, dir_path: str | None = None):
+def unzip(zf: str, extract_dir: str | os.PathLike | None = None):
     """
     Unzip a file into a folder.
 
@@ -35,7 +35,7 @@ def unzip(zf: str, dir_path: str | None = None):
     ----------
     zf : str
         Path to zip file
-    dir_path : str, optional
+    extract_dir : str or os.PathLike, optional
         Folder to unzip into; by default the folder that holds the zip file.
 
     See Also
@@ -57,7 +57,7 @@ def unzip(zf: str, dir_path: str | None = None):
     import zipfile
 
     with zipfile.ZipFile(zf, "r") as zip_ref:
-        zip_ref.extractall(dir_path or os.path.dirname(zf))
+        zip_ref.extractall(extract_dir or os.path.dirname(zf))
 
 
 def list_files(
@@ -184,7 +184,7 @@ def read_kml(path: str) -> "KML":
 
 def wget_download(
     urls: str | list[str],
-    download_dir: str,
+    download_dir: str | os.PathLike,
     prefix: str | None = None,
     num_threads: int = 1,
     unzip: bool = True,
@@ -196,7 +196,7 @@ def wget_download(
     ----------
     urls : str | list[str]
         List of URLs to download.
-    download_dir : str
+    download_dir : str or os.PathLike
         The local directory to download files to.
     prefix : str, optional
         The common prefix to use for the local directory structure. Defaults to None.
@@ -288,7 +288,7 @@ def _path_matches(path: str, pattern: str) -> bool:
 def ftp_download(
     host: str,
     paths: str | list[str],
-    download_dir: str,
+    download_dir: str | os.PathLike,
     username: str = "anonymous",
     password: str = "",
     prefix: str | None = None,
@@ -304,7 +304,7 @@ def ftp_download(
         The FTP server host.
     paths : str | list[str]
         The path(s) to download from the FTP server.
-    download_dir : str
+    download_dir : str or os.PathLike
         The local directory to download files to.
     username : str, optional
         The username to use for the FTP server. Defaults to 'anonymous'.
@@ -324,11 +324,6 @@ def ftp_download(
     overwrite : bool, optional
         Fetch every file again, even one already in ``download_dir`` with the
         size the server reports. Defaults to False.
-
-    Returns
-    -------
-    bool
-        True when the download finishes. A failed transfer raises.
 
     See Also
     --------
@@ -353,7 +348,6 @@ def ftp_download(
     >>> ftp_download(
     ...     "ftp.gml.noaa.gov", "user/thoning/ccgcrv/ccg_filter.zip", "downloads"
     ... )  # doctest: +SKIP
-    True
     """
     import ftplib
 
@@ -462,8 +456,6 @@ def ftp_download(
                     return "d"
 
             download(PATH)
-
-    return True
 
 
 # 0x4000000: Python 3.14's "has a docstring" flag, which has no other meaning in

@@ -14,6 +14,7 @@ data roots are ``$LAIR_CARBONTRACKER_DIR`` and ``$LAIR_GML_DIR`` (see
 import datetime as dt
 import logging
 import multiprocessing
+import os
 import re
 from abc import ABCMeta
 from collections.abc import Sequence
@@ -206,7 +207,7 @@ class CarbonTracker(metaclass=ABCMeta):
     version : str
         The version of CarbonTracker data to download.
         Visit https://gml.noaa.gov/aftp/products/carbontracker/ to see available versions.
-    carbon_tracker_directory : str, optional
+    carbon_tracker_dir : str or os.PathLike, optional
         The CarbonTracker data root, by default ``$LAIR_CARBONTRACKER_DIR``.
     cache : bool, optional
         Whether to cache the data, by default True. The cache is a file in
@@ -225,7 +226,7 @@ class CarbonTracker(metaclass=ABCMeta):
         The greenhouse gas specie.
     version : str
         The CarbonTracker version.
-    directory : str
+    directory : Path
         The directory for the version: ``<root>/<specie>/<version>``.
     cache : bool
         Whether to cache the data (in ``LAIR_CACHE_DIR``).
@@ -234,7 +235,7 @@ class CarbonTracker(metaclass=ABCMeta):
     -------
     get_specie_from_version(version)
         Get the specie from the version.
-    from_version(version, carbon_tracker_directory=None)
+    from_version(version, carbon_tracker_dir=None)
         Create a CarbonTracker object from the version.
     download(sub_dirs=['fluxes', 'molefractions'], pattern=None)
         Download CarbonTracker data from the NOAA GML FTP server.
@@ -261,7 +262,7 @@ class CarbonTracker(metaclass=ABCMeta):
     def __init__(
         self,
         version: str,
-        carbon_tracker_directory: str | Path | None = None,
+        carbon_tracker_dir: str | os.PathLike | None = None,
         cache: bool = True,
     ):
         """Initialize a CarbonTracker; the class docstring describes the parameters."""
@@ -272,10 +273,8 @@ class CarbonTracker(metaclass=ABCMeta):
             )
         self.version = version
 
-        carbon_tracker_directory = get_data_dir(
-            CARBONTRACKER_DIR_ENV, carbon_tracker_directory
-        )
-        self.directory = carbon_tracker_directory / self.specie / version
+        carbon_tracker_dir = get_data_dir(CARBONTRACKER_DIR_ENV, carbon_tracker_dir)
+        self.directory = carbon_tracker_dir / self.specie / version
 
         self.cache = cache
 
@@ -316,7 +315,7 @@ class CarbonTracker(metaclass=ABCMeta):
         return "ch4" if "ch4" in version.lower() else "co2"
 
     @staticmethod
-    def from_version(version: str, carbon_tracker_directory: str | None = None):
+    def from_version(version: str, carbon_tracker_dir: str | os.PathLike | None = None):
         """
         Create a CarbonTracker object from the version.
 
@@ -325,7 +324,7 @@ class CarbonTracker(metaclass=ABCMeta):
         version : str
             The version of CarbonTracker data to download.
             Visit https://gml.noaa.gov/aftp/products/carbontracker/ to see available versions.
-        carbon_tracker_directory : str, optional
+        carbon_tracker_dir : str or os.PathLike, optional
             The CarbonTracker data root, by default ``$LAIR_CARBONTRACKER_DIR``.
 
         Returns
@@ -348,9 +347,9 @@ class CarbonTracker(metaclass=ABCMeta):
         """
         specie = CarbonTracker.get_specie_from_version(version)
         if specie == "co2":
-            return CarbonTrackerCO2(version, carbon_tracker_directory)
+            return CarbonTrackerCO2(version, carbon_tracker_dir)
         elif specie == "ch4":
-            return CarbonTrackerCH4(version, carbon_tracker_directory)
+            return CarbonTrackerCH4(version, carbon_tracker_dir)
         else:
             raise ValueError("Invalid specie")
 
@@ -388,7 +387,7 @@ class CarbonTracker(metaclass=ABCMeta):
         docs build:
 
         >>> from lair.noaa import CarbonTrackerCH4
-        >>> ct = CarbonTrackerCH4(carbon_tracker_directory="carbontracker")
+        >>> ct = CarbonTrackerCH4(carbon_tracker_dir="carbontracker")
         >>> ct.download(  # doctest: +SKIP
         ...     sub_dirs=["molefractions"], pattern="*2020-01-15*"
         ... )
@@ -421,7 +420,7 @@ class CarbonTracker(metaclass=ABCMeta):
         Examples
         --------
         >>> from lair.noaa import CarbonTrackerCH4
-        >>> ct = CarbonTrackerCH4(carbon_tracker_directory="carbontracker")
+        >>> ct = CarbonTrackerCH4(carbon_tracker_dir="carbontracker")
         >>> ct.molefractions_dir.as_posix()
         'carbontracker/ch4/CT-CH4-2025/molefractions'
         """
@@ -723,7 +722,7 @@ class CarbonTrackerCH4(CarbonTracker):
     ----------
     version : str, optional
         The version, by default ``'CT-CH4-2025'``.
-    carbon_tracker_directory : str, optional
+    carbon_tracker_dir : str or os.PathLike, optional
         The CarbonTracker data root, by default ``$LAIR_CARBONTRACKER_DIR``.
     cache : bool, optional
         Whether to cache the data, by default True (see :class:`CarbonTracker`).
@@ -750,7 +749,7 @@ class CarbonTrackerCH4(CarbonTracker):
     Nothing is read until the data is used:
 
     >>> from lair.noaa import CarbonTrackerCH4
-    >>> print(CarbonTrackerCH4(carbon_tracker_directory="carbontracker"))
+    >>> print(CarbonTrackerCH4(carbon_tracker_dir="carbontracker"))
     CarbonTrackerCH4(CT-CH4-2025)
     """
 
@@ -763,11 +762,11 @@ class CarbonTrackerCH4(CarbonTracker):
     def __init__(
         self,
         version="CT-CH4-2025",
-        carbon_tracker_directory=None,
+        carbon_tracker_dir: str | os.PathLike | None = None,
         cache=True,
         parallel_parse=True,
     ):
-        super().__init__(version, carbon_tracker_directory, cache)
+        super().__init__(version, carbon_tracker_dir, cache)
         self.parallel_parse = parallel_parse
 
     @staticmethod
@@ -834,7 +833,7 @@ class CarbonTrackerCO2(CarbonTracker):
     ----------
     version : str
         The version, such as ``'CT2019B'``.
-    carbon_tracker_directory : str, optional
+    carbon_tracker_dir : str or os.PathLike, optional
         The CarbonTracker data root, by default ``$LAIR_CARBONTRACKER_DIR``.
     cache : bool, optional
         Whether to cache the data, by default True (see :class:`CarbonTracker`).
@@ -871,12 +870,12 @@ class CarbonTrackerCO2(CarbonTracker):
     def __init__(
         self,
         version: str,
-        carbon_tracker_directory=None,
+        carbon_tracker_dir: str | os.PathLike | None = None,
         cache=True,
         grid: str = "nam1x1",
         parallel_parse=True,
     ):
-        super().__init__(version, carbon_tracker_directory, cache)
+        super().__init__(version, carbon_tracker_dir, cache)
         self.grid = grid
         self.parallel_parse = parallel_parse
 
@@ -948,16 +947,16 @@ class GMLData:
         The driver to use to read the data, by default 'pandas': a DataFrame
         from the ``.txt`` file, or ``'xarray'``: a Dataset from the ``.nc`` file.
         Anything else raises a ``ValueError``.
-    gml_dir : str, optional
+    gml_dir : str or os.PathLike, optional
         The NOAA GML data root, by default ``$LAIR_GML_DIR``.
 
     Attributes
     ----------
-    directory : str
+    directory : Path
         The directory for the data.
     filename : str
         The filename for the data.
-    filepath : str
+    filepath : Path
         The filepath for the data.
     data : pd.DataFrame | xr.Dataset
         The data.
@@ -1017,7 +1016,7 @@ class GMLData:
         measurement_group: Literal["ccgg", "sil"] = "ccgg",
         frequency: Literal["event", "month"] = "event",
         driver: Literal["pandas", "xarray"] = "pandas",
-        gml_dir: str | Path | None = None,
+        gml_dir: str | os.PathLike | None = None,
     ):
         """Initialize a GMLData; the class docstring describes the parameters."""
         self.specie = specie
@@ -1042,7 +1041,7 @@ class GMLData:
     def __str__(self):
         return f"NOAA GML Data({self.specie}, {self.site}, {self.sample_type})"
 
-    def download(self):
+    def download(self) -> Path:
         """
         Download the file from NOAA GML's FTP server and return its path.
 
@@ -1056,12 +1055,12 @@ class GMLData:
 
         >>> from lair.noaa import GMLData
         >>> GMLData("ch4", "uta", gml_dir="gml").download()  # doctest: +SKIP
-        'gml/ch4/flask/ch4_uta_surface-flask_1_ccgg_event.txt'
+        PosixPath('gml/ch4/flask/ch4_uta_surface-flask_1_ccgg_event.txt')
         """
         host = "ftp.gml.noaa.gov"
         path = f"/data/trace_gases/{self.specie}/{self.sample_type}/{self.platform}/{self.ext}/{self.filename}"
         ftp_download(host, path, str(self.directory))
-        return str(self.filepath)
+        return self.filepath
 
     @cached_property
     def data(self):
