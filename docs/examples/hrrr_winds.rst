@@ -88,7 +88,7 @@ hand:
 
    In [3]: from lair.clock import UTC2MTN
       ...:
-      ...: UTC2MTN(w.data, driver="pandas")
+      ...: UTC2MTN(w.data)
    Out[3]:
                                      u         v        ws          wd
    2024-01-15 05:00:00-07:00  3.967581 -4.437818  5.952808  318.202055

@@ -145,8 +145,8 @@ class TestTimezones:
         assert clock.UTC2MST(dt.datetime(year, 7, 1, 18)).hour == 11
         assert clock.MST2UTC(dt.datetime(year, 7, 1, 11)).hour == 18
 
-    def test_localize_drops_tzinfo(self):
-        converted = clock.UTC2MST([dt.datetime(2024, 1, 1, 18)], localize=True)
+    def test_naive_drops_tzinfo(self):
+        converted = clock.UTC2MST([dt.datetime(2024, 1, 1, 18)], naive=True)
         assert converted[0].tzinfo is None
         assert converted[0].hour == 11
 
@@ -164,7 +164,7 @@ class TestTimezones:
         # Not the machine's zone, so local-time fallback can't pass by accident
         naive = dt.datetime(2024, 1, 1, 18)  # EST -> 23:00 UTC
         out = clock.convert_timezones(
-            [naive, aware], totz="UTC", fromtz="America/New_York", localize=True
+            [naive, aware], totz="UTC", fromtz="America/New_York", naive=True
         )
         assert out == [dt.datetime(2024, 1, 1, 23), dt.datetime(2024, 1, 1, 18)]
 
@@ -174,7 +174,7 @@ class TestTimezones:
 
     def test_ambiguous_array_is_per_element(self):
         times = [dt.datetime(2024, 11, 3, 1, 30)] * 2
-        out = clock.MTN2UTC(times, ambiguous=[True, False], localize=True)
+        out = clock.MTN2UTC(times, ambiguous=[True, False], naive=True)
         assert out == [dt.datetime(2024, 11, 3, 7, 30), dt.datetime(2024, 11, 3, 8, 30)]
 
 
@@ -216,9 +216,9 @@ class TestShortcuts:
         assert out == t
         assert str(out.tzinfo) == totz
 
-    def test_single_time_localize(self, name, fromtz, totz):
+    def test_single_time_naive(self, name, fromtz, totz):
         t = dt.datetime(2024, 7, 15, 18)
-        out = getattr(clock, name)(t, localize=True)
+        out = getattr(clock, name)(t, naive=True)
         assert out.tzinfo is None
         assert out == _expected(t, fromtz, totz)[0].replace(tzinfo=None)
 
@@ -228,32 +228,28 @@ class TestShortcuts:
         assert isinstance(out, list)
         assert out == [_expected(t, fromtz, totz)[0] for t in times]
 
-    def test_datetime_index_still_gives_a_list(self, name, fromtz, totz):
+    def test_datetime_index_gives_an_index(self, name, fromtz, totz):
         index = pd.date_range("2024-07-15 18:00", periods=2, freq="1h")
         out = getattr(clock, name)(index)
-        assert isinstance(out, list)
-        assert out == clock.convert_timezones(list(index), totz, fromtz=fromtz)
+        assert isinstance(out, pd.DatetimeIndex)
+        assert list(out) == clock.convert_timezones(list(index), totz, fromtz=fromtz)
 
     def test_dataframe_still_converts_its_index(self, name, fromtz, totz):
         df = pd.DataFrame(
             {"v": [1, 2]},
             index=pd.to_datetime(["2024-07-15 18:00", "2024-01-15 18:00"]),
         )
-        out = getattr(clock, name)(df, driver="pandas")
-        expected = clock.convert_timezones(df, totz, fromtz=fromtz, driver="pandas")
+        out = getattr(clock, name)(df)
+        expected = clock.convert_timezones(df, totz, fromtz=fromtz)
         pd.testing.assert_frame_equal(out, expected)
         assert str(out.index.tz) == totz
 
     def test_series_still_converts_its_values(self, name, fromtz, totz):
         s = pd.Series(pd.to_datetime(["2024-07-15 18:00", "2024-01-15 18:00"]))
-        out = getattr(clock, name)(s, driver="pandas")
+        out = getattr(clock, name)(s)
         pd.testing.assert_series_equal(
-            out, clock.convert_timezones(s, totz, fromtz=fromtz, driver="pandas")
+            out, clock.convert_timezones(s, totz, fromtz=fromtz)
         )
-
-    def test_single_time_with_pandas_driver_raises(self, name, fromtz, totz):
-        with pytest.raises(ValueError, match="DataFrame or Series"):
-            getattr(clock, name)(dt.datetime(2024, 7, 15, 18), driver="pandas")
 
     def test_has_its_own_docstring(self, name, fromtz, totz):
         doc = getattr(clock, name).__doc__
@@ -273,7 +269,7 @@ class TestUTC2:
         assert isinstance(clock.UTC2(t, "MST"), pd.Timestamp)
         assert clock.UTC2([t], "MST") == [clock.UTC2(t, "MST")]
         df = pd.DataFrame({"v": [1]}, index=[t])
-        assert str(clock.UTC2(df, "MST", driver="pandas").index.tz) == "MST"
+        assert str(clock.UTC2(df, "MST").index.tz) == "MST"
 
     def test_totz_is_required(self):
         with pytest.raises(TypeError):
@@ -316,45 +312,43 @@ class TestSingleTimeDST:
             clock.convert_timezones(dt.datetime(2024, 7, 15, 18), "MST")
 
 
-def _mtn2utc(times, driver, **kwargs):
-    """Run MTN2UTC with either driver and return naive UTC times as a list."""
-    if driver == "pandas":
+def _mtn2utc(times, form, **kwargs):
+    """Run MTN2UTC on a list or a Series and return naive UTC times as a list."""
+    if form == "series":
         times = pd.Series(pd.to_datetime(times))
-    return list(clock.MTN2UTC(times, driver=driver, localize=True, **kwargs))
+    return list(clock.MTN2UTC(times, naive=True, **kwargs))
 
 
-@pytest.mark.parametrize("driver", [None, "pandas"])
+@pytest.mark.parametrize("form", ["list", "series"])
 class TestDST:
-    """Both drivers treat DST transitions the same way (pandas semantics)."""
+    """A list and a Series treat DST transitions the same way (pandas semantics)."""
 
     fall_back = dt.datetime(2024, 11, 3, 1, 30)  # happens twice
     spring_forward = dt.datetime(2024, 3, 10, 2, 30)  # never happens
 
-    def test_ambiguous_raises_by_default(self, driver):
+    def test_ambiguous_raises_by_default(self, form):
         with pytest.raises(ValueError):
-            _mtn2utc([self.fall_back], driver)
+            _mtn2utc([self.fall_back], form)
 
     @pytest.mark.parametrize(
         "ambiguous, hour",
         [(True, 7), (False, 8)],  # True = DST (MDT, UTC-6)
     )
-    def test_ambiguous_flag_picks_the_instant(self, driver, ambiguous, hour):
-        out = _mtn2utc([self.fall_back], driver, ambiguous=ambiguous)
+    def test_ambiguous_flag_picks_the_instant(self, form, ambiguous, hour):
+        out = _mtn2utc([self.fall_back], form, ambiguous=ambiguous)
         assert out == [dt.datetime(2024, 11, 3, hour, 30)]
 
-    def test_nonexistent_raises_by_default(self, driver):
+    def test_nonexistent_raises_by_default(self, form):
         with pytest.raises(ValueError):
-            _mtn2utc([self.spring_forward], driver)
+            _mtn2utc([self.spring_forward], form)
 
-    def test_nonexistent_shift_forward(self, driver):
+    def test_nonexistent_shift_forward(self, form):
         # Shifted to 03:00 MDT = 09:00 UTC
-        out = _mtn2utc([self.spring_forward], driver, nonexistent="shift_forward")
+        out = _mtn2utc([self.spring_forward], form, nonexistent="shift_forward")
         assert out == [dt.datetime(2024, 3, 10, 9)]
 
-    def test_unaffected_times_unchanged(self, driver):
-        out = _mtn2utc(
-            [dt.datetime(2024, 6, 1, 12), dt.datetime(2024, 1, 1, 12)], driver
-        )
+    def test_unaffected_times_unchanged(self, form):
+        out = _mtn2utc([dt.datetime(2024, 6, 1, 12), dt.datetime(2024, 1, 1, 12)], form)
         assert out == [dt.datetime(2024, 6, 1, 18), dt.datetime(2024, 1, 1, 19)]
 
 
@@ -377,52 +371,45 @@ class TestConvertTimezonesPandas:
             {"v": [1, 2]},
             index=pd.to_datetime(["2024-01-01 18:00", "2024-01-01 19:00"]),
         )
-        out = clock.convert_timezones(df, totz="MST", fromtz="UTC", driver="pandas")
+        out = clock.convert_timezones(df, totz="MST", fromtz="UTC")
         assert list(out.index.hour) == [11, 12]  # UTC-7
         assert str(out.index.tz) == "MST"
+        assert df.index.tz is None  # the input is left alone
+
+    def test_datetime_index_gives_an_index(self):
+        index = pd.to_datetime(["2024-01-01 18:00"])
+        out = clock.convert_timezones(index, totz="MST", fromtz="UTC", naive=True)
+        assert isinstance(out, pd.DatetimeIndex)
+        assert out[0] == pd.Timestamp("2024-01-01 11:00")
 
     def test_series_of_datetimes_converted(self):
         s = pd.Series(pd.to_datetime(["2024-01-01 18:00", "2024-01-01 19:00"]))
-        out = clock.convert_timezones(s, totz="MST", fromtz="UTC", driver="pandas")
+        out = clock.convert_timezones(s, totz="MST", fromtz="UTC")
         assert list(out.dt.hour) == [11, 12]
 
     def test_aware_times_keep_their_instants(self):
         # 18:00 UTC is 11:00 MST (UTC-7); fromtz is for naive times only
         s = pd.Series(pd.to_datetime(["2024-01-01 18:00"], utc=True))
-        out = clock.convert_timezones(
-            s, totz="MST", fromtz="America/New_York", driver="pandas"
-        )
+        out = clock.convert_timezones(s, totz="MST", fromtz="America/New_York")
         assert out.iloc[0] == pd.Timestamp("2024-01-01 11:00", tz="MST")
         assert out.iloc[0] == s.iloc[0]
 
-    def test_localize_drops_tz(self):
+    def test_naive_drops_tz(self):
         df = pd.DataFrame({"v": [1]}, index=pd.to_datetime(["2024-01-01 18:00"]))
-        out = clock.convert_timezones(
-            df, totz="MST", fromtz="UTC", localize=True, driver="pandas"
-        )
+        out = clock.convert_timezones(df, totz="MST", fromtz="UTC", naive=True)
         assert out.index.tz is None
 
     def test_naive_without_fromtz_raises(self):
         s = pd.Series(pd.to_datetime(["2024-01-01 18:00"]))
         with pytest.raises(ValueError, match="fromtz"):
-            clock.convert_timezones(s, totz="MST", driver="pandas")
-
-    def test_invalid_driver_raises(self):
-        with pytest.raises(ValueError):
-            clock.convert_timezones([], totz="MST", driver="bogus")
-
-    def test_list_with_pandas_driver_raises(self):
-        with pytest.raises(ValueError, match="DataFrame or Series"):
-            clock.convert_timezones(
-                [dt.datetime(2024, 1, 1)], totz="MST", fromtz="UTC", driver="pandas"
-            )
+            clock.convert_timezones(s, totz="MST")
 
     def test_unknown_fromtz_is_not_reported_as_dst(self):
         # Only DST errors are re-raised as ValueError; anything else (here an
         # unknown zone, a KeyError under both pytz and zoneinfo) passes through
         s = pd.Series(pd.to_datetime(["2024-01-01 18:00"]))
         with pytest.raises(KeyError, match="Not/AZone"):
-            clock.convert_timezones(s, totz="MST", fromtz="Not/AZone", driver="pandas")
+            clock.convert_timezones(s, totz="MST", fromtz="Not/AZone")
 
 
 class TestAggregation:

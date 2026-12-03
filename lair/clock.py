@@ -550,8 +550,8 @@ def convert_timezones(
     x,
     totz,
     fromtz=None,
-    localize=False,
-    driver=None,
+    *,
+    naive=False,
     ambiguous: _Ambiguous = "raise",
     nonexistent: _Nonexistent = "raise",
 ):
@@ -560,19 +560,18 @@ def convert_timezones(
 
     Parameters
     ----------
-    x : dt.datetime | pd.Timestamp | list[dt.datetime] | pd.DataFrame | pd.Series
-        The times to convert. With ``driver='pandas'``, the index of a
-        DataFrame or the values of a Series. Without it, a single time or a
-        list (or other iterable) of them.
+    x : dt.datetime | pd.Timestamp | list[dt.datetime] | pd.DatetimeIndex | pd.Series | pd.DataFrame
+        The times to convert: a single time, a list (or other iterable) of
+        them, a DatetimeIndex, the values of a Series, or the index of a
+        DataFrame.
     totz : str
         The timezone to convert the times to.
     fromtz : str, optional
         The timezone of the naive input times. Required if any input time is
         naive (tz-aware times are converted from their own timezone).
-    localize : bool, optional
-        If True, the times will be localized to the totz timezone, by default False
-    driver : None | 'pandas', optional
-        None for a list of datetimes, 'pandas' for a DataFrame or Series.
+    naive : bool, optional
+        If True, drop the time zone from the result and keep the clock time of
+        ``totz``. Default False.
     ambiguous : 'raise' | 'NaT' | 'infer' | bool | array of bool, optional
         How to localize naive times that happen twice in ``fromtz`` (DST
         fall-back), with pandas ``tz_localize`` semantics: True is the DST
@@ -585,23 +584,23 @@ def convert_timezones(
 
     Returns
     -------
-    dt.datetime | pd.Timestamp | list[dt.datetime] | pd.DataFrame | pd.Series
-        The converted times, in the shape of ``x``. A single time gives a single
+    dt.datetime | pd.Timestamp | list[dt.datetime] | pd.DatetimeIndex | pd.Series | pd.DataFrame
+        The converted times, of the type of ``x``. A single time gives a single
         time, converted the way each element of a list is: a ``datetime`` stays
         a ``datetime`` and a ``pd.Timestamp`` stays a ``pd.Timestamp`` (``pd.NaT``
         if ``ambiguous`` or ``nonexistent`` is ``'NaT'`` and the time is one of
-        those).
+        those). A DataFrame comes back as a copy with its index converted.
 
     Raises
     ------
     ValueError
         If there are naive times and no ``fromtz``, or a naive time is ambiguous
-        or nonexistent in ``fromtz`` and ``ambiguous``/``nonexistent`` is 'raise',
-        or ``driver='pandas'`` and ``x`` is not a DataFrame or Series.
+        or nonexistent in ``fromtz`` and ``ambiguous``/``nonexistent`` is 'raise'.
 
     See Also
     --------
     UTC2MTN : This conversion from UTC to Salt Lake City time, ready-made.
+    to_naive_utc : Converts times to naive UTC, the form lair's functions take.
     diurnal : Average by hour of the day, once the data is in local time.
     AFTERNOON : The hours to select once the data is in local time.
 
@@ -621,97 +620,81 @@ def convert_timezones(
     ... )
     [datetime.datetime(2024, 1, 15, 11, 0, tzinfo=zoneinfo.ZoneInfo(key='America/Denver'))]
 
-    The index of a DataFrame, kept naive in local time with ``localize=True``:
+    The index of a DataFrame, kept naive in local time with ``naive=True``:
 
     >>> import pandas as pd
     >>> data = pd.DataFrame(
     ...     {"ch4": [2000.0]}, index=pd.to_datetime(["2024-07-15 18:00"])
     ... )
-    >>> convert_timezones(
-    ...     data, "America/Denver", fromtz="UTC", localize=True, driver="pandas"
-    ... )
+    >>> convert_timezones(data, "America/Denver", fromtz="UTC", naive=True)
                             ch4
     2024-07-15 12:00:00  2000.0
     """
-    if driver is None:
-        # A single time: convert it as a list of one, and give back the one
-        if isinstance(x, dt.datetime):
-            return convert_timezones(
-                [x], totz, fromtz, localize, None, ambiguous, nonexistent
-            )[0]
+    if isinstance(x, pd.DataFrame):
+        out = x.copy()
+        out.index = convert_timezones(
+            out.index,
+            totz,
+            fromtz,
+            naive=naive,
+            ambiguous=ambiguous,
+            nonexistent=nonexistent,
+        )
+        return out
 
-        times = list(x)
-
-        # Assign the fromtz timezone to the naive times (aware times keep theirs).
-        # Localize with pandas so DST transitions behave like the pandas driver.
-        naive = [i for i, t in enumerate(times) if t.tzinfo is None]
-        if naive:
-            if fromtz is None:
-                raise ValueError("Naive times need fromtz: the timezone they are in")
-            if np.ndim(ambiguous) > 0:
-                # one flag per input time -> keep the naive ones
-                ambiguous = np.asarray(ambiguous)[naive]
-            localized = pd.DatetimeIndex([times[i] for i in naive]).tz_localize(
-                fromtz,
-                # pandas-stubs leave out the scalar bool and the list it accepts
-                # pyrefly: ignore[bad-argument-type]
-                ambiguous=ambiguous,
-                nonexistent=nonexistent,
-            )
-            for i, t in zip(naive, localized, strict=True):
-                if t is pd.NaT or isinstance(times[i], pd.Timestamp):
-                    times[i] = t
-                else:
-                    times[i] = t.to_pydatetime()
-
-        # Convert the times to the specified timezone.
-        totz = ZoneInfo(totz)
-        converted_times = [t if t is pd.NaT else t.astimezone(totz) for t in times]
-
-        # If localize is True, localize the times to the totz timezone.
-        if localize:
-            converted_times = [
-                t if t is pd.NaT else t.replace(tzinfo=None) for t in converted_times
-            ]
-
-        return converted_times
-    elif driver == "pandas":
-        # Check the type before copying: a list's copy() takes no 'deep'
-        if not isinstance(x, (pd.DataFrame, pd.Series)):
-            raise ValueError("x is not a DataFrame or Series")
-        data = x.copy(deep=True)
-
-        # If x is a DataFrame, convert DateTimeIndex
-        # If x is a Series, convert the series
-        if isinstance(data, pd.DataFrame):
-            times = data.index
-            index = True
-        else:
-            times = data
-            index = False
-
+    if isinstance(x, (pd.Series, pd.DatetimeIndex)):
         # If the times are not tz-aware, assign them the fromtz timezone.
-        if datetime_accessor(times).tz is None:
+        if datetime_accessor(x).tz is None:
             if fromtz is None:
                 raise ValueError("Naive times need fromtz: the timezone they are in")
-            times = datetime_accessor(times).tz_localize(
+            x = datetime_accessor(x).tz_localize(
                 fromtz, ambiguous=ambiguous, nonexistent=nonexistent
             )
+        x = datetime_accessor(x).tz_convert(totz)
+        return datetime_accessor(x).tz_localize(None) if naive else x
 
-        # Convert the times to the specified timezone.
-        times = datetime_accessor(times).tz_convert(totz)
+    # A single time: convert it as a list of one, and give back the one
+    if isinstance(x, dt.datetime):
+        return convert_timezones(
+            [x],
+            totz,
+            fromtz,
+            naive=naive,
+            ambiguous=ambiguous,
+            nonexistent=nonexistent,
+        )[0]
 
-        # If localize is True, localize the times to the totz timezone.
-        if localize:
-            times = datetime_accessor(times).tz_localize(None)
+    times = list(x)
 
-        if index:
-            data.index = times
-        else:
-            data = times
-        return data
-    else:
-        raise ValueError("Invalid driver")
+    # Assign the fromtz timezone to the naive times (aware times keep theirs).
+    # Localize with pandas so DST transitions behave like a Series or an index.
+    naive_at = [i for i, t in enumerate(times) if t.tzinfo is None]
+    if naive_at:
+        if fromtz is None:
+            raise ValueError("Naive times need fromtz: the timezone they are in")
+        if np.ndim(ambiguous) > 0:
+            # one flag per input time -> keep the naive ones
+            ambiguous = np.asarray(ambiguous)[naive_at]
+        localized = pd.DatetimeIndex([times[i] for i in naive_at]).tz_localize(
+            fromtz,
+            # pandas-stubs leave out the scalar bool and the list it accepts
+            # pyrefly: ignore[bad-argument-type]
+            ambiguous=ambiguous,
+            nonexistent=nonexistent,
+        )
+        for i, t in zip(naive_at, localized, strict=True):
+            if t is pd.NaT or isinstance(times[i], pd.Timestamp):
+                times[i] = t
+            else:
+                times[i] = t.to_pydatetime()
+
+    # Convert the times to the specified timezone.
+    zone = ZoneInfo(totz)
+    converted = [t if t is pd.NaT else t.astimezone(zone) for t in times]
+
+    if naive:
+        converted = [t if t is pd.NaT else t.replace(tzinfo=None) for t in converted]
+    return converted
 
 
 # The shortcuts are functions, not ``functools.partial`` objects, so that each has
@@ -727,8 +710,7 @@ def UTC2(
     x,
     totz,
     *,
-    localize=False,
-    driver=None,
+    naive=False,
     ambiguous: _Ambiguous = "raise",
     nonexistent: _Nonexistent = "raise",
 ):
@@ -742,15 +724,13 @@ def UTC2(
     Parameters
     ----------
     x : dt.datetime | pd.Timestamp | list[dt.datetime] | pd.DataFrame | pd.Series
-        The times: a single time, a list of them, or with ``driver='pandas'``
-        the index of a DataFrame or the values of a Series.
+        The times: a single time, a list of them, a DatetimeIndex, the values
+        of a Series or the index of a DataFrame.
     totz : str
         The time zone to convert to, such as ``'America/Denver'``.
-    localize : bool, optional
+    naive : bool, optional
         If True, drop the time zone from the result and keep the clock time of
         ``totz``. Default False.
-    driver : None | 'pandas', optional
-        ``'pandas'`` for a DataFrame or Series; None for a single time or a list.
     ambiguous, nonexistent : optional
         As in :func:`convert_timezones`. UTC has no repeated or skipped hours, so
         they never apply; every shortcut takes them.
@@ -781,8 +761,7 @@ def UTC2(
         x,
         totz,
         fromtz="UTC",
-        localize=localize,
-        driver=driver,
+        naive=naive,
         ambiguous=ambiguous,
         nonexistent=nonexistent,
     )
@@ -791,8 +770,7 @@ def UTC2(
 def UTC2MST(
     x,
     *,
-    localize=False,
-    driver=None,
+    naive=False,
     ambiguous: _Ambiguous = "raise",
     nonexistent: _Nonexistent = "raise",
 ):
@@ -809,13 +787,11 @@ def UTC2MST(
     Parameters
     ----------
     x : dt.datetime | pd.Timestamp | list[dt.datetime] | pd.DataFrame | pd.Series
-        The times: a single time, a list of them, or with ``driver='pandas'``
-        the index of a DataFrame or the values of a Series.
-    localize : bool, optional
+        The times: a single time, a list of them, a DatetimeIndex, the values
+        of a Series or the index of a DataFrame.
+    naive : bool, optional
         If True, drop the time zone from the result and keep the clock time in
         MST. Default False.
-    driver : None | 'pandas', optional
-        ``'pandas'`` for a DataFrame or Series; None for a single time or a list.
     ambiguous, nonexistent : optional
         As in :func:`convert_timezones`. UTC has no repeated or skipped hours, so
         they never apply; every shortcut takes them.
@@ -842,21 +818,20 @@ def UTC2MST(
     >>> UTC2MST(dt.datetime(2024, 7, 15, 18))
     datetime.datetime(2024, 7, 15, 11, 0, tzinfo=zoneinfo.ZoneInfo(key='Etc/GMT+7'))
 
-    The index of a DataFrame, kept naive in MST with ``localize=True``:
+    The index of a DataFrame, kept naive in MST with ``naive=True``:
 
     >>> import pandas as pd
     >>> data = pd.DataFrame(
     ...     {"ch4": [2000.0]}, index=pd.to_datetime(["2024-07-15 18:00"])
     ... )
-    >>> UTC2MST(data, localize=True, driver="pandas")
+    >>> UTC2MST(data, naive=True)
                             ch4
     2024-07-15 11:00:00  2000.0
     """
     return UTC2(
         x,
         _MST,
-        localize=localize,
-        driver=driver,
+        naive=naive,
         ambiguous=ambiguous,
         nonexistent=nonexistent,
     )
@@ -865,8 +840,7 @@ def UTC2MST(
 def UTC2MTN(
     x,
     *,
-    localize=False,
-    driver=None,
+    naive=False,
     ambiguous: _Ambiguous = "raise",
     nonexistent: _Nonexistent = "raise",
 ):
@@ -881,13 +855,11 @@ def UTC2MTN(
     Parameters
     ----------
     x : dt.datetime | pd.Timestamp | list[dt.datetime] | pd.DataFrame | pd.Series
-        The times: a single time, a list of them, or with ``driver='pandas'``
-        the index of a DataFrame or the values of a Series.
-    localize : bool, optional
+        The times: a single time, a list of them, a DatetimeIndex, the values
+        of a Series or the index of a DataFrame.
+    naive : bool, optional
         If True, drop the time zone from the result and keep the clock time in
         Salt Lake City. Default False.
-    driver : None | 'pandas', optional
-        ``'pandas'`` for a DataFrame or Series; None for a single time or a list.
     ambiguous, nonexistent : optional
         As in :func:`convert_timezones`. UTC has no repeated or skipped hours, so
         they never apply; every shortcut takes them.
@@ -920,20 +892,19 @@ def UTC2MTN(
     >>> UTC2MTN(pd.Timestamp("2024-07-15 18:00"))
     Timestamp('2024-07-15 12:00:00-0600', tz='America/Denver')
 
-    The index of a DataFrame, kept naive in local time with ``localize=True``:
+    The index of a DataFrame, kept naive in local time with ``naive=True``:
 
     >>> data = pd.DataFrame(
     ...     {"ch4": [2000.0]}, index=pd.to_datetime(["2024-07-15 18:00"])
     ... )
-    >>> UTC2MTN(data, localize=True, driver="pandas")
+    >>> UTC2MTN(data, naive=True)
                             ch4
     2024-07-15 12:00:00  2000.0
     """
     return UTC2(
         x,
         "America/Denver",
-        localize=localize,
-        driver=driver,
+        naive=naive,
         ambiguous=ambiguous,
         nonexistent=nonexistent,
     )
@@ -942,8 +913,7 @@ def UTC2MTN(
 def MST2UTC(
     x,
     *,
-    localize=False,
-    driver=None,
+    naive=False,
     ambiguous: _Ambiguous = "raise",
     nonexistent: _Nonexistent = "raise",
 ):
@@ -958,13 +928,11 @@ def MST2UTC(
     Parameters
     ----------
     x : dt.datetime | pd.Timestamp | list[dt.datetime] | pd.DataFrame | pd.Series
-        The times: a single time, a list of them, or with ``driver='pandas'``
-        the index of a DataFrame or the values of a Series.
-    localize : bool, optional
+        The times: a single time, a list of them, a DatetimeIndex, the values
+        of a Series or the index of a DataFrame.
+    naive : bool, optional
         If True, drop the time zone from the result and keep the UTC clock time.
         Default False.
-    driver : None | 'pandas', optional
-        ``'pandas'`` for a DataFrame or Series; None for a single time or a list.
     ambiguous, nonexistent : optional
         As in :func:`convert_timezones`. MST has no repeated or skipped hours, so
         they never apply; every shortcut takes them.
@@ -991,13 +959,13 @@ def MST2UTC(
     >>> MST2UTC(dt.datetime(2024, 7, 15, 11))
     datetime.datetime(2024, 7, 15, 18, 0, tzinfo=zoneinfo.ZoneInfo(key='UTC'))
 
-    The index of a DataFrame, kept naive in UTC with ``localize=True``:
+    The index of a DataFrame, kept naive in UTC with ``naive=True``:
 
     >>> import pandas as pd
     >>> data = pd.DataFrame(
     ...     {"ch4": [2000.0]}, index=pd.to_datetime(["2024-07-15 11:00"])
     ... )
-    >>> MST2UTC(data, localize=True, driver="pandas")
+    >>> MST2UTC(data, naive=True)
                             ch4
     2024-07-15 18:00:00  2000.0
     """
@@ -1005,8 +973,7 @@ def MST2UTC(
         x,
         "UTC",
         fromtz=_MST,
-        localize=localize,
-        driver=driver,
+        naive=naive,
         ambiguous=ambiguous,
         nonexistent=nonexistent,
     )
@@ -1015,8 +982,7 @@ def MST2UTC(
 def MTN2UTC(
     x,
     *,
-    localize=False,
-    driver=None,
+    naive=False,
     ambiguous: _Ambiguous = "raise",
     nonexistent: _Nonexistent = "raise",
 ):
@@ -1032,13 +998,11 @@ def MTN2UTC(
     Parameters
     ----------
     x : dt.datetime | pd.Timestamp | list[dt.datetime] | pd.DataFrame | pd.Series
-        The times: a single time, a list of them, or with ``driver='pandas'``
-        the index of a DataFrame or the values of a Series.
-    localize : bool, optional
+        The times: a single time, a list of them, a DatetimeIndex, the values
+        of a Series or the index of a DataFrame.
+    naive : bool, optional
         If True, drop the time zone from the result and keep the UTC clock time.
         Default False.
-    driver : None | 'pandas', optional
-        ``'pandas'`` for a DataFrame or Series; None for a single time or a list.
     ambiguous : 'raise' | 'NaT' | 'infer' | bool | array of bool, optional
         What to do with a time that happens twice (the clocks go back): True is
         the first (daylight time), False the second (standard time). The default
@@ -1081,13 +1045,13 @@ def MTN2UTC(
     >>> MTN2UTC(dt.datetime(2024, 11, 3, 1, 30), ambiguous=False)
     datetime.datetime(2024, 11, 3, 8, 30, tzinfo=zoneinfo.ZoneInfo(key='UTC'))
 
-    The index of a DataFrame, kept naive in UTC with ``localize=True``:
+    The index of a DataFrame, kept naive in UTC with ``naive=True``:
 
     >>> import pandas as pd
     >>> data = pd.DataFrame(
     ...     {"ch4": [2000.0]}, index=pd.to_datetime(["2024-07-15 12:00"])
     ... )
-    >>> MTN2UTC(data, localize=True, driver="pandas")
+    >>> MTN2UTC(data, naive=True)
                             ch4
     2024-07-15 18:00:00  2000.0
     """
@@ -1095,8 +1059,7 @@ def MTN2UTC(
         x,
         "UTC",
         fromtz="America/Denver",
-        localize=localize,
-        driver=driver,
+        naive=naive,
         ambiguous=ambiguous,
         nonexistent=nonexistent,
     )
