@@ -3,11 +3,9 @@ name: Tests
 on:
   push:
     branches: [main]
-  # Every base branch, so a pull request stacked on another is checked too. `edited`
-  # covers a base change (the pull request it was stacked on merged); the jobs skip other edits
-  # (give a job you add the same `if:`).
+  # Every base branch, so a pull request stacked on another is checked too. A base change
+  # alone starts no run: rebase a stacked pull request once the one below it merges.
   pull_request:
-    types: [opened, synchronize, reopened, edited]
   workflow_dispatch:
 
 permissions:
@@ -20,13 +18,11 @@ env:
   LAIR_SKIP_CCG_DOWNLOAD: "1"
 
 concurrency:
-  # A skipped edit run gets its own group, so it cancels no real run.
-  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && '-edit' || '' }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   test:
-    if: github.event.action != 'edited' || github.event.changes.base
     name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
     runs-on: ${{ matrix.os }}
     strategy:
@@ -90,7 +86,6 @@ jobs:
   # in pyproject.toml, locked in pixi.lock), which has every extra: xesmf needs
   # conda-forge's ESMF, so it cannot come from uv.lock.
   pixi:
-    if: github.event.action != 'edited' || github.event.changes.base
     name: pixi env (every extra)
     runs-on: ubuntu-latest
 
@@ -145,7 +140,6 @@ jobs:
   # The lowest versions pyproject.toml allows, on the oldest Python. Every
   # direct dependency needs a minimum: without one, uv picks its oldest release.
   floors:
-    if: github.event.action != 'edited' || github.event.changes.base
     name: minimum dependencies / Python 3.11
     runs-on: ubuntu-latest
     env:
