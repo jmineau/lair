@@ -11,8 +11,9 @@ Three rules come out of it:
   such as :func:`~lair.soundings.get_soundings` and
   :func:`~lair.clock.dt2decimalDate`. The exception is
   :func:`~lair.clock.convert_timezones`, which raises on one unless you give
-  ``fromtz`` (the third rule). Convert to local time before you group by hour,
-  or the hours are UTC hours.
+  ``fromtz`` (the third rule); :func:`~lair.clock.to_naive_utc` puts any time
+  in lair's form. Convert to local time before you group by hour, or the hours
+  are UTC hours.
 * :func:`~lair.clock.diurnal` **and** :func:`~lair.clock.seasonal` average by
   hour of the day and by season and year.
 * :func:`~lair.clock.convert_timezones` **does not guess.** The shortcuts

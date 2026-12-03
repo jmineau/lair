@@ -23,7 +23,7 @@ import xarray as xr
 
 from lair._optional import import_optional_dependency
 from lair.air import rotate_winds, wind_direction
-from lair.clock import convert_timezones
+from lair.clock import to_naive_utc
 
 # Optional dependencies
 boto3 = import_optional_dependency("boto3")
@@ -106,9 +106,7 @@ class ZarrId:
 
     def __post_init__(self):
         # The S3 key keeps only the hour, so 13:45 would read the 13z run (#251)
-        t = pd.Timestamp(self.run_hour)
-        if t.tz is not None:
-            t = t.tz_convert("UTC")
+        t = to_naive_utc(self.run_hour)
         if t != t.floor("h"):
             raise ValueError(
                 f"run_hour {self.run_hour} is not on the hour: HRRR has one run "
@@ -367,9 +365,7 @@ def create_s3_group_url(zarr_id: ZarrId, prefix: bool = True) -> str:
     """
     url = "s3://hrrrzarr/" if prefix else ""  # Skip when using boto3
     # strftime formats a tz-aware time in its own zone, so convert it first
-    (run_hour,) = convert_timezones(
-        [zarr_id.run_hour], totz="UTC", fromtz="UTC", localize=True
-    )
+    run_hour = to_naive_utc(zarr_id.run_hour)
     url += run_hour.strftime(
         f"{zarr_id.level_type}/%Y%m%d/%Y%m%d_%Hz_{zarr_id.model_type}.zarr/"
     )

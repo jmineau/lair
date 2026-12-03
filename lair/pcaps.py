@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-from lair.clock import _naive_utc
+from lair.clock import to_naive_utc
 from lair.constants import Rd as _Rd
 from lair.constants import cp as _cp
 from lair.meteorology import hypsometric, ideal_gas_law, poisson
@@ -291,13 +291,13 @@ def build_pcap_mask(index: pd.Index, events: pd.DataFrame) -> pd.Series:
     # are datetime-like but not necessarily a DatetimeIndex object.
     # Naive times are taken as UTC (valleyheatdeficit's events are naive UTC),
     # so tz-aware times are converted to naive UTC before comparing.
-    idx = _naive_utc(pd.DatetimeIndex(pd.to_datetime(index)))
+    idx = to_naive_utc(pd.DatetimeIndex(pd.to_datetime(index)))
 
     mask = pd.Series(False, index=index)
 
     for _, event in events.iterrows():
-        start = _naive_utc(pd.Timestamp(event["start"]))
-        end = _naive_utc(pd.Timestamp(event["end"]))
+        start = to_naive_utc(event["start"])
+        end = to_naive_utc(event["end"])
         # Build boolean selection using vectorized comparisons. This
         # avoids label-based slicing (mask.loc[start: end]) which can
         # raise KeyError for non-monotonic indexes or when exact labels
