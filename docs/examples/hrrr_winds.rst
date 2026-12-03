@@ -118,4 +118,5 @@ and the index stays in Mountain time:
 Next
 ----
 
-:mod:`lair.hrrr` lists the lower-level functions ``Winds`` is built on.
+:class:`~lair.hrrr.Winds` lists what it keeps besides ``data``: the grid point it
+chose (``nearest_point``) and the S3 keys it read (``zarr_ids``).
