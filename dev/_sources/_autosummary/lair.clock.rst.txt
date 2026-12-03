@@ -34,6 +34,7 @@
    dt2decimalDate
    regular_times_to_intervals
    seasonal
+   to_naive_utc
 
 
 

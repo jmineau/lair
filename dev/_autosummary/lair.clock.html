@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=774e4096"></script>
+    <script src="../_static/documentation_options.js?v=ead80fc8"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev62+g8a766d380" />
+  <meta name="docsearch:version" content="2026.12.13.dev63+g5e42ba82b" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -699,6 +699,7 @@
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.dt2decimalDate.html">lair.clock.dt2decimalDate</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.regular_times_to_intervals.html">lair.clock.regular_times_to_intervals</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.seasonal.html">lair.clock.seasonal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.clock.to_naive_utc.html">lair.clock.to_naive_utc</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="lair.clock.Timer.html">lair.clock.Timer</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="lair.clock.Timer.reset_timers.html">lair.clock.Timer.reset_timers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.clock.Timer.start.html">lair.clock.Timer.start</a></li>
@@ -824,6 +825,7 @@
 <p>Times and time zones.</p>
 <p><a class="reference internal" href="lair.clock.convert_timezones.html#lair.clock.convert_timezones" title="lair.clock.convert_timezones"><code class="xref py py-func docutils literal notranslate"><span class="pre">convert_timezones()</span></code></a> moves times between zones (a time without a zone
 needs <code class="docutils literal notranslate"><span class="pre">fromtz</span></code>), and <a class="reference internal" href="lair.clock.UTC2MTN.html#lair.clock.UTC2MTN" title="lair.clock.UTC2MTN"><code class="xref py py-func docutils literal notranslate"><span class="pre">UTC2MTN()</span></code></a> and its siblings are its common cases.
+<a class="reference internal" href="lair.clock.to_naive_utc.html#lair.clock.to_naive_utc" title="lair.clock.to_naive_utc"><code class="xref py py-func docutils literal notranslate"><span class="pre">to_naive_utc()</span></code></a> puts times in lair’s form: naive UTC.
 The remaining functions turn times into decimal years (<a class="reference internal" href="lair.clock.dt2decimalDate.html#lair.clock.dt2decimalDate" title="lair.clock.dt2decimalDate"><code class="xref py py-func docutils literal notranslate"><span class="pre">dt2decimalDate()</span></code></a>),
 intervals, and diurnal and seasonal aggregates.
 <a class="reference internal" href="../examples/clock.html"><span class="doc">Average a time series by local hour and by season</span></a> shows the time-zone rules and the afternoon mean.</p>
@@ -877,6 +879,9 @@ intervals, and diurnal and seasonal aggregates.
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="lair.clock.seasonal.html#lair.clock.seasonal" title="lair.clock.seasonal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">seasonal</span></code></a></p></td>
 <td><p>Aggregate data by season and year.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="lair.clock.to_naive_utc.html#lair.clock.to_naive_utc" title="lair.clock.to_naive_utc"><code class="xref py py-obj docutils literal notranslate"><span class="pre">to_naive_utc</span></code></a></p></td>
+<td><p>Convert times to naive UTC, lair's form of a time.</p></td>
 </tr>
 </tbody>
 </table>

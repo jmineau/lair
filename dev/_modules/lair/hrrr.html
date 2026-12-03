@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=774e4096"></script>
+    <script src="../../_static/documentation_options.js?v=ead80fc8"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev62+g8a766d380" />
+  <meta name="docsearch:version" content="2026.12.13.dev63+g5e42ba82b" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -481,7 +481,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair._optional</span><span class="w"> </span><span class="kn">import</span> <span class="n">import_optional_dependency</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair.air</span><span class="w"> </span><span class="kn">import</span> <span class="n">rotate_winds</span><span class="p">,</span> <span class="n">wind_direction</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">lair.clock</span><span class="w"> </span><span class="kn">import</span> <span class="n">convert_timezones</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lair.clock</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_naive_utc</span>
 
 <span class="c1"># Optional dependencies</span>
 <span class="n">boto3</span> <span class="o">=</span> <span class="n">import_optional_dependency</span><span class="p">(</span><span class="s2">"boto3"</span><span class="p">)</span>
@@ -566,9 +566,7 @@
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="c1"># The S3 key keeps only the hour, so 13:45 would read the 13z run (#251)</span>
-        <span class="n">t</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">run_hour</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">t</span><span class="o">.</span><span class="n">tz</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">t</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">tz_convert</span><span class="p">(</span><span class="s2">"UTC"</span><span class="p">)</span>
+        <span class="n">t</span> <span class="o">=</span> <span class="n">to_naive_utc</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">run_hour</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">t</span> <span class="o">!=</span> <span class="n">t</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="s2">"h"</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"run_hour </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">run_hour</span><span class="si">}</span><span class="s2"> is not on the hour: HRRR has one run "</span>
@@ -839,9 +837,7 @@
 <span class="sd">    """</span>
     <span class="n">url</span> <span class="o">=</span> <span class="s2">"s3://hrrrzarr/"</span> <span class="k">if</span> <span class="n">prefix</span> <span class="k">else</span> <span class="s2">""</span>  <span class="c1"># Skip when using boto3</span>
     <span class="c1"># strftime formats a tz-aware time in its own zone, so convert it first</span>
-    <span class="p">(</span><span class="n">run_hour</span><span class="p">,)</span> <span class="o">=</span> <span class="n">convert_timezones</span><span class="p">(</span>
-        <span class="p">[</span><span class="n">zarr_id</span><span class="o">.</span><span class="n">run_hour</span><span class="p">],</span> <span class="n">totz</span><span class="o">=</span><span class="s2">"UTC"</span><span class="p">,</span> <span class="n">fromtz</span><span class="o">=</span><span class="s2">"UTC"</span><span class="p">,</span> <span class="n">localize</span><span class="o">=</span><span class="kc">True</span>
-    <span class="p">)</span>
+    <span class="n">run_hour</span> <span class="o">=</span> <span class="n">to_naive_utc</span><span class="p">(</span><span class="n">zarr_id</span><span class="o">.</span><span class="n">run_hour</span><span class="p">)</span>
     <span class="n">url</span> <span class="o">+=</span> <span class="n">run_hour</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span>
         <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">zarr_id</span><span class="o">.</span><span class="n">level_type</span><span class="si">}</span><span class="s2">/%Y%m%d/%Y%m%d_%Hz_</span><span class="si">{</span><span class="n">zarr_id</span><span class="o">.</span><span class="n">model_type</span><span class="si">}</span><span class="s2">.zarr/"</span>
     <span class="p">)</span>

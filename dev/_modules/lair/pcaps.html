@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=774e4096"></script>
+    <script src="../../_static/documentation_options.js?v=ead80fc8"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev62+g8a766d380" />
+  <meta name="docsearch:version" content="2026.12.13.dev63+g5e42ba82b" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -472,7 +472,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">lair.clock</span><span class="w"> </span><span class="kn">import</span> <span class="n">_naive_utc</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lair.clock</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_naive_utc</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">Rd</span> <span class="k">as</span> <span class="n">_Rd</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">cp</span> <span class="k">as</span> <span class="n">_cp</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair.meteorology</span><span class="w"> </span><span class="kn">import</span> <span class="n">hypsometric</span><span class="p">,</span> <span class="n">ideal_gas_law</span><span class="p">,</span> <span class="n">poisson</span>
@@ -757,13 +757,13 @@
     <span class="c1"># are datetime-like but not necessarily a DatetimeIndex object.</span>
     <span class="c1"># Naive times are taken as UTC (valleyheatdeficit's events are naive UTC),</span>
     <span class="c1"># so tz-aware times are converted to naive UTC before comparing.</span>
-    <span class="n">idx</span> <span class="o">=</span> <span class="n">_naive_utc</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">index</span><span class="p">)))</span>
+    <span class="n">idx</span> <span class="o">=</span> <span class="n">to_naive_utc</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">index</span><span class="p">)))</span>
 
     <span class="n">mask</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">index</span><span class="p">)</span>
 
     <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">events</span><span class="o">.</span><span class="n">iterrows</span><span class="p">():</span>
-        <span class="n">start</span> <span class="o">=</span> <span class="n">_naive_utc</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">event</span><span class="p">[</span><span class="s2">"start"</span><span class="p">]))</span>
-        <span class="n">end</span> <span class="o">=</span> <span class="n">_naive_utc</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">event</span><span class="p">[</span><span class="s2">"end"</span><span class="p">]))</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="n">to_naive_utc</span><span class="p">(</span><span class="n">event</span><span class="p">[</span><span class="s2">"start"</span><span class="p">])</span>
+        <span class="n">end</span> <span class="o">=</span> <span class="n">to_naive_utc</span><span class="p">(</span><span class="n">event</span><span class="p">[</span><span class="s2">"end"</span><span class="p">])</span>
         <span class="c1"># Build boolean selection using vectorized comparisons. This</span>
         <span class="c1"># avoids label-based slicing (mask.loc[start: end]) which can</span>
         <span class="c1"># raise KeyError for non-monotonic indexes or when exact labels</span>

@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=774e4096"></script>
+    <script src="../../_static/documentation_options.js?v=ead80fc8"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev62+g8a766d380" />
+  <meta name="docsearch:version" content="2026.12.13.dev63+g5e42ba82b" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -479,7 +479,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair</span><span class="w"> </span><span class="kn">import</span> <span class="n">units</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair._optional</span><span class="w"> </span><span class="kn">import</span> <span class="n">import_optional_dependency</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair.air</span><span class="w"> </span><span class="kn">import</span> <span class="n">wind_direction</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">lair.clock</span><span class="w"> </span><span class="kn">import</span> <span class="n">_naive_utc</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lair.clock</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_naive_utc</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_data_dir</span>
 
 <span class="c1"># Optional dependencies</span>
@@ -908,7 +908,7 @@
 <span class="sd">    ... )</span>
 <span class="sd">    'soundings/SLC/SLC_2024011512.csv'</span>
 <span class="sd">    """</span>
-    <span class="n">date</span> <span class="o">=</span> <span class="n">_naive_utc</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">date</span><span class="p">))</span>
+    <span class="n">date</span> <span class="o">=</span> <span class="n">to_naive_utc</span><span class="p">(</span><span class="n">date</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">dst</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">dst</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">get_data_dir</span><span class="p">(</span><span class="n">SOUNDING_DIR_ENV</span><span class="p">),</span> <span class="n">station</span><span class="p">)</span>
     <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">dst</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -986,8 +986,8 @@
 
     <span class="c1"># Snap to the 00/12 UTC synoptic times; date_range would otherwise anchor</span>
     <span class="c1"># on start (start=06:00 -&gt; 06Z, 18Z, ...)</span>
-    <span class="n">start</span> <span class="o">=</span> <span class="n">_naive_utc</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">start</span><span class="p">))</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="s2">"12h"</span><span class="p">)</span>
-    <span class="n">end</span> <span class="o">=</span> <span class="n">_naive_utc</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">end</span><span class="p">))</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="s2">"12h"</span><span class="p">)</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">to_naive_utc</span><span class="p">(</span><span class="n">start</span><span class="p">)</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="s2">"12h"</span><span class="p">)</span>
+    <span class="n">end</span> <span class="o">=</span> <span class="n">to_naive_utc</span><span class="p">(</span><span class="n">end</span><span class="p">)</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="s2">"12h"</span><span class="p">)</span>
     <span class="n">dates</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"12h"</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">months</span><span class="p">:</span>
@@ -1120,10 +1120,8 @@
 <span class="sd">    array([-8., -5.])</span>
 <span class="sd">    """</span>
     <span class="c1"># File times are naive UTC, so compare against naive UTC bounds</span>
-    <span class="n">start</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="n">_naive_utc</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">start</span><span class="p">))</span><span class="o">.</span><span class="n">to_pydatetime</span><span class="p">()</span> <span class="k">if</span> <span class="n">start</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
-    <span class="p">)</span>
-    <span class="n">end</span> <span class="o">=</span> <span class="n">_naive_utc</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">end</span><span class="p">))</span><span class="o">.</span><span class="n">to_pydatetime</span><span class="p">()</span> <span class="k">if</span> <span class="n">end</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">to_naive_utc</span><span class="p">(</span><span class="n">start</span><span class="p">)</span><span class="o">.</span><span class="n">to_pydatetime</span><span class="p">()</span> <span class="k">if</span> <span class="n">start</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="n">end</span> <span class="o">=</span> <span class="n">to_naive_utc</span><span class="p">(</span><span class="n">end</span><span class="p">)</span><span class="o">.</span><span class="n">to_pydatetime</span><span class="p">()</span> <span class="k">if</span> <span class="n">end</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
 
     <span class="k">if</span> <span class="n">sounding_dir</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">sounding_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">get_data_dir</span><span class="p">(</span><span class="n">SOUNDING_DIR_ENV</span><span class="p">),</span> <span class="n">station</span><span class="p">)</span>

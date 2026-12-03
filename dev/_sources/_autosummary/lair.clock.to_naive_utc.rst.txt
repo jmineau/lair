@@ -1,0 +1,6 @@
+lair.clock.to\_naive\_utc
+=========================
+
+.. currentmodule:: lair.clock
+
+.. autofunction:: to_naive_utc

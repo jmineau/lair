@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=774e4096"></script>
+    <script src="../../_static/documentation_options.js?v=ead80fc8"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev62+g8a766d380" />
+  <meta name="docsearch:version" content="2026.12.13.dev63+g5e42ba82b" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -461,6 +461,7 @@
 
 <span class="sd">:func:`convert_timezones` moves times between zones (a time without a zone</span>
 <span class="sd">needs ``fromtz``), and :func:`UTC2MTN` and its siblings are its common cases.</span>
+<span class="sd">:func:`to_naive_utc` puts times in lair's form: naive UTC.</span>
 <span class="sd">The remaining functions turn times into decimal years (:func:`dt2decimalDate`),</span>
 <span class="sd">intervals, and diurnal and seasonal aggregates.</span>
 <span class="sd">:doc:`/examples/clock` shows the time-zone rules and the afternoon mean.</span>
@@ -489,6 +490,7 @@
     <span class="s2">"dt2decimalDate"</span><span class="p">,</span>
     <span class="s2">"decimalDate2dt"</span><span class="p">,</span>
     <span class="s2">"convert_timezones"</span><span class="p">,</span>
+    <span class="s2">"to_naive_utc"</span><span class="p">,</span>
     <span class="s2">"UTC2"</span><span class="p">,</span>
     <span class="s2">"UTC2MST"</span><span class="p">,</span>
     <span class="s2">"UTC2MTN"</span><span class="p">,</span>
@@ -714,9 +716,43 @@
 
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_naive_utc</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Convert a tz-aware Timestamp or DatetimeIndex to naive UTC; naive passes through."""</span>
-    <span class="k">return</span> <span class="n">t</span><span class="o">.</span><span class="n">tz_convert</span><span class="p">(</span><span class="s2">"UTC"</span><span class="p">)</span><span class="o">.</span><span class="n">tz_localize</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span> <span class="k">if</span> <span class="n">t</span><span class="o">.</span><span class="n">tz</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">t</span>
+<div class="viewcode-block" id="to_naive_utc">
+<a class="viewcode-back" href="../../_autosummary/lair.clock.to_naive_utc.html#lair.clock.to_naive_utc">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">to_naive_utc</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Convert times to naive UTC, lair's form of a time.</span>
+
+<span class="sd">    A time with a time zone is converted to UTC and the zone dropped; a time</span>
+<span class="sd">    without one is taken as UTC (the :ref:`UTC rule &lt;utc-rule&gt;`) and kept.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    t : str | dt.datetime | pd.Timestamp | list | pd.DatetimeIndex | pd.Series</span>
+<span class="sd">        A single time, or many: anything ``pd.to_datetime`` reads. A list may</span>
+<span class="sd">        mix zones.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    pd.Timestamp | pd.DatetimeIndex | pd.Series</span>
+<span class="sd">        The times in naive UTC: a ``pd.Timestamp`` for a single time, a</span>
+<span class="sd">        ``pd.Series`` for a Series, and a ``pd.DatetimeIndex`` otherwise.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    convert_timezones : Converts between any two zones.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import pandas as pd</span>
+<span class="sd">    &gt;&gt;&gt; from lair.clock import to_naive_utc</span>
+<span class="sd">    &gt;&gt;&gt; to_naive_utc(pd.Timestamp("2024-07-15 12:00", tz="America/Denver"))</span>
+<span class="sd">    Timestamp('2024-07-15 18:00:00')</span>
+<span class="sd">    &gt;&gt;&gt; to_naive_utc("2024-07-15 18:00")</span>
+<span class="sd">    Timestamp('2024-07-15 18:00:00')</span>
+<span class="sd">    """</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">utc</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">t</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">tz_localize</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">)</span> <span class="k">else</span> <span class="n">t</span><span class="o">.</span><span class="n">tz_localize</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span></div>
+
 
 
 <div class="viewcode-block" id="regular_times_to_intervals">
