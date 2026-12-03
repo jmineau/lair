@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=1678712f"></script>
+    <script src="../../_static/documentation_options.js?v=3606e433"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev72+gff87b008a" />
+  <meta name="docsearch:version" content="2026.12.13.dev73+g8fa87890f" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -946,12 +946,17 @@
 <span class="sd">    """</span>
     <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">subplot_kw</span><span class="o">=</span><span class="p">{</span><span class="s2">"projection"</span><span class="p">:</span> <span class="s2">"polar"</span><span class="p">})</span>
     <span class="n">ax</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">PolarAxes</span><span class="p">,</span> <span class="n">ax</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_theta_direction</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_theta_zero_location</span><span class="p">(</span><span class="s2">"N"</span><span class="p">)</span>
-    <span class="n">plt</span><span class="o">.</span><span class="n">xticks</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="s2">"N"</span><span class="p">,</span> <span class="s2">"E"</span><span class="p">,</span> <span class="s2">"S"</span><span class="p">,</span> <span class="s2">"W"</span><span class="p">])</span>
+    <span class="n">_north_up</span><span class="p">(</span><span class="n">ax</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">ax</span></div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_north_up</span><span class="p">(</span><span class="n">ax</span><span class="p">:</span> <span class="n">PolarAxes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Put North at the top of ``ax``, angles running clockwise."""</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_theta_direction</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_theta_zero_location</span><span class="p">(</span><span class="s2">"N"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="s2">"N"</span><span class="p">,</span> <span class="s2">"E"</span><span class="p">,</span> <span class="s2">"S"</span><span class="p">,</span> <span class="s2">"W"</span><span class="p">])</span>
 
 
 <div class="viewcode-block" id="format_radial_axis">
@@ -1011,6 +1016,7 @@
     <span class="n">min_bin</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
     <span class="n">xbins</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span>
     <span class="n">scale_angle</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">ax</span><span class="p">:</span> <span class="n">PolarAxes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">plt</span><span class="o">.</span><span class="n">Axes</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Plot polar contour of data.</span>
@@ -1037,6 +1043,10 @@
 <span class="sd">        edges; see :func:`lair.air.bin_polar`. Defaults to 30.</span>
 <span class="sd">    scale_angle : float | None, optional</span>
 <span class="sd">        Angle to position the radial axis label. Defaults to None.</span>
+<span class="sd">    ax : PolarAxes | None, optional</span>
+<span class="sd">        Polar axis to plot on, turned to have North at the top and angles</span>
+<span class="sd">        running clockwise. Defaults to None: a new one from</span>
+<span class="sd">        :func:`create_polar_ax`.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -1094,11 +1104,17 @@
 
     <span class="n">theta</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="n">circularize_radial_data</span><span class="p">(</span><span class="n">agg</span><span class="p">)</span>
 
-    <span class="n">ax</span> <span class="o">=</span> <span class="n">create_polar_ax</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">ax</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">ax</span> <span class="o">=</span> <span class="n">create_polar_ax</span><span class="p">()</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">_north_up</span><span class="p">(</span><span class="n">ax</span><span class="p">)</span>
 
     <span class="n">p</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">contourf</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"YlOrRd"</span><span class="p">)</span>
-    <span class="n">cb</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span>
-        <span class="n">p</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mf">0.07</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">_with_units</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">statistic</span><span class="o">.</span><span class="n">capitalize</span><span class="p">()</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">param</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">units</span><span class="p">)</span>
+    <span class="n">cb</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">Figure</span><span class="p">,</span> <span class="n">ax</span><span class="o">.</span><span class="n">get_figure</span><span class="p">())</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span>
+        <span class="n">p</span><span class="p">,</span>
+        <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span>
+        <span class="n">pad</span><span class="o">=</span><span class="mf">0.07</span><span class="p">,</span>
+        <span class="n">label</span><span class="o">=</span><span class="n">_with_units</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">statistic</span><span class="o">.</span><span class="n">capitalize</span><span class="p">()</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">param</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">units</span><span class="p">),</span>
     <span class="p">)</span>
     <span class="c1"># Keep the colorbar on the axes so callers can adjust it</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">colorbar</span> <span class="o">=</span> <span class="n">cb</span>  <span class="c1"># pyrefly: ignore[missing-attribute]</span>
@@ -1117,6 +1133,7 @@
     <span class="n">wd</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"wd"</span><span class="p">,</span>
     <span class="n">xbins</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span>
     <span class="n">scale_angle</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">ax</span><span class="p">:</span> <span class="n">PolarAxes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">plt</span><span class="o">.</span><span class="n">Axes</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Plot the contoured frequency of the data.</span>
@@ -1137,6 +1154,10 @@
 <span class="sd">        edges; see :func:`lair.air.bin_polar`. Defaults to 30.</span>
 <span class="sd">    scale_angle : float | None, optional</span>
 <span class="sd">        Angle to position the radial axis label. Defaults to None.</span>
+<span class="sd">    ax : PolarAxes | None, optional</span>
+<span class="sd">        Polar axis to plot on, turned to have North at the top and angles</span>
+<span class="sd">        running clockwise. Defaults to None: a new one from</span>
+<span class="sd">        :func:`create_polar_ax`.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -1194,10 +1215,13 @@
     <span class="c1"># Set empty bins (0) to nan</span>
     <span class="n">c</span><span class="p">[</span><span class="n">c</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
 
-    <span class="n">ax</span> <span class="o">=</span> <span class="n">create_polar_ax</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">ax</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">ax</span> <span class="o">=</span> <span class="n">create_polar_ax</span><span class="p">()</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">_north_up</span><span class="p">(</span><span class="n">ax</span><span class="p">)</span>
 
     <span class="n">p</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">contourf</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"binary"</span><span class="p">)</span>
-    <span class="n">plt</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mf">0.07</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Frequency [%]"</span><span class="p">)</span>
+    <span class="n">cast</span><span class="p">(</span><span class="n">Figure</span><span class="p">,</span> <span class="n">ax</span><span class="o">.</span><span class="n">get_figure</span><span class="p">())</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mf">0.07</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Frequency [%]"</span><span class="p">)</span>
 
     <span class="n">format_radial_axis</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">scale_angle</span><span class="p">)</span>
 
@@ -1209,8 +1233,8 @@
 <a class="viewcode-back" href="../../_autosummary/lair.plotter.windvectorPlot.html#lair.plotter.windvectorPlot">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">windvectorPlot</span><span class="p">(</span>
     <span class="n">data</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
-    <span class="n">wd</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"WD"</span><span class="p">,</span>
-    <span class="n">ws</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"WS"</span><span class="p">,</span>
+    <span class="n">wd</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"wd"</span><span class="p">,</span>
+    <span class="n">ws</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"ws"</span><span class="p">,</span>
     <span class="n">ax</span><span class="p">:</span> <span class="n">plt</span><span class="o">.</span><span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">unit_length</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
@@ -1223,9 +1247,9 @@
 <span class="sd">    data : pd.DataFrame</span>
 <span class="sd">        Data to plot.</span>
 <span class="sd">    wd : str, optional</span>
-<span class="sd">        Wind direction variable. Defaults to 'WD'.</span>
+<span class="sd">        Wind direction variable. Defaults to 'wd'.</span>
 <span class="sd">    ws : str, optional</span>
-<span class="sd">        Wind speed variable. Defaults to 'WS'.</span>
+<span class="sd">        Wind speed variable. Defaults to 'ws'.</span>
 <span class="sd">    ax : plt.Axes | None, optional</span>
 <span class="sd">        Axis to plot on. Defaults to None.</span>
 <span class="sd">    unit_length : bool, optional</span>
@@ -1254,7 +1278,7 @@
 <span class="sd">       &gt;&gt;&gt; from lair.plotter import windvectorPlot</span>
 <span class="sd">       &gt;&gt;&gt; times = pd.date_range("2024-01-15 00:00", periods=6, freq="1h")</span>
 <span class="sd">       &gt;&gt;&gt; winds = pd.DataFrame(</span>
-<span class="sd">       ...     {"WD": [315, 300, 270, 240, 210, 180], "WS": [2, 3, 4, 3, 2, 1]},</span>
+<span class="sd">       ...     {"wd": [315, 300, 270, 240, 210, 180], "ws": [2, 3, 4, 3, 2, 1]},</span>
 <span class="sd">       ...     index=times,</span>
 <span class="sd">       ... )</span>
 <span class="sd">       &gt;&gt;&gt; ax = windvectorPlot(winds)</span>

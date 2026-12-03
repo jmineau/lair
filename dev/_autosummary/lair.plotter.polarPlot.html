@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=1678712f"></script>
+    <script src="../_static/documentation_options.js?v=3606e433"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev72+gff87b008a" />
+  <meta name="docsearch:version" content="2026.12.13.dev73+g8fa87890f" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -807,7 +807,7 @@
 <h1>lair.plotter.polarPlot<a class="headerlink" href="#lair-plotter-polarplot" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="lair.plotter.polarPlot">
-<span class="sig-prename descclassname"><span class="pre">lair.plotter.</span></span><span class="sig-name descname"><span class="pre">polarPlot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">param</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ws'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wd</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'wd'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">statistic</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'mean'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">units</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_bin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xbins</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale_angle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/plotter.html#polarPlot"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.plotter.polarPlot" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">lair.plotter.</span></span><span class="sig-name descname"><span class="pre">polarPlot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">param</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ws'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wd</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'wd'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">statistic</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'mean'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">units</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_bin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xbins</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale_angle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/plotter.html#polarPlot"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.plotter.polarPlot" title="Link to this definition">#</a></dt>
 <dd><p>Plot polar contour of data.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -823,6 +823,9 @@ units in the label).</p></li>
 <li><p><strong>xbins</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Number of bin edges in the radial axis (<code class="docutils literal notranslate"><span class="pre">xbins</span> <span class="pre">-</span> <span class="pre">1</span></code> bins), or explicit
 edges; see <a class="reference internal" href="lair.air.bin_polar.html#lair.air.bin_polar" title="lair.air.bin_polar"><code class="xref py py-func docutils literal notranslate"><span class="pre">lair.air.bin_polar()</span></code></a>. Defaults to 30.</p></li>
 <li><p><strong>scale_angle</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em><em>, </em><em>optional</em>) – Angle to position the radial axis label. Defaults to None.</p></li>
+<li><p><strong>ax</strong> (<em>PolarAxes</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Polar axis to plot on, turned to have North at the top and angles
+running clockwise. Defaults to None: a new one from
+<a class="reference internal" href="lair.plotter.create_polar_ax.html#lair.plotter.create_polar_ax" title="lair.plotter.create_polar_ax"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_polar_ax()</span></code></a>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
