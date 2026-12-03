@@ -59,7 +59,7 @@ class TestValleyHeatDeficit:
     def test_matches_independent_trapezoid(self):
         times = pd.date_range("2024-01-01", periods=2, freq="12h")
         ds, z, T, p = _sounding(times)
-        vhd = pcaps.valleyheatdeficit(ds)
+        vhd = pcaps.valleyheatdeficit(ds, integration_height=2200)
         expected = _reference_vhd(z, T, p)
         assert vhd.name == "VHD_MJ_m2"
         assert vhd.index.name == "Time_UTC"
@@ -68,14 +68,14 @@ class TestValleyHeatDeficit:
 
     def test_returns_the_annotated_series(self):
         ds, *_ = _sounding(pd.date_range("2024-01-01", periods=2, freq="12h"))
-        vhd = pcaps.valleyheatdeficit(ds)
+        vhd = pcaps.valleyheatdeficit(ds, integration_height=2200)
         assert typing.get_type_hints(pcaps.valleyheatdeficit)["return"] is pd.Series
         assert isinstance(vhd, pd.Series)
 
     def test_single_sounding(self):
         # One time step must not be interpolated along time (-> all NaN -> 0)
         ds, z, T, p = _sounding(pd.DatetimeIndex(["2024-01-01"]))
-        vhd = pcaps.valleyheatdeficit(ds)
+        vhd = pcaps.valleyheatdeficit(ds, integration_height=2200)
         assert vhd.iloc[0] == pytest.approx(_reference_vhd(z, T, p), rel=1e-3)
 
     def test_missing_sounding_is_nan_not_zero(self):
@@ -83,7 +83,7 @@ class TestValleyHeatDeficit:
         ds, z, T, p = _sounding(times)
         ds["temperature"][1] = np.nan
         ds["pressure"][1] = np.nan
-        vhd = pcaps.valleyheatdeficit(ds)
+        vhd = pcaps.valleyheatdeficit(ds, integration_height=2200)
         assert vhd.iloc[0] == pytest.approx(_reference_vhd(z, T, p), rel=1e-3)
         assert np.isnan(vhd.iloc[1])
 
@@ -97,7 +97,7 @@ class TestValleyHeatDeficit:
         ds["pressure"][1, :2] = np.nan
         for elevation in (z[0], z[2]):  # whichever file was listed first
             ds.attrs["elevation"] = elevation
-            vhd = pcaps.valleyheatdeficit(ds)
+            vhd = pcaps.valleyheatdeficit(ds, integration_height=2200)
             np.testing.assert_allclose(
                 vhd.to_numpy(),
                 [_reference_vhd(z, T, p), _reference_vhd(z[2:], T[2:], p[2:])],
@@ -108,7 +108,7 @@ class TestValleyHeatDeficit:
         ds, *_ = _sounding(pd.DatetimeIndex(["2024-01-01"]))
         ds["temperature"][:] = np.nan
         ds["pressure"][:] = np.nan
-        assert np.isnan(pcaps.valleyheatdeficit(ds).iloc[0])
+        assert np.isnan(pcaps.valleyheatdeficit(ds, integration_height=2200).iloc[0])
 
 
 @pytest.fixture

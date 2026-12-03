@@ -255,7 +255,7 @@ class Winds:
     --------
     winds_frame : Builds ``data`` from the downloaded components.
     ZarrId : Names one hour of one variable in the archive.
-    lair.clock.UTC2MTN : Moves the index to Mountain time.
+    lair.clock.convert_timezones : Moves the index to local time.
 
     Examples
     --------

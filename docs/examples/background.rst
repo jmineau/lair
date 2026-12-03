@@ -148,9 +148,9 @@ The data are in UTC, so put them in local time first, as the :doc:`clock page
 .. code-block:: ipython
 
    In [3]: from lair.background import thoning
-      ...: from lair.clock import AFTERNOON, UTC2MST
+      ...: from lair.clock import AFTERNOON, convert_timezones
       ...:
-      ...: local = UTC2MST(ch4.to_frame())["ch4"]
+      ...: local = convert_timezones(ch4.to_frame(), "Etc/GMT+7", fromtz="UTC")["ch4"]
       ...: afternoon = local[local.index.hour.isin(AFTERNOON)].resample("D").mean()
       ...: afternoon.head(3).round(3)
    Out[3]:

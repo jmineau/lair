@@ -24,7 +24,7 @@ Rd = float(_Rd.m_as("J / kg / K"))
 cp = float(_cp.m_as("J / kg / K"))
 
 
-def valleyheatdeficit(data: xr.Dataset, integration_height=2200) -> pd.Series:
+def valleyheatdeficit(data: xr.Dataset, integration_height: float) -> pd.Series:
     """
     Calculate the valley heat deficit.
 
@@ -37,8 +37,9 @@ def valleyheatdeficit(data: xr.Dataset, integration_height=2200) -> pd.Series:
     ----------
     data : xr.Dataset
         The soundings, as :func:`lair.soundings.get_soundings` returns them.
-    integration_height : int
-        The height to integrate to [m].
+    integration_height : float
+        The height to integrate to, in meters above sea level. Whiteman et
+        al. (2014) use 2200 m for the Salt Lake Valley.
 
     Returns
     -------
@@ -85,7 +86,7 @@ def valleyheatdeficit(data: xr.Dataset, integration_height=2200) -> pd.Series:
     ...     },
     ...     attrs={"elevation": 1289.0, "interpolation_interval": 10},
     ... )
-    >>> valleyheatdeficit(soundings).round(1)
+    >>> valleyheatdeficit(soundings, integration_height=2200).round(1)
     Time_UTC
     2024-01-15 00:00:00    3.6
     2024-01-15 12:00:00    1.5

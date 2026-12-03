@@ -86,9 +86,9 @@ hand:
 
 .. code-block:: ipython
 
-   In [3]: from lair.clock import UTC2MTN
+   In [3]: from lair.clock import convert_timezones
       ...:
-      ...: UTC2MTN(w.data)
+      ...: convert_timezones(w.data, "America/Denver", fromtz="UTC")
    Out[3]:
                                      u         v        ws          wd
    2024-01-15 05:00:00-07:00  3.967581 -4.437818  5.952808  318.202055
