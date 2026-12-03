@@ -29,9 +29,8 @@ project). Docs: <https://jmineau.github.io/lair/>.
 ## Layout
 
 Flat (`lair/`, not `src/lair/`), one module per topic, no subpackages; the
-tour of the modules is in CONTRIBUTING.md, "Code layout". NOAA's CCG
-filter is not in the repository: it is fetched on first use (see "Import side
-effects"). Instrument and archive specifics stay out: pollutant column naming is in
+tour of the modules is in CONTRIBUTING.md, "Code layout". Instrument and
+archive specifics stay out: pollutant column naming is in
 `uataq.pollutants`, and readers of one site's archive or one platform (such as
 TRAX transects) belong in the downstream packages. `lair` re-exports only
 `units` (pint-xarray's registry), `config`, `ftp_download`, `unzip`,
@@ -55,9 +54,7 @@ module (`from lair.meteorology import poisson`).
    the floor is `pint>=0.24.4`, are in the comments in `lair/__init__.py` and
    `pyproject.toml`; `tests/test_pkg.py` checks both imports.
 
-`import lair` does no network I/O and writes no file.
-
-Consequences:
+`import lair` does no network I/O and writes no file. Consequences:
 
 - **NOAA's CCG filter is fetched when `lair.background` is first imported**
   (or `lair.setup_ccg_filter()` is called), not at `import lair`.
@@ -72,13 +69,10 @@ Consequences:
   `lair._noaa_ccg_filter` (no file has that name, so the docs build mocks it).
   A failure raises an `ImportError` from `lair.background` that names
   `lair.setup_ccg_filter()`; an error inside NOAA's code (no `scipy`) is not
-  masked. A new NOAA filter means a new constant and a new lair release. A
-  `lair/_ccg_filter.py` left by an older lair is ignored.
-- **`LAIR_SKIP_CCG_DOWNLOAD`** skips the download; any non-empty value skips,
-  `0` included. A copy already in the cache folder with the right checksum is
-  still used. `tests/conftest.py` and the Tests, Code Quality and
-  Documentation workflows set it (CONTRIBUTING.md, "Setup", names the one CI
-  job that clears it).
+  masked. A new NOAA filter means a new constant and a new lair release.
+- **`LAIR_SKIP_CCG_DOWNLOAD`** skips the download (any non-empty value, `0`
+  included); a copy already in the cache folder with the right checksum is
+  still used. Where it is set and cleared: CONTRIBUTING.md, "Setup".
 - **The cache folder is made on first use, never at import.**
   `config.get_cache_dir()` reads `LAIR_CACHE_DIR` at each call (no
   module-level constant). `lair.noaa._cache_file` and `setup_ccg_filter()`
@@ -91,17 +85,13 @@ Consequences:
 
 ## Commands
 
-uv manages the environment (`uv sync`, lean: no extras); every task is a
-`just` recipe (`uv run just --list`; CONTRIBUTING.md, "Checks"), and CI runs the
-same recipes. `just quality-check` runs `lint`, `type-check` (pyrefly), `docstr`
-(at least 88%) and `test` (parallel). Tests of
-modules behind a missing extra `importorskip` and skip. The pixi
-environment has every extra (CONTRIBUTING.md, "Setup"): `pixi run pytest ...`
-or `pixi run pyrefly check` (the recipes use uv). After editing dependencies,
-run `uv lock` **and** `pixi lock` and commit both. A failure in one
-environment only is usually a version difference. `just sync-floors ""` (then
-`just test`) runs the tests at every dependency's minimum, as the CI floors job
-does. CI fails on a stale `pixi.lock`, which is `merge=binary`: after a conflict, rerun `pixi lock`.
+uv manages the lean environment (`uv sync`, no extras), and every check is a
+`just` recipe that CI runs too (`just quality-check`; the table is in
+CONTRIBUTING.md, "Checks"). Tests of modules behind a missing extra
+`importorskip` and skip. The pixi environment has every extra
+(CONTRIBUTING.md, "Setup"): `pixi run pytest ...` or `pixi run pyrefly check`
+(the recipes use uv). After editing dependencies, run `uv lock` **and**
+`pixi lock` and commit both (the rest is under "Checks").
 
 ## Conventions
 
@@ -141,9 +131,7 @@ does. CI fails on a stale `pixi.lock`, which is `merge=binary`: after a conflict
 - **Attribution:** code adapted from Brian Blaylock's Carpenter Workshop
   (credited in the README and docs), NOAA GML's CCG filter, and StackOverflow
   (linked in docstrings) keeps its credit when refactored.
-- **Tooling** comes from [jmineau/python-template](https://github.com/jmineau/python-template)
-  via copier (`.copier-answers.yml`, never edited by hand); tooling changes
-  meant for every package belong there.
+- **Tooling** comes from the template (CONTRIBUTING.md, "Template").
 
 ## Module gotchas
 
@@ -186,13 +174,10 @@ does. CI fails on a stale `pixi.lock`, which is `merge=binary`: after a conflict
   gets its own page (`docs/_templates/autosummary/`; `docs/_ext/api_pages.py`
   drops a class docstring's `Methods` section and the `Attributes` entries
   that have a row).
-- Each page answers one question, the pages are listed in the order a new reader
-  asks them, and each fact is written on one page: the others link to it
-  (`:ref:`, `:doc:`) and do not restate it. A docs PR adds an example (one job,
-  titled as the job, opening with the rules that come out of it) or text in a
-  docstring, which shows on the API pages; it adds no "guide" page. Where a new
-  example and a new fact go, with the table: CONTRIBUTING.md, "Where a fact goes
-  in the docs".
+- Each page answers one question, in the order a new reader asks them. A docs
+  PR adds an example (one job, titled as the job, opening with the rules that
+  come out of it) or docstring text, never a "guide" page. Each fact is on one
+  page, the others link to it: CONTRIBUTING.md, "Where a fact goes in the docs".
 
 ## Tests
 
@@ -202,15 +187,11 @@ errors: assert an expected one with `pytest.warns`, and ignore one from another
 library by message in `[tool.pytest]` `filterwarnings`, with a comment naming
 the library and version. Tests run in parallel, so they must not share state.
 Details, the markers and the fakes: `tests/README.md`. Docstring examples
-(`>>>` in `lair/`) run as tests (`--doctest-modules`); `# doctest: +SKIP` marks
-one that needs data CI lacks. The lean environment skips a module whose extra
-is missing; the pixi job runs it.
+(`>>>` in `lair/`) run as tests: CONTRIBUTING.md, "Docs examples".
 
 ## Commits, changelog, releases
 
-- Conventional Commits with the module as scope (`fix(soundings): ...`), `!`
-  for a breaking change. A pull request leaves `CHANGELOG.md` alone: at release
-  `just changelog` drafts the entries from the commit messages, so write each
-  as the line a user would read.
-- The version comes from git tags (setuptools-scm). The maintainer cuts the
-  releases (CONTRIBUTING.md).
+Conventional Commits with the module as scope; a pull request leaves
+`CHANGELOG.md` alone (CONTRIBUTING.md, "Making a change"). `just changelog`
+drafts the release notes from the commit messages, so write each as the line
+a user would read. The maintainer releases (CONTRIBUTING.md, "Releasing").
