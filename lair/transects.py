@@ -51,6 +51,7 @@ __all__ = [
     "lag_positions",
     "snap_to_route",
     "split_transits",
+    "TRANSIT_COLUMNS",
     "transect_matrix",
 ]
 
@@ -547,6 +548,7 @@ def pool_routes(
 # Transect builder: from a georeferenced time series to [transit, point]
 # ---------------------------------------------------------------------------
 
+#: The columns of the transit table :func:`split_transits` returns, in order.
 TRANSIT_COLUMNS = ["direction", "t_start", "t_end", "s_min", "s_max", "n"]
 
 

@@ -29,7 +29,7 @@ from lair._optional import import_optional_dependency
 from lair.air import wind_components, wind_direction
 from lair.clock import to_naive_utc
 
-BASE_URL = "https://api.synopticdata.com/v2"
+_BASE_URL = "https://api.synopticdata.com/v2"
 
 
 class SynopticError(RuntimeError):
@@ -65,7 +65,7 @@ def _get(endpoint: str, params: dict, token: str | None, timeout: float) -> dict
     params["token"] = secret = _token(token)
     try:
         response = requests.get(
-            f"{BASE_URL}/{endpoint}", params=params, timeout=timeout
+            f"{_BASE_URL}/{endpoint}", params=params, timeout=timeout
         )
         response.raise_for_status()
     except requests.RequestException as err:
@@ -320,4 +320,4 @@ def _hourly_one(df: pd.DataFrame, speed: str, direction: str) -> pd.DataFrame:
     return hourly.reset_index()
 
 
-__all__ = ["BASE_URL", "SynopticError", "hourly_mean", "metadata", "timeseries"]
+__all__ = ["SynopticError", "hourly_mean", "metadata", "timeseries"]
