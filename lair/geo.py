@@ -1613,6 +1613,12 @@ def regrid(
     xr.DataArray | xr.Dataset
         The regridded data, the same type as ``data``.
 
+    Raises
+    ------
+    ValueError
+        If ``method`` is ``'bilinear'`` or ``'patch'`` and ``data`` is one cell
+        wide along an axis: interpolation needs two cell centers along each.
+
     See Also
     --------
     resample : To a new resolution over the same area.
@@ -1651,6 +1657,14 @@ def regrid(
     # Use cf-xarray to calculate the bounds of the grid cells (Dataset only;
     # a DataArray is turned back into one at the end)
     ds = _with_bounds(_as_dataset(data).rename(_lonlat_names(data)), ["lat", "lon"])
+
+    # ESMF fails with only "rc = 6" here: interpolation needs two centers per axis
+    if method in ("bilinear", "patch") and min(ds["lat"].shape + ds["lon"].shape) < 2:
+        raise ValueError(
+            f"{method!r} interpolates between cell centers, so it needs at least two "
+            "cells along each axis; this grid is one cell wide. Use "
+            "'conservative', 'conservative_normed' or 'nearest_s2d'."
+        )
 
     # Regrid the data using `xesmf`. An output cell the source does not reach is
     # NaN: xesmf's default leaves it 0, a plausible value for any field.
@@ -1732,6 +1746,12 @@ def resample(
     xr.DataArray | xr.Dataset
         The resampled data, the same type as ``data``, with its names for
         longitude and latitude.
+
+    Raises
+    ------
+    ValueError
+        If ``regrid_method`` is ``'bilinear'`` or ``'patch'`` and ``data`` is
+        one cell wide along an axis (:func:`regrid`).
 
     See Also
     --------
