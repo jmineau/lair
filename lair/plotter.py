@@ -468,11 +468,16 @@ def create_polar_ax() -> PolarAxes:
     """
     fig, ax = plt.subplots(subplot_kw={"projection": "polar"})
     ax = cast(PolarAxes, ax)
-    ax.set_theta_direction(-1)
-    ax.set_theta_zero_location("N")
-    plt.xticks([0, np.pi / 2, np.pi, 3 * np.pi / 2], ["N", "E", "S", "W"])
+    _north_up(ax)
 
     return ax
+
+
+def _north_up(ax: PolarAxes) -> None:
+    """Put North at the top of ``ax``, angles running clockwise."""
+    ax.set_theta_direction(-1)
+    ax.set_theta_zero_location("N")
+    ax.set_xticks([0, np.pi / 2, np.pi, 3 * np.pi / 2], ["N", "E", "S", "W"])
 
 
 def format_radial_axis(ax: PolarAxes, x: str, scale_angle: float | None) -> None:
@@ -527,6 +532,7 @@ def polarPlot(
     min_bin: int = 1,
     xbins: int = 30,
     scale_angle: float | None = None,
+    ax: PolarAxes | None = None,
 ) -> plt.Axes:
     """
     Plot polar contour of data.
@@ -553,6 +559,10 @@ def polarPlot(
         edges; see :func:`lair.air.bin_polar`. Defaults to 30.
     scale_angle : float | None, optional
         Angle to position the radial axis label. Defaults to None.
+    ax : PolarAxes | None, optional
+        Polar axis to plot on, turned to have North at the top and angles
+        running clockwise. Defaults to None: a new one from
+        :func:`create_polar_ax`.
 
     Returns
     -------
@@ -610,11 +620,17 @@ def polarPlot(
 
     theta, r, c = circularize_radial_data(agg)
 
-    ax = create_polar_ax()
+    if ax is None:
+        ax = create_polar_ax()
+    else:
+        _north_up(ax)
 
     p = ax.contourf(theta, r, c, cmap="YlOrRd")
-    cb = plt.colorbar(
-        p, pad=0.07, label=_with_units(f"{statistic.capitalize()} {param}", units)
+    cb = cast(Figure, ax.get_figure()).colorbar(
+        p,
+        ax=ax,
+        pad=0.07,
+        label=_with_units(f"{statistic.capitalize()} {param}", units),
     )
     # Keep the colorbar on the axes so callers can adjust it
     ax.colorbar = cb  # pyrefly: ignore[missing-attribute]
@@ -630,6 +646,7 @@ def polarFreq(
     wd: str = "wd",
     xbins: int = 30,
     scale_angle: float | None = None,
+    ax: PolarAxes | None = None,
 ) -> plt.Axes:
     """
     Plot the contoured frequency of the data.
@@ -650,6 +667,10 @@ def polarFreq(
         edges; see :func:`lair.air.bin_polar`. Defaults to 30.
     scale_angle : float | None, optional
         Angle to position the radial axis label. Defaults to None.
+    ax : PolarAxes | None, optional
+        Polar axis to plot on, turned to have North at the top and angles
+        running clockwise. Defaults to None: a new one from
+        :func:`create_polar_ax`.
 
     Returns
     -------
@@ -707,10 +728,13 @@ def polarFreq(
     # Set empty bins (0) to nan
     c[c == 0] = np.nan
 
-    ax = create_polar_ax()
+    if ax is None:
+        ax = create_polar_ax()
+    else:
+        _north_up(ax)
 
     p = ax.contourf(theta, r, c, cmap="binary")
-    plt.colorbar(p, pad=0.07, label="Frequency [%]")
+    cast(Figure, ax.get_figure()).colorbar(p, ax=ax, pad=0.07, label="Frequency [%]")
 
     format_radial_axis(ax, x, scale_angle)
 
@@ -719,8 +743,8 @@ def polarFreq(
 
 def windvectorPlot(
     data: pd.DataFrame,
-    wd: str = "WD",
-    ws: str = "WS",
+    wd: str = "wd",
+    ws: str = "ws",
     ax: plt.Axes | None = None,
     unit_length: bool = False,
     **kwargs,
@@ -733,9 +757,9 @@ def windvectorPlot(
     data : pd.DataFrame
         Data to plot.
     wd : str, optional
-        Wind direction variable. Defaults to 'WD'.
+        Wind direction variable. Defaults to 'wd'.
     ws : str, optional
-        Wind speed variable. Defaults to 'WS'.
+        Wind speed variable. Defaults to 'ws'.
     ax : plt.Axes | None, optional
         Axis to plot on. Defaults to None.
     unit_length : bool, optional
@@ -764,7 +788,7 @@ def windvectorPlot(
        >>> from lair.plotter import windvectorPlot
        >>> times = pd.date_range("2024-01-15 00:00", periods=6, freq="1h")
        >>> winds = pd.DataFrame(
-       ...     {"WD": [315, 300, 270, 240, 210, 180], "WS": [2, 3, 4, 3, 2, 1]},
+       ...     {"wd": [315, 300, 270, 240, 210, 180], "ws": [2, 3, 4, 3, 2, 1]},
        ...     index=times,
        ... )
        >>> ax = windvectorPlot(winds)

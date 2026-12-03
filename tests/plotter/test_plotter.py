@@ -268,6 +268,24 @@ class TestPlots:
         ax = plotter.polarFreq(df)
         assert ax.name == "polar"
 
+    @pytest.mark.parametrize("plot", ["polarPlot", "polarFreq"])
+    def test_polar_plots_draw_on_the_given_ax(self, rng, plot):
+        df = pd.DataFrame(
+            {
+                "ws": rng.uniform(0, 10, 500),
+                "wd": rng.uniform(0, 360, 500),
+                "CH4": rng.normal(2, 0.3, 500),
+            }
+        )
+        fig, given = plt.subplots(subplot_kw={"projection": "polar"})
+        plt.figure()  # the given axis is not on the current figure
+        args = (df, "CH4") if plot == "polarPlot" else (df,)
+        ax = getattr(plotter, plot)(*args, ax=given)
+        assert ax is given and ax.has_data()
+        assert ax.get_theta_offset() == pytest.approx(np.pi / 2)  # North up
+        assert ax.get_theta_direction() == -1  # clockwise
+        assert len(fig.axes) == 2  # its colorbar is on its own figure
+
     @staticmethod
     def _spy_grid(monkeypatch):
         """Capture the (direction, speed) grid each polar plot contours."""
@@ -370,7 +388,7 @@ class TestPlots:
 
     def test_windvector_plot(self, rng):
         df = pd.DataFrame(
-            {"WD": rng.uniform(0, 360, 24), "WS": rng.uniform(0, 10, 24)},
+            {"wd": rng.uniform(0, 360, 24), "ws": rng.uniform(0, 10, 24)},
             index=pd.date_range("2024-01-01", periods=24, freq="h"),
         )
         ax = plotter.windvectorPlot(df)
@@ -380,7 +398,7 @@ class TestPlots:
         # From the north at 4 m/s blows toward -v; from the west at 2 m/s
         # toward +u. Arrows sit at (time, speed).
         idx = pd.date_range("2024-01-01", periods=2, freq="h")
-        df = pd.DataFrame({"WD": [0.0, 270.0], "WS": [4.0, 2.0]}, index=idx)
+        df = pd.DataFrame({"wd": [0.0, 270.0], "ws": [4.0, 2.0]}, index=idx)
         (q,) = plotter.windvectorPlot(df).collections
         np.testing.assert_allclose(q.U, [0.0, 2.0], atol=1e-12)
         np.testing.assert_allclose(q.V, [-4.0, 0.0], atol=1e-12)
@@ -388,7 +406,7 @@ class TestPlots:
 
     def test_windvector_unit_length(self):
         idx = pd.date_range("2024-01-01", periods=3, freq="h")
-        df = pd.DataFrame({"WD": [0.0, 135.0, 270.0], "WS": [4.0, 7.0, 2.0]}, index=idx)
+        df = pd.DataFrame({"wd": [0.0, 135.0, 270.0], "ws": [4.0, 7.0, 2.0]}, index=idx)
         (q,) = plotter.windvectorPlot(df, unit_length=True).collections
         np.testing.assert_allclose(np.hypot(q.U, q.V), 1.0)
         np.testing.assert_allclose(q.V[0], -1.0, atol=1e-12)  # direction kept
