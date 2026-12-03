@@ -213,8 +213,10 @@ metadata is in `CITATION.cff` and `.zenodo.json`.
 
 ## Dependency updates
 
-Dependabot opens one pull request a month for each of GitHub Actions and
-pre-commit hooks. Merge it when CI passes.
+The versions of the GitHub Actions and the pre-commit hooks are pinned in the
+workflows and `.pre-commit-config.yaml`. The template these files come from
+bumps them each month, and they reach this project with the next `copier
+update`; this project has no Dependabot configuration for them.
 
 `uv.lock` (the dev tools and every dependency) is updated by the Upgrade lock
 workflow alone, not by Dependabot, which would leave a package at its old
@@ -223,12 +225,14 @@ project supports. On the 1st of each month the workflow runs `uv lock --upgrade`
 (`uv.lock` then holds the newest release for each Python; it never raises the
 minimum versions in `pyproject.toml`) and, when the lock changes, opens the pull
 request `chore/lock-upgrade` (or updates it). GitHub does not start workflows on
-a pull request that its own token opened, so the workflow starts Tests, Code
-Quality and Documentation on the branch itself; their results show on the pull
-request. Merge it when they pass. You can also run it by hand: Actions > Upgrade
+a pull request that its own token opened, so the workflow starts every workflow
+that can be run by hand (`workflow_dispatch`) on the branch itself; their results
+show on the pull request. Merge it when they pass. You can also run it by hand: Actions > Upgrade
 lock > Run workflow.
 
-The workflow does not touch `pixi.lock` (the environment with every extra), so the two lockfiles can hold different versions of a package.
+`pixi.lock` is updated the same way by the Pixi update workflow, on the 2nd of
+each month (`pixi update`; pull request `chore/pixi-update`, with Tests started
+on it).
 
 ## Template
 
