@@ -171,7 +171,7 @@ def _has_ccg_checksum(path: Path) -> bool:
         return False
 
 
-def setup_ccg_filter(directory: str | os.PathLike | None = None) -> Path | None:
+def setup_ccg_filter() -> Path | None:
     """
     Fetch the CCG filter from NOAA GML into the cache folder.
 
@@ -194,11 +194,9 @@ def setup_ccg_filter(directory: str | os.PathLike | None = None) -> Path | None:
     (a Slurm array, for example) are safe: one that finds the file already
     installed uses it.
 
-    Parameters
-    ----------
-    directory : str or os.PathLike, optional
-        Folder to save ``ccg_filter.py`` into, made if needed. Defaults to the
-        ``ccg_filter`` folder inside :func:`lair.config.get_cache_dir`.
+    The file goes in the ``ccg_filter`` folder of
+    :func:`lair.config.get_cache_dir` (set ``LAIR_CACHE_DIR`` to move it), the
+    one place ``lair.background`` loads it from.
 
     Returns
     -------
@@ -225,9 +223,7 @@ def setup_ccg_filter(directory: str | os.PathLike | None = None) -> Path | None:
     import tempfile
     import zipfile
 
-    if directory is None:
-        directory = config.get_cache_dir() / "ccg_filter"
-    ccg_filter_file = Path(directory) / "ccg_filter.py"
+    ccg_filter_file = config.get_cache_dir() / "ccg_filter" / "ccg_filter.py"
 
     if _has_ccg_checksum(ccg_filter_file):
         return ccg_filter_file
