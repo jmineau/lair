@@ -20,6 +20,13 @@ Each page says whether it runs when the docs build.
   such as the ends of STILT back trajectories, and average them.
 * :doc:`background`: lair's background methods side by side on one series,
   what each needs, and when to use which.
+* :doc:`transects`: turn the log of a vehicle that drives one route repeatedly
+  into a matrix of transits and points, then find where and when methane is
+  enhanced.
+
+The API pages hold the examples for the rest: :class:`~lair.noaa.GMLData`,
+:mod:`lair.synoptic`, :mod:`lair.pcaps`, :mod:`lair.plotter`,
+:class:`~lair.records.Cacher` and :mod:`lair.parallel`.
 
 .. toctree::
    :maxdepth: 1
@@ -33,3 +40,4 @@ Each page says whether it runs when the docs build.
    hrrr_winds
    carbontracker
    background
+   transects

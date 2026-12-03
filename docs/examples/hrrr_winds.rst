@@ -19,7 +19,7 @@ Utah campus. Three rules come out of it:
 .. note::
 
    This page does not run when the docs build. It needs the ``requests``,
-   ``formats`` and ``geo`` extras (see :ref:`installation`) and downloads from
+   ``formats`` and ``geo`` extras (see :ref:`optional-dependencies`) and downloads from
    AWS. The output below was recorded from one run of this code on 2026-10-29, with
    lair 2026.12.11.dev9+g55e932b18.
 

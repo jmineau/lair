@@ -2819,6 +2819,17 @@ class Vulcan(Inventory):
         """
         Return this region's sector files for one uncertainty (``central`` by default).
 
+        Parameters
+        ----------
+        uncertainty : str, optional
+            ``"central"`` (the default), ``"lower"`` or ``"upper"``: which of the
+            three sets of files to list.
+
+        Returns
+        -------
+        list[Path]
+            The sector files, without the ``total`` file.
+
         See Also
         --------
         Vulcan.get_uncertainties : Reads the ``lower`` and ``upper`` files.

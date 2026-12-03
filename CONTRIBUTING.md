@@ -34,7 +34,7 @@ pixi run pyrefly check   # the type check, in the same environment
 
 CI runs the tests in both environments. The first `import lair.background` in
 an environment downloads NOAA's CCG filter into the cache folder (the
-[installation page](https://jmineau.github.io/lair/#installation) says why;
+[installation page](https://jmineau.github.io/lair/install.html) says why;
 `import lair` itself downloads nothing), and `LAIR_SKIP_CCG_DOWNLOAD` (any
 non-empty value, `0` included) skips that. `tests/conftest.py` and the Tests,
 Code Quality and Documentation workflows set it. The Tests workflow's `pixi` job
@@ -153,7 +153,7 @@ run in the docs build. Such a page shows its code and output as
 `.. code-block:: ipython`, recorded from one real run in the pixi environment,
 and says so in a note at the top with the date of the run and the lair version
 that ran it (`docs/examples/inventory.rst`, `soundings.rst`, `hrrr_winds.rst`,
-`carbontracker.rst`, `background.rst` and `maps.rst` do; `clock.rst` runs when
+`carbontracker.rst`, `background.rst`, `transects.rst` and `maps.rst` do; `clock.rst` runs when
 the docs build). A recorded page can show a figure: the recorded code saves it
 (`fig.savefig("name.png")`), and the page includes the PNG, which is committed
 beside the page (`maps.rst`).
@@ -174,7 +174,7 @@ kind:
 
 | Fact | Its page | The others |
 |---|---|---|
-| Install routes, extras, the first-import download, CHPC | front page, "Installation" | link by `installation` or `optional-dependencies`; the README keeps the one install command and a link to it |
+| Install routes, extras, the first-import download, CHPC | `install` | link by `installation` or `optional-dependencies`; the README keeps the one install command and a link to it |
 | `LAIR_*` variables, what needs which data, the pollutant spelling, the cache | `data`, "Data locations" | link by `data-locations` |
 | A dataset's folder layout and where to get it | its example, "The data"; no example: its class docstring | "Data locations" links to it |
 | A time without a zone is UTC; time zones; seasons | `examples/clock` | a clause and a link |
@@ -182,7 +182,8 @@ kind:
 | Plain SI in and out of `meteorology` | quickstart, "A first calculation" | link |
 | Inventory totals; conservative against bilinear regridding. Drawing a map: the time step, state lines, ticks, grid, locator map | `examples/inventory`; for the map, `examples/maps` | link |
 | `get_soundings` heights and downloads | `examples/soundings` | link |
-| CarbonTracker sampling and background | `examples/carbontracker` | link |
+| CarbonTracker sampling and background; the `molefractions` cache entries (sizes, key, old files) | `examples/carbontracker` | link |
+| Transect matrix, enhancement and detection | `examples/transects` | link |
 | Background methods, side by side, and which one to use | `examples/background` | link |
 | Function and class details | the API pages, from docstrings | `:func:` and `:class:` links, not `autofunction` |
 
