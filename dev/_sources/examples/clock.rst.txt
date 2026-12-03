@@ -234,5 +234,4 @@ nothing is ambiguous:
 Next
 ----
 
-:mod:`lair.clock` lists the rest, including the decimal-year conversions
-(``dt2decimalDate`` and ``decimalDate2dt``).
+:mod:`lair.clock` lists the rest.

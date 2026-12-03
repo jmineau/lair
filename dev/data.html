@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="_static/documentation_options.js?v=a926f3c7"></script>
+    <script src="_static/documentation_options.js?v=696c9925"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev56+g43b16d39f" />
+  <meta name="docsearch:version" content="2026.12.13.dev57+g3361bf417" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -155,6 +155,13 @@
 <nav>
   <ul class="bd-navbar-elements navbar-nav">
     
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="install.html">
+    Install
+  </a>
+</li>
+
+
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="quickstart.html">
     Quickstart
@@ -297,6 +304,13 @@
 <nav>
   <ul class="bd-navbar-elements navbar-nav">
     
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="install.html">
+    Install
+  </a>
+</li>
+
+
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="quickstart.html">
     Quickstart
@@ -525,7 +539,7 @@ in, so they need no <code class="docutils literal notranslate"><span class="pre"
 <code class="docutils literal notranslate"><span class="pre">meteorology</span></code>, <code class="docutils literal notranslate"><span class="pre">pcaps</span></code>, <code class="docutils literal notranslate"><span class="pre">plotter</span></code>, <code class="docutils literal notranslate"><span class="pre">pollutants</span></code>, <code class="docutils literal notranslate"><span class="pre">records</span></code>,
 <code class="docutils literal notranslate"><span class="pre">transects</span></code>, <code class="docutils literal notranslate"><span class="pre">parallel</span></code> and <code class="docutils literal notranslate"><span class="pre">utils</span></code>, and <code class="docutils literal notranslate"><span class="pre">lair.units</span></code> (the pint unit
 registry). So does <code class="docutils literal notranslate"><span class="pre">background</span></code>, which also needs the CCG filter and <code class="docutils literal notranslate"><span class="pre">scipy</span></code>
-(see <a class="reference internal" href="index.html#ccg-filter-download"><span class="std std-ref">lair.background downloads a file</span></a>). Some of their functions need an extra.</p>
+(see <a class="reference internal" href="install.html#ccg-filter-download"><span class="std std-ref">lair.background downloads a file</span></a>). Some of their functions need an extra.</p>
 <p>These get data from somewhere else:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">inventories</span></code> reads <code class="docutils literal notranslate"><span class="pre">LAIR_INVENTORY_DIR</span></code>. lair does not download
@@ -574,7 +588,7 @@ is looked up as <code class="docutils literal notranslate"><span class="pre">&qu
 and <a class="reference internal" href="_autosummary/lair.noaa.CarbonTrackerCO2.html#lair.noaa.CarbonTrackerCO2" title="lair.noaa.CarbonTrackerCO2"><code class="xref py py-class docutils literal notranslate"><span class="pre">CarbonTrackerCO2</span></code></a>, which opens every file of a version at
 once, is saved as a file in <code class="docutils literal notranslate"><span class="pre">LAIR_CACHE_DIR</span></code>, with a hidden index file beside
 it. <code class="docutils literal notranslate"><span class="pre">sample()</span></code> and <code class="docutils literal notranslate"><span class="pre">background()</span></code> save nothing. The other is NOAA’s CCG
-filter, which <code class="docutils literal notranslate"><span class="pre">lair.background</span></code> needs (<a class="reference internal" href="index.html#ccg-filter-download"><span class="std std-ref">lair.background downloads a file</span></a>). Nothing
+filter, which <code class="docutils literal notranslate"><span class="pre">lair.background</span></code> needs (<a class="reference internal" href="install.html#ccg-filter-download"><span class="std std-ref">lair.background downloads a file</span></a>). Nothing
 else in lair writes to the cache folder:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>$LAIR_CACHE_DIR/
   carbontracker/
@@ -588,24 +602,8 @@ else in lair writes to the cache folder:</p>
 imported, so <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">lair</span></code> works with a read-only home directory. If the folder
 cannot be made, the error names it and <code class="docutils literal notranslate"><span class="pre">LAIR_CACHE_DIR</span></code>: set the variable to a
 folder you can write to, or pass <code class="docutils literal notranslate"><span class="pre">cache=False</span></code>, which saves nothing.</p>
-<p>A <code class="docutils literal notranslate"><span class="pre">molefractions</span></code> entry holds how to open the files, not their values: 8 to 15 KB for each daily
-file, so 3.2 MB for the 366 days of a year, whose files add up to 13 GB. That
-needs one file for each day (<a class="reference internal" href="examples/carbontracker.html#carbontracker-data"><span class="std std-ref">The data</span></a> says what happens when
-a day has two).</p>
-<p>An entry is one <code class="docutils literal notranslate"><span class="pre">.pkl</span></code> file, for one list of files. When the data folder gains or
-loses a file, the next <code class="docutils literal notranslate"><span class="pre">molefractions</span></code> adds an entry for the new list, as large as
-the first, and the old one stays. Processes that read the same version at once (the
-tasks of a Slurm array) share the folder safely. To start again, delete the
-version’s folder in the cache; lair makes it again the next time. A
-<code class="docutils literal notranslate"><span class="pre">molefractions.pkl</span></code> file and its hidden <code class="docutils literal notranslate"><span class="pre">.index</span></code> file beside the folder were
-written by lair 2026.12.12 or earlier and are no longer read: delete them.</p>
-<p>The entry is also keyed on the code that opens the files. A lair release that
-changes how they are opened (the times, the variables kept, how the files are
-combined) therefore opens them again the first time, instead of returning what an
-older release saved, and that entry is added to the folder too. What the key does and does not see is in the Notes of
-<a class="reference internal" href="_autosummary/lair.records.Cacher.html#lair.records.Cacher" title="lair.records.Cacher"><code class="xref py py-class docutils literal notranslate"><span class="pre">Cacher</span></code></a>.</p>
-<p>Measured on 2026-10-14, with files of CT-CH4-2025 (36 MB each), CT-CH4-2023 and
-CT2019B (18 MB).</p>
+<p>What a <code class="docutils literal notranslate"><span class="pre">molefractions</span></code> entry holds, how large it is, when a new one is made,
+and how to start again are in <a class="reference internal" href="examples/carbontracker.html#carbontracker-caching"><span class="std std-ref">the CarbonTracker example’s Caching section</span></a>.</p>
 </section>
 </section>
 
