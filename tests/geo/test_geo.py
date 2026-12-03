@@ -1662,6 +1662,19 @@ class TestOneCellWide:
             out_total = float((out * geo.gridcell_area(out)).sum())
             assert out_total == pytest.approx(total, rel=1e-3)
 
+    @pytest.mark.parametrize("method", ["bilinear", "patch"])
+    @pytest.mark.parametrize(
+        "box", [(-112.3, 40.5, -111.7, 40.6), (-112.2, 40.3, -112.1, 40.9)]
+    )
+    def test_interpolating_a_row_or_column_raises(self, grid, method, box):
+        # ESMF failed with only "rc = 6" (#361)
+        shapely = pytest.importorskip("shapely")
+        pytest.importorskip("xesmf")
+        line = geo.clip(grid, geom=shapely.box(*box))
+        assert 1 in line.shape
+        with pytest.raises(ValueError, match="at least two cells along each axis"):
+            geo.resample(line, 0.05, regrid_method=method)
+
     def test_without_a_cell_size_raises(self):
         with pytest.raises(ValueError, match="one cell wide along 'lat'"):
             geo.gridcell_area_from_latlon([40.65], [-111.95, -111.85])
