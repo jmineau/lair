@@ -315,7 +315,7 @@ def rotate_winds(u, v, lon) -> tuple[Any, Any]:
 
     See Also
     --------
-    lair.hrrr.winds_frame : HRRR winds at a point, rotated with this.
+    lair.hrrr.Winds : HRRR winds at a point, rotated with this.
     """
     # Parameters
     rotcon_p = 0.622515
