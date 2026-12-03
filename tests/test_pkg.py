@@ -266,9 +266,9 @@ class TestSetupCcgFilter:
     """
     ``setup_ccg_filter`` with the NOAA FTP download stubbed out.
 
-    Each test installs into a temporary directory (``directory=`` or
-    ``LAIR_CACHE_DIR``), never into the real cache. The checksum constant is
-    replaced by the hash of a small stand-in source, so the stand-in passes.
+    Each test points ``LAIR_CACHE_DIR`` at a temporary directory, never at the
+    real cache. The checksum constant is replaced by the hash of a small
+    stand-in source, so the stand-in passes.
     """
 
     REMOTE = "user/thoning/ccgcrv/ccg_filter.zip"
@@ -303,11 +303,19 @@ class TestSetupCcgFilter:
 
         monkeypatch.setattr(lair, "ftp_download", fake_ftp_download)
 
+    @pytest.fixture
+    def folder(self, tmp_path, monkeypatch):
+        """The ``ccg_filter`` folder of a temporary ``LAIR_CACHE_DIR``."""
+        monkeypatch.setenv("LAIR_CACHE_DIR", str(tmp_path))
+        folder = tmp_path / "ccg_filter"
+        folder.mkdir()
+        return folder
+
     @staticmethod
     def _target(directory):
         return directory / "ccg_filter.py"
 
-    def test_installs_only_the_filter_module(self, tmp_path, monkeypatch):
+    def test_installs_only_the_filter_module(self, folder, monkeypatch):
         calls = []
         members = {
             "ccg_filter.py": self.SOURCE,
@@ -315,15 +323,15 @@ class TestSetupCcgFilter:
             "ccgcrv.py": "# crv\n",
         }
         self._stub_ftp(monkeypatch, members, calls)
-        path = lair.setup_ccg_filter(directory=tmp_path)
-        assert path == self._target(tmp_path)
+        path = lair.setup_ccg_filter()
+        assert path == self._target(folder)
         assert len(calls) == 1
         assert calls[0][:2] == ("ftp.gml.noaa.gov", self.REMOTE)
         # Downloaded into a temporary directory, not straight into the folder
-        assert calls[0][2] != str(tmp_path)
-        assert self._target(tmp_path).read_text() == self.SOURCE
+        assert calls[0][2] != str(folder)
+        assert self._target(folder).read_text() == self.SOURCE
         # No zip, companion files or temporary directory left behind
-        assert sorted(p.name for p in tmp_path.iterdir()) == ["ccg_filter.py"]
+        assert sorted(p.name for p in folder.iterdir()) == ["ccg_filter.py"]
 
     def test_lands_in_the_cache_folder_by_default(self, tmp_path, monkeypatch):
         cache = tmp_path / "cache"
@@ -358,103 +366,104 @@ class TestSetupCcgFilter:
         ],
         ids=["no-companions", "extra-files", "nested"],
     )
-    def test_tolerates_changed_zip_contents(self, tmp_path, monkeypatch, members):
+    def test_tolerates_changed_zip_contents(self, folder, monkeypatch, members):
         self._stub_ftp(monkeypatch, members)
-        lair.setup_ccg_filter(directory=tmp_path)
-        assert self._target(tmp_path).read_text() == self.SOURCE
-        assert sorted(p.name for p in tmp_path.iterdir()) == ["ccg_filter.py"]
+        lair.setup_ccg_filter()
+        assert self._target(folder).read_text() == self.SOURCE
+        assert sorted(p.name for p in folder.iterdir()) == ["ccg_filter.py"]
 
-    def test_bad_checksum_is_refused(self, tmp_path, monkeypatch):
+    def test_bad_checksum_is_refused(self, folder, monkeypatch):
         # What NOAA serves is not the file lair was written against
         other = "def ccgFilter():\n    return 'changed'\n"
         self._stub_ftp(monkeypatch, {"ccg_filter.py": other})
         with pytest.raises(ValueError, match="SHA-256") as info:
-            lair.setup_ccg_filter(directory=tmp_path)
+            lair.setup_ccg_filter()
         assert self._sha(other) in str(info.value)
         assert self._sha(self.SOURCE) in str(info.value)
-        assert list(tmp_path.iterdir()) == []
+        assert list(folder.iterdir()) == []
 
-    def test_real_checksum_refuses_a_stand_in(self, tmp_path, monkeypatch):
+    def test_real_checksum_refuses_a_stand_in(self, folder, monkeypatch):
         # With lair's own constant, none of these tests' sources would pass
         monkeypatch.undo()
         monkeypatch.delenv("LAIR_SKIP_CCG_DOWNLOAD", raising=False)
+        monkeypatch.setenv("LAIR_CACHE_DIR", str(folder.parent))
         self._stub_ftp(monkeypatch, {"ccg_filter.py": self.SOURCE})
         assert len(lair._CCG_FILTER_SHA256) == 64
         with pytest.raises(ValueError, match="SHA-256"):
-            lair.setup_ccg_filter(directory=tmp_path)
-        assert list(tmp_path.iterdir()) == []
+            lair.setup_ccg_filter()
+        assert list(folder.iterdir()) == []
 
-    def test_existing_target_is_kept(self, tmp_path, monkeypatch):
+    def test_existing_target_is_kept(self, folder, monkeypatch):
         calls = []
         self._stub_ftp(monkeypatch, {"ccg_filter.py": self.SOURCE}, calls)
-        self._target(tmp_path).write_bytes(self.SOURCE.encode())
-        assert lair.setup_ccg_filter(directory=tmp_path) == self._target(tmp_path)
+        self._target(folder).write_bytes(self.SOURCE.encode())
+        assert lair.setup_ccg_filter() == self._target(folder)
         assert calls == []
 
     def test_existing_target_with_wrong_checksum_is_replaced(
-        self, tmp_path, monkeypatch, caplog
+        self, folder, monkeypatch, caplog
     ):
         calls = []
         self._stub_ftp(monkeypatch, {"ccg_filter.py": self.SOURCE}, calls)
-        self._target(tmp_path).write_text("# edited or truncated\n")
+        self._target(folder).write_text("# edited or truncated\n")
         with caplog.at_level(logging.WARNING, logger="lair"):
-            lair.setup_ccg_filter(directory=tmp_path)
+            lair.setup_ccg_filter()
         assert len(calls) == 1
-        assert self._target(tmp_path).read_text() == self.SOURCE
+        assert self._target(folder).read_text() == self.SOURCE
         assert "checksum" in caplog.text
 
-    def test_target_written_meanwhile_is_used(self, tmp_path, monkeypatch):
+    def test_target_written_meanwhile_is_used(self, folder, monkeypatch):
         # Another process (e.g. a SLURM array task) finishes first
         def other_process_wins():
-            self._target(tmp_path).write_bytes(self.SOURCE.encode())
+            self._target(folder).write_bytes(self.SOURCE.encode())
 
         self._stub_ftp(
             monkeypatch, {"ccg_filter.py": self.SOURCE}, side_effect=other_process_wins
         )
-        assert lair.setup_ccg_filter(directory=tmp_path) == self._target(tmp_path)
-        assert self._target(tmp_path).read_text() == self.SOURCE
-        assert sorted(p.name for p in tmp_path.iterdir()) == ["ccg_filter.py"]
+        assert lair.setup_ccg_filter() == self._target(folder)
+        assert self._target(folder).read_text() == self.SOURCE
+        assert sorted(p.name for p in folder.iterdir()) == ["ccg_filter.py"]
 
-    def test_skip_env_var(self, tmp_path, monkeypatch):
+    def test_skip_env_var(self, folder, monkeypatch):
         calls = []
         self._stub_ftp(monkeypatch, {"ccg_filter.py": self.SOURCE}, calls)
         monkeypatch.setenv("LAIR_SKIP_CCG_DOWNLOAD", "1")
-        assert lair.setup_ccg_filter(directory=tmp_path) is None
+        assert lair.setup_ccg_filter() is None
         assert calls == []
-        assert list(tmp_path.iterdir()) == []
+        assert list(folder.iterdir()) == []
 
-    def test_skip_env_var_still_uses_a_good_copy(self, tmp_path, monkeypatch):
+    def test_skip_env_var_still_uses_a_good_copy(self, folder, monkeypatch):
         calls = []
         self._stub_ftp(monkeypatch, {"ccg_filter.py": self.SOURCE}, calls)
-        self._target(tmp_path).write_bytes(self.SOURCE.encode())
+        self._target(folder).write_bytes(self.SOURCE.encode())
         monkeypatch.setenv("LAIR_SKIP_CCG_DOWNLOAD", "0")  # any text skips
-        assert lair.setup_ccg_filter(directory=tmp_path) == self._target(tmp_path)
+        assert lair.setup_ccg_filter() == self._target(folder)
         assert calls == []
 
-    def test_skip_env_var_does_not_use_a_bad_copy(self, tmp_path, monkeypatch, caplog):
-        self._target(tmp_path).write_text("# edited\n")
+    def test_skip_env_var_does_not_use_a_bad_copy(self, folder, monkeypatch, caplog):
+        self._target(folder).write_text("# edited\n")
         monkeypatch.setenv("LAIR_SKIP_CCG_DOWNLOAD", "1")
         with caplog.at_level(logging.WARNING, logger="lair"):
-            assert lair.setup_ccg_filter(directory=tmp_path) is None
+            assert lair.setup_ccg_filter() is None
         assert "Not using" in caplog.text
-        assert self._target(tmp_path).read_text() == "# edited\n"
+        assert self._target(folder).read_text() == "# edited\n"
 
-    def test_download_failure_leaves_nothing(self, tmp_path, monkeypatch):
+    def test_download_failure_leaves_nothing(self, folder, monkeypatch):
         def fail():
             raise OSError("FTP unreachable")
 
         self._stub_ftp(monkeypatch, {"ccg_filter.py": self.SOURCE}, side_effect=fail)
         with pytest.raises(OSError, match="FTP unreachable"):
-            lair.setup_ccg_filter(directory=tmp_path)
-        assert list(tmp_path.iterdir()) == []
+            lair.setup_ccg_filter()
+        assert list(folder.iterdir()) == []
 
-    def test_zip_without_filter_leaves_nothing(self, tmp_path, monkeypatch):
+    def test_zip_without_filter_leaves_nothing(self, folder, monkeypatch):
         self._stub_ftp(monkeypatch, {"ccgcrv.py": "", "README.txt": ""})
         with pytest.raises(FileNotFoundError, match="ccg_filter.py"):
-            lair.setup_ccg_filter(directory=tmp_path)
-        assert list(tmp_path.iterdir()) == []
+            lair.setup_ccg_filter()
+        assert list(folder.iterdir()) == []
 
-    def test_corrupt_zip_leaves_nothing(self, tmp_path, monkeypatch):
+    def test_corrupt_zip_leaves_nothing(self, folder, monkeypatch):
         def fake_ftp_download(host, paths, download_dir, **kwargs):
             with open(os.path.join(download_dir, "ccg_filter.zip"), "wb") as f:
                 f.write(b"not a zip")
@@ -463,13 +472,14 @@ class TestSetupCcgFilter:
         import zipfile
 
         with pytest.raises(zipfile.BadZipFile):
-            lair.setup_ccg_filter(directory=tmp_path)
-        assert list(tmp_path.iterdir()) == []
+            lair.setup_ccg_filter()
+        assert list(folder.iterdir()) == []
 
     def test_unwritable_cache_folder_raises(self, tmp_path, monkeypatch):
         # A path that cannot be made (a file is in the way), as in a read-only home
         blocker = tmp_path / "blocker"
         blocker.write_text("")
         self._stub_ftp(monkeypatch, {"ccg_filter.py": self.SOURCE})
+        monkeypatch.setenv("LAIR_CACHE_DIR", str(blocker))
         with pytest.raises(OSError):
-            lair.setup_ccg_filter(directory=blocker / "ccg_filter")
+            lair.setup_ccg_filter()
