@@ -908,7 +908,7 @@ class TestResampleRegrid:
     )
     def test_resample_covers_the_source(self, resolution, shape):
         pytest.importorskip("xesmf")
-        out = geo.resample(self._fine_flux(), resolution, regrid_method="conservative")
+        out = geo.resample(self._fine_flux(), resolution, method="conservative")
         assert (out.sizes["lat"], out.sizes["lon"]) == shape
         dx, dy = (
             resolution if isinstance(resolution, tuple) else (resolution, resolution)
@@ -926,7 +926,7 @@ class TestResampleRegrid:
         pytest.importorskip("xesmf")
         # 0.3 over 4.0 degrees lost the last 0.1 degree strip: 2.4% of the total
         flux = self._fine_flux()
-        out = geo.resample(flux, resolution, regrid_method="conservative")
+        out = geo.resample(flux, resolution, method="conservative")
         assert self._total(out) == pytest.approx(self._total(flux), rel=1e-3)
 
     def test_last_cell_holds_the_part_inside(self):
@@ -934,7 +934,7 @@ class TestResampleRegrid:
         pytest.importorskip("xesmf")
         flux = self._fine_flux()
         flux["flux"][:] = 1.0
-        out = geo.resample(flux, 0.3, regrid_method="conservative")
+        out = geo.resample(flux, 0.3, method="conservative")
         np.testing.assert_allclose(out.flux.isel(lon=slice(None, -1)), 1.0, atol=1e-3)
         np.testing.assert_allclose(out.flux.isel(lon=-1), 1 / 3, atol=1e-3)
 
@@ -1029,7 +1029,7 @@ class TestResampleRegrid:
         # xesmf ignores periodic for these: no NaN, the total is kept
         pytest.importorskip("xesmf")
         field = self._longitudes(-180.0, 360)
-        out = geo.resample(field, 5.0, regrid_method=method)
+        out = geo.resample(field, 5.0, method=method)
         np.testing.assert_allclose(out, 280.0)
 
     def test_regrid_to_target_grid(self, latlon_grid):
@@ -1658,7 +1658,7 @@ class TestOneCellWide:
         pytest.importorskip("xesmf")
         total = float((row * geo.gridcell_area(row)).sum())
         for resolution in (0.2, 0.05):
-            out = geo.resample(row, resolution, regrid_method="conservative")
+            out = geo.resample(row, resolution, method="conservative")
             out_total = float((out * geo.gridcell_area(out)).sum())
             assert out_total == pytest.approx(total, rel=1e-3)
 
@@ -1673,7 +1673,7 @@ class TestOneCellWide:
         line = geo.clip(grid, geom=shapely.box(*box))
         assert 1 in line.shape
         with pytest.raises(ValueError, match="at least two cells along each axis"):
-            geo.resample(line, 0.05, regrid_method=method)
+            geo.resample(line, 0.05, method=method)
 
     def test_without_a_cell_size_raises(self):
         with pytest.raises(ValueError, match="one cell wide along 'lat'"):
@@ -1726,8 +1726,8 @@ class TestGridNames:
     @pytest.mark.parametrize("x, y", NAMES)
     def test_resample(self, x, y, method):
         pytest.importorskip("xesmf")
-        ref = geo.resample(self._flux(), 0.05, regrid_method=method)
-        out = geo.resample(self._flux(x, y), 0.05, regrid_method=method)
+        ref = geo.resample(self._flux(), 0.05, method=method)
+        out = geo.resample(self._flux(x, y), 0.05, method=method)
         self._assert_same(out, ref, x, y)
         assert (out.rio.x_dim, out.rio.y_dim) == (x, y)
         assert out.rio.transform() == ref.rio.transform()
@@ -1752,10 +1752,8 @@ class TestGridNames:
         box = shapely.box(-112.3, 40.5, -111.7, 40.6)
         ref = geo.clip(self._flux(), geom=box)
         row = geo.clip(self._flux("x", "y"), geom=box)
-        out = geo.resample(row, 0.05, regrid_method="conservative")
-        self._assert_same(
-            out, geo.resample(ref, 0.05, regrid_method="conservative"), "x", "y"
-        )
+        out = geo.resample(row, 0.05, method="conservative")
+        self._assert_same(out, geo.resample(ref, 0.05, method="conservative"), "x", "y")
 
     @pytest.mark.parametrize("x, y", NAMES)
     def test_plot_grid(self, x, y):
