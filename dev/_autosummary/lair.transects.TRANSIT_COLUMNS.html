@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>lair.inventories.DEFAULT_PINT_FMT &#8212; lair dev</title>
+    <title>lair.transects.TRANSIT_COLUMNS &#8212; lair dev</title>
   
   
   
@@ -40,12 +40,12 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=ead80fc8"></script>
+    <script src="../_static/documentation_options.js?v=072d303b"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = '_autosummary/lair.inventories.DEFAULT_PINT_FMT';</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_autosummary/lair.transects.TRANSIT_COLUMNS';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/lair/switcher.json';
@@ -56,13 +56,13 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="lair.inventories.convert_units" href="lair.inventories.convert_units.html" />
-    <link rel="prev" title="lair.inventories.DST_UNITS" href="lair.inventories.DST_UNITS.html" />
+    <link rel="next" title="lair.transects.along_route_distance" href="lair.transects.along_route_distance.html" />
+    <link rel="prev" title="lair.transects" href="lair.transects.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev63+g5e42ba82b" />
+  <meta name="docsearch:version" content="2026.12.13.dev70+gec61b6fd7" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -71,7 +71,7 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LAIR">
-  <meta property="og:title" content="lair.inventories.DEFAULT_PINT_FMT">
+  <meta property="og:title" content="lair.transects.TRANSIT_COLUMNS">
   <meta property="og:description" content="Python package for land-air interactions research.">
 
   </head>
@@ -443,7 +443,6 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="lair.meteorology.html">lair.meteorology</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="lair.meteorology.Numeric.html">lair.meteorology.Numeric</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.meteorology.standard.html">lair.meteorology.standard</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.meteorology.T_from_e.html">lair.meteorology.T_from_e</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.meteorology.hypsometric.html">lair.meteorology.hypsometric</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.meteorology.ideal_gas_law.html">lair.meteorology.ideal_gas_law</a></li>
@@ -475,29 +474,14 @@
 </ul>
 </details></li>
 </ul>
-<ul class="current nav bd-sidenav">
+<ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="lair.hrrr.html">lair.hrrr</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="lair.hrrr.PROJECTION.html">lair.hrrr.PROJECTION</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.hrrr.create_s3_chunk_url.html">lair.hrrr.create_s3_chunk_url</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.hrrr.create_s3_group_url.html">lair.hrrr.create_s3_group_url</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.hrrr.create_s3_subgroup_url.html">lair.hrrr.create_s3_subgroup_url</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.hrrr.decompress_chunk.html">lair.hrrr.decompress_chunk</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.hrrr.generate_zarr_ids.html">lair.hrrr.generate_zarr_ids</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.hrrr.get_nearest_point.html">lair.hrrr.get_nearest_point</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.hrrr.get_value.html">lair.hrrr.get_value</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.hrrr.retrieve_object.html">lair.hrrr.retrieve_object</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.hrrr.winds_frame.html">lair.hrrr.winds_frame</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.hrrr.Winds.html">lair.hrrr.Winds</a></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="lair.hrrr.ZarrId.html">lair.hrrr.ZarrId</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="lair.hrrr.ZarrId.format_chunk_id.html">lair.hrrr.ZarrId.format_chunk_id</a></li>
 </ul>
 </details></li>
-</ul>
-</details></li>
-<li class="toctree-l1 current active has-children"><a class="reference internal" href="lair.inventories.html">lair.inventories</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l1 has-children"><a class="reference internal" href="lair.inventories.html">lair.inventories</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="lair.inventories.INVENTORY_DIR_ENV.html">lair.inventories.INVENTORY_DIR_ENV</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.inventories.DST_UNITS.html">lair.inventories.DST_UNITS</a></li>
-<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">lair.inventories.DEFAULT_PINT_FMT</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.inventories.convert_units.html">lair.inventories.convert_units</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.inventories.molecular_weight.html">lair.inventories.molecular_weight</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.inventories.sum_sectors.html">lair.inventories.sum_sectors</a></li>
@@ -593,7 +577,7 @@
 </ul>
 </details></li>
 </ul>
-<ul class="nav bd-sidenav">
+<ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="lair.pollutants.html">lair.pollutants</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="lair.pollutants.POLLUTANTS.html">lair.pollutants.POLLUTANTS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.pollutants.get_pollutant.html">lair.pollutants.get_pollutant</a></li>
@@ -604,7 +588,8 @@
 </details></li>
 </ul>
 </details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="lair.transects.html">lair.transects</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="lair.transects.html">lair.transects</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">lair.transects.TRANSIT_COLUMNS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.transects.along_route_distance.html">lair.transects.along_route_distance</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.transects.detection_frequency.html">lair.transects.detection_frequency</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.transects.enhancement.html">lair.transects.enhancement</a></li>
@@ -687,11 +672,6 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="lair.clock.html">lair.clock</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.AFTERNOON.html">lair.clock.AFTERNOON</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.SEASONS.html">lair.clock.SEASONS</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.clock.MST2UTC.html">lair.clock.MST2UTC</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.clock.MTN2UTC.html">lair.clock.MTN2UTC</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.clock.UTC2.html">lair.clock.UTC2</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.clock.UTC2MST.html">lair.clock.UTC2MST</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.clock.UTC2MTN.html">lair.clock.UTC2MTN</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.convert_timezones.html">lair.clock.convert_timezones</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.datetime_accessor.html">lair.clock.datetime_accessor</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.decimalDate2dt.html">lair.clock.decimalDate2dt</a></li>
@@ -804,9 +784,9 @@
     <li class="breadcrumb-item"><a href="../api.html" class="nav-link">API Reference</a></li>
     
     
-    <li class="breadcrumb-item"><a href="lair.inventories.html" class="nav-link">lair.inventories</a></li>
+    <li class="breadcrumb-item"><a href="lair.transects.html" class="nav-link">lair.transects</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">lair.inventories.DEFAULT_PINT_FMT</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">lair.transects.TRANSIT_COLUMNS</span></li>
   </ul>
 </nav>
 </div>
@@ -823,17 +803,12 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="lair-inventories-default-pint-fmt">
-<h1>lair.inventories.DEFAULT_PINT_FMT<a class="headerlink" href="#lair-inventories-default-pint-fmt" title="Link to this heading">#</a></h1>
+  <section id="lair-transects-transit-columns">
+<h1>lair.transects.TRANSIT_COLUMNS<a class="headerlink" href="#lair-transects-transit-columns" title="Link to this heading">#</a></h1>
 <dl class="py data">
-<dt class="sig sig-object py" id="lair.inventories.DEFAULT_PINT_FMT">
-<span class="sig-prename descclassname"><span class="pre">lair.inventories.</span></span><span class="sig-name descname"><span class="pre">DEFAULT_PINT_FMT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'~C'</span></span><a class="headerlink" href="#lair.inventories.DEFAULT_PINT_FMT" title="Link to this definition">#</a></dt>
-<dd><p>The pint format of the <code class="docutils literal notranslate"><span class="pre">units</span></code> attribute an <a class="reference internal" href="lair.inventories.Inventory.html#lair.inventories.Inventory" title="lair.inventories.Inventory"><code class="xref py py-class docutils literal notranslate"><span class="pre">Inventory</span></code></a> writes:
-abbreviated and compact, as in <code class="docutils literal notranslate"><span class="pre">kg/km**2/d</span></code>.</p>
-<div class="admonition seealso">
-<p class="admonition-title">See also</p>
-<p><a class="reference internal" href="lair.inventories.Inventory.data.html#lair.inventories.Inventory.data" title="lair.inventories.Inventory.data"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Inventory.data</span></code></a>, whose variables carry it.</p>
-</div>
+<dt class="sig sig-object py" id="lair.transects.TRANSIT_COLUMNS">
+<span class="sig-prename descclassname"><span class="pre">lair.transects.</span></span><span class="sig-name descname"><span class="pre">TRANSIT_COLUMNS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['direction',</span> <span class="pre">'t_start',</span> <span class="pre">'t_end',</span> <span class="pre">'s_min',</span> <span class="pre">'s_max',</span> <span class="pre">'n']</span></span><a class="headerlink" href="#lair.transects.TRANSIT_COLUMNS" title="Link to this definition">#</a></dt>
+<dd><p>The columns of the transit table <a class="reference internal" href="lair.transects.split_transits.html#lair.transects.split_transits" title="lair.transects.split_transits"><code class="xref py py-func docutils literal notranslate"><span class="pre">split_transits()</span></code></a> returns, in order.</p>
 </dd></dl>
 
 </section>
@@ -849,20 +824,20 @@ abbreviated and compact, as in <code class="docutils literal notranslate"><span 
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="lair.inventories.DST_UNITS.html"
+       href="lair.transects.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">lair.inventories.DST_UNITS</p>
+        <p class="prev-next-title">lair.transects</p>
       </div>
     </a>
     <a class="right-next"
-       href="lair.inventories.convert_units.html"
+       href="lair.transects.along_route_distance.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">lair.inventories.convert_units</p>
+        <p class="prev-next-title">lair.transects.along_route_distance</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -885,14 +860,14 @@ abbreviated and compact, as in <code class="docutils literal notranslate"><span 
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lair.inventories.DEFAULT_PINT_FMT"><code class="docutils literal notranslate"><span class="pre">DEFAULT_PINT_FMT</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lair.transects.TRANSIT_COLUMNS"><code class="docutils literal notranslate"><span class="pre">TRANSIT_COLUMNS</span></code></a></li>
 </ul>
   </nav></div>
 
   <div class="sidebar-secondary-item">
 
   <div class="tocsection sourcelink">
-    <a href="../_sources/_autosummary/lair.inventories.DEFAULT_PINT_FMT.rst.txt">
+    <a href="../_sources/_autosummary/lair.transects.TRANSIT_COLUMNS.rst.txt">
       <i class="fa-solid fa-file-lines"></i> Show Source
     </a>
   </div>

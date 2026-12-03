@@ -5,6 +5,14 @@
    :no-members:
 
 
+.. rubric:: Attributes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   TRANSIT_COLUMNS
+
 
 
 .. rubric:: Functions

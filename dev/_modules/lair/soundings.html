@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=ead80fc8"></script>
+    <script src="../../_static/documentation_options.js?v=072d303b"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev63+g5e42ba82b" />
+  <meta name="docsearch:version" content="2026.12.13.dev70+gec61b6fd7" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1025,7 +1025,7 @@
 <div class="viewcode-block" id="get_soundings">
 <a class="viewcode-back" href="../../_autosummary/lair.soundings.get_soundings.html#lair.soundings.get_soundings">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_soundings</span><span class="p">(</span>
-    <span class="n">station</span><span class="o">=</span><span class="s2">"SLC"</span><span class="p">,</span>
+    <span class="n">station</span><span class="p">,</span>
     <span class="n">start</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">end</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">sounding_dir</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
@@ -1113,7 +1113,7 @@
 <span class="sd">    ...             "elevation": 1289.0,</span>
 <span class="sd">    ...         }</span>
 <span class="sd">    ...     ).to_csv(folder / f"SLC_{hour}.csv", index=False)</span>
-<span class="sd">    &gt;&gt;&gt; ds = get_soundings(sounding_dir=str(folder))</span>
+<span class="sd">    &gt;&gt;&gt; ds = get_soundings("SLC", sounding_dir=str(folder))</span>
 <span class="sd">    &gt;&gt;&gt; ds.temperature.sizes</span>
 <span class="sd">    Frozen({'time': 2, 'height': 372})</span>
 <span class="sd">    &gt;&gt;&gt; ds.temperature.sel(height=1289.0).values</span>

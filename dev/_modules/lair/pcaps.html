@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=ead80fc8"></script>
+    <script src="../../_static/documentation_options.js?v=072d303b"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev63+g5e42ba82b" />
+  <meta name="docsearch:version" content="2026.12.13.dev70+gec61b6fd7" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -473,18 +473,12 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair.clock</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_naive_utc</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">lair.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">Rd</span> <span class="k">as</span> <span class="n">_Rd</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">lair.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">cp</span> <span class="k">as</span> <span class="n">_cp</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">lair.meteorology</span><span class="w"> </span><span class="kn">import</span> <span class="n">hypsometric</span><span class="p">,</span> <span class="n">ideal_gas_law</span><span class="p">,</span> <span class="n">poisson</span>
-
-<span class="c1"># Plain SI floats (lair.meteorology is plain SI in, plain SI out)</span>
-<span class="n">Rd</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">_Rd</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">"J / kg / K"</span><span class="p">))</span>
-<span class="n">cp</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">_cp</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">"J / kg / K"</span><span class="p">))</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lair.meteorology</span><span class="w"> </span><span class="kn">import</span> <span class="n">_cp</span><span class="p">,</span> <span class="n">_Rd</span><span class="p">,</span> <span class="n">hypsometric</span><span class="p">,</span> <span class="n">ideal_gas_law</span><span class="p">,</span> <span class="n">poisson</span>
 
 
 <div class="viewcode-block" id="valleyheatdeficit">
 <a class="viewcode-back" href="../../_autosummary/lair.pcaps.valleyheatdeficit.html#lair.pcaps.valleyheatdeficit">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">valleyheatdeficit</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span> <span class="n">integration_height</span><span class="o">=</span><span class="mi">2200</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">valleyheatdeficit</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span> <span class="n">integration_height</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Calculate the valley heat deficit.</span>
 
@@ -497,8 +491,9 @@
 <span class="sd">    ----------</span>
 <span class="sd">    data : xr.Dataset</span>
 <span class="sd">        The soundings, as :func:`lair.soundings.get_soundings` returns them.</span>
-<span class="sd">    integration_height : int</span>
-<span class="sd">        The height to integrate to [m].</span>
+<span class="sd">    integration_height : float</span>
+<span class="sd">        The height to integrate to, in meters above sea level. Whiteman et</span>
+<span class="sd">        al. (2014) use 2200 m for the Salt Lake Valley.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -545,7 +540,7 @@
 <span class="sd">    ...     },</span>
 <span class="sd">    ...     attrs={"elevation": 1289.0, "interpolation_interval": 10},</span>
 <span class="sd">    ... )</span>
-<span class="sd">    &gt;&gt;&gt; valleyheatdeficit(soundings).round(1)</span>
+<span class="sd">    &gt;&gt;&gt; valleyheatdeficit(soundings, integration_height=2200).round(1)</span>
 <span class="sd">    Time_UTC</span>
 <span class="sd">    2024-01-15 00:00:00    3.6</span>
 <span class="sd">    2024-01-15 12:00:00    1.5</span>
@@ -582,11 +577,11 @@
     <span class="n">Tv</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">(</span><span class="n">Tv</span><span class="p">,</span> <span class="n">coords</span><span class="o">=</span><span class="n">T</span><span class="o">.</span><span class="n">coords</span><span class="p">,</span> <span class="n">dims</span><span class="o">=</span><span class="n">T</span><span class="o">.</span><span class="n">dims</span><span class="p">)</span>
 
     <span class="c1"># Calculate the density using the ideal gas law</span>
-    <span class="n">rho</span> <span class="o">=</span> <span class="n">ideal_gas_law</span><span class="p">(</span><span class="n">solve_for</span><span class="o">=</span><span class="s2">"rho"</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="n">p</span><span class="p">,</span> <span class="n">T</span><span class="o">=</span><span class="n">Tv</span><span class="p">,</span> <span class="n">R</span><span class="o">=</span><span class="n">Rd</span><span class="p">)</span>  <span class="c1"># kg/m3</span>
+    <span class="n">rho</span> <span class="o">=</span> <span class="n">ideal_gas_law</span><span class="p">(</span><span class="n">solve_for</span><span class="o">=</span><span class="s2">"rho"</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="n">p</span><span class="p">,</span> <span class="n">T</span><span class="o">=</span><span class="n">Tv</span><span class="p">,</span> <span class="n">R</span><span class="o">=</span><span class="n">_Rd</span><span class="p">)</span>  <span class="c1"># kg/m3</span>
 
     <span class="c1"># Integrate each sounding with the trapezoid method over its own levels:</span>
     <span class="c1"># a layer with a missing end (below that sounding's ground) adds nothing</span>
-    <span class="n">integrand</span> <span class="o">=</span> <span class="p">(</span><span class="n">cp</span> <span class="o">*</span> <span class="n">rho</span> <span class="o">*</span> <span class="p">(</span><span class="n">theta_h</span> <span class="o">-</span> <span class="n">theta</span><span class="p">))</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="s2">"time"</span><span class="p">,</span> <span class="s2">"height"</span><span class="p">)</span>
+    <span class="n">integrand</span> <span class="o">=</span> <span class="p">(</span><span class="n">_cp</span> <span class="o">*</span> <span class="n">rho</span> <span class="o">*</span> <span class="p">(</span><span class="n">theta_h</span> <span class="o">-</span> <span class="n">theta</span><span class="p">))</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="s2">"time"</span><span class="p">,</span> <span class="s2">"height"</span><span class="p">)</span>
     <span class="n">f</span> <span class="o">=</span> <span class="n">integrand</span><span class="o">.</span><span class="n">values</span>
     <span class="n">layers</span> <span class="o">=</span> <span class="p">(</span><span class="n">f</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">:]</span> <span class="o">+</span> <span class="n">f</span><span class="p">[:,</span> <span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">integrand</span><span class="p">[</span><span class="s2">"height"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
     <span class="n">heat_deficit</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">(</span>

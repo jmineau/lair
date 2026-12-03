@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=ead80fc8"></script>
+    <script src="../../_static/documentation_options.js?v=072d303b"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev63+g5e42ba82b" />
+  <meta name="docsearch:version" content="2026.12.13.dev70+gec61b6fd7" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -498,7 +498,15 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair</span><span class="w"> </span><span class="kn">import</span> <span class="n">units</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair._optional</span><span class="w"> </span><span class="kn">import</span> <span class="n">import_optional_dependency</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_data_dir</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">lair.geo</span><span class="w"> </span><span class="kn">import</span> <span class="n">CRS</span><span class="p">,</span> <span class="n">PC</span><span class="p">,</span> <span class="n">BaseGrid</span><span class="p">,</span> <span class="n">round_latlon</span><span class="p">,</span> <span class="n">wrap_lons</span><span class="p">,</span> <span class="n">write_rio_crs</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lair.geo</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">CRS</span><span class="p">,</span>
+    <span class="n">PC</span><span class="p">,</span>
+    <span class="n">BaseGrid</span><span class="p">,</span>
+    <span class="n">_lonlat_names</span><span class="p">,</span>
+    <span class="n">round_latlon</span><span class="p">,</span>
+    <span class="n">wrap_lons</span><span class="p">,</span>
+    <span class="n">write_rio_crs</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair.pollutants</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_pollutant</span>
 
 <span class="c1"># Optional dependency for chemistry calculations</span>
@@ -509,9 +517,6 @@
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
     <span class="s2">"INVENTORY_DIR_ENV"</span><span class="p">,</span>
-    <span class="s2">"DST_UNITS"</span><span class="p">,</span>
-    <span class="s2">"DEFAULT_PINT_FMT"</span><span class="p">,</span>
-    <span class="s2">"Regrid_Methods"</span><span class="p">,</span>
     <span class="s2">"molecular_weight"</span><span class="p">,</span>
     <span class="s2">"convert_units"</span><span class="p">,</span>
     <span class="s2">"sum_sectors"</span><span class="p">,</span>
@@ -542,15 +547,15 @@
 <span class="c1">#: The units ``standardize_units=True`` converts an :class:`Inventory` to.</span>
 <span class="c1">#:</span>
 <span class="c1">#: .. seealso:: :meth:`Inventory.convert_units`, which converts to any units.</span>
-<span class="n">DST_UNITS</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"kg km-2 d-1"</span>
+<span class="n">_DST_UNITS</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"kg km-2 d-1"</span>
 
 <span class="c1">#: The pint format of the ``units`` attribute an :class:`Inventory` writes:</span>
 <span class="c1">#: abbreviated and compact, as in ``kg/km**2/d``.</span>
 <span class="c1">#:</span>
 <span class="c1">#: .. seealso:: :attr:`Inventory.data`, whose variables carry it.</span>
-<span class="n">DEFAULT_PINT_FMT</span> <span class="o">=</span> <span class="s2">"~C"</span>
+<span class="n">_DEFAULT_PINT_FMT</span> <span class="o">=</span> <span class="s2">"~C"</span>
 
-<span class="n">Regrid_Methods</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"conservative"</span><span class="p">,</span> <span class="s2">"conservative_normed"</span><span class="p">]</span>
+<span class="n">_Regrid_Methods</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"conservative"</span><span class="p">,</span> <span class="s2">"conservative_normed"</span><span class="p">]</span>
 
 <span class="n">_XarrayT</span> <span class="o">=</span> <span class="n">TypeVar</span><span class="p">(</span><span class="s2">"_XarrayT"</span><span class="p">,</span> <span class="n">bound</span><span class="o">=</span><span class="n">DataArray</span> <span class="o">|</span> <span class="n">Dataset</span><span class="p">)</span>
 <span class="n">_P</span> <span class="o">=</span> <span class="n">ParamSpec</span><span class="p">(</span><span class="s2">"_P"</span><span class="p">)</span>
@@ -1064,7 +1069,7 @@
 <span class="sd">    standardize_units : bool, optional</span>
 <span class="sd">        Whether to standardize the units of all variables to the same units, by default False.</span>
 <span class="sd">        If True, all variables are assumed to be emissions and are converted to</span>
-<span class="sd">        :data:`DST_UNITS` (``kg km-2 d-1``) as :meth:`convert_units` converts them.</span>
+<span class="sd">        ``kg km-2 d-1`` as :meth:`convert_units` converts them.</span>
 <span class="sd">        If False, the units of each variable are retained as-is.</span>
 
 <span class="sd">    Raises</span>
@@ -1165,17 +1170,15 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">src_units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pint</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">Unit</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">src_units</span>
         <span class="n">ds</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_quantify</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">standardize_units</span><span class="p">:</span>
-            <span class="n">ds</span> <span class="o">=</span> <span class="n">_convert_units_by_step</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">pollutant</span><span class="p">,</span> <span class="n">DST_UNITS</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">time_step</span><span class="p">)</span>
+            <span class="n">ds</span> <span class="o">=</span> <span class="n">_convert_units_by_step</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">pollutant</span><span class="p">,</span> <span class="n">_DST_UNITS</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">time_step</span><span class="p">)</span>
 
-        <span class="c1"># Set the rioxarray CRS. Projected inventories (e.g. Vulcan) are on x/y</span>
-        <span class="c1"># with 2D lat/lon coords; the rest are on 1D lat/lon.</span>
-        <span class="n">x_dim</span><span class="p">,</span> <span class="n">y_dim</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"lon"</span><span class="p">,</span> <span class="s2">"lat"</span><span class="p">)</span> <span class="k">if</span> <span class="s2">"lon"</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">dims</span> <span class="k">else</span> <span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">)</span>
-        <span class="n">ds</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">set_spatial_dims</span><span class="p">(</span><span class="n">x_dim</span><span class="o">=</span><span class="n">x_dim</span><span class="p">,</span> <span class="n">y_dim</span><span class="o">=</span><span class="n">y_dim</span><span class="p">)</span>
+        <span class="c1"># Set the rioxarray CRS on the grid's own x/y dimensions. Projected</span>
+        <span class="c1"># inventories (e.g. Vulcan) are on x/y with 2D lat/lon coords.</span>
         <span class="n">ds</span> <span class="o">=</span> <span class="n">write_rio_crs</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
 
         <span class="c1"># Store the data with its units in attributes: `data` hands out this very</span>
         <span class="c1"># object, so an edit to it stays. `quantify` makes the pint view.</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">:</span> <span class="n">Dataset</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">dequantify</span><span class="p">(</span><span class="n">DEFAULT_PINT_FMT</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">:</span> <span class="n">Dataset</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">dequantify</span><span class="p">(</span><span class="n">_DEFAULT_PINT_FMT</span><span class="p">)</span>
 
 <div class="viewcode-block" id="Inventory.get_standard_name">
 <a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.get_standard_name.html#lair.inventories.Inventory.get_standard_name">[docs]</a>
@@ -1354,7 +1357,7 @@
             <span class="s2">"long_name"</span><span class="p">:</span> <span class="s2">"Absolute Emissions"</span><span class="p">,</span>
             <span class="s2">"standard_name"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">time_step</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="si">}</span><span class="s2">_emissions_per_gridcell"</span><span class="p">,</span>
         <span class="p">}</span>
-        <span class="k">return</span> <span class="n">absolute</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">dequantify</span><span class="p">(</span><span class="n">DEFAULT_PINT_FMT</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">absolute</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">dequantify</span><span class="p">(</span><span class="n">_DEFAULT_PINT_FMT</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">total_emissions</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DataArray</span><span class="p">:</span>
@@ -1403,7 +1406,7 @@
         <span class="k">return</span> <span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">quantify</span><span class="p">()</span>
             <span class="o">.</span><span class="n">to_dataarray</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="s2">"sector"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"emissions"</span><span class="p">)</span>
-            <span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">dequantify</span><span class="p">(</span><span class="n">DEFAULT_PINT_FMT</span><span class="p">)</span>
+            <span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">dequantify</span><span class="p">(</span><span class="n">_DEFAULT_PINT_FMT</span><span class="p">)</span>
         <span class="p">)</span>
 
     <span class="c1"># A property here, a plain attribute on BaseGrid</span>
@@ -1438,7 +1441,7 @@
     <span class="nd">@data</span><span class="o">.</span><span class="n">setter</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Dataset</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="c1"># Check the units attributes and write them in one form</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_data</span> <span class="o">=</span> <span class="n">_quantify_data_only</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">dequantify</span><span class="p">(</span><span class="n">DEFAULT_PINT_FMT</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_data</span> <span class="o">=</span> <span class="n">_quantify_data_only</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">dequantify</span><span class="p">(</span><span class="n">_DEFAULT_PINT_FMT</span><span class="p">)</span>
 
 <div class="viewcode-block" id="Inventory.quantify">
 <a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.quantify.html#lair.inventories.Inventory.quantify">[docs]</a>
@@ -1516,7 +1519,7 @@
 <span class="sd">        """</span>
         <span class="n">data</span> <span class="o">=</span> <span class="n">_convert_units_by_step</span><span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">quantify</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">pollutant</span><span class="p">,</span> <span class="n">dst_units</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">time_step</span>
-        <span class="p">)</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">dequantify</span><span class="p">(</span><span class="n">DEFAULT_PINT_FMT</span><span class="p">)</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">dequantify</span><span class="p">(</span><span class="n">_DEFAULT_PINT_FMT</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">inplace</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_data</span> <span class="o">=</span> <span class="n">data</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">src_units</span> <span class="o">=</span> <span class="n">dst_units</span>
@@ -1579,7 +1582,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">regrid</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">out_grid</span><span class="p">:</span> <span class="n">Dataset</span><span class="p">,</span>
-        <span class="n">method</span><span class="p">:</span> <span class="n">Regrid_Methods</span> <span class="o">=</span> <span class="s2">"conservative"</span><span class="p">,</span>
+        <span class="n">method</span><span class="p">:</span> <span class="n">_Regrid_Methods</span> <span class="o">=</span> <span class="s2">"conservative"</span><span class="p">,</span>
         <span class="n">inplace</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -1643,7 +1646,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">resample</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">resolution</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
-        <span class="n">regrid_method</span><span class="p">:</span> <span class="n">Regrid_Methods</span> <span class="o">=</span> <span class="s2">"conservative"</span><span class="p">,</span>
+        <span class="n">regrid_method</span><span class="p">:</span> <span class="n">_Regrid_Methods</span> <span class="o">=</span> <span class="s2">"conservative"</span><span class="p">,</span>
         <span class="n">inplace</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -1699,7 +1702,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">reproject</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">resolution</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
-        <span class="n">regrid_method</span><span class="p">:</span> <span class="n">Regrid_Methods</span> <span class="o">=</span> <span class="s2">"conservative"</span><span class="p">,</span>
+        <span class="n">regrid_method</span><span class="p">:</span> <span class="n">_Regrid_Methods</span> <span class="o">=</span> <span class="s2">"conservative"</span><span class="p">,</span>
         <span class="n">inplace</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -1823,7 +1826,8 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="n">time</span><span class="p">)</span>
 
-        <span class="n">data</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">"lon"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">"lat"</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="n">PC</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">_lonlat_names</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>  <span class="c1"># its names for longitude and latitude</span>
+        <span class="n">data</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="n">PC</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="n">ax</span></div>
 
@@ -3473,7 +3477,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">reproject</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">resolution</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.01</span><span class="p">,</span>
-        <span class="n">regrid_method</span><span class="p">:</span> <span class="n">Regrid_Methods</span> <span class="o">=</span> <span class="s2">"conservative"</span><span class="p">,</span>
+        <span class="n">regrid_method</span><span class="p">:</span> <span class="n">_Regrid_Methods</span> <span class="o">=</span> <span class="s2">"conservative"</span><span class="p">,</span>
         <span class="n">inplace</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
         <span class="n">force</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>

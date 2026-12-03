@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=ead80fc8"></script>
+    <script src="../../_static/documentation_options.js?v=072d303b"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev63+g5e42ba82b" />
+  <meta name="docsearch:version" content="2026.12.13.dev70+gec61b6fd7" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -509,6 +509,7 @@
     <span class="s2">"lag_positions"</span><span class="p">,</span>
     <span class="s2">"snap_to_route"</span><span class="p">,</span>
     <span class="s2">"split_transits"</span><span class="p">,</span>
+    <span class="s2">"TRANSIT_COLUMNS"</span><span class="p">,</span>
     <span class="s2">"transect_matrix"</span><span class="p">,</span>
 <span class="p">]</span>
 
@@ -1032,6 +1033,7 @@
 <span class="c1"># Transect builder: from a georeferenced time series to [transit, point]</span>
 <span class="c1"># ---------------------------------------------------------------------------</span>
 
+<span class="c1">#: The columns of the transit table :func:`split_transits` returns, in order.</span>
 <span class="n">TRANSIT_COLUMNS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"direction"</span><span class="p">,</span> <span class="s2">"t_start"</span><span class="p">,</span> <span class="s2">"t_end"</span><span class="p">,</span> <span class="s2">"s_min"</span><span class="p">,</span> <span class="s2">"s_max"</span><span class="p">,</span> <span class="s2">"n"</span><span class="p">]</span>
 
 

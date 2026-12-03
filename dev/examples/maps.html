@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=ead80fc8"></script>
+    <script src="../_static/documentation_options.js?v=072d303b"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev63+g5e42ba82b" />
+  <meta name="docsearch:version" content="2026.12.13.dev70+gec61b6fd7" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -633,7 +633,7 @@ west, around a point in the Salt Lake Valley:</p>
 <span class="gp">   ...: </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="gp">   ...: </span><span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.colors</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogNorm</span>
 <span class="gp">   ...:</span>
-<span class="gp">   ...: </span><span class="n">grid</span> <span class="o">=</span> <span class="n">geo</span><span class="o">.</span><span class="n">generate_regular_grid</span><span class="p">(</span><span class="o">-</span><span class="mf">112.2</span><span class="p">,</span> <span class="o">-</span><span class="mf">111.5</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mf">40.4</span><span class="p">,</span> <span class="mf">41.0</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="n">x_label</span><span class="o">=</span><span class="s2">"lon"</span><span class="p">,</span> <span class="n">y_label</span><span class="o">=</span><span class="s2">"lat"</span><span class="p">)</span>
+<span class="gp">   ...: </span><span class="n">grid</span> <span class="o">=</span> <span class="n">geo</span><span class="o">.</span><span class="n">generate_regular_grid</span><span class="p">(</span><span class="o">-</span><span class="mf">112.2</span><span class="p">,</span> <span class="o">-</span><span class="mf">111.5</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mf">40.4</span><span class="p">,</span> <span class="mf">41.0</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">)</span>
 <span class="gp">   ...: </span><span class="n">east</span> <span class="o">=</span> <span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">lon</span> <span class="o">+</span> <span class="mf">111.85</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="mf">40.77</span><span class="p">))</span>  <span class="c1"># degrees from the point</span>
 <span class="gp">   ...: </span><span class="n">north</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">lat</span> <span class="o">-</span> <span class="mf">40.77</span>
 <span class="gp">   ...: </span><span class="n">sx</span><span class="p">,</span> <span class="n">sy</span> <span class="o">=</span> <span class="mf">0.04</span><span class="p">,</span> <span class="mf">0.12</span>  <span class="c1"># widths of the plume, in degrees</span>

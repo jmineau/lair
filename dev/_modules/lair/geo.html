@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=ead80fc8"></script>
+    <script src="../../_static/documentation_options.js?v=072d303b"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev63+g5e42ba82b" />
+  <meta name="docsearch:version" content="2026.12.13.dev70+gec61b6fd7" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -512,6 +512,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">rasterio.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">Affine</span>  <span class="c1"># noqa: E402</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">rioxarray.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>  <span class="c1"># noqa: E402</span>
     <span class="n">MissingCRS</span><span class="p">,</span>
+    <span class="n">MissingSpatialDimensionError</span><span class="p">,</span>
     <span class="n">NoDataInBounds</span><span class="p">,</span>
     <span class="n">OneDimensionalRaster</span><span class="p">,</span>
 <span class="p">)</span>
@@ -528,7 +529,6 @@
     <span class="s2">"add_lon_ticks"</span><span class="p">,</span>
     <span class="s2">"add_latlon_ticks"</span><span class="p">,</span>
     <span class="s2">"add_locator_map"</span><span class="p">,</span>
-    <span class="s2">"XESMF_Regrid_Methods"</span><span class="p">,</span>
     <span class="s2">"BaseGrid"</span><span class="p">,</span>
     <span class="s2">"clip"</span><span class="p">,</span>
     <span class="s2">"gridcell_area"</span><span class="p">,</span>
@@ -1214,7 +1214,7 @@
 
 <span class="c1"># ----- XARRAY UTILITIES ----- #</span>
 
-<span class="n">XESMF_Regrid_Methods</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span>
+<span class="n">_XESMF_Regrid_Methods</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span>
     <span class="s2">"bilinear"</span><span class="p">,</span>
     <span class="s2">"conservative"</span><span class="p">,</span>
     <span class="s2">"conservative_normed"</span><span class="p">,</span>
@@ -1248,6 +1248,37 @@
     <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="n">_XarrayT</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_xy_dims</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">DataArray</span> <span class="o">|</span> <span class="n">Dataset</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the names of the data's x and y dimensions.</span>
+
+<span class="sd">    They are rioxarray's (``x``/``y``, ``longitude``/``latitude``, or any with</span>
+<span class="sd">    CF ``axis`` or ``standard_name`` attributes), else ``lon``/``lat``, which</span>
+<span class="sd">    rioxarray finds only by those attributes.</span>
+<span class="sd">    """</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">x_dim</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">y_dim</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">MissingSpatialDimensionError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"lon"</span><span class="p">,</span> <span class="s2">"lat"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_lonlat_names</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">DataArray</span> <span class="o">|</span> <span class="n">Dataset</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Map the names of the data's longitude and latitude to ``lon`` and ``lat``.</span>
+
+<span class="sd">    xesmf finds them by those names. A projected grid's are its 2-D ``lon``</span>
+<span class="sd">    and ``lat`` coordinates; a lat-lon grid's are its x and y dimensions.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="s2">"lon"</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">coords</span> <span class="ow">and</span> <span class="n">data</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">]</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"lon"</span><span class="p">:</span> <span class="s2">"lon"</span><span class="p">,</span> <span class="s2">"lat"</span><span class="p">:</span> <span class="s2">"lat"</span><span class="p">}</span>
+    <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">crs</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">data</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">crs</span><span class="o">.</span><span class="n">is_geographic</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"A projected grid needs 2-D lon and lat coordinates to be regridded."</span>
+        <span class="p">)</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">_xy_dims</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">x</span><span class="p">:</span> <span class="s2">"lon"</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="s2">"lat"</span><span class="p">}</span>
+
+
 <div class="viewcode-block" id="BaseGrid">
 <a class="viewcode-back" href="../../_autosummary/lair.geo.BaseGrid.html#lair.geo.BaseGrid">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">BaseGrid</span><span class="p">:</span>
@@ -1262,8 +1293,8 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    data : xr.DataArray | xr.Dataset</span>
-<span class="sd">        The gridded data, with its spatial dimensions set for rioxarray</span>
-<span class="sd">        (``lat``/``lon``, or ``x``/``y``).</span>
+<span class="sd">        The gridded data. Its x and y dimensions are found as</span>
+<span class="sd">        :func:`write_rio_crs` finds them.</span>
 <span class="sd">    crs : Any</span>
 <span class="sd">        The CRS of the data, anything :class:`CRS` takes. It is written to the</span>
 <span class="sd">        data and kept as the ``crs`` attribute.</span>
@@ -1276,7 +1307,7 @@
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; from lair.geo import BaseGrid, generate_regular_grid</span>
 <span class="sd">    &gt;&gt;&gt; data = generate_regular_grid(</span>
-<span class="sd">    ...     -112.2, -111.8, 0.1, 40.6, 41.0, 0.1, x_label="lon", y_label="lat"</span>
+<span class="sd">    ...     -112.2, -111.8, 0.1, 40.6, 41.0, 0.1</span>
 <span class="sd">    ... ).rio.set_spatial_dims(x_dim="lon", y_dim="lat")</span>
 <span class="sd">    &gt;&gt;&gt; grid = BaseGrid(data, "EPSG:4326")</span>
 <span class="sd">    &gt;&gt;&gt; grid.crs.epsg</span>
@@ -1334,7 +1365,7 @@
 
 <span class="sd">        &gt;&gt;&gt; from lair.geo import BaseGrid, generate_regular_grid</span>
 <span class="sd">        &gt;&gt;&gt; data = generate_regular_grid(</span>
-<span class="sd">        ...     -112.0, -111.8, 0.1, 40.6, 40.8, 0.1, x_label="lon", y_label="lat"</span>
+<span class="sd">        ...     -112.0, -111.8, 0.1, 40.6, 40.8, 0.1</span>
 <span class="sd">        ... ).rio.set_spatial_dims(x_dim="lon", y_dim="lat")</span>
 <span class="sd">        &gt;&gt;&gt; BaseGrid(data, "EPSG:4326").gridcell_area.values.round(3)</span>
 <span class="sd">        array([[93.922, 93.922],</span>
@@ -1403,7 +1434,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">regrid</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">out_grid</span><span class="p">:</span> <span class="n">Dataset</span><span class="p">,</span>
-        <span class="n">method</span><span class="p">:</span> <span class="n">XESMF_Regrid_Methods</span> <span class="o">=</span> <span class="s2">"bilinear"</span><span class="p">,</span>
+        <span class="n">method</span><span class="p">:</span> <span class="n">_XESMF_Regrid_Methods</span> <span class="o">=</span> <span class="s2">"bilinear"</span><span class="p">,</span>
         <span class="n">inplace</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -1445,7 +1476,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">resample</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">resolution</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
-        <span class="n">regrid_method</span><span class="p">:</span> <span class="n">XESMF_Regrid_Methods</span> <span class="o">=</span> <span class="s2">"bilinear"</span><span class="p">,</span>
+        <span class="n">regrid_method</span><span class="p">:</span> <span class="n">_XESMF_Regrid_Methods</span> <span class="o">=</span> <span class="s2">"bilinear"</span><span class="p">,</span>
         <span class="n">inplace</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -1483,7 +1514,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">reproject</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">resolution</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
-        <span class="n">regrid_method</span><span class="p">:</span> <span class="n">XESMF_Regrid_Methods</span> <span class="o">=</span> <span class="s2">"bilinear"</span><span class="p">,</span>
+        <span class="n">regrid_method</span><span class="p">:</span> <span class="n">_XESMF_Regrid_Methods</span> <span class="o">=</span> <span class="s2">"bilinear"</span><span class="p">,</span>
         <span class="n">inplace</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -1597,9 +1628,7 @@
 <span class="sd">    A box of 2 by 2 cells out of 4 by 4:</span>
 
 <span class="sd">    &gt;&gt;&gt; from lair.geo import clip, generate_regular_grid, write_rio_crs</span>
-<span class="sd">    &gt;&gt;&gt; grid = generate_regular_grid(</span>
-<span class="sd">    ...     -112.2, -111.8, 0.1, 40.6, 41.0, 0.1, x_label="lon", y_label="lat"</span>
-<span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; grid = generate_regular_grid(-112.2, -111.8, 0.1, 40.6, 41.0, 0.1)</span>
 <span class="sd">    &gt;&gt;&gt; grid = write_rio_crs(grid.rio.set_spatial_dims(x_dim="lon", y_dim="lat"), 4326)</span>
 <span class="sd">    &gt;&gt;&gt; dict(clip(grid, bbox=(-112.1, 40.7, -111.9, 40.9)).sizes)</span>
 <span class="sd">    {'lat': 2, 'lon': 2}</span>
@@ -1753,12 +1782,13 @@
 <span class="sd">    ----------</span>
 <span class="sd">    grid : xr.DataArray | xr.Dataset</span>
 <span class="sd">        Grid data with a `rioxarray` CRS: geographic (any datum, e.g.</span>
-<span class="sd">        EPSG:4326, OGC:CRS84, EPSG:4269) with 1-D ``lat``/``lon``</span>
-<span class="sd">        coordinates, or projected in meters.</span>
+<span class="sd">        EPSG:4326, OGC:CRS84, EPSG:4269) with 1-D latitude and longitude</span>
+<span class="sd">        coordinates, or projected in meters. Its x and y dimensions are found</span>
+<span class="sd">        as :func:`write_rio_crs` finds them.</span>
 <span class="sd">    R : float | np.ndarray | xr.DataArray, optional</span>
 <span class="sd">        Radius of a sphere in kilometers to use instead of the WGS84</span>
 <span class="sd">        ellipsoid (lat-lon grids only), by default None. An array must</span>
-<span class="sd">        broadcast against the grid, e.g. a DataArray along ``lat``.</span>
+<span class="sd">        broadcast against the grid, e.g. a DataArray along its latitude.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -1771,7 +1801,7 @@
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
 <span class="sd">        If the grid has no CRS, its CRS is neither geographic nor in meters, or</span>
-<span class="sd">        a lat-lon grid's ``lat`` or ``lon`` is not 1-D.</span>
+<span class="sd">        a lat-lon grid's latitude or longitude is not 1-D.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -1798,20 +1828,22 @@
     <span class="k">if</span> <span class="n">crs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"grid has no CRS; set one with write_rio_crs(grid, crs)."</span><span class="p">)</span>
 
+    <span class="c1"># A lat-lon grid's longitude and latitude, 2-D on a curvilinear one</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">_lonlat_names</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span> <span class="k">if</span> <span class="n">crs</span><span class="o">.</span><span class="n">is_geographic</span> <span class="k">else</span> <span class="n">_xy_dims</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span>
     <span class="c1"># Only the coordinates matter, and cf bounds need a Dataset</span>
     <span class="n">grid</span> <span class="o">=</span> <span class="n">_as_dataset</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">crs</span><span class="o">.</span><span class="n">is_geographic</span><span class="p">:</span>
-        <span class="k">if</span> <span class="n">grid</span><span class="p">[</span><span class="s2">"lat"</span><span class="p">]</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">grid</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">]</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">grid</span><span class="p">[</span><span class="n">y</span><span class="p">]</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">grid</span><span class="p">[</span><span class="n">x</span><span class="p">]</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="s2">"gridcell_area needs 1-D lat and lon coordinates on a lat-lon grid."</span>
             <span class="p">)</span>
         <span class="c1"># Each cell's edges, halfway between the centers (a pole stays a pole)</span>
-        <span class="n">lat_b</span> <span class="o">=</span> <span class="n">_cell_bounds</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="s2">"lat"</span><span class="p">)</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="o">-</span><span class="mi">90</span><span class="p">,</span> <span class="mi">90</span><span class="p">)</span>
+        <span class="n">lat_b</span> <span class="o">=</span> <span class="n">_cell_bounds</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="o">-</span><span class="mi">90</span><span class="p">,</span> <span class="mi">90</span><span class="p">)</span>
         <span class="n">lat_lo</span> <span class="o">=</span> <span class="n">lat_b</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">bounds</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="n">lat_hi</span> <span class="o">=</span> <span class="n">lat_b</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">bounds</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="n">dlon</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span>
-            <span class="nb">abs</span><span class="p">(</span><span class="n">_cell_bounds</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">)</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="s2">"bounds"</span><span class="p">)</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="s2">"bounds"</span><span class="p">,</span> <span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+            <span class="nb">abs</span><span class="p">(</span><span class="n">_cell_bounds</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="s2">"bounds"</span><span class="p">)</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="s2">"bounds"</span><span class="p">,</span> <span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
         <span class="p">)</span>
         <span class="c1"># abs: north-up rasters store lat descending. The latitude term comes</span>
         <span class="c1"># first, so the result is (y, x) like the data.</span>
@@ -1823,11 +1855,11 @@
             <span class="n">area</span> <span class="o">=</span> <span class="n">R</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">dsin</span> <span class="o">*</span> <span class="n">dlon</span>
         <span class="c1"># _authalic_q is typed for arrays; given DataArrays it returns one</span>
         <span class="n">area</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">DataArray</span><span class="p">,</span> <span class="n">area</span><span class="p">)</span><span class="o">.</span><span class="n">drop_vars</span><span class="p">(</span>
-            <span class="p">[</span><span class="s2">"lat_bounds"</span><span class="p">,</span> <span class="s2">"lon_bounds"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"ignore"</span>
+            <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s2">_bounds"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s2">_bounds"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"ignore"</span>
         <span class="p">)</span>
     <span class="k">elif</span> <span class="n">crs</span><span class="o">.</span><span class="n">linear_units</span> <span class="o">==</span> <span class="s2">"metre"</span><span class="p">:</span>
-        <span class="n">dx</span> <span class="o">=</span> <span class="n">_cell_bounds</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">)</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="s2">"bounds"</span><span class="p">)</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="s2">"bounds"</span><span class="p">,</span> <span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="n">dy</span> <span class="o">=</span> <span class="n">_cell_bounds</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">)</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="s2">"bounds"</span><span class="p">)</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="s2">"bounds"</span><span class="p">,</span> <span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">dx</span> <span class="o">=</span> <span class="n">_cell_bounds</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="s2">"bounds"</span><span class="p">)</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="s2">"bounds"</span><span class="p">,</span> <span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">dy</span> <span class="o">=</span> <span class="n">_cell_bounds</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="s2">"bounds"</span><span class="p">)</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="s2">"bounds"</span><span class="p">,</span> <span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="c1"># abs: north-up rasters store y descending (negative dy).</span>
         <span class="c1"># dy first so the result is (y, x) like the data.</span>
         <span class="n">cell_area_m2</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">dy</span> <span class="o">*</span> <span class="n">dx</span><span class="p">)</span>
@@ -1894,7 +1926,8 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    grid : xr.DataArray | xr.Dataset</span>
-<span class="sd">        The grid to plot. Must have 1D ``lat`` and ``lon`` coordinates.</span>
+<span class="sd">        The grid to plot, on 1-D latitude and longitude (its x and y</span>
+<span class="sd">        dimensions, found as :func:`write_rio_crs` finds them).</span>
 <span class="sd">    lw : float, optional</span>
 <span class="sd">        Line width of the cell edges, by default 1.</span>
 <span class="sd">    ax : plt.Axes, optional</span>
@@ -1940,10 +1973,11 @@
     <span class="k">if</span> <span class="n">extent</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">set_extent</span><span class="p">(</span><span class="n">extent</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">PC</span><span class="p">)</span>
 
-    <span class="n">lat</span><span class="p">,</span> <span class="n">lon</span> <span class="o">=</span> <span class="n">grid</span><span class="p">[</span><span class="s2">"lat"</span><span class="p">],</span> <span class="n">grid</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">]</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">_xy_dims</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span>
+    <span class="n">lat</span><span class="p">,</span> <span class="n">lon</span> <span class="o">=</span> <span class="n">grid</span><span class="p">[</span><span class="n">y</span><span class="p">],</span> <span class="n">grid</span><span class="p">[</span><span class="n">x</span><span class="p">]</span>
 
     <span class="n">grid</span> <span class="o">=</span> <span class="n">DataArray</span><span class="p">(</span>
-        <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">lat</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">lon</span><span class="p">)),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="n">coords</span><span class="o">=</span><span class="p">{</span><span class="s2">"lat"</span><span class="p">:</span> <span class="n">lat</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">:</span> <span class="n">lon</span><span class="p">}</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">lat</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">lon</span><span class="p">)),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="n">coords</span><span class="o">=</span><span class="p">{</span><span class="n">y</span><span class="p">:</span> <span class="n">lat</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">lon</span><span class="p">}</span>
     <span class="p">)</span>
 
     <span class="n">grid</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
@@ -1963,8 +1997,8 @@
     <span class="n">ymin</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
     <span class="n">ymax</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
     <span class="n">dy</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-    <span class="n">x_label</span><span class="o">=</span><span class="s2">"x"</span><span class="p">,</span>
-    <span class="n">y_label</span><span class="o">=</span><span class="s2">"y"</span><span class="p">,</span>
+    <span class="n">x_label</span><span class="o">=</span><span class="s2">"lon"</span><span class="p">,</span>
+    <span class="n">y_label</span><span class="o">=</span><span class="s2">"lat"</span><span class="p">,</span>
     <span class="n">chunks</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DataArray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -1997,9 +2031,9 @@
 <span class="sd">    dy : float</span>
 <span class="sd">        y resolution</span>
 <span class="sd">    x_label : str, optional</span>
-<span class="sd">        Name of the x coordinate, by default 'x'</span>
+<span class="sd">        Name of the x coordinate, by default 'lon'</span>
 <span class="sd">    y_label : str, optional</span>
-<span class="sd">        Name of the y coordinate, by default 'y'</span>
+<span class="sd">        Name of the y coordinate, by default 'lat'</span>
 <span class="sd">    chunks : dict, optional</span>
 <span class="sd">        If given, chunk the grid with dask (``DataArray.chunk(chunks)``).</span>
 
@@ -2017,9 +2051,7 @@
 <span class="sd">    Cells of 0.1 degree from 112.2 W to 111.8 W and 40.6 N to 41.0 N:</span>
 
 <span class="sd">    &gt;&gt;&gt; from lair.geo import generate_regular_grid</span>
-<span class="sd">    &gt;&gt;&gt; grid = generate_regular_grid(</span>
-<span class="sd">    ...     -112.2, -111.8, 0.1, 40.6, 41.0, 0.1, x_label="lon", y_label="lat"</span>
-<span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; grid = generate_regular_grid(-112.2, -111.8, 0.1, 40.6, 41.0, 0.1)</span>
 <span class="sd">    &gt;&gt;&gt; grid.lon.values</span>
 <span class="sd">    array([-112.15, -112.05, -111.95, -111.85])</span>
 <span class="sd">    &gt;&gt;&gt; grid.lat.values</span>
@@ -2028,9 +2060,7 @@
 <span class="sd">    A domain that is not a whole number of cells keeps the cell whose center is</span>
 <span class="sd">    inside it:</span>
 
-<span class="sd">    &gt;&gt;&gt; grid = generate_regular_grid(</span>
-<span class="sd">    ...     -112.2, -111.8, 0.1, 40.45, 40.93, 0.05, x_label="lon", y_label="lat"</span>
-<span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; grid = generate_regular_grid(-112.2, -111.8, 0.1, 40.45, 40.93, 0.05)</span>
 <span class="sd">    &gt;&gt;&gt; grid.lat.size, float(grid.lat[-1])</span>
 <span class="sd">    (10, 40.925)</span>
 <span class="sd">    """</span>
@@ -2072,7 +2102,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">regrid</span><span class="p">(</span>
     <span class="n">data</span><span class="p">:</span> <span class="n">_XarrayT</span><span class="p">,</span>
     <span class="n">out_grid</span><span class="p">:</span> <span class="n">DataArray</span> <span class="o">|</span> <span class="n">Dataset</span><span class="p">,</span>
-    <span class="n">method</span><span class="p">:</span> <span class="n">XESMF_Regrid_Methods</span> <span class="o">=</span> <span class="s2">"bilinear"</span><span class="p">,</span>
+    <span class="n">method</span><span class="p">:</span> <span class="n">_XESMF_Regrid_Methods</span> <span class="o">=</span> <span class="s2">"bilinear"</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_XarrayT</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Regrid data to a new grid. Uses `xesmf` for regridding.</span>
@@ -2098,7 +2128,9 @@
 <span class="sd">    data : xr.DataArray | xr.Dataset</span>
 <span class="sd">        The data to regrid.</span>
 <span class="sd">    out_grid : xr.DataArray</span>
-<span class="sd">        The new grid to resample to. Must be a lat-lon grid.</span>
+<span class="sd">        The new grid to resample to. Must be a lat-lon grid; the result takes</span>
+<span class="sd">        its names for longitude and latitude (its x and y dimensions, found as</span>
+<span class="sd">        :func:`write_rio_crs` finds them).</span>
 <span class="sd">    method : str, optional</span>
 <span class="sd">        The regridding method, by default 'bilinear'.</span>
 
@@ -2106,6 +2138,12 @@
 <span class="sd">    -------</span>
 <span class="sd">    xr.DataArray | xr.Dataset</span>
 <span class="sd">        The regridded data, the same type as ``data``.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``method`` is ``'bilinear'`` or ``'patch'`` and ``data`` is one cell</span>
+<span class="sd">        wide along an axis: interpolation needs two cell centers along each.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -2125,9 +2163,7 @@
 <span class="sd">    ...     coords={"lat": [40.65, 40.75], "lon": [-111.95, -111.85]},</span>
 <span class="sd">    ...     dims=("lat", "lon"),</span>
 <span class="sd">    ... )</span>
-<span class="sd">    &gt;&gt;&gt; fine = generate_regular_grid(</span>
-<span class="sd">    ...     -112.0, -111.8, 0.05, 40.6, 40.8, 0.05, x_label="lon", y_label="lat"</span>
-<span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; fine = generate_regular_grid(-112.0, -111.8, 0.05, 40.6, 40.8, 0.05)</span>
 <span class="sd">    &gt;&gt;&gt; out = regrid(flux, fine, method="conservative")</span>
 <span class="sd">    &gt;&gt;&gt; out.sizes["lat"], out.sizes["lon"]</span>
 <span class="sd">    (4, 4)</span>
@@ -2139,9 +2175,22 @@
 
     <span class="n">out_crs</span> <span class="o">=</span> <span class="s2">"EPSG:4326"</span>
 
+    <span class="c1"># xesmf finds longitude and latitude by the names lon/lat: rename both grids</span>
+    <span class="c1"># to them, and the result back to the output grid's names</span>
+    <span class="n">out_names</span> <span class="o">=</span> <span class="n">_lonlat_names</span><span class="p">(</span><span class="n">out_grid</span><span class="p">)</span>
+    <span class="n">out_grid</span> <span class="o">=</span> <span class="n">out_grid</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">out_names</span><span class="p">)</span>
+
     <span class="c1"># Use cf-xarray to calculate the bounds of the grid cells (Dataset only;</span>
     <span class="c1"># a DataArray is turned back into one at the end)</span>
-    <span class="n">ds</span> <span class="o">=</span> <span class="n">_with_bounds</span><span class="p">(</span><span class="n">_as_dataset</span><span class="p">(</span><span class="n">data</span><span class="p">),</span> <span class="p">[</span><span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">])</span>
+    <span class="n">ds</span> <span class="o">=</span> <span class="n">_with_bounds</span><span class="p">(</span><span class="n">_as_dataset</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">_lonlat_names</span><span class="p">(</span><span class="n">data</span><span class="p">)),</span> <span class="p">[</span><span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">])</span>
+
+    <span class="c1"># ESMF fails with only "rc = 6" here: interpolation needs two centers per axis</span>
+    <span class="k">if</span> <span class="n">method</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"bilinear"</span><span class="p">,</span> <span class="s2">"patch"</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">min</span><span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="s2">"lat"</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span> <span class="o">+</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">method</span><span class="si">!r}</span><span class="s2"> interpolates between cell centers, so it needs at least two "</span>
+            <span class="s2">"cells along each axis; this grid is one cell wide. Use "</span>
+            <span class="s2">"'conservative', 'conservative_normed' or 'nearest_s2d'."</span>
+        <span class="p">)</span>
 
     <span class="c1"># Regrid the data using `xesmf`. An output cell the source does not reach is</span>
     <span class="c1"># NaN: xesmf's default leaves it 0, a plausible value for any field.</span>
@@ -2173,7 +2222,9 @@
         <span class="p">)</span>
 
     <span class="c1"># Regridding drops rioxarray info - reattach</span>
-    <span class="n">regridded</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">set_spatial_dims</span><span class="p">(</span><span class="n">x_dim</span><span class="o">=</span><span class="s2">"lon"</span><span class="p">,</span> <span class="n">y_dim</span><span class="o">=</span><span class="s2">"lat"</span><span class="p">,</span> <span class="n">inplace</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">back</span> <span class="o">=</span> <span class="p">{</span><span class="n">v</span><span class="p">:</span> <span class="n">k</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">out_names</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+    <span class="n">regridded</span> <span class="o">=</span> <span class="n">regridded</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">back</span><span class="p">)</span>
+    <span class="n">regridded</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">set_spatial_dims</span><span class="p">(</span><span class="n">x_dim</span><span class="o">=</span><span class="n">back</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">],</span> <span class="n">y_dim</span><span class="o">=</span><span class="n">back</span><span class="p">[</span><span class="s2">"lat"</span><span class="p">],</span> <span class="n">inplace</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">regridded</span> <span class="o">=</span> <span class="n">write_rio_crs</span><span class="p">(</span><span class="n">regridded</span><span class="p">,</span> <span class="n">out_crs</span><span class="p">)</span>
     <span class="c1"># A transform carried over from the input describes the old cells</span>
     <span class="n">regridded</span><span class="p">[</span><span class="n">regridded</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">grid_mapping</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"GeoTransform"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
@@ -2187,7 +2238,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">resample</span><span class="p">(</span>
     <span class="n">data</span><span class="p">:</span> <span class="n">_XarrayT</span><span class="p">,</span>
     <span class="n">resolution</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
-    <span class="n">regrid_method</span><span class="p">:</span> <span class="n">XESMF_Regrid_Methods</span> <span class="o">=</span> <span class="s2">"bilinear"</span><span class="p">,</span>
+    <span class="n">regrid_method</span><span class="p">:</span> <span class="n">_XESMF_Regrid_Methods</span> <span class="o">=</span> <span class="s2">"bilinear"</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_XarrayT</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Resample the data to a new resolution.</span>
@@ -2222,7 +2273,14 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    xr.DataArray | xr.Dataset</span>
-<span class="sd">        The resampled data, the same type as ``data``.</span>
+<span class="sd">        The resampled data, the same type as ``data``, with its names for</span>
+<span class="sd">        longitude and latitude.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``regrid_method`` is ``'bilinear'`` or ``'patch'`` and ``data`` is</span>
+<span class="sd">        one cell wide along an axis (:func:`regrid`).</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -2262,14 +2320,17 @@
     <span class="c1"># Calculate the new grid. A conservative regrid must cover the whole source or</span>
     <span class="c1"># the strip left over by a resolution that does not divide it is lost</span>
     <span class="n">cover</span> <span class="o">=</span> <span class="n">regrid_method</span> <span class="o">==</span> <span class="s2">"conservative"</span>
-    <span class="n">bounds</span> <span class="o">=</span> <span class="n">_with_bounds</span><span class="p">(</span><span class="n">_as_dataset</span><span class="p">(</span><span class="n">data</span><span class="p">),</span> <span class="p">[</span><span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">])</span>
-    <span class="n">xmin</span> <span class="o">=</span> <span class="n">bounds</span><span class="o">.</span><span class="n">lon_bounds</span><span class="o">.</span><span class="n">min</span><span class="p">()</span>
-    <span class="n">xmax</span> <span class="o">=</span> <span class="n">bounds</span><span class="o">.</span><span class="n">lon_bounds</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
-    <span class="n">ymin</span> <span class="o">=</span> <span class="n">bounds</span><span class="o">.</span><span class="n">lat_bounds</span><span class="o">.</span><span class="n">min</span><span class="p">()</span>
-    <span class="n">ymax</span> <span class="o">=</span> <span class="n">bounds</span><span class="o">.</span><span class="n">lat_bounds</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+    <span class="n">names</span> <span class="o">=</span> <span class="n">_lonlat_names</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">names</span>  <span class="c1"># the data's names for its longitude and latitude</span>
+    <span class="n">bounds</span> <span class="o">=</span> <span class="n">_with_bounds</span><span class="p">(</span><span class="n">_as_dataset</span><span class="p">(</span><span class="n">data</span><span class="p">),</span> <span class="p">[</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">])</span>
+    <span class="n">xmin</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">bounds</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s2">_bounds"</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">())</span>
+    <span class="n">xmax</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">bounds</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s2">_bounds"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+    <span class="n">ymin</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">bounds</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s2">_bounds"</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">())</span>
+    <span class="n">ymax</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">bounds</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s2">_bounds"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
     <span class="n">dx</span> <span class="o">=</span> <span class="n">resolution</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
     <span class="n">dy</span> <span class="o">=</span> <span class="n">resolution</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">lon</span><span class="o">.</span><span class="n">dims</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+    <span class="n">projected</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">x</span><span class="p">]</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">2</span>
+    <span class="k">if</span> <span class="n">projected</span><span class="p">:</span>
         <span class="n">out_grid</span> <span class="o">=</span> <span class="n">xe</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">grid_2d</span><span class="p">(</span>
             <span class="n">xmin</span><span class="p">,</span>
             <span class="n">_end_of_last_cell</span><span class="p">(</span><span class="n">xmin</span><span class="p">,</span> <span class="n">xmax</span><span class="p">,</span> <span class="n">dx</span><span class="p">)</span> <span class="k">if</span> <span class="n">cover</span> <span class="k">else</span> <span class="n">xmax</span><span class="p">,</span>
@@ -2286,8 +2347,6 @@
             <span class="n">ymin</span><span class="o">=</span><span class="n">ymin</span><span class="p">,</span>
             <span class="n">ymax</span><span class="o">=</span><span class="n">_end_of_last_cell</span><span class="p">(</span><span class="n">ymin</span><span class="p">,</span> <span class="n">ymax</span><span class="p">,</span> <span class="n">dy</span><span class="p">)</span> <span class="k">if</span> <span class="n">cover</span> <span class="k">else</span> <span class="n">ymax</span><span class="p">,</span>
             <span class="n">dy</span><span class="o">=</span><span class="n">dy</span><span class="p">,</span>
-            <span class="n">x_label</span><span class="o">=</span><span class="s2">"lon"</span><span class="p">,</span>
-            <span class="n">y_label</span><span class="o">=</span><span class="s2">"lat"</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="n">out_grid</span><span class="o">.</span><span class="n">lat</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"units"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"degrees_north"</span>
         <span class="n">out_grid</span><span class="o">.</span><span class="n">lon</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"units"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"degrees_east"</span>
@@ -2306,10 +2365,12 @@
             <span class="n">out_grid</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"bounds"</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_bounds"</span>
 
     <span class="n">out</span> <span class="o">=</span> <span class="n">regrid</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">out_grid</span><span class="o">=</span><span class="n">out_grid</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">regrid_method</span><span class="p">)</span>
-    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">lon</span><span class="o">.</span><span class="n">dims</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">projected</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">out</span>
     <span class="c1"># Store the cell size, which a grid one cell wide cannot show (#244)</span>
-    <span class="k">return</span> <span class="n">out</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">write_transform</span><span class="p">(</span><span class="n">Affine</span><span class="p">(</span><span class="n">dx</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">xmin</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="n">dy</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">ymin</span><span class="p">)))</span></div>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">write_transform</span><span class="p">(</span><span class="n">Affine</span><span class="p">(</span><span class="n">dx</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">xmin</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">dy</span><span class="p">,</span> <span class="n">ymin</span><span class="p">))</span>
+    <span class="c1"># The data's own names, not regrid's lon/lat</span>
+    <span class="k">return</span> <span class="n">out</span><span class="o">.</span><span class="n">rename</span><span class="p">({</span><span class="n">v</span><span class="p">:</span> <span class="n">k</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">names</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span></div>
 
 
 
@@ -2380,7 +2441,9 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    data : DataArray | Dataset</span>
-<span class="sd">        The data to write the CRS to.</span>
+<span class="sd">        The data to write the CRS to. Its x and y dimensions are the ones</span>
+<span class="sd">        rioxarray finds (``x``/``y``, ``longitude``/``latitude``, or any with CF</span>
+<span class="sd">        ``axis`` or ``standard_name`` attributes), else ``lon``/``lat``.</span>
 <span class="sd">    crs : Any</span>
 <span class="sd">        The CRS to write to the data.</span>
 
@@ -2403,14 +2466,17 @@
 <span class="sd">    ...     np.zeros((2, 2)),</span>
 <span class="sd">    ...     coords={"lat": [40.65, 40.75], "lon": [-111.95, -111.85]},</span>
 <span class="sd">    ...     dims=("lat", "lon"),</span>
-<span class="sd">    ... ).rio.set_spatial_dims(x_dim="lon", y_dim="lat")</span>
+<span class="sd">    ... )</span>
 <span class="sd">    &gt;&gt;&gt; write_rio_crs(data, "EPSG:4326").rio.crs.to_epsg()</span>
 <span class="sd">    4326</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">crs</span><span class="p">,</span> <span class="n">CRS</span><span class="p">):</span>
         <span class="n">crs</span> <span class="o">=</span> <span class="n">crs</span><span class="o">.</span><span class="n">to_rasterio</span><span class="p">()</span>
 
-    <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">write_crs</span><span class="p">(</span><span class="n">crs</span><span class="p">)</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">write_coordinate_system</span><span class="p">(</span><span class="n">inplace</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">write_crs</span><span class="p">(</span><span class="n">crs</span><span class="p">)</span>
+    <span class="c1"># The grid's own x/y names; rioxarray finds lon/lat only by their attributes</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">set_spatial_dims</span><span class="p">(</span><span class="o">*</span><span class="n">_xy_dims</span><span class="p">(</span><span class="n">data</span><span class="p">),</span> <span class="n">inplace</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">write_coordinate_system</span><span class="p">(</span><span class="n">inplace</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">data</span></div>
 

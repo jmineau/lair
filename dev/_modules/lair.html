@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=ead80fc8"></script>
+    <script src="../_static/documentation_options.js?v=072d303b"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev63+g5e42ba82b" />
+  <meta name="docsearch:version" content="2026.12.13.dev70+gec61b6fd7" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -628,7 +628,7 @@
 
 <div class="viewcode-block" id="setup_ccg_filter">
 <a class="viewcode-back" href="../_autosummary/lair.setup_ccg_filter.html#lair.setup_ccg_filter">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">setup_ccg_filter</span><span class="p">(</span><span class="n">directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">setup_ccg_filter</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Fetch the CCG filter from NOAA GML into the cache folder.</span>
 
@@ -651,11 +651,9 @@
 <span class="sd">    (a Slurm array, for example) are safe: one that finds the file already</span>
 <span class="sd">    installed uses it.</span>
 
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    directory : str or os.PathLike, optional</span>
-<span class="sd">        Folder to save ``ccg_filter.py`` into, made if needed. Defaults to the</span>
-<span class="sd">        ``ccg_filter`` folder inside :func:`lair.config.get_cache_dir`.</span>
+<span class="sd">    The file goes in the ``ccg_filter`` folder of</span>
+<span class="sd">    :func:`lair.config.get_cache_dir` (set ``LAIR_CACHE_DIR`` to move it), the</span>
+<span class="sd">    one place ``lair.background`` loads it from.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -682,9 +680,7 @@
     <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
 
-    <span class="k">if</span> <span class="n">directory</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">directory</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get_cache_dir</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"ccg_filter"</span>
-    <span class="n">ccg_filter_file</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">directory</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"ccg_filter.py"</span>
+    <span class="n">ccg_filter_file</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get_cache_dir</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"ccg_filter"</span> <span class="o">/</span> <span class="s2">"ccg_filter.py"</span>
 
     <span class="k">if</span> <span class="n">_has_ccg_checksum</span><span class="p">(</span><span class="n">ccg_filter_file</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">ccg_filter_file</span>

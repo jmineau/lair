@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=ead80fc8"></script>
+    <script src="../_static/documentation_options.js?v=072d303b"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev63+g5e42ba82b" />
+  <meta name="docsearch:version" content="2026.12.13.dev70+gec61b6fd7" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -637,9 +637,9 @@ included. Given afternoon means, it follows the afternoon, when the city’s
 methane is mixed through a deep boundary layer.
 The data are in UTC, so put them in local time first, as the <a class="reference internal" href="clock.html"><span class="doc">clock page</span></a> does, then keep the afternoon hours and average each day:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [3]: </span><span class="kn">from</span><span class="w"> </span><span class="nn">lair.background</span><span class="w"> </span><span class="kn">import</span> <span class="n">thoning</span>
-<span class="gp">   ...: </span><span class="kn">from</span><span class="w"> </span><span class="nn">lair.clock</span><span class="w"> </span><span class="kn">import</span> <span class="n">AFTERNOON</span><span class="p">,</span> <span class="n">UTC2MST</span>
+<span class="gp">   ...: </span><span class="kn">from</span><span class="w"> </span><span class="nn">lair.clock</span><span class="w"> </span><span class="kn">import</span> <span class="n">AFTERNOON</span><span class="p">,</span> <span class="n">convert_timezones</span>
 <span class="gp">   ...:</span>
-<span class="gp">   ...: </span><span class="n">local</span> <span class="o">=</span> <span class="n">UTC2MST</span><span class="p">(</span><span class="n">ch4</span><span class="o">.</span><span class="n">to_frame</span><span class="p">(),</span> <span class="n">driver</span><span class="o">=</span><span class="s2">"pandas"</span><span class="p">)[</span><span class="s2">"ch4"</span><span class="p">]</span>
+<span class="gp">   ...: </span><span class="n">local</span> <span class="o">=</span> <span class="n">convert_timezones</span><span class="p">(</span><span class="n">ch4</span><span class="o">.</span><span class="n">to_frame</span><span class="p">(),</span> <span class="s2">"Etc/GMT+7"</span><span class="p">,</span> <span class="n">fromtz</span><span class="o">=</span><span class="s2">"UTC"</span><span class="p">)[</span><span class="s2">"ch4"</span><span class="p">]</span>
 <span class="gp">   ...: </span><span class="n">afternoon</span> <span class="o">=</span> <span class="n">local</span><span class="p">[</span><span class="n">local</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">hour</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">AFTERNOON</span><span class="p">)]</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"D"</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
 <span class="gp">   ...: </span><span class="n">afternoon</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="gh">Out[3]:</span>

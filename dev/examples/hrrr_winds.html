@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=ead80fc8"></script>
+    <script src="../_static/documentation_options.js?v=072d303b"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev63+g5e42ba82b" />
+  <meta name="docsearch:version" content="2026.12.13.dev70+gec61b6fd7" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -563,9 +563,9 @@ about 1.7 km from the point asked for; HRRR’s cells are 3 km across.</p>
 <h2>Local time<a class="headerlink" href="#local-time" title="Link to this heading">#</a></h2>
 <p><a class="reference internal" href="../_autosummary/lair.clock.html#module-lair.clock" title="lair.clock"><code class="xref py py-mod docutils literal notranslate"><span class="pre">lair.clock</span></code></a> converts the UTC index to local time once the data are in
 hand:</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [3]: </span><span class="kn">from</span><span class="w"> </span><span class="nn">lair.clock</span><span class="w"> </span><span class="kn">import</span> <span class="n">UTC2MTN</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [3]: </span><span class="kn">from</span><span class="w"> </span><span class="nn">lair.clock</span><span class="w"> </span><span class="kn">import</span> <span class="n">convert_timezones</span>
 <span class="gp">   ...:</span>
-<span class="gp">   ...: </span><span class="n">UTC2MTN</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">driver</span><span class="o">=</span><span class="s2">"pandas"</span><span class="p">)</span>
+<span class="gp">   ...: </span><span class="n">convert_timezones</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="s2">"America/Denver"</span><span class="p">,</span> <span class="n">fromtz</span><span class="o">=</span><span class="s2">"UTC"</span><span class="p">)</span>
 <span class="gh">Out[3]:</span>
 <span class="go">                                  u         v        ws          wd</span>
 <span class="go">2024-01-15 05:00:00-07:00  3.967581 -4.437818  5.952808  318.202055</span>
@@ -594,7 +594,8 @@ and the index stays in Mountain time:</p>
 </section>
 <section id="next">
 <h2>Next<a class="headerlink" href="#next" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="../_autosummary/lair.hrrr.html#module-lair.hrrr" title="lair.hrrr"><code class="xref py py-mod docutils literal notranslate"><span class="pre">lair.hrrr</span></code></a> lists the lower-level functions <code class="docutils literal notranslate"><span class="pre">Winds</span></code> is built on.</p>
+<p><a class="reference internal" href="../_autosummary/lair.hrrr.Winds.html#lair.hrrr.Winds" title="lair.hrrr.Winds"><code class="xref py py-class docutils literal notranslate"><span class="pre">Winds</span></code></a> lists what it keeps besides <code class="docutils literal notranslate"><span class="pre">data</span></code>: the grid point it
+chose (<code class="docutils literal notranslate"><span class="pre">nearest_point</span></code>) and the S3 keys it read (<code class="docutils literal notranslate"><span class="pre">zarr_ids</span></code>).</p>
 </section>
 </section>
 

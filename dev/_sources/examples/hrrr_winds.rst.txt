@@ -86,9 +86,9 @@ hand:
 
 .. code-block:: ipython
 
-   In [3]: from lair.clock import UTC2MTN
+   In [3]: from lair.clock import convert_timezones
       ...:
-      ...: UTC2MTN(w.data, driver="pandas")
+      ...: convert_timezones(w.data, "America/Denver", fromtz="UTC")
    Out[3]:
                                      u         v        ws          wd
    2024-01-15 05:00:00-07:00  3.967581 -4.437818  5.952808  318.202055
@@ -118,4 +118,5 @@ and the index stays in Mountain time:
 Next
 ----
 
-:mod:`lair.hrrr` lists the lower-level functions ``Winds`` is built on.
+:class:`~lair.hrrr.Winds` lists what it keeps besides ``data``: the grid point it
+chose (``nearest_point``) and the S3 keys it read (``zarr_ids``).
