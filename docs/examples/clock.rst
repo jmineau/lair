@@ -49,18 +49,18 @@ Local time
 :func:`~lair.clock.convert_timezones` converts between time zones, and its
 shortcuts name the common ones: ``UTC2MST`` (UTC to Mountain Standard Time,
 always 7 hours behind) and ``UTC2MTN`` (UTC to ``America/Denver``, which follows
-daylight saving time). ``driver="pandas"`` converts the index of a
-``DataFrame``:
+daylight saving time). They take the type you have: a ``DataFrame`` has its
+index converted, a ``Series`` its values:
 
 .. ipython:: python
 
    from lair.clock import UTC2MST
 
-   local = UTC2MST(data, driver="pandas")
+   local = UTC2MST(data)
    local.head(3)
 
-Without ``driver="pandas"`` the shortcuts take a single time, or a list of
-them. A single time comes back as a single time (a ``datetime`` as a
+They also take a ``DatetimeIndex``, a single time, or a list of them. A single
+time comes back as a single time (a ``datetime`` as a
 ``datetime``, a ``pd.Timestamp`` as a ``pd.Timestamp``). With no zone these
 are UTC times (the first rule), so in July 18:00 UTC is 12:00 daylight time:
 
@@ -161,18 +161,18 @@ function does not apply that rule: it asks.
    from lair.clock import convert_timezones
 
    try:
-       convert_timezones(data, "America/Denver", driver="pandas")
+       convert_timezones(data, "America/Denver")
    except ValueError as err:
        print(err)
 
-   convert_timezones(data, "America/Denver", fromtz="UTC", driver="pandas").head(2)
+   convert_timezones(data, "America/Denver", fromtz="UTC").head(2)
 
 A time that already has a zone, such as ``local`` above, needs no ``fromtz``: it
 converts from its own.
 
 .. ipython:: python
 
-   convert_timezones(local, "UTC", driver="pandas").head(2)
+   convert_timezones(local, "UTC").head(2)
 
 **A local time that happens twice, or not at all.** Only a zone with daylight
 saving time can do this, and only when you convert *from* it, as ``MTN2UTC`` does
@@ -190,7 +190,7 @@ Utah clock time has these hours:
        index=pd.date_range("2023-11-05 00:00", periods=5, freq="1h"),
    )  # Utah clock time
    try:
-       MTN2UTC(fall, driver="pandas")
+       MTN2UTC(fall)
    except ValueError as err:
        print(err)
 
@@ -202,8 +202,8 @@ way:
 
 .. ipython:: python
 
-   MTN2UTC(fall, driver="pandas", ambiguous=True).index[1]
-   MTN2UTC(fall, driver="pandas", ambiguous=False).index[1]
+   MTN2UTC(fall, ambiguous=True).index[1]
+   MTN2UTC(fall, ambiguous=False).index[1]
 
 An hour that never happened is the same kind of error, and ``nonexistent=`` is
 the matching option. ``"shift_forward"`` moves a 2:00 time to 3:00, so it lands
@@ -217,11 +217,11 @@ last instant before the gap, and ``"NaT"`` leaves a missing time:
        index=pd.date_range("2024-03-10 00:00", periods=5, freq="1h"),
    )  # Utah clock time
    try:
-       MTN2UTC(spring, driver="pandas")
+       MTN2UTC(spring)
    except ValueError as err:
        print(err)
 
-   MTN2UTC(spring, driver="pandas", nonexistent="shift_forward")
+   MTN2UTC(spring, nonexistent="shift_forward")
 
 Standard time and UTC have no such hours, so ``UTC2MTN``, ``UTC2MST`` and
 ``MST2UTC`` never raise them. If the instrument that wrote a file kept standard
@@ -230,7 +230,7 @@ nothing is ambiguous:
 
 .. ipython:: python
 
-   MST2UTC(fall, driver="pandas").index[1]
+   MST2UTC(fall).index[1]
 
 Next
 ----
