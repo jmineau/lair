@@ -550,7 +550,7 @@ def download_soundings(station, start, end, dst=None, months=None):
 
 
 def get_soundings(
-    station="SLC",
+    station,
     start=None,
     end=None,
     sounding_dir=None,
@@ -638,7 +638,7 @@ def get_soundings(
     ...             "elevation": 1289.0,
     ...         }
     ...     ).to_csv(folder / f"SLC_{hour}.csv", index=False)
-    >>> ds = get_soundings(sounding_dir=str(folder))
+    >>> ds = get_soundings("SLC", sounding_dir=str(folder))
     >>> ds.temperature.sizes
     Frozen({'time': 2, 'height': 372})
     >>> ds.temperature.sel(height=1289.0).values

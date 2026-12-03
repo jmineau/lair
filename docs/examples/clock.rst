@@ -16,9 +16,8 @@ Three rules come out of it:
   are UTC hours.
 * :func:`~lair.clock.diurnal` **and** :func:`~lair.clock.seasonal` average by
   hour of the day and by season and year.
-* :func:`~lair.clock.convert_timezones` **does not guess.** The shortcuts
-  (``UTC2MST`` and the rest) name the zone they convert from. The function
-  itself needs ``fromtz`` for a time without a zone, and ``ambiguous=`` or
+* :func:`~lair.clock.convert_timezones` **does not guess.** It needs
+  ``fromtz`` for a time without a zone, and ``ambiguous=`` or
   ``nonexistent=`` for a local time that daylight saving time repeats or skips
   (see `Times that will not convert`_).
 
@@ -46,32 +45,31 @@ seasonal cycle that peaks in January, and noise.
 Local time
 ----------
 
-:func:`~lair.clock.convert_timezones` converts between time zones, and its
-shortcuts name the common ones: ``UTC2MST`` (UTC to Mountain Standard Time,
-always 7 hours behind) and ``UTC2MTN`` (UTC to ``America/Denver``, which follows
-daylight saving time). They take the type you have: a ``DataFrame`` has its
-index converted, a ``Series`` its values:
+:func:`~lair.clock.convert_timezones` converts between time zones. Utah's
+standard time, 7 hours behind UTC all year, is ``"Etc/GMT+7"`` (the sign is
+POSIX's, reversed); the tz database's ``"MST"`` is Phoenix's time, which kept
+daylight saving time in 1967 and the war years. ``fromtz="UTC"`` says what the
+naive times are (the first rule). The function takes the type you have: a
+``DataFrame`` has its index converted, a ``Series`` its values:
 
 .. ipython:: python
 
-   from lair.clock import UTC2MST
+   from lair.clock import convert_timezones
 
-   local = UTC2MST(data)
+   local = convert_timezones(data, "Etc/GMT+7", fromtz="UTC")
    local.head(3)
 
-They also take a ``DatetimeIndex``, a single time, or a list of them. A single
-time comes back as a single time (a ``datetime`` as a
-``datetime``, a ``pd.Timestamp`` as a ``pd.Timestamp``). With no zone these
-are UTC times (the first rule), so in July 18:00 UTC is 12:00 daylight time:
+It also takes a ``DatetimeIndex``, a single time, or a list of them. A single
+time comes back as a single time (a ``datetime`` as a ``datetime``, a
+``pd.Timestamp`` as a ``pd.Timestamp``). ``"America/Denver"`` follows daylight
+saving time, so in July 18:00 UTC is 12:00 there:
 
 .. ipython:: python
 
    import datetime as dt
 
-   from lair.clock import UTC2MTN
-
-   UTC2MTN(dt.datetime(2024, 7, 15, 18))
-   UTC2MTN(pd.Timestamp("2024-07-15 18:00"))
+   convert_timezones(dt.datetime(2024, 7, 15, 18), "America/Denver", fromtz="UTC")
+   convert_timezones(pd.Timestamp("2024-07-15 18:00"), "America/Denver", fromtz="UTC")
 
 Standard time is the same offset from UTC all year, so every day is 24 hours
 long and noon is noon in January and in July. That is why the afternoon below
@@ -152,13 +150,11 @@ Times that will not convert
 :func:`~lair.clock.convert_timezones` stops with a ``ValueError`` when it would
 have to guess. The message says what to add.
 
-**A time without a zone, and no** ``fromtz``. The shortcuts above pass
-``fromtz="UTC"``, which is the first rule at work. Called on its own, the
-function does not apply that rule: it asks.
+**A time without a zone, and no** ``fromtz``. The calls above pass
+``fromtz="UTC"``, which is the first rule at work. Without it, the function
+does not apply that rule: it asks.
 
 .. ipython:: python
-
-   from lair.clock import convert_timezones
 
    try:
        convert_timezones(data, "America/Denver")
@@ -175,22 +171,20 @@ converts from its own.
    convert_timezones(local, "UTC").head(2)
 
 **A local time that happens twice, or not at all.** Only a zone with daylight
-saving time can do this, and only when you convert *from* it, as ``MTN2UTC`` does
-(local time in Utah to UTC). In Utah, the clocks go back at 2 a.m. on the first
+saving time can do this, and only when you convert *from* it, here from
+``"America/Denver"`` (local time in Utah) to UTC. In Utah, the clocks go back at 2 a.m. on the first
 Sunday in November, so 1:00 to 2:00 happens twice. They go forward on the second
 Sunday in March, so 2:00 to 3:00 never happens. A file whose times are
 Utah clock time has these hours:
 
 .. ipython:: python
 
-   from lair.clock import MST2UTC, MTN2UTC
-
    fall = pd.DataFrame(
        {"ch4": range(5)},
        index=pd.date_range("2023-11-05 00:00", periods=5, freq="1h"),
    )  # Utah clock time
    try:
-       MTN2UTC(fall)
+       convert_timezones(fall, "UTC", fromtz="America/Denver")
    except ValueError as err:
        print(err)
 
@@ -202,8 +196,8 @@ way:
 
 .. ipython:: python
 
-   MTN2UTC(fall, ambiguous=True).index[1]
-   MTN2UTC(fall, ambiguous=False).index[1]
+   convert_timezones(fall, "UTC", fromtz="America/Denver", ambiguous=True).index[1]
+   convert_timezones(fall, "UTC", fromtz="America/Denver", ambiguous=False).index[1]
 
 An hour that never happened is the same kind of error, and ``nonexistent=`` is
 the matching option. ``"shift_forward"`` moves a 2:00 time to 3:00, so it lands
@@ -217,20 +211,20 @@ last instant before the gap, and ``"NaT"`` leaves a missing time:
        index=pd.date_range("2024-03-10 00:00", periods=5, freq="1h"),
    )  # Utah clock time
    try:
-       MTN2UTC(spring)
+       convert_timezones(spring, "UTC", fromtz="America/Denver")
    except ValueError as err:
        print(err)
 
-   MTN2UTC(spring, nonexistent="shift_forward")
+   convert_timezones(spring, "UTC", fromtz="America/Denver", nonexistent="shift_forward")
 
-Standard time and UTC have no such hours, so ``UTC2MTN``, ``UTC2MST`` and
-``MST2UTC`` never raise them. If the instrument that wrote a file kept standard
-time all year (its manual or settings say), convert it with ``MST2UTC`` and
-nothing is ambiguous:
+Standard time and UTC have no such hours, so converting from them never raises
+these. If the instrument that wrote a file kept standard time all year (its
+manual or settings say), convert it from ``"Etc/GMT+7"`` and nothing is
+ambiguous:
 
 .. ipython:: python
 
-   MST2UTC(fall).index[1]
+   convert_timezones(fall, "UTC", fromtz="Etc/GMT+7").index[1]
 
 Next
 ----

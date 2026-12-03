@@ -135,18 +135,16 @@ class TestTimer:
 class TestTimezones:
     def test_utc_to_mst_offset(self, sample_datetimes):
         # MST is UTC-7 (no DST).
-        converted = clock.UTC2MST([dt.datetime(2024, 1, 1, 18)])
+        converted = clock.convert_timezones(
+            [dt.datetime(2024, 1, 1, 18)], "Etc/GMT+7", fromtz="UTC"
+        )
         assert converted[0].hour == 11
         assert str(converted[0].tzinfo) == "Etc/GMT+7"
 
-    @pytest.mark.parametrize("year", [1918, 1943, 1967, 2024])
-    def test_mst_is_utc_minus_7_in_every_year(self, year):
-        # 'MST' is America/Phoenix in tzdata 2024b+, which had DST in these years (#181)
-        assert clock.UTC2MST(dt.datetime(year, 7, 1, 18)).hour == 11
-        assert clock.MST2UTC(dt.datetime(year, 7, 1, 11)).hour == 18
-
     def test_naive_drops_tzinfo(self):
-        converted = clock.UTC2MST([dt.datetime(2024, 1, 1, 18)], naive=True)
+        converted = clock.convert_timezones(
+            [dt.datetime(2024, 1, 1, 18)], "Etc/GMT+7", fromtz="UTC", naive=True
+        )
         assert converted[0].tzinfo is None
         assert converted[0].hour == 11
 
@@ -169,111 +167,18 @@ class TestTimezones:
         assert out == [dt.datetime(2024, 1, 1, 23), dt.datetime(2024, 1, 1, 18)]
 
     def test_ambiguous_nat_gives_nat(self):
-        out = clock.MTN2UTC([dt.datetime(2024, 11, 3, 1, 30)], ambiguous="NaT")
+        out = _from_mtn([dt.datetime(2024, 11, 3, 1, 30)], ambiguous="NaT")
         assert out[0] is pd.NaT
 
     def test_ambiguous_array_is_per_element(self):
         times = [dt.datetime(2024, 11, 3, 1, 30)] * 2
-        out = clock.MTN2UTC(times, ambiguous=[True, False], naive=True)
+        out = _from_mtn(times, ambiguous=[True, False], naive=True)
         assert out == [dt.datetime(2024, 11, 3, 7, 30), dt.datetime(2024, 11, 3, 8, 30)]
 
 
-SHORTCUTS = [
-    # name, naive-time zone in, zone out
-    ("UTC2MST", "UTC", "Etc/GMT+7"),
-    ("UTC2MTN", "UTC", "America/Denver"),
-    ("MST2UTC", "Etc/GMT+7", "UTC"),
-    ("MTN2UTC", "America/Denver", "UTC"),
-]
-
-
-def _expected(t, fromtz, totz):
-    """What convert_timezones gives for one naive time, as a one-element list."""
-    return clock.convert_timezones([t], totz, fromtz=fromtz)
-
-
-@pytest.mark.parametrize("name, fromtz, totz", SHORTCUTS)
-class TestShortcuts:
-    """Each shortcut is convert_timezones with its two zones filled in."""
-
-    def test_single_datetime_gives_a_datetime(self, name, fromtz, totz):
-        t = dt.datetime(2024, 7, 15, 18)
-        out = getattr(clock, name)(t)
-        assert type(out) is dt.datetime
-        assert out == _expected(t, fromtz, totz)[0]
-        assert str(out.tzinfo) == totz
-
-    def test_single_timestamp_gives_a_timestamp(self, name, fromtz, totz):
-        t = pd.Timestamp("2024-07-15 18:00")
-        out = getattr(clock, name)(t)
-        assert isinstance(out, pd.Timestamp)
-        assert out == _expected(t, fromtz, totz)[0]
-        assert str(out.tz) == totz
-
-    def test_single_aware_time_converts_from_its_own_zone(self, name, fromtz, totz):
-        t = dt.datetime(2024, 7, 15, 18, tzinfo=dt.UTC)
-        out = getattr(clock, name)(t)
-        assert out == t
-        assert str(out.tzinfo) == totz
-
-    def test_single_time_naive(self, name, fromtz, totz):
-        t = dt.datetime(2024, 7, 15, 18)
-        out = getattr(clock, name)(t, naive=True)
-        assert out.tzinfo is None
-        assert out == _expected(t, fromtz, totz)[0].replace(tzinfo=None)
-
-    def test_list_still_gives_a_list(self, name, fromtz, totz):
-        times = [dt.datetime(2024, 7, 15, 18), dt.datetime(2024, 1, 15, 18)]
-        out = getattr(clock, name)(times)
-        assert isinstance(out, list)
-        assert out == [_expected(t, fromtz, totz)[0] for t in times]
-
-    def test_datetime_index_gives_an_index(self, name, fromtz, totz):
-        index = pd.date_range("2024-07-15 18:00", periods=2, freq="1h")
-        out = getattr(clock, name)(index)
-        assert isinstance(out, pd.DatetimeIndex)
-        assert list(out) == clock.convert_timezones(list(index), totz, fromtz=fromtz)
-
-    def test_dataframe_still_converts_its_index(self, name, fromtz, totz):
-        df = pd.DataFrame(
-            {"v": [1, 2]},
-            index=pd.to_datetime(["2024-07-15 18:00", "2024-01-15 18:00"]),
-        )
-        out = getattr(clock, name)(df)
-        expected = clock.convert_timezones(df, totz, fromtz=fromtz)
-        pd.testing.assert_frame_equal(out, expected)
-        assert str(out.index.tz) == totz
-
-    def test_series_still_converts_its_values(self, name, fromtz, totz):
-        s = pd.Series(pd.to_datetime(["2024-07-15 18:00", "2024-01-15 18:00"]))
-        out = getattr(clock, name)(s)
-        pd.testing.assert_series_equal(
-            out, clock.convert_timezones(s, totz, fromtz=fromtz)
-        )
-
-    def test_has_its_own_docstring(self, name, fromtz, totz):
-        doc = getattr(clock, name).__doc__
-        assert doc is not None and doc.lstrip().startswith("Convert times from")
-        assert "Examples" in doc
-
-
-class TestUTC2:
-    def test_totz_is_the_second_argument(self):
-        t = dt.datetime(2024, 7, 15, 18)
-        out = clock.UTC2(t, "America/Los_Angeles")
-        assert out.hour == 11
-        assert out == clock.UTC2(t, totz="America/Los_Angeles")
-
-    def test_single_time_and_list_and_frame(self):
-        t = pd.Timestamp("2024-07-15 18:00")
-        assert isinstance(clock.UTC2(t, "MST"), pd.Timestamp)
-        assert clock.UTC2([t], "MST") == [clock.UTC2(t, "MST")]
-        df = pd.DataFrame({"v": [1]}, index=[t])
-        assert str(clock.UTC2(df, "MST").index.tz) == "MST"
-
-    def test_totz_is_required(self):
-        with pytest.raises(TypeError):
-            clock.UTC2(dt.datetime(2024, 7, 15, 18))  # pyrefly: ignore[missing-argument]
+def _from_mtn(x, **kwargs):
+    """Convert Salt Lake City clock times to UTC."""
+    return clock.convert_timezones(x, "UTC", fromtz="America/Denver", **kwargs)
 
 
 class TestSingleTimeDST:
@@ -284,26 +189,26 @@ class TestSingleTimeDST:
 
     def test_ambiguous_raises_by_default(self):
         with pytest.raises(ValueError, match="ambiguous"):
-            clock.MTN2UTC(self.fall_back)
+            _from_mtn(self.fall_back)
 
     @pytest.mark.parametrize("ambiguous, hour", [(True, 7), (False, 8)])
     def test_ambiguous_flag_picks_the_instant(self, ambiguous, hour):
-        out = clock.MTN2UTC(self.fall_back, ambiguous=ambiguous)
+        out = _from_mtn(self.fall_back, ambiguous=ambiguous)
         assert out == dt.datetime(2024, 11, 3, hour, 30, tzinfo=dt.UTC)
 
     def test_ambiguous_nat_gives_nat(self):
-        assert clock.MTN2UTC(self.fall_back, ambiguous="NaT") is pd.NaT
+        assert _from_mtn(self.fall_back, ambiguous="NaT") is pd.NaT
 
     def test_nonexistent_raises_by_default(self):
         with pytest.raises(ValueError, match="nonexistent"):
-            clock.MTN2UTC(self.spring_forward)
+            _from_mtn(self.spring_forward)
 
     def test_nonexistent_shift_forward(self):
-        out = clock.MTN2UTC(self.spring_forward, nonexistent="shift_forward")
+        out = _from_mtn(self.spring_forward, nonexistent="shift_forward")
         assert out == dt.datetime(2024, 3, 10, 9, tzinfo=dt.UTC)
 
     def test_timestamp_keeps_its_type(self):
-        out = clock.MTN2UTC(pd.Timestamp(self.fall_back), ambiguous=False)
+        out = _from_mtn(pd.Timestamp(self.fall_back), ambiguous=False)
         assert isinstance(out, pd.Timestamp)
         assert out == pd.Timestamp("2024-11-03 08:30", tz="UTC")
 
@@ -313,10 +218,10 @@ class TestSingleTimeDST:
 
 
 def _mtn2utc(times, form, **kwargs):
-    """Run MTN2UTC on a list or a Series and return naive UTC times as a list."""
+    """Convert a list or a Series from Salt Lake City time to naive UTC, as a list."""
     if form == "series":
         times = pd.Series(pd.to_datetime(times))
-    return list(clock.MTN2UTC(times, naive=True, **kwargs))
+    return list(_from_mtn(times, naive=True, **kwargs))
 
 
 @pytest.mark.parametrize("form", ["list", "series"])
