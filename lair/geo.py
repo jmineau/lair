@@ -54,6 +54,7 @@ from cartopy.mpl.ticker import (  # noqa: E402
 from rasterio.transform import Affine  # noqa: E402
 from rioxarray.exceptions import (  # noqa: E402
     MissingCRS,
+    MissingSpatialDimensionError,
     NoDataInBounds,
     OneDimensionalRaster,
 )
@@ -753,6 +754,37 @@ def _like_input(result: Dataset, data: _XarrayT) -> _XarrayT:
     return cast(_XarrayT, result)
 
 
+def _xy_dims(data: DataArray | Dataset) -> tuple[str, str]:
+    """
+    Return the names of the data's x and y dimensions.
+
+    They are rioxarray's (``x``/``y``, ``longitude``/``latitude``, or any with
+    CF ``axis`` or ``standard_name`` attributes), else ``lon``/``lat``, which
+    rioxarray finds only by those attributes.
+    """
+    try:
+        return str(data.rio.x_dim), str(data.rio.y_dim)
+    except MissingSpatialDimensionError:
+        return "lon", "lat"
+
+
+def _lonlat_names(data: DataArray | Dataset) -> dict[str, str]:
+    """
+    Map the names of the data's longitude and latitude to ``lon`` and ``lat``.
+
+    xesmf finds them by those names. A projected grid's are its 2-D ``lon``
+    and ``lat`` coordinates; a lat-lon grid's are its x and y dimensions.
+    """
+    if "lon" in data.coords and data["lon"].ndim == 2:
+        return {"lon": "lon", "lat": "lat"}
+    if data.rio.crs is not None and not data.rio.crs.is_geographic:
+        raise ValueError(
+            "A projected grid needs 2-D lon and lat coordinates to be regridded."
+        )
+    x, y = _xy_dims(data)
+    return {x: "lon", y: "lat"}
+
+
 class BaseGrid:
     """
     Base class for working with gridded data.
@@ -765,8 +797,8 @@ class BaseGrid:
     Parameters
     ----------
     data : xr.DataArray | xr.Dataset
-        The gridded data, with its spatial dimensions set for rioxarray
-        (``lat``/``lon``, or ``x``/``y``).
+        The gridded data. Its x and y dimensions are found as
+        :func:`write_rio_crs` finds them.
     crs : Any
         The CRS of the data, anything :class:`CRS` takes. It is written to the
         data and kept as the ``crs`` attribute.
@@ -779,7 +811,7 @@ class BaseGrid:
     --------
     >>> from lair.geo import BaseGrid, generate_regular_grid
     >>> data = generate_regular_grid(
-    ...     -112.2, -111.8, 0.1, 40.6, 41.0, 0.1, x_label="lon", y_label="lat"
+    ...     -112.2, -111.8, 0.1, 40.6, 41.0, 0.1
     ... ).rio.set_spatial_dims(x_dim="lon", y_dim="lat")
     >>> grid = BaseGrid(data, "EPSG:4326")
     >>> grid.crs.epsg
@@ -834,7 +866,7 @@ class BaseGrid:
 
         >>> from lair.geo import BaseGrid, generate_regular_grid
         >>> data = generate_regular_grid(
-        ...     -112.0, -111.8, 0.1, 40.6, 40.8, 0.1, x_label="lon", y_label="lat"
+        ...     -112.0, -111.8, 0.1, 40.6, 40.8, 0.1
         ... ).rio.set_spatial_dims(x_dim="lon", y_dim="lat")
         >>> BaseGrid(data, "EPSG:4326").gridcell_area.values.round(3)
         array([[93.922, 93.922],
@@ -1082,9 +1114,7 @@ def clip(
     A box of 2 by 2 cells out of 4 by 4:
 
     >>> from lair.geo import clip, generate_regular_grid, write_rio_crs
-    >>> grid = generate_regular_grid(
-    ...     -112.2, -111.8, 0.1, 40.6, 41.0, 0.1, x_label="lon", y_label="lat"
-    ... )
+    >>> grid = generate_regular_grid(-112.2, -111.8, 0.1, 40.6, 41.0, 0.1)
     >>> grid = write_rio_crs(grid.rio.set_spatial_dims(x_dim="lon", y_dim="lat"), 4326)
     >>> dict(clip(grid, bbox=(-112.1, 40.7, -111.9, 40.9)).sizes)
     {'lat': 2, 'lon': 2}
@@ -1235,12 +1265,13 @@ def gridcell_area(
     ----------
     grid : xr.DataArray | xr.Dataset
         Grid data with a `rioxarray` CRS: geographic (any datum, e.g.
-        EPSG:4326, OGC:CRS84, EPSG:4269) with 1-D ``lat``/``lon``
-        coordinates, or projected in meters.
+        EPSG:4326, OGC:CRS84, EPSG:4269) with 1-D latitude and longitude
+        coordinates, or projected in meters. Its x and y dimensions are found
+        as :func:`write_rio_crs` finds them.
     R : float | np.ndarray | xr.DataArray, optional
         Radius of a sphere in kilometers to use instead of the WGS84
         ellipsoid (lat-lon grids only), by default None. An array must
-        broadcast against the grid, e.g. a DataArray along ``lat``.
+        broadcast against the grid, e.g. a DataArray along its latitude.
 
     Returns
     -------
@@ -1253,7 +1284,7 @@ def gridcell_area(
     ------
     ValueError
         If the grid has no CRS, its CRS is neither geographic nor in meters, or
-        a lat-lon grid's ``lat`` or ``lon`` is not 1-D.
+        a lat-lon grid's latitude or longitude is not 1-D.
 
     Notes
     -----
@@ -1280,20 +1311,22 @@ def gridcell_area(
     if crs is None:
         raise ValueError("grid has no CRS; set one with write_rio_crs(grid, crs).")
 
+    # A lat-lon grid's longitude and latitude, 2-D on a curvilinear one
+    x, y = _lonlat_names(grid) if crs.is_geographic else _xy_dims(grid)
     # Only the coordinates matter, and cf bounds need a Dataset
     grid = _as_dataset(grid)
 
     if crs.is_geographic:
-        if grid["lat"].ndim != 1 or grid["lon"].ndim != 1:
+        if grid[y].ndim != 1 or grid[x].ndim != 1:
             raise ValueError(
                 "gridcell_area needs 1-D lat and lon coordinates on a lat-lon grid."
             )
         # Each cell's edges, halfway between the centers (a pole stays a pole)
-        lat_b = _cell_bounds(grid, "lat").clip(-90, 90)
+        lat_b = _cell_bounds(grid, y).clip(-90, 90)
         lat_lo = lat_b.isel(bounds=0, drop=True)
         lat_hi = lat_b.isel(bounds=1, drop=True)
         dlon = np.deg2rad(
-            abs(_cell_bounds(grid, "lon").diff("bounds").squeeze("bounds", drop=True))
+            abs(_cell_bounds(grid, x).diff("bounds").squeeze("bounds", drop=True))
         )
         # abs: north-up rasters store lat descending. The latitude term comes
         # first, so the result is (y, x) like the data.
@@ -1305,11 +1338,11 @@ def gridcell_area(
             area = R**2 * dsin * dlon
         # _authalic_q is typed for arrays; given DataArrays it returns one
         area = cast(DataArray, area).drop_vars(
-            ["lat_bounds", "lon_bounds"], errors="ignore"
+            [f"{y}_bounds", f"{x}_bounds"], errors="ignore"
         )
     elif crs.linear_units == "metre":
-        dx = _cell_bounds(grid, "x").diff("bounds").squeeze("bounds", drop=True)
-        dy = _cell_bounds(grid, "y").diff("bounds").squeeze("bounds", drop=True)
+        dx = _cell_bounds(grid, x).diff("bounds").squeeze("bounds", drop=True)
+        dy = _cell_bounds(grid, y).diff("bounds").squeeze("bounds", drop=True)
         # abs: north-up rasters store y descending (negative dy).
         # dy first so the result is (y, x) like the data.
         cell_area_m2 = abs(dy * dx)
@@ -1373,7 +1406,8 @@ def plot_grid(
     Parameters
     ----------
     grid : xr.DataArray | xr.Dataset
-        The grid to plot. Must have 1D ``lat`` and ``lon`` coordinates.
+        The grid to plot, on 1-D latitude and longitude (its x and y
+        dimensions, found as :func:`write_rio_crs` finds them).
     lw : float, optional
         Line width of the cell edges, by default 1.
     ax : plt.Axes, optional
@@ -1419,10 +1453,11 @@ def plot_grid(
     if extent is not None:
         ax.set_extent(extent, crs=PC)
 
-    lat, lon = grid["lat"], grid["lon"]
+    x, y = _xy_dims(grid)
+    lat, lon = grid[y], grid[x]
 
     grid = DataArray(
-        np.zeros((len(lat), len(lon)), dtype=float), coords={"lat": lat, "lon": lon}
+        np.zeros((len(lat), len(lon)), dtype=float), coords={y: lat, x: lon}
     )
 
     grid.plot(
@@ -1439,8 +1474,8 @@ def generate_regular_grid(
     ymin: float,
     ymax: float,
     dy: float,
-    x_label="x",
-    y_label="y",
+    x_label="lon",
+    y_label="lat",
     chunks: dict | None = None,
 ) -> DataArray:
     """
@@ -1473,9 +1508,9 @@ def generate_regular_grid(
     dy : float
         y resolution
     x_label : str, optional
-        Name of the x coordinate, by default 'x'
+        Name of the x coordinate, by default 'lon'
     y_label : str, optional
-        Name of the y coordinate, by default 'y'
+        Name of the y coordinate, by default 'lat'
     chunks : dict, optional
         If given, chunk the grid with dask (``DataArray.chunk(chunks)``).
 
@@ -1493,9 +1528,7 @@ def generate_regular_grid(
     Cells of 0.1 degree from 112.2 W to 111.8 W and 40.6 N to 41.0 N:
 
     >>> from lair.geo import generate_regular_grid
-    >>> grid = generate_regular_grid(
-    ...     -112.2, -111.8, 0.1, 40.6, 41.0, 0.1, x_label="lon", y_label="lat"
-    ... )
+    >>> grid = generate_regular_grid(-112.2, -111.8, 0.1, 40.6, 41.0, 0.1)
     >>> grid.lon.values
     array([-112.15, -112.05, -111.95, -111.85])
     >>> grid.lat.values
@@ -1504,9 +1537,7 @@ def generate_regular_grid(
     A domain that is not a whole number of cells keeps the cell whose center is
     inside it:
 
-    >>> grid = generate_regular_grid(
-    ...     -112.2, -111.8, 0.1, 40.45, 40.93, 0.05, x_label="lon", y_label="lat"
-    ... )
+    >>> grid = generate_regular_grid(-112.2, -111.8, 0.1, 40.45, 40.93, 0.05)
     >>> grid.lat.size, float(grid.lat[-1])
     (10, 40.925)
     """
@@ -1571,7 +1602,9 @@ def regrid(
     data : xr.DataArray | xr.Dataset
         The data to regrid.
     out_grid : xr.DataArray
-        The new grid to resample to. Must be a lat-lon grid.
+        The new grid to resample to. Must be a lat-lon grid; the result takes
+        its names for longitude and latitude (its x and y dimensions, found as
+        :func:`write_rio_crs` finds them).
     method : str, optional
         The regridding method, by default 'bilinear'.
 
@@ -1598,9 +1631,7 @@ def regrid(
     ...     coords={"lat": [40.65, 40.75], "lon": [-111.95, -111.85]},
     ...     dims=("lat", "lon"),
     ... )
-    >>> fine = generate_regular_grid(
-    ...     -112.0, -111.8, 0.05, 40.6, 40.8, 0.05, x_label="lon", y_label="lat"
-    ... )
+    >>> fine = generate_regular_grid(-112.0, -111.8, 0.05, 40.6, 40.8, 0.05)
     >>> out = regrid(flux, fine, method="conservative")
     >>> out.sizes["lat"], out.sizes["lon"]
     (4, 4)
@@ -1612,9 +1643,14 @@ def regrid(
 
     out_crs = "EPSG:4326"
 
+    # xesmf finds longitude and latitude by the names lon/lat: rename both grids
+    # to them, and the result back to the output grid's names
+    out_names = _lonlat_names(out_grid)
+    out_grid = out_grid.rename(out_names)
+
     # Use cf-xarray to calculate the bounds of the grid cells (Dataset only;
     # a DataArray is turned back into one at the end)
-    ds = _with_bounds(_as_dataset(data), ["lat", "lon"])
+    ds = _with_bounds(_as_dataset(data).rename(_lonlat_names(data)), ["lat", "lon"])
 
     # Regrid the data using `xesmf`. An output cell the source does not reach is
     # NaN: xesmf's default leaves it 0, a plausible value for any field.
@@ -1646,7 +1682,9 @@ def regrid(
         )
 
     # Regridding drops rioxarray info - reattach
-    regridded.rio.set_spatial_dims(x_dim="lon", y_dim="lat", inplace=True)
+    back = {v: k for k, v in out_names.items()}
+    regridded = regridded.rename(back)
+    regridded.rio.set_spatial_dims(x_dim=back["lon"], y_dim=back["lat"], inplace=True)
     regridded = write_rio_crs(regridded, out_crs)
     # A transform carried over from the input describes the old cells
     regridded[regridded.rio.grid_mapping].attrs.pop("GeoTransform", None)
@@ -1692,7 +1730,8 @@ def resample(
     Returns
     -------
     xr.DataArray | xr.Dataset
-        The resampled data, the same type as ``data``.
+        The resampled data, the same type as ``data``, with its names for
+        longitude and latitude.
 
     See Also
     --------
@@ -1732,14 +1771,17 @@ def resample(
     # Calculate the new grid. A conservative regrid must cover the whole source or
     # the strip left over by a resolution that does not divide it is lost
     cover = regrid_method == "conservative"
-    bounds = _with_bounds(_as_dataset(data), ["lat", "lon"])
-    xmin = bounds.lon_bounds.min()
-    xmax = bounds.lon_bounds.max()
-    ymin = bounds.lat_bounds.min()
-    ymax = bounds.lat_bounds.max()
+    names = _lonlat_names(data)
+    x, y = names  # the data's names for its longitude and latitude
+    bounds = _with_bounds(_as_dataset(data), [y, x])
+    xmin = float(bounds[f"{x}_bounds"].min())
+    xmax = float(bounds[f"{x}_bounds"].max())
+    ymin = float(bounds[f"{y}_bounds"].min())
+    ymax = float(bounds[f"{y}_bounds"].max())
     dx = resolution[0]
     dy = resolution[1]
-    if len(data.lon.dims) == 2:
+    projected = data[x].ndim == 2
+    if projected:
         out_grid = xe.util.grid_2d(
             xmin,
             _end_of_last_cell(xmin, xmax, dx) if cover else xmax,
@@ -1756,8 +1798,6 @@ def resample(
             ymin=ymin,
             ymax=_end_of_last_cell(ymin, ymax, dy) if cover else ymax,
             dy=dy,
-            x_label="lon",
-            y_label="lat",
         )
         out_grid.lat.attrs["units"] = "degrees_north"
         out_grid.lon.attrs["units"] = "degrees_east"
@@ -1776,10 +1816,12 @@ def resample(
             out_grid[name].attrs["bounds"] = f"{name}_bounds"
 
     out = regrid(data, out_grid=out_grid, method=regrid_method)
-    if len(data.lon.dims) == 2:
+    if projected:
         return out
     # Store the cell size, which a grid one cell wide cannot show (#244)
-    return out.rio.write_transform(Affine(dx, 0, float(xmin), 0, dy, float(ymin)))
+    out = out.rio.write_transform(Affine(dx, 0, xmin, 0, dy, ymin))
+    # The data's own names, not regrid's lon/lat
+    return out.rename({v: k for k, v in names.items()})
 
 
 def round_latlon(
@@ -1844,7 +1886,9 @@ def write_rio_crs(data: _XarrayT, crs: Any) -> _XarrayT:
     Parameters
     ----------
     data : DataArray | Dataset
-        The data to write the CRS to.
+        The data to write the CRS to. Its x and y dimensions are the ones
+        rioxarray finds (``x``/``y``, ``longitude``/``latitude``, or any with CF
+        ``axis`` or ``standard_name`` attributes), else ``lon``/``lat``.
     crs : Any
         The CRS to write to the data.
 
@@ -1867,14 +1911,17 @@ def write_rio_crs(data: _XarrayT, crs: Any) -> _XarrayT:
     ...     np.zeros((2, 2)),
     ...     coords={"lat": [40.65, 40.75], "lon": [-111.95, -111.85]},
     ...     dims=("lat", "lon"),
-    ... ).rio.set_spatial_dims(x_dim="lon", y_dim="lat")
+    ... )
     >>> write_rio_crs(data, "EPSG:4326").rio.crs.to_epsg()
     4326
     """
     if isinstance(crs, CRS):
         crs = crs.to_rasterio()
 
-    data = data.rio.write_crs(crs).rio.write_coordinate_system(inplace=True)
+    data = data.rio.write_crs(crs)
+    # The grid's own x/y names; rioxarray finds lon/lat only by their attributes
+    data = data.rio.set_spatial_dims(*_xy_dims(data), inplace=True)
+    data = data.rio.write_coordinate_system(inplace=True)
 
     return data
 

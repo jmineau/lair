@@ -40,7 +40,15 @@ from xarray import DataArray, Dataset
 from lair import units
 from lair._optional import import_optional_dependency
 from lair.config import get_data_dir
-from lair.geo import CRS, PC, BaseGrid, round_latlon, wrap_lons, write_rio_crs
+from lair.geo import (
+    CRS,
+    PC,
+    BaseGrid,
+    _lonlat_names,
+    round_latlon,
+    wrap_lons,
+    write_rio_crs,
+)
 from lair.pollutants import get_pollutant
 
 # Optional dependency for chemistry calculations
@@ -695,10 +703,8 @@ class Inventory(BaseGrid):
         if standardize_units:
             ds = _convert_units_by_step(ds, self.pollutant, _DST_UNITS, self.time_step)
 
-        # Set the rioxarray CRS. Projected inventories (e.g. Vulcan) are on x/y
-        # with 2D lat/lon coords; the rest are on 1D lat/lon.
-        x_dim, y_dim = ("lon", "lat") if "lon" in ds.dims else ("x", "y")
-        ds = ds.rio.set_spatial_dims(x_dim=x_dim, y_dim=y_dim)
+        # Set the rioxarray CRS on the grid's own x/y dimensions. Projected
+        # inventories (e.g. Vulcan) are on x/y with 2D lat/lon coords.
         ds = write_rio_crs(ds, self.crs)
 
         # Store the data with its units in attributes: `data` hands out this very
@@ -1322,7 +1328,8 @@ class Inventory(BaseGrid):
         else:
             data = data.sel(time=time)
 
-        data.plot(ax=ax, x="lon", y="lat", transform=PC, **kwargs)
+        x, y = _lonlat_names(data)  # its names for longitude and latitude
+        data.plot(ax=ax, x=x, y=y, transform=PC, **kwargs)
 
         return ax
 

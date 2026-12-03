@@ -177,7 +177,7 @@ west, around a point in the Salt Lake Valley:
       ...: import numpy as np
       ...: from matplotlib.colors import LogNorm
       ...:
-      ...: grid = geo.generate_regular_grid(-112.2, -111.5, 0.01, 40.4, 41.0, 0.01, x_label="lon", y_label="lat")
+      ...: grid = geo.generate_regular_grid(-112.2, -111.5, 0.01, 40.4, 41.0, 0.01)
       ...: east = (grid.lon + 111.85) * np.cos(np.deg2rad(40.77))  # degrees from the point
       ...: north = grid.lat - 40.77
       ...: sx, sy = 0.04, 0.12  # widths of the plume, in degrees

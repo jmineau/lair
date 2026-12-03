@@ -401,6 +401,16 @@ class TestBaseInventory:
         )
         np.testing.assert_allclose(integrated.values, expected.values)
 
+    @pytest.mark.parametrize("x, y", [("x", "y"), ("longitude", "latitude")])
+    def test_a_grid_on_other_names(self, inventory, x, y):
+        # The grid's own names, not lat/lon (#285)
+        ds = inventory.data.rename(lon=x, lat=y).drop_vars("spatial_ref")
+        inv = inventories.Inventory(ds, pollutant="CH4", src_units="kg/m**2/s")
+        assert (inv.data.rio.x_dim, inv.data.rio.y_dim) == (x, y)
+        np.testing.assert_array_equal(
+            inv.integrate().values, inventory.integrate().values
+        )
+
     @pytest.mark.parametrize("src_units", ["Mg yr-1", "kg m-2", "kg"])
     def test_integrate_needs_a_flux_per_area_and_time(self, src_units):
         import pandas as pd
@@ -2168,6 +2178,12 @@ class TestInventoryAccessors:
 
         ax = plt.subplots(subplot_kw={"projection": ccrs.PlateCarree()})[1]
         assert self._steps().plot(ax=ax, time=0) is ax
+
+    @pytest.mark.usefixtures("plotted")
+    def test_plot_a_grid_on_other_names(self):
+        ds = self._steps().data.rename(lon="x", lat="y").drop_vars("spatial_ref")
+        inv = inventories.Inventory(ds, pollutant="CH4", src_units="kg/m**2/s")
+        np.testing.assert_allclose(self._drawn(inv.plot(time=0)), 3.0)
 
 
 # --- Time steps the base class knows ------------------------------------------

@@ -475,33 +475,33 @@ def test_generate_regular_grid_returns_dataarray():
 
     grid = geo.generate_regular_grid(-112, -110, 1.0, 40, 42, 1.0)
     assert isinstance(grid, DataArray)
-    assert grid.dims == ("y", "x")
+    assert grid.dims == ("lat", "lon")
 
 
 class TestGenerateRegularGrid:
     def test_quarter_degree_centres_not_rounded(self):
         grid = geo.generate_regular_grid(0, 1, 0.25, 0, 1, 0.25)
-        np.testing.assert_allclose(grid.x.values, [0.125, 0.375, 0.625, 0.875])
-        np.testing.assert_allclose(np.diff(grid.y.values), 0.25)
+        np.testing.assert_allclose(grid.lon.values, [0.125, 0.375, 0.625, 0.875])
+        np.testing.assert_allclose(np.diff(grid.lat.values), 0.25)
 
     def test_large_spacing_centres_not_rounded(self):
         grid = geo.generate_regular_grid(0, 100, 25, 0, 100, 25)
-        np.testing.assert_allclose(grid.x.values, [12.5, 37.5, 62.5, 87.5])
+        np.testing.assert_allclose(grid.lon.values, [12.5, 37.5, 62.5, 87.5])
 
     def test_offset_origin(self):
         grid = geo.generate_regular_grid(-112.0125, -111.0, 0.1, 40.0, 41.0, 0.1)
-        assert grid.x.values[0] == pytest.approx(-111.9625, abs=1e-12)
-        np.testing.assert_allclose(np.diff(grid.x.values), 0.1)
-        assert grid.y.values.tolist()[:3] == [40.05, 40.15, 40.25]
+        assert grid.lon.values[0] == pytest.approx(-111.9625, abs=1e-12)
+        np.testing.assert_allclose(np.diff(grid.lon.values), 0.1)
+        assert grid.lat.values.tolist()[:3] == [40.05, 40.15, 40.25]
 
     def test_cell_count(self):
         # Cells whose center falls inside [min, max)
         grid = geo.generate_regular_grid(-112.2, -111.75, 0.05, 40.45, 40.93, 0.05)
-        assert grid.sizes == {"y": 10, "x": 9}
+        assert grid.sizes == {"lat": 10, "lon": 9}
 
     def test_chunks(self):
         pytest.importorskip("dask")
-        grid = geo.generate_regular_grid(0, 4, 1, 0, 4, 1, chunks={"x": 2, "y": 2})
+        grid = geo.generate_regular_grid(0, 4, 1, 0, 4, 1, chunks={"lon": 2, "lat": 2})
         assert grid.chunks == ((2, 2), (2, 2))
 
 
@@ -949,9 +949,7 @@ class TestResampleRegrid:
     @staticmethod
     def _larger_grid():
         """0.5 degree cells reaching a degree past the source on every side."""
-        out = geo.generate_regular_grid(
-            -115.0, -109.0, 0.5, 38.0, 43.0, 0.5, x_label="lon", y_label="lat"
-        )
+        out = geo.generate_regular_grid(-115.0, -109.0, 0.5, 38.0, 43.0, 0.5)
         out.lat.attrs["units"] = "degrees_north"
         out.lon.attrs["units"] = "degrees_east"
         return out
@@ -1036,9 +1034,7 @@ class TestResampleRegrid:
 
     def test_regrid_to_target_grid(self, latlon_grid):
         pytest.importorskip("xesmf")
-        out_grid = geo.generate_regular_grid(
-            -114, -108, 2.0, 40, 45, 2.0, x_label="lon", y_label="lat"
-        )
+        out_grid = geo.generate_regular_grid(-114, -108, 2.0, 40, 45, 2.0)
         out_grid.lat.attrs["units"] = "degrees_north"
         out_grid.lon.attrs["units"] = "degrees_east"
         regridded = geo.regrid(latlon_grid, out_grid)
@@ -1092,9 +1088,7 @@ class TestDataArrayInput:
 
     def test_regrid(self, latlon_grid, da):
         pytest.importorskip("xesmf")
-        out_grid = geo.generate_regular_grid(
-            -114, -108, 2.0, 40, 45, 2.0, x_label="lon", y_label="lat"
-        )
+        out_grid = geo.generate_regular_grid(-114, -108, 2.0, 40, 45, 2.0)
         out_grid.lat.attrs["units"] = "degrees_north"
         out_grid.lon.attrs["units"] = "degrees_east"
         out = geo.regrid(da, out_grid)
@@ -1265,9 +1259,7 @@ class TestBaseGridOperations:
 
     def test_regrid_to_target(self, latlon_grid):
         pytest.importorskip("xesmf")
-        out_grid = geo.generate_regular_grid(
-            -114, -108, 2.0, 40, 45, 2.0, x_label="lon", y_label="lat"
-        )
+        out_grid = geo.generate_regular_grid(-114, -108, 2.0, 40, 45, 2.0)
         out_grid.lat.attrs["units"] = "degrees_north"
         out_grid.lon.attrs["units"] = "degrees_east"
         bgrid = geo.BaseGrid(latlon_grid, crs=4326)
@@ -1276,9 +1268,7 @@ class TestBaseGridOperations:
 
     def test_regrid_inplace(self, latlon_grid):
         pytest.importorskip("xesmf")
-        out_grid = geo.generate_regular_grid(
-            -114, -108, 2.0, 40, 45, 2.0, x_label="lon", y_label="lat"
-        )
+        out_grid = geo.generate_regular_grid(-114, -108, 2.0, 40, 45, 2.0)
         out_grid.lat.attrs["units"] = "degrees_north"
         out_grid.lon.attrs["units"] = "degrees_east"
         bgrid = geo.BaseGrid(latlon_grid, crs=4326)
@@ -1375,9 +1365,7 @@ class TestOperationsLeaveTheInput:
         if name == "clip":
             return bgrid.clip(bbox=(-113, 41, -110, 43), **kwargs)
         if name == "regrid":
-            out_grid = geo.generate_regular_grid(
-                -114, -108, 2.0, 40, 45, 2.0, x_label="lon", y_label="lat"
-            )
+            out_grid = geo.generate_regular_grid(-114, -108, 2.0, 40, 45, 2.0)
             out_grid.lat.attrs["units"] = "degrees_north"
             out_grid.lon.attrs["units"] = "degrees_east"
             return bgrid.regrid(out_grid, **kwargs)
@@ -1677,3 +1665,96 @@ class TestOneCellWide:
     def test_without_a_cell_size_raises(self):
         with pytest.raises(ValueError, match="one cell wide along 'lat'"):
             geo.gridcell_area_from_latlon([40.65], [-111.95, -111.85])
+
+
+class TestGridNames:
+    """Grids on other names than lat/lon give the same results, on their own names (#285)."""
+
+    NAMES = [("x", "y"), ("longitude", "latitude")]
+
+    @staticmethod
+    def _flux(x="lon", y="lat"):
+        """A random flux on 0.1 degree cells, its longitude named x and latitude y."""
+        lat = np.round(np.arange(40.05, 41, 0.1), 2)
+        lon = np.round(np.arange(-112.45, -111.5, 0.1), 2)
+        rng = np.random.default_rng(0)
+        data = DataArray(
+            rng.random((lat.size, lon.size)),
+            coords={y: lat, x: lon},
+            dims=(y, x),
+            name="flux",
+        )
+        return geo.write_rio_crs(data, 4326)
+
+    @staticmethod
+    def _assert_same(out, ref, x, y):
+        """``out`` is ``ref`` with lon/lat renamed to x/y, values and all."""
+        assert out.dims == tuple({"lat": y, "lon": x}[d] for d in ref.dims)
+        np.testing.assert_array_equal(out.values, ref.values)
+        np.testing.assert_array_equal(out[x].values, ref.lon.values)
+        np.testing.assert_array_equal(out[y].values, ref.lat.values)
+
+    def test_write_rio_crs_finds_lat_lon_by_name(self):
+        flux = self._flux()
+        assert (flux.rio.x_dim, flux.rio.y_dim) == ("lon", "lat")
+
+    @pytest.mark.parametrize("x, y", NAMES)
+    def test_gridcell_area(self, x, y):
+        ref = geo.gridcell_area(self._flux())
+        self._assert_same(geo.gridcell_area(self._flux(x, y)), ref, x, y)
+
+    def test_gridcell_area_of_a_north_up_geotiff(self):
+        # rioxarray opens an EPSG:4326 GeoTIFF on y/x, latitude descending
+        tif = self._flux("x", "y").isel(y=slice(None, None, -1))
+        ref = self._flux().isel(lat=slice(None, None, -1))
+        self._assert_same(geo.gridcell_area(tif), geo.gridcell_area(ref), "x", "y")
+
+    @pytest.mark.parametrize("method", ["bilinear", "conservative"])
+    @pytest.mark.parametrize("x, y", NAMES)
+    def test_resample(self, x, y, method):
+        pytest.importorskip("xesmf")
+        ref = geo.resample(self._flux(), 0.05, regrid_method=method)
+        out = geo.resample(self._flux(x, y), 0.05, regrid_method=method)
+        self._assert_same(out, ref, x, y)
+        assert (out.rio.x_dim, out.rio.y_dim) == (x, y)
+        assert out.rio.transform() == ref.rio.transform()
+
+    @pytest.mark.parametrize("x, y", NAMES)
+    def test_regrid_takes_the_output_grids_names(self, x, y):
+        pytest.importorskip("xesmf")
+        grid = (-112.5, -111.5, 0.05, 40.0, 41.0, 0.05)
+        ref = geo.regrid(
+            self._flux(), geo.generate_regular_grid(*grid), method="conservative"
+        )
+        out = geo.regrid(
+            self._flux(x, y),
+            geo.generate_regular_grid(*grid, x_label=x, y_label=y),
+            method="conservative",
+        )
+        self._assert_same(out, ref, x, y)
+
+    def test_resample_of_a_row_one_cell_wide(self):
+        pytest.importorskip("xesmf")
+        shapely = pytest.importorskip("shapely")
+        box = shapely.box(-112.3, 40.5, -111.7, 40.6)
+        ref = geo.clip(self._flux(), geom=box)
+        row = geo.clip(self._flux("x", "y"), geom=box)
+        out = geo.resample(row, 0.05, regrid_method="conservative")
+        self._assert_same(
+            out, geo.resample(ref, 0.05, regrid_method="conservative"), "x", "y"
+        )
+
+    @pytest.mark.parametrize("x, y", NAMES)
+    def test_plot_grid(self, x, y):
+        assert geo.plot_grid(self._flux(x, y)) is not None
+
+    def test_regrid_of_a_projected_grid_without_lon_lat_raises(self):
+        pytest.importorskip("xesmf")
+        x = 4.1e5 + 1000.0 * np.arange(3)
+        y = 4.51e6 + 1000.0 * np.arange(3)
+        utm = geo.write_rio_crs(
+            DataArray(np.ones((3, 3)), coords={"y": y, "x": x}, dims=("y", "x")),
+            32612,
+        )
+        with pytest.raises(ValueError, match="2-D lon and lat"):
+            geo.regrid(utm, geo.generate_regular_grid(-112, -111, 0.1, 40, 41, 0.1))
