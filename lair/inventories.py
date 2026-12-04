@@ -27,7 +27,7 @@ import re
 from abc import ABCMeta
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
-from typing import Any, Literal, ParamSpec, Self, TypeVar, cast
+from typing import Any, Literal, ParamSpec, Self, TypeVar
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -37,13 +37,12 @@ import pyproj
 import xarray as xr
 from xarray import DataArray, Dataset
 
-from lair import units
+from lair import geo, units
 from lair._optional import import_optional_dependency
 from lair.config import get_data_dir
 from lair.geo import (
     CRS,
     PC,
-    BaseGrid,
     _lonlat_names,
     round_latlon,
     wrap_lons,
@@ -556,7 +555,7 @@ def _convert_units_by_step(
     return convert_units(data, pollutant, dst_units)
 
 
-class Inventory(BaseGrid):
+class Inventory:
     """
     Base class for inventories.
 
@@ -931,9 +930,8 @@ class Inventory(BaseGrid):
             .pint.dequantify(_DEFAULT_PINT_FMT)
         )
 
-    # A property here, a plain attribute on BaseGrid
     @property
-    def data(self) -> Dataset:  # pyrefly: ignore[bad-override]
+    def data(self) -> Dataset:
         """
         The inventory data.
 
@@ -1088,8 +1086,112 @@ class Inventory(BaseGrid):
         cells.attrs = {}
         return sum_sectors(cells)
 
-    # Emission inventories only allow mass-conserving (conservative) regridding
-    # pyrefly: ignore[bad-override]
+    def copy(self) -> Self:
+        """
+        Create a copy of the inventory.
+
+        Returns
+        -------
+        Inventory
+            The copied inventory: a deep copy, data included.
+
+        See Also
+        --------
+        Inventory.clip : Returns a changed copy unless ``inplace=True``.
+
+        Notes
+        -----
+        ``clip``, ``regrid``, ``resample`` and ``reproject`` do not call this:
+        they make a shallow copy and give it new data, so the data is not copied
+        twice.
+        """
+        return copy.deepcopy(self)
+
+    @property
+    def gridcell_area(self) -> DataArray:
+        """
+        Calculate the grid cell area in km^2.
+
+        Returns
+        -------
+        xr.DataArray
+            The grid cell area, on the WGS84 ellipsoid for a lat-lon grid.
+
+        See Also
+        --------
+        lair.geo.gridcell_area : How each cell's area is computed.
+
+        Examples
+        --------
+        Two rows of 0.1 degree cells near Salt Lake City:
+
+        >>> import numpy as np
+        >>> import xarray as xr
+        >>> from lair.inventories import Inventory
+        >>> ds = xr.Dataset(
+        ...     {"energy": (("lat", "lon"), np.ones((2, 2)))},
+        ...     coords={"lat": [40.65, 40.75], "lon": [-111.95, -111.85]},
+        ... )
+        >>> inv = Inventory(ds, pollutant="CH4", src_units="kg m-2 s-1")
+        >>> inv.gridcell_area.values.round(3)
+        array([[93.922, 93.922],
+               [93.783, 93.783]])
+        """
+        return geo.gridcell_area(self.data)
+
+    def clip(
+        self,
+        bbox: tuple[float, float, float, float] | None = None,
+        geom: Polygon | None = None,
+        crs: Any = "EPSG:4326",
+        inplace: bool = False,
+        **kwargs: Any,
+    ) -> Self:
+        """
+        Clip the data to the given bounds.
+
+        .. note::
+            A cell is kept when its center is inside the bounds or on them; a
+            ``bbox`` keeps the same cells as ``geom=shapely.box(*bbox)``. Cells
+            in the window kept but outside the bounds are NaN; see
+            :func:`lair.geo.clip`.
+
+        Parameters
+        ----------
+        bbox : tuple[minx, miny, maxx, maxy]
+            The bounding box to clip the data to.
+        geom : shapely.Polygon
+            The geometry to clip the data to.
+        crs : Any, optional
+            The CRS of the bounds. Default is 'EPSG:4326' (longitude and
+            latitude), whatever the data's CRS; pass ``self.crs`` for bounds in
+            the data's own units.
+        inplace : bool, optional
+            Whether to modify the data in place. Default is False (returns a
+            new copy with the clipped data).
+        kwargs : Any
+            None are taken; see :func:`lair.geo.clip`.
+
+        Returns
+        -------
+        Inventory
+            The clipped inventory.
+
+        See Also
+        --------
+        lair.geo.clip : The same for xarray data.
+        """
+        data = geo.clip(
+            self.data, bbox=bbox, geom=geom, crs=CRS(crs).to_rasterio(), **kwargs
+        )
+        if inplace:
+            self.data = data
+            return self
+        else:
+            new = copy.copy(self)
+            new.data = data
+            return new
+
     def regrid(
         self,
         out_grid: Dataset,
@@ -1147,10 +1249,9 @@ class Inventory(BaseGrid):
         1% near Salt Lake City, 5% at 25 N).
         """
         grid = self._prepare_regrid(inplace)
-        return cast(Self, BaseGrid.regrid(grid, out_grid, method=method, inplace=True))
+        data = geo.regrid(grid.data, out_grid=out_grid, method=method)
+        return grid._with_latlon_data(data)
 
-    # Emission inventories only allow mass-conserving (conservative) regridding
-    # pyrefly: ignore[bad-override]
     def resample(
         self,
         resolution: float | tuple[float, float],
@@ -1198,10 +1299,9 @@ class Inventory(BaseGrid):
             fine = inv.resample(0.01)
         """
         grid = self._prepare_regrid(inplace)
-        return cast(Self, BaseGrid.resample(grid, resolution, method, inplace=True))
+        data = geo.resample(grid.data, resolution=resolution, method=method)
+        return grid._with_latlon_data(data)
 
-    # Emission inventories only allow mass-conserving (conservative) regridding
-    # pyrefly: ignore[bad-override]
     def reproject(
         self,
         resolution: float | tuple[float, float],
@@ -1230,6 +1330,11 @@ class Inventory(BaseGrid):
             The reprojected inventory, on EPSG:4326 lat/lon. If `inplace=True`
             returns `self`, otherwise returns a new Inventory copy.
 
+        Raises
+        ------
+        ValueError
+            If the data is already on a geographic (lat/lon) CRS.
+
         See Also
         --------
         Inventory.regrid : Its Notes say what happens to the total on a projected
@@ -1237,8 +1342,13 @@ class Inventory(BaseGrid):
         Vulcan.reproject : The one inventory not on lat/lon (it is on a Lambert
             conformal grid).
         """
+        # Any geographic CRS (EPSG:4326, OGC:CRS84, NAD83, ...) is already lat/lon
+        if self.crs.to_pyproj().is_geographic:
+            raise ValueError("Data is already in lat lon")
+
         grid = self._prepare_regrid(inplace)
-        return cast(Self, BaseGrid.reproject(grid, resolution, method, inplace=True))
+        data = geo.resample(grid.data, resolution=resolution, method=method)
+        return grid._with_latlon_data(data)
 
     def _prepare_regrid(self, inplace: bool) -> Self:
         """
@@ -1263,6 +1373,12 @@ class Inventory(BaseGrid):
                 data = data * xr.DataArray(factors.areal_scale, dims=data.lat.dims)
             grid.data = data
         return grid
+
+    def _with_latlon_data(self, data: Dataset) -> Self:
+        """Give this inventory the regridded data, on EPSG:4326."""
+        self.crs = CRS("EPSG:4326")
+        self.data = write_rio_crs(data, self.crs)
+        return self
 
     @_keep_attrs
     def plot(

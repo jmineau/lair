@@ -1,7 +1,7 @@
 """
 Grids, maps and distances.
 
-:class:`BaseGrid` and the functions it wraps work on gridded xarray data:
+The grid functions work on gridded xarray data:
 clip to a region (:func:`clip`), grid-cell areas on the WGS84 ellipsoid
 (:func:`gridcell_area`), and regridding with xESMF (:func:`regrid`,
 :func:`resample`; :doc:`/examples/inventory` says which method a flux needs).
@@ -16,11 +16,10 @@ from __future__ import (
 )  # keep optional-dep annotations (e.g. shapely Polygon) lazy
 
 import contextlib
-import copy
 import math
 from collections import deque
 from collections.abc import Iterable
-from typing import Any, Literal, Self, TypeVar, cast
+from typing import Any, Literal, TypeVar, cast
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -71,7 +70,6 @@ __all__ = [
     "add_lon_ticks",
     "add_latlon_ticks",
     "add_locator_map",
-    "BaseGrid",
     "clip",
     "gridcell_area",
     "plot_grid",
@@ -785,278 +783,13 @@ def _lonlat_names(data: DataArray | Dataset) -> dict[str, str]:
     return {x: "lon", y: "lat"}
 
 
-class BaseGrid:
-    """
-    Base class for working with gridded data.
-
-    This class is a wrapper around xarray DataArray and Dataset objects, with additional methods
-    for clipping, regridding, resampling, and reprojection. Operations return a new
-    grid by default; pass ``inplace=True`` to modify this one instead. Either way the
-    grid object is returned, for chaining.
-
-    Parameters
-    ----------
-    data : xr.DataArray | xr.Dataset
-        The gridded data. Its x and y dimensions are found as
-        :func:`write_rio_crs` finds them.
-    crs : Any
-        The CRS of the data, anything :class:`CRS` takes. It is written to the
-        data and kept as the ``crs`` attribute.
-
-    See Also
-    --------
-    lair.inventories.Inventory : The grid of an emission inventory.
-
-    Examples
-    --------
-    >>> from lair.geo import BaseGrid, generate_regular_grid
-    >>> data = generate_regular_grid(
-    ...     -112.2, -111.8, 0.1, 40.6, 41.0, 0.1
-    ... ).rio.set_spatial_dims(x_dim="lon", y_dim="lat")
-    >>> grid = BaseGrid(data, "EPSG:4326")
-    >>> grid.crs.epsg
-    4326
-    >>> box = grid.clip(bbox=(-112.1, 40.7, -111.9, 40.9))
-    >>> dict(box.data.sizes)
-    {'lat': 2, 'lon': 2}
-    """
-
-    def __init__(self, data, crs, **kwargs):
-        self.crs = CRS(crs)
-        self.data = write_rio_crs(data, self.crs)
-
-    def copy(self) -> Self:
-        """
-        Create a copy of the grid.
-
-        Returns
-        -------
-        BaseGrid
-            The copied grid: a deep copy, data included.
-
-        See Also
-        --------
-        BaseGrid.clip : Returns a changed copy unless ``inplace=True``.
-
-        Notes
-        -----
-        ``clip``, ``regrid``, ``resample`` and ``reproject`` do not call this:
-        they make a shallow copy and give it new data, so the grid's data is not
-        copied twice.
-        """
-        return copy.deepcopy(self)
-
-    @property
-    def gridcell_area(self) -> DataArray:
-        """
-        Calculate the grid cell area in km^2.
-
-        Returns
-        -------
-        xr.DataArray
-            The grid cell area, on the WGS84 ellipsoid for a lat-lon grid.
-
-        See Also
-        --------
-        gridcell_area : How each cell's area is computed.
-
-        Examples
-        --------
-        Two rows of 0.1 degree cells near Salt Lake City:
-
-        >>> from lair.geo import BaseGrid, generate_regular_grid
-        >>> data = generate_regular_grid(
-        ...     -112.0, -111.8, 0.1, 40.6, 40.8, 0.1
-        ... ).rio.set_spatial_dims(x_dim="lon", y_dim="lat")
-        >>> BaseGrid(data, "EPSG:4326").gridcell_area.values.round(3)
-        array([[93.922, 93.922],
-               [93.783, 93.783]])
-        """
-        return gridcell_area(self.data)
-
-    def clip(
-        self,
-        bbox: tuple[float, float, float, float] | None = None,
-        geom: Polygon | None = None,
-        crs: Any = "EPSG:4326",
-        inplace: bool = False,
-        **kwargs: Any,
-    ) -> Self:
-        """
-        Clip the data to the given bounds.
-
-        .. note::
-            A cell is kept when its center is inside the bounds or on them; a
-            ``bbox`` keeps the same cells as ``geom=shapely.box(*bbox)``. Cells
-            in the window kept but outside the bounds are NaN; see
-            :func:`lair.geo.clip`.
-
-        Parameters
-        ----------
-        bbox : tuple[minx, miny, maxx, maxy]
-            The bounding box to clip the data to.
-        geom : shapely.Polygon
-            The geometry to clip the data to.
-        crs : Any, optional
-            The CRS of the bounds. Default is 'EPSG:4326' (longitude and
-            latitude), whatever the data's CRS; pass ``self.crs`` for bounds in
-            the data's own units.
-        inplace : bool, optional
-            Whether to modify the data in place. Default is False (returns a
-            new copy with the clipped data).
-        kwargs : Any
-            None are taken; see :func:`lair.geo.clip`.
-
-        Returns
-        -------
-        BaseGrid
-            The clipped grid
-
-        See Also
-        --------
-        clip : The same for xarray data.
-        """
-        data = clip(
-            self.data, bbox=bbox, geom=geom, crs=CRS(crs).to_rasterio(), **kwargs
-        )
-        if inplace:
-            self.data = data
-            return self
-        else:
-            new = copy.copy(self)
-            new.data = data
-            return new
-
-    def regrid(
-        self,
-        out_grid: Dataset,
-        method: _XESMF_Regrid_Methods = "bilinear",
-        inplace: bool = False,
-    ) -> Self:
-        """
-        Regrid the data to a new grid. Uses `xesmf` for regridding.
-
-        .. note::
-            At present, `xesmf` only supports regridding lat-lon grids. self.data must be on a lat-lon grid.
-            Possibly could use `xesmf.frontend.BaseRegridder` to regrid to a generic grid.
-
-        .. warning::
-            `xarray.Dataset.cf.add_bounds` is known to have issues, including near the 180th meridian.
-            Care should be taken when using this method, especially with global datasets.
-
-        Parameters
-        ----------
-        out_grid : xr.DataArray
-            The new grid to resample to. Must be a lat-lon grid.
-        method : str, optional
-            The regridding method, by default 'bilinear'.
-        inplace : bool, optional
-            Whether to modify the object in-place. Default is False.
-
-        Returns
-        -------
-        BaseGrid
-            The regridded grid, on EPSG:4326 lat/lon whatever its CRS was.
-
-        See Also
-        --------
-        regrid : The same for xarray data.
-        BaseGrid.resample : To a new resolution over the same area.
-        """
-        data = regrid(self.data, out_grid=out_grid, method=method)
-        return self._with_latlon_data(data, inplace)
-
-    def resample(
-        self,
-        resolution: float | tuple[float, float],
-        method: _XESMF_Regrid_Methods = "bilinear",
-        inplace: bool = False,
-    ) -> Self:
-        """
-        Resample the data to a new resolution.
-
-        A resolution that does not divide the grid's width leaves a strip at the
-        far edge; :func:`lair.geo.resample` says what happens to it.
-
-        Parameters
-        ----------
-        resolution : float | tuple[x_res, y_res]
-            The new resolution in degrees. If a single value is provided, the resolution
-            is assumed to be the same in both dimensions.
-        method : str, optional
-            The regridding method, by default 'bilinear'.
-        inplace : bool, optional
-            Whether to modify the object in-place. Default is False.
-
-        Returns
-        -------
-        BaseGrid
-            The resampled grid, on EPSG:4326 lat/lon whatever its CRS was.
-
-        See Also
-        --------
-        resample : The same for xarray data, and the methods.
-        lair.inventories.Inventory.resample : Conservative by default, for a flux.
-        """
-        data = resample(self.data, resolution=resolution, method=method)
-        return self._with_latlon_data(data, inplace)
-
-    def reproject(
-        self,
-        resolution: float | tuple[float, float],
-        method: _XESMF_Regrid_Methods = "bilinear",
-        inplace: bool = False,
-    ) -> Self:
-        """
-        Reproject the data to a lat lon rectilinear grid.
-
-        Parameters
-        ----------
-        resolution : float | tuple[x_res, y_res]
-            The new resolution in degrees. If a single value is provided, the resolution
-            is assumed to be the same in both dimensions.
-        method : str, optional
-            The regridding method, by default 'bilinear'.
-        inplace : bool, optional
-            Whether to modify the object in-place. Default is False.
-
-        Returns
-        -------
-        BaseGrid
-            The reprojected grid, on EPSG:4326 lat/lon.
-
-        Raises
-        ------
-        ValueError
-            If the data is already on a geographic (lat/lon) CRS.
-
-        See Also
-        --------
-        BaseGrid.resample : For data already on lat/lon.
-        """
-        # Any geographic CRS (EPSG:4326, OGC:CRS84, NAD83, ...) is already lat/lon
-        if self.crs.to_pyproj().is_geographic:
-            raise ValueError("Data is already in lat lon")
-
-        resampled_data = resample(self.data, resolution=resolution, method=method)
-
-        return self._with_latlon_data(resampled_data, inplace)
-
-    def _with_latlon_data(self, data: Any, inplace: bool) -> Self:
-        """Give the grid (or a shallow copy) the regridded data and EPSG:4326."""
-        new = self if inplace else copy.copy(self)
-        new.crs = CRS("EPSG:4326")
-        new.data = write_rio_crs(data, new.crs)
-        return new
-
-
 def clip(
-    data: DataArray | Dataset,
+    data: _XarrayT,
     bbox: list[float] | tuple[float, float, float, float] | None = None,
     geom: Polygon | Iterable[Polygon] | None = None,
     crs: Any = "EPSG:4326",
     **kwargs: Any,
-) -> DataArray | Dataset:
+) -> _XarrayT:
     """
     Clip the data to the given bounds.
 
@@ -1104,7 +837,7 @@ def clip(
 
     See Also
     --------
-    BaseGrid.clip : The same for a grid or an inventory.
+    lair.inventories.Inventory.clip : The same for an inventory.
     extent2bbox : Converts a map's extent to a bbox.
 
     Examples
@@ -1165,8 +898,8 @@ def _cell_size_in(
 
 
 def _clip_to_geom(
-    data: DataArray | Dataset, geom: Polygon | Iterable[Polygon], crs: Any
-) -> DataArray | Dataset:
+    data: _XarrayT, geom: Polygon | Iterable[Polygon], crs: Any
+) -> _XarrayT:
     """
     Keep the cells of ``data`` whose centers are in ``geom`` or on its edge.
 
@@ -1296,7 +1029,7 @@ def gridcell_area(
     See Also
     --------
     gridcell_area_from_latlon : The same from latitudes and longitudes.
-    BaseGrid.gridcell_area : The areas of a grid's cells.
+    lair.inventories.Inventory.gridcell_area : The areas of an inventory's cells.
 
     Examples
     --------
@@ -1368,7 +1101,7 @@ def _cell_bounds(grid: Dataset, name: str) -> DataArray:
     except OneDimensionalRaster:
         raise ValueError(
             f"The grid is one cell wide along {name!r}, so the size of its cells "
-            "is not known. Clip with lair.geo.clip (or BaseGrid.clip), which "
+            "is not known. Clip with lair.geo.clip (or Inventory.clip), which "
             "keeps it, or write the transform of the grid it came from with "
             "data.rio.write_transform()."
         ) from None
