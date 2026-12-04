@@ -84,11 +84,6 @@ logger = logging.getLogger(__name__)
 #:    inventory's Notes show its folder.
 INVENTORY_DIR_ENV = "LAIR_INVENTORY_DIR"
 
-#: The units ``standardize_units=True`` converts an :class:`Inventory` to.
-#:
-#: .. seealso:: :meth:`Inventory.convert_units`, which converts to any units.
-_DST_UNITS: str = "kg km-2 d-1"
-
 #: The pint format of the ``units`` attribute an :class:`Inventory` writes:
 #: abbreviated and compact, as in ``kg/km**2/d``.
 #:
@@ -364,8 +359,7 @@ def _require_same_units(unit_of: Mapping[str, Any]) -> None:
     )
     raise ValueError(
         f"The sectors are in different units ({listed}). Convert them to one unit "
-        "first: Inventory.convert_units, or standardize_units=True when building "
-        "the inventory."
+        "first with Inventory.convert_units."
     )
 
 
@@ -567,8 +561,7 @@ class Inventory:
     daily and the top of the hour for hourly. So ``sel(time="2020-01-01")``
     selects January 2020 in every monthly inventory.
 
-    Each parameter but ``data`` and ``standardize_units`` is also an attribute
-    of the same name.
+    Each parameter but ``data`` is also an attribute of the same name.
 
     Parameters
     ----------
@@ -585,8 +578,7 @@ class Inventory:
         attribute is used (and every variable must have one). Variables in
         different units are kept as they are, but the totals
         (:attr:`total_emissions`, :meth:`integrate`) raise a ``ValueError``
-        until they are converted to one unit: ``standardize_units=True``, or
-        :meth:`convert_units`.
+        until they are converted to one unit with :meth:`convert_units`.
     time_step : str, optional
         The time step of the data, by default 'annual': ``'annual'``,
         ``'monthly'``, ``'quarterly'``, ``'biweekly'``, ``'daily'`` or
@@ -595,11 +587,6 @@ class Inventory:
         The CRS of the data, by default 'EPSG:4326'.
     version : str, optional
         The version of the inventory, by default None.
-    standardize_units : bool, optional
-        Whether to standardize the units of all variables to the same units, by default False.
-        If True, all variables are assumed to be emissions and are converted to
-        ``kg km-2 d-1`` as :meth:`convert_units` converts them.
-        If False, the units of each variable are retained as-is.
 
     Raises
     ------
@@ -645,7 +632,6 @@ class Inventory:
         time_step: str = "annual",
         crs: str = "EPSG:4326",
         version: str | None = None,
-        standardize_units: bool = False,
     ) -> None:
         """Initialize the inventory; the class docstring describes the parameters."""
         # Upper-case all-lowercase names ('ch4' -> 'CH4') but keep mixed-case
@@ -691,15 +677,9 @@ class Inventory:
             if len(set(var_units.values())) == 1:
                 src_units = next(iter(var_units.values()))
 
-        # Standardize units
-        # - Requirements:
-        #   - all variables are emissions
-        #   - all in the same units
         # src_units is None only when the variables carry different units
         self.src_units: str | pint.registry.Unit | None = src_units
         ds = self._quantify(ds)
-        if standardize_units:
-            ds = _convert_units_by_step(ds, self.pollutant, _DST_UNITS, self.time_step)
 
         # Set the rioxarray CRS on the grid's own x/y dimensions. Projected
         # inventories (e.g. Vulcan) are on x/y with 2D lat/lon coords.
@@ -1619,8 +1599,6 @@ class EDGAR(Inventory):
         ``'EPSG:4326'``.
     version : str
         ``'v7'`` or ``'v8'``.
-    standardize_units : bool
-        False.
 
     See Also
     --------
@@ -2211,8 +2189,6 @@ class EPA(Inventory):
         ``'EPSG:4326'``.
     version : str
         ``'v1'`` or ``'v2'``.
-    standardize_units : bool
-        False.
 
     See Also
     --------
