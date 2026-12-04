@@ -2319,6 +2319,11 @@ class TestMultiModelDataset:
         assert (inv.data["wetlands"].pint.dequantify() == 2.0).all()
         assert inv.multimodel_data.sizes["model"] == 2
 
+    def test_model_zero_is_a_member_not_the_mean(self):
+        ds = self._ensemble().assign_coords(model=[0, 1])
+        inv = inventories.MultiModelInventory(ds, "CH4", model=0)
+        assert (inv.data["wetlands"].pint.dequantify() == 1.0).all()
+
     def test_units_survive_the_selection(self):
         inv = inventories.MultiModelInventory(self._ensemble(), "CH4", model="a")
         assert inv.get_units() == ("kg", "m**2", "s")
