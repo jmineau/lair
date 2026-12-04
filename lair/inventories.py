@@ -1489,7 +1489,7 @@ class MultiModelInventory(Inventory):
         model: int | str | None = None,
     ) -> None:
         """Initialize the inventory; the class docstring describes the parameters."""
-        self.model = model or "mean"
+        self.model = "mean" if model is None else model
         if isinstance(data, Dataset):
             # A Dataset skips _process (it is taken as already processed), but
             # the model is still selected here
