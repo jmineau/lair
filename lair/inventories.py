@@ -24,7 +24,6 @@ import itertools
 import logging
 import os
 import re
-from abc import ABCMeta
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any, Literal, ParamSpec, Self, TypeVar
@@ -1573,7 +1572,7 @@ def _year_spans(years: Sequence[int]) -> str:
     return ", ".join(spans)
 
 
-class EDGAR(Inventory, metaclass=ABCMeta):
+class EDGAR(Inventory):
     """
     EDGAR - Emissions Database for Global Atmospheric Research
 
@@ -2169,7 +2168,7 @@ class EDGARv8(EDGAR):
         return data
 
 
-class EPA(Inventory, metaclass=ABCMeta):
+class EPA(Inventory):
     """
     United States Environmental Protection Agency (EPA) Gridded Methane Emissions
 
@@ -2572,7 +2571,7 @@ class EPAv2(EPA):
         return data
 
 
-class GFEI(Inventory, metaclass=ABCMeta):
+class GFEI(Inventory):
     """
     Global Fuel Exploitation Inventory (GFEI)
 
