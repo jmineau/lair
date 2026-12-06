@@ -5,7 +5,6 @@ lair.inventories.Inventory
 
 .. autoclass:: Inventory
    :no-members:
-   :show-inheritance:
 
 
 
@@ -21,6 +20,7 @@ lair.inventories.Inventory
    ~Inventory.absolute_emissions
    ~Inventory.collapsed
    ~Inventory.data
+   ~Inventory.gridcell_area
    ~Inventory.total_emissions
 
 
@@ -30,7 +30,9 @@ lair.inventories.Inventory
 .. autosummary::
    :toctree:
 
+   ~Inventory.clip
    ~Inventory.convert_units
+   ~Inventory.copy
    ~Inventory.get_files
    ~Inventory.get_standard_name
    ~Inventory.get_units
@@ -41,12 +43,5 @@ lair.inventories.Inventory
    ~Inventory.reproject
    ~Inventory.resample
 
-
-
-
-.. rubric:: Inherited
-
-
-From :class:`~.BaseGrid`: :py:obj:`~.BaseGrid.clip`, :py:obj:`~.BaseGrid.copy`, :py:obj:`~.BaseGrid.gridcell_area`
 
 

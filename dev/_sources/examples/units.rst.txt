@@ -2,8 +2,7 @@ Convert a methane flux from moles to mass
 =========================================
 
 This example converts a methane flux of 10 nmol m-2 s-1 (nanomoles per square
-meter per second) to kg km-2 d-1 (kilograms per square kilometer per day), the
-unit lair's inventories convert to when you ask them to standardize their units.
+meter per second) to kg km-2 d-1 (kilograms per square kilometer per day).
 Two rules come out of it:
 
 * **Moles and mass need a molecular weight.** A flux in moles and a flux in mass

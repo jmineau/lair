@@ -1,5 +1,0 @@
-lair.geo.BaseGrid.regrid
-========================
-
-.. currentmodule:: lair.geo
-.. automethod:: BaseGrid.regrid

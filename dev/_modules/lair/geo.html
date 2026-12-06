@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=3606e433"></script>
+    <script src="../../_static/documentation_options.js?v=54895df1"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev73+g8fa87890f" />
+  <meta name="docsearch:version" content="2026.12.13.dev77+g0f6bf3084" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -459,7 +459,7 @@
 <span></span><span class="sd">"""</span>
 <span class="sd">Grids, maps and distances.</span>
 
-<span class="sd">:class:`BaseGrid` and the functions it wraps work on gridded xarray data:</span>
+<span class="sd">The grid functions work on gridded xarray data:</span>
 <span class="sd">clip to a region (:func:`clip`), grid-cell areas on the WGS84 ellipsoid</span>
 <span class="sd">(:func:`gridcell_area`), and regridding with xESMF (:func:`regrid`,</span>
 <span class="sd">:func:`resample`; :doc:`/examples/inventory` says which method a flux needs).</span>
@@ -474,11 +474,10 @@
 <span class="p">)</span>  <span class="c1"># keep optional-dep annotations (e.g. shapely Polygon) lazy</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Self</span><span class="p">,</span> <span class="n">TypeVar</span><span class="p">,</span> <span class="n">cast</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">TypeVar</span><span class="p">,</span> <span class="n">cast</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -529,7 +528,6 @@
     <span class="s2">"add_lon_ticks"</span><span class="p">,</span>
     <span class="s2">"add_latlon_ticks"</span><span class="p">,</span>
     <span class="s2">"add_locator_map"</span><span class="p">,</span>
-    <span class="s2">"BaseGrid"</span><span class="p">,</span>
     <span class="s2">"clip"</span><span class="p">,</span>
     <span class="s2">"gridcell_area"</span><span class="p">,</span>
     <span class="s2">"plot_grid"</span><span class="p">,</span>
@@ -1279,298 +1277,15 @@
     <span class="k">return</span> <span class="p">{</span><span class="n">x</span><span class="p">:</span> <span class="s2">"lon"</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="s2">"lat"</span><span class="p">}</span>
 
 
-<div class="viewcode-block" id="BaseGrid">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.BaseGrid.html#lair.geo.BaseGrid">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">BaseGrid</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Base class for working with gridded data.</span>
-
-<span class="sd">    This class is a wrapper around xarray DataArray and Dataset objects, with additional methods</span>
-<span class="sd">    for clipping, regridding, resampling, and reprojection. Operations return a new</span>
-<span class="sd">    grid by default; pass ``inplace=True`` to modify this one instead. Either way the</span>
-<span class="sd">    grid object is returned, for chaining.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    data : xr.DataArray | xr.Dataset</span>
-<span class="sd">        The gridded data. Its x and y dimensions are found as</span>
-<span class="sd">        :func:`write_rio_crs` finds them.</span>
-<span class="sd">    crs : Any</span>
-<span class="sd">        The CRS of the data, anything :class:`CRS` takes. It is written to the</span>
-<span class="sd">        data and kept as the ``crs`` attribute.</span>
-
-<span class="sd">    See Also</span>
-<span class="sd">    --------</span>
-<span class="sd">    lair.inventories.Inventory : The grid of an emission inventory.</span>
-
-<span class="sd">    Examples</span>
-<span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; from lair.geo import BaseGrid, generate_regular_grid</span>
-<span class="sd">    &gt;&gt;&gt; data = generate_regular_grid(</span>
-<span class="sd">    ...     -112.2, -111.8, 0.1, 40.6, 41.0, 0.1</span>
-<span class="sd">    ... ).rio.set_spatial_dims(x_dim="lon", y_dim="lat")</span>
-<span class="sd">    &gt;&gt;&gt; grid = BaseGrid(data, "EPSG:4326")</span>
-<span class="sd">    &gt;&gt;&gt; grid.crs.epsg</span>
-<span class="sd">    4326</span>
-<span class="sd">    &gt;&gt;&gt; box = grid.clip(bbox=(-112.1, 40.7, -111.9, 40.9))</span>
-<span class="sd">    &gt;&gt;&gt; dict(box.data.sizes)</span>
-<span class="sd">    {'lat': 2, 'lon': 2}</span>
-<span class="sd">    """</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">crs</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">crs</span> <span class="o">=</span> <span class="n">CRS</span><span class="p">(</span><span class="n">crs</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">write_rio_crs</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
-
-<div class="viewcode-block" id="BaseGrid.copy">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.BaseGrid.copy.html#lair.geo.BaseGrid.copy">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Create a copy of the grid.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        BaseGrid</span>
-<span class="sd">            The copied grid: a deep copy, data included.</span>
-
-<span class="sd">        See Also</span>
-<span class="sd">        --------</span>
-<span class="sd">        BaseGrid.clip : Returns a changed copy unless ``inplace=True``.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        ``clip``, ``regrid``, ``resample`` and ``reproject`` do not call this:</span>
-<span class="sd">        they make a shallow copy and give it new data, so the grid's data is not</span>
-<span class="sd">        copied twice.</span>
-<span class="sd">        """</span>
-        <span class="k">return</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span></div>
-
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">gridcell_area</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DataArray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Calculate the grid cell area in km^2.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        xr.DataArray</span>
-<span class="sd">            The grid cell area, on the WGS84 ellipsoid for a lat-lon grid.</span>
-
-<span class="sd">        See Also</span>
-<span class="sd">        --------</span>
-<span class="sd">        gridcell_area : How each cell's area is computed.</span>
-
-<span class="sd">        Examples</span>
-<span class="sd">        --------</span>
-<span class="sd">        Two rows of 0.1 degree cells near Salt Lake City:</span>
-
-<span class="sd">        &gt;&gt;&gt; from lair.geo import BaseGrid, generate_regular_grid</span>
-<span class="sd">        &gt;&gt;&gt; data = generate_regular_grid(</span>
-<span class="sd">        ...     -112.0, -111.8, 0.1, 40.6, 40.8, 0.1</span>
-<span class="sd">        ... ).rio.set_spatial_dims(x_dim="lon", y_dim="lat")</span>
-<span class="sd">        &gt;&gt;&gt; BaseGrid(data, "EPSG:4326").gridcell_area.values.round(3)</span>
-<span class="sd">        array([[93.922, 93.922],</span>
-<span class="sd">               [93.783, 93.783]])</span>
-<span class="sd">        """</span>
-        <span class="k">return</span> <span class="n">gridcell_area</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
-
-<div class="viewcode-block" id="BaseGrid.clip">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.BaseGrid.clip.html#lair.geo.BaseGrid.clip">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">clip</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">bbox</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">geom</span><span class="p">:</span> <span class="n">Polygon</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">crs</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="s2">"EPSG:4326"</span><span class="p">,</span>
-        <span class="n">inplace</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-        <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Clip the data to the given bounds.</span>
-
-<span class="sd">        .. note::</span>
-<span class="sd">            A cell is kept when its center is inside the bounds or on them; a</span>
-<span class="sd">            ``bbox`` keeps the same cells as ``geom=shapely.box(*bbox)``. Cells</span>
-<span class="sd">            in the window kept but outside the bounds are NaN; see</span>
-<span class="sd">            :func:`lair.geo.clip`.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        bbox : tuple[minx, miny, maxx, maxy]</span>
-<span class="sd">            The bounding box to clip the data to.</span>
-<span class="sd">        geom : shapely.Polygon</span>
-<span class="sd">            The geometry to clip the data to.</span>
-<span class="sd">        crs : Any, optional</span>
-<span class="sd">            The CRS of the bounds. Default is 'EPSG:4326' (longitude and</span>
-<span class="sd">            latitude), whatever the data's CRS; pass ``self.crs`` for bounds in</span>
-<span class="sd">            the data's own units.</span>
-<span class="sd">        inplace : bool, optional</span>
-<span class="sd">            Whether to modify the data in place. Default is False (returns a</span>
-<span class="sd">            new copy with the clipped data).</span>
-<span class="sd">        kwargs : Any</span>
-<span class="sd">            None are taken; see :func:`lair.geo.clip`.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        BaseGrid</span>
-<span class="sd">            The clipped grid</span>
-
-<span class="sd">        See Also</span>
-<span class="sd">        --------</span>
-<span class="sd">        clip : The same for xarray data.</span>
-<span class="sd">        """</span>
-        <span class="n">data</span> <span class="o">=</span> <span class="n">clip</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">bbox</span><span class="o">=</span><span class="n">bbox</span><span class="p">,</span> <span class="n">geom</span><span class="o">=</span><span class="n">geom</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">CRS</span><span class="p">(</span><span class="n">crs</span><span class="p">)</span><span class="o">.</span><span class="n">to_rasterio</span><span class="p">(),</span> <span class="o">**</span><span class="n">kwargs</span>
-        <span class="p">)</span>
-        <span class="k">if</span> <span class="n">inplace</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">data</span>
-            <span class="k">return</span> <span class="bp">self</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">new</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
-            <span class="n">new</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">data</span>
-            <span class="k">return</span> <span class="n">new</span></div>
-
-
-<div class="viewcode-block" id="BaseGrid.regrid">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.BaseGrid.regrid.html#lair.geo.BaseGrid.regrid">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">regrid</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">out_grid</span><span class="p">:</span> <span class="n">Dataset</span><span class="p">,</span>
-        <span class="n">method</span><span class="p">:</span> <span class="n">_XESMF_Regrid_Methods</span> <span class="o">=</span> <span class="s2">"bilinear"</span><span class="p">,</span>
-        <span class="n">inplace</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Regrid the data to a new grid. Uses `xesmf` for regridding.</span>
-
-<span class="sd">        .. note::</span>
-<span class="sd">            At present, `xesmf` only supports regridding lat-lon grids. self.data must be on a lat-lon grid.</span>
-<span class="sd">            Possibly could use `xesmf.frontend.BaseRegridder` to regrid to a generic grid.</span>
-
-<span class="sd">        .. warning::</span>
-<span class="sd">            `xarray.Dataset.cf.add_bounds` is known to have issues, including near the 180th meridian.</span>
-<span class="sd">            Care should be taken when using this method, especially with global datasets.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        out_grid : xr.DataArray</span>
-<span class="sd">            The new grid to resample to. Must be a lat-lon grid.</span>
-<span class="sd">        method : str, optional</span>
-<span class="sd">            The regridding method, by default 'bilinear'.</span>
-<span class="sd">        inplace : bool, optional</span>
-<span class="sd">            Whether to modify the object in-place. Default is False.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        BaseGrid</span>
-<span class="sd">            The regridded grid, on EPSG:4326 lat/lon whatever its CRS was.</span>
-
-<span class="sd">        See Also</span>
-<span class="sd">        --------</span>
-<span class="sd">        regrid : The same for xarray data.</span>
-<span class="sd">        BaseGrid.resample : To a new resolution over the same area.</span>
-<span class="sd">        """</span>
-        <span class="n">data</span> <span class="o">=</span> <span class="n">regrid</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">out_grid</span><span class="o">=</span><span class="n">out_grid</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">)</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_with_latlon_data</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">inplace</span><span class="p">)</span></div>
-
-
-<div class="viewcode-block" id="BaseGrid.resample">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.BaseGrid.resample.html#lair.geo.BaseGrid.resample">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">resample</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">resolution</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
-        <span class="n">method</span><span class="p">:</span> <span class="n">_XESMF_Regrid_Methods</span> <span class="o">=</span> <span class="s2">"bilinear"</span><span class="p">,</span>
-        <span class="n">inplace</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Resample the data to a new resolution.</span>
-
-<span class="sd">        A resolution that does not divide the grid's width leaves a strip at the</span>
-<span class="sd">        far edge; :func:`lair.geo.resample` says what happens to it.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        resolution : float | tuple[x_res, y_res]</span>
-<span class="sd">            The new resolution in degrees. If a single value is provided, the resolution</span>
-<span class="sd">            is assumed to be the same in both dimensions.</span>
-<span class="sd">        method : str, optional</span>
-<span class="sd">            The regridding method, by default 'bilinear'.</span>
-<span class="sd">        inplace : bool, optional</span>
-<span class="sd">            Whether to modify the object in-place. Default is False.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        BaseGrid</span>
-<span class="sd">            The resampled grid, on EPSG:4326 lat/lon whatever its CRS was.</span>
-
-<span class="sd">        See Also</span>
-<span class="sd">        --------</span>
-<span class="sd">        resample : The same for xarray data, and the methods.</span>
-<span class="sd">        lair.inventories.Inventory.resample : Conservative by default, for a flux.</span>
-<span class="sd">        """</span>
-        <span class="n">data</span> <span class="o">=</span> <span class="n">resample</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">resolution</span><span class="o">=</span><span class="n">resolution</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">)</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_with_latlon_data</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">inplace</span><span class="p">)</span></div>
-
-
-<div class="viewcode-block" id="BaseGrid.reproject">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.BaseGrid.reproject.html#lair.geo.BaseGrid.reproject">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">reproject</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">resolution</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
-        <span class="n">method</span><span class="p">:</span> <span class="n">_XESMF_Regrid_Methods</span> <span class="o">=</span> <span class="s2">"bilinear"</span><span class="p">,</span>
-        <span class="n">inplace</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Reproject the data to a lat lon rectilinear grid.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        resolution : float | tuple[x_res, y_res]</span>
-<span class="sd">            The new resolution in degrees. If a single value is provided, the resolution</span>
-<span class="sd">            is assumed to be the same in both dimensions.</span>
-<span class="sd">        method : str, optional</span>
-<span class="sd">            The regridding method, by default 'bilinear'.</span>
-<span class="sd">        inplace : bool, optional</span>
-<span class="sd">            Whether to modify the object in-place. Default is False.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        BaseGrid</span>
-<span class="sd">            The reprojected grid, on EPSG:4326 lat/lon.</span>
-
-<span class="sd">        Raises</span>
-<span class="sd">        ------</span>
-<span class="sd">        ValueError</span>
-<span class="sd">            If the data is already on a geographic (lat/lon) CRS.</span>
-
-<span class="sd">        See Also</span>
-<span class="sd">        --------</span>
-<span class="sd">        BaseGrid.resample : For data already on lat/lon.</span>
-<span class="sd">        """</span>
-        <span class="c1"># Any geographic CRS (EPSG:4326, OGC:CRS84, NAD83, ...) is already lat/lon</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">crs</span><span class="o">.</span><span class="n">to_pyproj</span><span class="p">()</span><span class="o">.</span><span class="n">is_geographic</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Data is already in lat lon"</span><span class="p">)</span>
-
-        <span class="n">resampled_data</span> <span class="o">=</span> <span class="n">resample</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">resolution</span><span class="o">=</span><span class="n">resolution</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">)</span>
-
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_with_latlon_data</span><span class="p">(</span><span class="n">resampled_data</span><span class="p">,</span> <span class="n">inplace</span><span class="p">)</span></div>
-
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_with_latlon_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">inplace</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Give the grid (or a shallow copy) the regridded data and EPSG:4326."""</span>
-        <span class="n">new</span> <span class="o">=</span> <span class="bp">self</span> <span class="k">if</span> <span class="n">inplace</span> <span class="k">else</span> <span class="n">copy</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
-        <span class="n">new</span><span class="o">.</span><span class="n">crs</span> <span class="o">=</span> <span class="n">CRS</span><span class="p">(</span><span class="s2">"EPSG:4326"</span><span class="p">)</span>
-        <span class="n">new</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">write_rio_crs</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">new</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">new</span></div>
-
-
-
 <div class="viewcode-block" id="clip">
 <a class="viewcode-back" href="../../_autosummary/lair.geo.clip.html#lair.geo.clip">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">clip</span><span class="p">(</span>
-    <span class="n">data</span><span class="p">:</span> <span class="n">DataArray</span> <span class="o">|</span> <span class="n">Dataset</span><span class="p">,</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">_XarrayT</span><span class="p">,</span>
     <span class="n">bbox</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">geom</span><span class="p">:</span> <span class="n">Polygon</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Polygon</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">crs</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="s2">"EPSG:4326"</span><span class="p">,</span>
     <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DataArray</span> <span class="o">|</span> <span class="n">Dataset</span><span class="p">:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_XarrayT</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Clip the data to the given bounds.</span>
 
@@ -1618,7 +1333,7 @@
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
-<span class="sd">    BaseGrid.clip : The same for a grid or an inventory.</span>
+<span class="sd">    lair.inventories.Inventory.clip : The same for an inventory.</span>
 <span class="sd">    extent2bbox : Converts a map's extent to a bbox.</span>
 
 <span class="sd">    Examples</span>
@@ -1680,8 +1395,8 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_clip_to_geom</span><span class="p">(</span>
-    <span class="n">data</span><span class="p">:</span> <span class="n">DataArray</span> <span class="o">|</span> <span class="n">Dataset</span><span class="p">,</span> <span class="n">geom</span><span class="p">:</span> <span class="n">Polygon</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Polygon</span><span class="p">],</span> <span class="n">crs</span><span class="p">:</span> <span class="n">Any</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DataArray</span> <span class="o">|</span> <span class="n">Dataset</span><span class="p">:</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">_XarrayT</span><span class="p">,</span> <span class="n">geom</span><span class="p">:</span> <span class="n">Polygon</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Polygon</span><span class="p">],</span> <span class="n">crs</span><span class="p">:</span> <span class="n">Any</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_XarrayT</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Keep the cells of ``data`` whose centers are in ``geom`` or on its edge.</span>
 
@@ -1813,7 +1528,7 @@
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
 <span class="sd">    gridcell_area_from_latlon : The same from latitudes and longitudes.</span>
-<span class="sd">    BaseGrid.gridcell_area : The areas of a grid's cells.</span>
+<span class="sd">    lair.inventories.Inventory.gridcell_area : The areas of an inventory's cells.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -1886,7 +1601,7 @@
     <span class="k">except</span> <span class="n">OneDimensionalRaster</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"The grid is one cell wide along </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">, so the size of its cells "</span>
-            <span class="s2">"is not known. Clip with lair.geo.clip (or BaseGrid.clip), which "</span>
+            <span class="s2">"is not known. Clip with lair.geo.clip (or Inventory.clip), which "</span>
             <span class="s2">"keeps it, or write the transform of the grid it came from with "</span>
             <span class="s2">"data.rio.write_transform()."</span>
         <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>

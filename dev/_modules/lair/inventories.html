@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=3606e433"></script>
+    <script src="../../_static/documentation_options.js?v=54895df1"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev73+g8fa87890f" />
+  <meta name="docsearch:version" content="2026.12.13.dev77+g0f6bf3084" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -482,10 +482,9 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABCMeta</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">ParamSpec</span><span class="p">,</span> <span class="n">Self</span><span class="p">,</span> <span class="n">TypeVar</span><span class="p">,</span> <span class="n">cast</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">ParamSpec</span><span class="p">,</span> <span class="n">Self</span><span class="p">,</span> <span class="n">TypeVar</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -495,13 +494,12 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataArray</span><span class="p">,</span> <span class="n">Dataset</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">lair</span><span class="w"> </span><span class="kn">import</span> <span class="n">units</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lair</span><span class="w"> </span><span class="kn">import</span> <span class="n">geo</span><span class="p">,</span> <span class="n">units</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair._optional</span><span class="w"> </span><span class="kn">import</span> <span class="n">import_optional_dependency</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_data_dir</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair.geo</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">CRS</span><span class="p">,</span>
     <span class="n">PC</span><span class="p">,</span>
-    <span class="n">BaseGrid</span><span class="p">,</span>
     <span class="n">_lonlat_names</span><span class="p">,</span>
     <span class="n">round_latlon</span><span class="p">,</span>
     <span class="n">wrap_lons</span><span class="p">,</span>
@@ -543,11 +541,6 @@
 <span class="c1">#: .. seealso:: :ref:`data-locations`, which lists every variable; each</span>
 <span class="c1">#:    inventory's Notes show its folder.</span>
 <span class="n">INVENTORY_DIR_ENV</span> <span class="o">=</span> <span class="s2">"LAIR_INVENTORY_DIR"</span>
-
-<span class="c1">#: The units ``standardize_units=True`` converts an :class:`Inventory` to.</span>
-<span class="c1">#:</span>
-<span class="c1">#: .. seealso:: :meth:`Inventory.convert_units`, which converts to any units.</span>
-<span class="n">_DST_UNITS</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"kg km-2 d-1"</span>
 
 <span class="c1">#: The pint format of the ``units`` attribute an :class:`Inventory` writes:</span>
 <span class="c1">#: abbreviated and compact, as in ``kg/km**2/d``.</span>
@@ -830,8 +823,7 @@
     <span class="p">)</span>
     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
         <span class="sa">f</span><span class="s2">"The sectors are in different units (</span><span class="si">{</span><span class="n">listed</span><span class="si">}</span><span class="s2">). Convert them to one unit "</span>
-        <span class="s2">"first: Inventory.convert_units, or standardize_units=True when building "</span>
-        <span class="s2">"the inventory."</span>
+        <span class="s2">"first with Inventory.convert_units."</span>
     <span class="p">)</span>
 
 
@@ -1025,7 +1017,7 @@
 
 <div class="viewcode-block" id="Inventory">
 <a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.html#lair.inventories.Inventory">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">Inventory</span><span class="p">(</span><span class="n">BaseGrid</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Inventory</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Base class for inventories.</span>
 
@@ -1038,8 +1030,7 @@
 <span class="sd">    daily and the top of the hour for hourly. So ``sel(time="2020-01-01")``</span>
 <span class="sd">    selects January 2020 in every monthly inventory.</span>
 
-<span class="sd">    Each parameter but ``data`` and ``standardize_units`` is also an attribute</span>
-<span class="sd">    of the same name.</span>
+<span class="sd">    Each parameter but ``data`` is also an attribute of the same name.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1056,8 +1047,7 @@
 <span class="sd">        attribute is used (and every variable must have one). Variables in</span>
 <span class="sd">        different units are kept as they are, but the totals</span>
 <span class="sd">        (:attr:`total_emissions`, :meth:`integrate`) raise a ``ValueError``</span>
-<span class="sd">        until they are converted to one unit: ``standardize_units=True``, or</span>
-<span class="sd">        :meth:`convert_units`.</span>
+<span class="sd">        until they are converted to one unit with :meth:`convert_units`.</span>
 <span class="sd">    time_step : str, optional</span>
 <span class="sd">        The time step of the data, by default 'annual': ``'annual'``,</span>
 <span class="sd">        ``'monthly'``, ``'quarterly'``, ``'biweekly'``, ``'daily'`` or</span>
@@ -1066,11 +1056,6 @@
 <span class="sd">        The CRS of the data, by default 'EPSG:4326'.</span>
 <span class="sd">    version : str, optional</span>
 <span class="sd">        The version of the inventory, by default None.</span>
-<span class="sd">    standardize_units : bool, optional</span>
-<span class="sd">        Whether to standardize the units of all variables to the same units, by default False.</span>
-<span class="sd">        If True, all variables are assumed to be emissions and are converted to</span>
-<span class="sd">        ``kg km-2 d-1`` as :meth:`convert_units` converts them.</span>
-<span class="sd">        If False, the units of each variable are retained as-is.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -1116,7 +1101,6 @@
         <span class="n">time_step</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"annual"</span><span class="p">,</span>
         <span class="n">crs</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"EPSG:4326"</span><span class="p">,</span>
         <span class="n">version</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">standardize_units</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Initialize the inventory; the class docstring describes the parameters."""</span>
         <span class="c1"># Upper-case all-lowercase names ('ch4' -&gt; 'CH4') but keep mixed-case</span>
@@ -1162,15 +1146,9 @@
             <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">var_units</span><span class="o">.</span><span class="n">values</span><span class="p">()))</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
                 <span class="n">src_units</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">var_units</span><span class="o">.</span><span class="n">values</span><span class="p">()))</span>
 
-        <span class="c1"># Standardize units</span>
-        <span class="c1"># - Requirements:</span>
-        <span class="c1">#   - all variables are emissions</span>
-        <span class="c1">#   - all in the same units</span>
         <span class="c1"># src_units is None only when the variables carry different units</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">src_units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pint</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">Unit</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">src_units</span>
         <span class="n">ds</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_quantify</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">standardize_units</span><span class="p">:</span>
-            <span class="n">ds</span> <span class="o">=</span> <span class="n">_convert_units_by_step</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">pollutant</span><span class="p">,</span> <span class="n">_DST_UNITS</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">time_step</span><span class="p">)</span>
 
         <span class="c1"># Set the rioxarray CRS on the grid's own x/y dimensions. Projected</span>
         <span class="c1"># inventories (e.g. Vulcan) are on x/y with 2D lat/lon coords.</span>
@@ -1409,9 +1387,8 @@
             <span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">dequantify</span><span class="p">(</span><span class="n">_DEFAULT_PINT_FMT</span><span class="p">)</span>
         <span class="p">)</span>
 
-    <span class="c1"># A property here, a plain attribute on BaseGrid</span>
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">data</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dataset</span><span class="p">:</span>  <span class="c1"># pyrefly: ignore[bad-override]</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">data</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dataset</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        The inventory data.</span>
 
@@ -1575,8 +1552,118 @@
         <span class="k">return</span> <span class="n">sum_sectors</span><span class="p">(</span><span class="n">cells</span><span class="p">)</span></div>
 
 
-    <span class="c1"># Emission inventories only allow mass-conserving (conservative) regridding</span>
-    <span class="c1"># pyrefly: ignore[bad-override]</span>
+<div class="viewcode-block" id="Inventory.copy">
+<a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.copy.html#lair.inventories.Inventory.copy">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Create a copy of the inventory.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Inventory</span>
+<span class="sd">            The copied inventory: a deep copy, data included.</span>
+
+<span class="sd">        See Also</span>
+<span class="sd">        --------</span>
+<span class="sd">        Inventory.clip : Returns a changed copy unless ``inplace=True``.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        ``clip``, ``regrid``, ``resample`` and ``reproject`` do not call this:</span>
+<span class="sd">        they make a shallow copy and give it new data, so the data is not copied</span>
+<span class="sd">        twice.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span></div>
+
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">gridcell_area</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DataArray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Calculate the grid cell area in km^2.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        xr.DataArray</span>
+<span class="sd">            The grid cell area, on the WGS84 ellipsoid for a lat-lon grid.</span>
+
+<span class="sd">        See Also</span>
+<span class="sd">        --------</span>
+<span class="sd">        lair.geo.gridcell_area : How each cell's area is computed.</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        Two rows of 0.1 degree cells near Salt Lake City:</span>
+
+<span class="sd">        &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">        &gt;&gt;&gt; import xarray as xr</span>
+<span class="sd">        &gt;&gt;&gt; from lair.inventories import Inventory</span>
+<span class="sd">        &gt;&gt;&gt; ds = xr.Dataset(</span>
+<span class="sd">        ...     {"energy": (("lat", "lon"), np.ones((2, 2)))},</span>
+<span class="sd">        ...     coords={"lat": [40.65, 40.75], "lon": [-111.95, -111.85]},</span>
+<span class="sd">        ... )</span>
+<span class="sd">        &gt;&gt;&gt; inv = Inventory(ds, pollutant="CH4", src_units="kg m-2 s-1")</span>
+<span class="sd">        &gt;&gt;&gt; inv.gridcell_area.values.round(3)</span>
+<span class="sd">        array([[93.922, 93.922],</span>
+<span class="sd">               [93.783, 93.783]])</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">geo</span><span class="o">.</span><span class="n">gridcell_area</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
+
+<div class="viewcode-block" id="Inventory.clip">
+<a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.clip.html#lair.inventories.Inventory.clip">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">clip</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">bbox</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">geom</span><span class="p">:</span> <span class="n">Polygon</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">crs</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="s2">"EPSG:4326"</span><span class="p">,</span>
+        <span class="n">inplace</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Clip the data to the given bounds.</span>
+
+<span class="sd">        .. note::</span>
+<span class="sd">            A cell is kept when its center is inside the bounds or on them; a</span>
+<span class="sd">            ``bbox`` keeps the same cells as ``geom=shapely.box(*bbox)``. Cells</span>
+<span class="sd">            in the window kept but outside the bounds are NaN; see</span>
+<span class="sd">            :func:`lair.geo.clip`.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        bbox : tuple[minx, miny, maxx, maxy]</span>
+<span class="sd">            The bounding box to clip the data to.</span>
+<span class="sd">        geom : shapely.Polygon</span>
+<span class="sd">            The geometry to clip the data to.</span>
+<span class="sd">        crs : Any, optional</span>
+<span class="sd">            The CRS of the bounds. Default is 'EPSG:4326' (longitude and</span>
+<span class="sd">            latitude), whatever the data's CRS; pass ``self.crs`` for bounds in</span>
+<span class="sd">            the data's own units.</span>
+<span class="sd">        inplace : bool, optional</span>
+<span class="sd">            Whether to modify the data in place. Default is False (returns a</span>
+<span class="sd">            new copy with the clipped data).</span>
+<span class="sd">        kwargs : Any</span>
+<span class="sd">            None are taken; see :func:`lair.geo.clip`.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Inventory</span>
+<span class="sd">            The clipped inventory.</span>
+
+<span class="sd">        See Also</span>
+<span class="sd">        --------</span>
+<span class="sd">        lair.geo.clip : The same for xarray data.</span>
+<span class="sd">        """</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">geo</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">bbox</span><span class="o">=</span><span class="n">bbox</span><span class="p">,</span> <span class="n">geom</span><span class="o">=</span><span class="n">geom</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">CRS</span><span class="p">(</span><span class="n">crs</span><span class="p">)</span><span class="o">.</span><span class="n">to_rasterio</span><span class="p">(),</span> <span class="o">**</span><span class="n">kwargs</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">inplace</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">data</span>
+            <span class="k">return</span> <span class="bp">self</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">new</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+            <span class="n">new</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">data</span>
+            <span class="k">return</span> <span class="n">new</span></div>
+
+
 <div class="viewcode-block" id="Inventory.regrid">
 <a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.regrid.html#lair.inventories.Inventory.regrid">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">regrid</span><span class="p">(</span>
@@ -1636,11 +1723,10 @@
 <span class="sd">        1% near Salt Lake City, 5% at 25 N).</span>
 <span class="sd">        """</span>
         <span class="n">grid</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_prepare_regrid</span><span class="p">(</span><span class="n">inplace</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="n">Self</span><span class="p">,</span> <span class="n">BaseGrid</span><span class="o">.</span><span class="n">regrid</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">out_grid</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">,</span> <span class="n">inplace</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span></div>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">geo</span><span class="o">.</span><span class="n">regrid</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">out_grid</span><span class="o">=</span><span class="n">out_grid</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">grid</span><span class="o">.</span><span class="n">_with_latlon_data</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></div>
 
 
-    <span class="c1"># Emission inventories only allow mass-conserving (conservative) regridding</span>
-    <span class="c1"># pyrefly: ignore[bad-override]</span>
 <div class="viewcode-block" id="Inventory.resample">
 <a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.resample.html#lair.inventories.Inventory.resample">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">resample</span><span class="p">(</span>
@@ -1690,11 +1776,10 @@
 <span class="sd">            fine = inv.resample(0.01)</span>
 <span class="sd">        """</span>
         <span class="n">grid</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_prepare_regrid</span><span class="p">(</span><span class="n">inplace</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="n">Self</span><span class="p">,</span> <span class="n">BaseGrid</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">resolution</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="n">inplace</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span></div>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">geo</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">resolution</span><span class="o">=</span><span class="n">resolution</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">grid</span><span class="o">.</span><span class="n">_with_latlon_data</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></div>
 
 
-    <span class="c1"># Emission inventories only allow mass-conserving (conservative) regridding</span>
-    <span class="c1"># pyrefly: ignore[bad-override]</span>
 <div class="viewcode-block" id="Inventory.reproject">
 <a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.reproject.html#lair.inventories.Inventory.reproject">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">reproject</span><span class="p">(</span>
@@ -1725,6 +1810,11 @@
 <span class="sd">            The reprojected inventory, on EPSG:4326 lat/lon. If `inplace=True`</span>
 <span class="sd">            returns `self`, otherwise returns a new Inventory copy.</span>
 
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If the data is already on a geographic (lat/lon) CRS.</span>
+
 <span class="sd">        See Also</span>
 <span class="sd">        --------</span>
 <span class="sd">        Inventory.regrid : Its Notes say what happens to the total on a projected</span>
@@ -1732,8 +1822,13 @@
 <span class="sd">        Vulcan.reproject : The one inventory not on lat/lon (it is on a Lambert</span>
 <span class="sd">            conformal grid).</span>
 <span class="sd">        """</span>
+        <span class="c1"># Any geographic CRS (EPSG:4326, OGC:CRS84, NAD83, ...) is already lat/lon</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">crs</span><span class="o">.</span><span class="n">to_pyproj</span><span class="p">()</span><span class="o">.</span><span class="n">is_geographic</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Data is already in lat lon"</span><span class="p">)</span>
+
         <span class="n">grid</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_prepare_regrid</span><span class="p">(</span><span class="n">inplace</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="n">Self</span><span class="p">,</span> <span class="n">BaseGrid</span><span class="o">.</span><span class="n">reproject</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">resolution</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="n">inplace</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span></div>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">geo</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">resolution</span><span class="o">=</span><span class="n">resolution</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">grid</span><span class="o">.</span><span class="n">_with_latlon_data</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_prepare_regrid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">inplace</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
@@ -1759,6 +1854,12 @@
                 <span class="n">data</span> <span class="o">=</span> <span class="n">data</span> <span class="o">*</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">(</span><span class="n">factors</span><span class="o">.</span><span class="n">areal_scale</span><span class="p">,</span> <span class="n">dims</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">lat</span><span class="o">.</span><span class="n">dims</span><span class="p">)</span>
             <span class="n">grid</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">data</span>
         <span class="k">return</span> <span class="n">grid</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_with_latlon_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Dataset</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Give this inventory the regridded data, on EPSG:4326."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">crs</span> <span class="o">=</span> <span class="n">CRS</span><span class="p">(</span><span class="s2">"EPSG:4326"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">write_rio_crs</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span>
 
 <div class="viewcode-block" id="Inventory.plot">
 <a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.plot.html#lair.inventories.Inventory.plot">[docs]</a>
@@ -1896,7 +1997,7 @@
         <span class="n">model</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Initialize the inventory; the class docstring describes the parameters."""</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">model</span> <span class="ow">or</span> <span class="s2">"mean"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="s2">"mean"</span> <span class="k">if</span> <span class="n">model</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">model</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">Dataset</span><span class="p">):</span>
             <span class="c1"># A Dataset skips _process (it is taken as already processed), but</span>
             <span class="c1"># the model is still selected here</span>
@@ -1962,7 +2063,7 @@
 
 <div class="viewcode-block" id="EDGAR">
 <a class="viewcode-back" href="../../_autosummary/lair.inventories.EDGAR.html#lair.inventories.EDGAR">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">EDGAR</span><span class="p">(</span><span class="n">Inventory</span><span class="p">,</span> <span class="n">metaclass</span><span class="o">=</span><span class="n">ABCMeta</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">EDGAR</span><span class="p">(</span><span class="n">Inventory</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    EDGAR - Emissions Database for Global Atmospheric Research</span>
 
@@ -2009,8 +2110,6 @@
 <span class="sd">        ``'EPSG:4326'``.</span>
 <span class="sd">    version : str</span>
 <span class="sd">        ``'v7'`` or ``'v8'``.</span>
-<span class="sd">    standardize_units : bool</span>
-<span class="sd">        False.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -2573,7 +2672,7 @@
 
 <div class="viewcode-block" id="EPA">
 <a class="viewcode-back" href="../../_autosummary/lair.inventories.EPA.html#lair.inventories.EPA">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">EPA</span><span class="p">(</span><span class="n">Inventory</span><span class="p">,</span> <span class="n">metaclass</span><span class="o">=</span><span class="n">ABCMeta</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">EPA</span><span class="p">(</span><span class="n">Inventory</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    United States Environmental Protection Agency (EPA) Gridded Methane Emissions</span>
 
@@ -2616,8 +2715,6 @@
 <span class="sd">        ``'EPSG:4326'``.</span>
 <span class="sd">    version : str</span>
 <span class="sd">        ``'v1'`` or ``'v2'``.</span>
-<span class="sd">    standardize_units : bool</span>
-<span class="sd">        False.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -2988,7 +3085,7 @@
 
 <div class="viewcode-block" id="GFEI">
 <a class="viewcode-back" href="../../_autosummary/lair.inventories.GFEI.html#lair.inventories.GFEI">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">GFEI</span><span class="p">(</span><span class="n">Inventory</span><span class="p">,</span> <span class="n">metaclass</span><span class="o">=</span><span class="n">ABCMeta</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">GFEI</span><span class="p">(</span><span class="n">Inventory</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Global Fuel Exploitation Inventory (GFEI)</span>
 

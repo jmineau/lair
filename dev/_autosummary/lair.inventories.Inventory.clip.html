@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>lair.geo.BaseGrid.regrid &#8212; lair dev</title>
+    <title>lair.inventories.Inventory.clip &#8212; lair dev</title>
   
   
   
@@ -40,12 +40,12 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=3606e433"></script>
+    <script src="../_static/documentation_options.js?v=54895df1"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = '_autosummary/lair.geo.BaseGrid.regrid';</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_autosummary/lair.inventories.Inventory.clip';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/lair/switcher.json';
@@ -56,13 +56,13 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="lair.geo.BaseGrid.reproject" href="lair.geo.BaseGrid.reproject.html" />
-    <link rel="prev" title="lair.geo.BaseGrid.copy" href="lair.geo.BaseGrid.copy.html" />
+    <link rel="next" title="lair.inventories.Inventory.convert_units" href="lair.inventories.Inventory.convert_units.html" />
+    <link rel="prev" title="lair.inventories.Inventory.total_emissions" href="lair.inventories.Inventory.total_emissions.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev73+g8fa87890f" />
+  <meta name="docsearch:version" content="2026.12.13.dev77+g0f6bf3084" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -71,7 +71,7 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LAIR">
-  <meta property="og:title" content="lair.geo.BaseGrid.regrid">
+  <meta property="og:title" content="lair.inventories.Inventory.clip">
   <meta property="og:description" content="Python package for land-air interactions research.">
 
   </head>
@@ -474,13 +474,13 @@
 </ul>
 </details></li>
 </ul>
-<ul class="nav bd-sidenav">
+<ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="lair.hrrr.html">lair.hrrr</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="lair.hrrr.PROJECTION.html">lair.hrrr.PROJECTION</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.hrrr.Winds.html">lair.hrrr.Winds</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="lair.inventories.html">lair.inventories</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="lair.inventories.html">lair.inventories</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="lair.inventories.INVENTORY_DIR_ENV.html">lair.inventories.INVENTORY_DIR_ENV</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.inventories.convert_units.html">lair.inventories.convert_units</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.inventories.molecular_weight.html">lair.inventories.molecular_weight</a></li>
@@ -507,12 +507,15 @@
 </ul>
 </details></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.inventories.GFEIv2.html">lair.inventories.GFEIv2</a></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="lair.inventories.Inventory.html">lair.inventories.Inventory</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 current active has-children"><a class="reference internal" href="lair.inventories.Inventory.html">lair.inventories.Inventory</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.absolute_emissions.html">lair.inventories.Inventory.absolute_emissions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.collapsed.html">lair.inventories.Inventory.collapsed</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.data.html">lair.inventories.Inventory.data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.gridcell_area.html">lair.inventories.Inventory.gridcell_area</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.total_emissions.html">lair.inventories.Inventory.total_emissions</a></li>
+<li class="toctree-l3 current active"><a aria-current="page" class="current reference internal" href="#">lair.inventories.Inventory.clip</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.convert_units.html">lair.inventories.Inventory.convert_units</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.copy.html">lair.inventories.Inventory.copy</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.get_files.html">lair.inventories.Inventory.get_files</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.get_standard_name.html">lair.inventories.Inventory.get_standard_name</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.get_units.html">lair.inventories.Inventory.get_units</a></li>
@@ -606,8 +609,8 @@
 </ul>
 </details></li>
 </ul>
-<ul class="current nav bd-sidenav">
-<li class="toctree-l1 current active has-children"><a class="reference internal" href="lair.geo.html">lair.geo</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="lair.geo.html">lair.geo</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.PC.html">lair.geo.PC</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.add_lat_ticks.html">lair.geo.add_lat_ticks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.add_latlon_ticks.html">lair.geo.add_latlon_ticks</a></li>
@@ -631,15 +634,6 @@
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.round_latlon.html">lair.geo.round_latlon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.wrap_lons.html">lair.geo.wrap_lons</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.write_rio_crs.html">lair.geo.write_rio_crs</a></li>
-<li class="toctree-l2 current active has-children"><a class="reference internal" href="lair.geo.BaseGrid.html">lair.geo.BaseGrid</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l3"><a class="reference internal" href="lair.geo.BaseGrid.gridcell_area.html">lair.geo.BaseGrid.gridcell_area</a></li>
-<li class="toctree-l3"><a class="reference internal" href="lair.geo.BaseGrid.clip.html">lair.geo.BaseGrid.clip</a></li>
-<li class="toctree-l3"><a class="reference internal" href="lair.geo.BaseGrid.copy.html">lair.geo.BaseGrid.copy</a></li>
-<li class="toctree-l3 current active"><a aria-current="page" class="current reference internal" href="#">lair.geo.BaseGrid.regrid</a></li>
-<li class="toctree-l3"><a class="reference internal" href="lair.geo.BaseGrid.reproject.html">lair.geo.BaseGrid.reproject</a></li>
-<li class="toctree-l3"><a class="reference internal" href="lair.geo.BaseGrid.resample.html">lair.geo.BaseGrid.resample</a></li>
-</ul>
-</details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="lair.geo.CRS.html">lair.geo.CRS</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="lair.geo.CRS.epsg.html">lair.geo.CRS.epsg</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.geo.CRS.proj4.html">lair.geo.CRS.proj4</a></li>
@@ -784,12 +778,12 @@
     <li class="breadcrumb-item"><a href="../api.html" class="nav-link">API Reference</a></li>
     
     
-    <li class="breadcrumb-item"><a href="lair.geo.html" class="nav-link">lair.geo</a></li>
+    <li class="breadcrumb-item"><a href="lair.inventories.html" class="nav-link">lair.inventories</a></li>
     
     
-    <li class="breadcrumb-item"><a href="lair.geo.BaseGrid.html" class="nav-link">lair.geo.BaseGrid</a></li>
+    <li class="breadcrumb-item"><a href="lair.inventories.Inventory.html" class="nav-link">lair.inventories.Inventory</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">lair.geo.BaseGrid.regrid</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">lair.inventories.Inventory.clip</span></li>
   </ul>
 </nav>
 </div>
@@ -806,43 +800,43 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="lair-geo-basegrid-regrid">
-<h1>lair.geo.BaseGrid.regrid<a class="headerlink" href="#lair-geo-basegrid-regrid" title="Link to this heading">#</a></h1>
+  <section id="lair-inventories-inventory-clip">
+<h1>lair.inventories.Inventory.clip<a class="headerlink" href="#lair-inventories-inventory-clip" title="Link to this heading">#</a></h1>
 <dl class="py method">
-<dt class="sig sig-object py" id="lair.geo.BaseGrid.regrid">
-<span class="sig-prename descclassname"><span class="pre">BaseGrid.</span></span><span class="sig-name descname"><span class="pre">regrid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">out_grid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'bilinear'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inplace</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/geo.html#BaseGrid.regrid"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.geo.BaseGrid.regrid" title="Link to this definition">#</a></dt>
-<dd><p>Regrid the data to a new grid. Uses <cite>xesmf</cite> for regridding.</p>
+<dt class="sig sig-object py" id="lair.inventories.Inventory.clip">
+<span class="sig-prename descclassname"><span class="pre">Inventory.</span></span><span class="sig-name descname"><span class="pre">clip</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bbox</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">geom</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'EPSG:4326'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inplace</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/inventories.html#Inventory.clip"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.inventories.Inventory.clip" title="Link to this definition">#</a></dt>
+<dd><p>Clip the data to the given bounds.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>At present, <cite>xesmf</cite> only supports regridding lat-lon grids. self.data must be on a lat-lon grid.
-Possibly could use <cite>xesmf.frontend.BaseRegridder</cite> to regrid to a generic grid.</p>
-</div>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p><cite>xarray.Dataset.cf.add_bounds</cite> is known to have issues, including near the 180th meridian.
-Care should be taken when using this method, especially with global datasets.</p>
+<p>A cell is kept when its center is inside the bounds or on them; a
+<code class="docutils literal notranslate"><span class="pre">bbox</span></code> keeps the same cells as <code class="docutils literal notranslate"><span class="pre">geom=shapely.box(*bbox)</span></code>. Cells
+in the window kept but outside the bounds are NaN; see
+<a class="reference internal" href="lair.geo.clip.html#lair.geo.clip" title="lair.geo.clip"><code class="xref py py-func docutils literal notranslate"><span class="pre">lair.geo.clip()</span></code></a>.</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>out_grid</strong> (<em>xr.DataArray</em>) – The new grid to resample to. Must be a lat-lon grid.</p></li>
-<li><p><strong>method</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – The regridding method, by default ‘bilinear’.</p></li>
-<li><p><strong>inplace</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Whether to modify the object in-place. Default is False.</p></li>
+<li><p><strong>bbox</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><em>minx</em><em>, </em><em>miny</em><em>, </em><em>maxx</em><em>, </em><em>maxy</em><em>]</em>) – The bounding box to clip the data to.</p></li>
+<li><p><strong>geom</strong> (<em>shapely.Polygon</em>) – The geometry to clip the data to.</p></li>
+<li><p><strong>crs</strong> (<em>Any</em><em>, </em><em>optional</em>) – The CRS of the bounds. Default is ‘EPSG:4326’ (longitude and
+latitude), whatever the data’s CRS; pass <code class="docutils literal notranslate"><span class="pre">self.crs</span></code> for bounds in
+the data’s own units.</p></li>
+<li><p><strong>inplace</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Whether to modify the data in place. Default is False (returns a
+new copy with the clipped data).</p></li>
+<li><p><strong>kwargs</strong> (<em>Any</em>) – None are taken; see <a class="reference internal" href="lair.geo.clip.html#lair.geo.clip" title="lair.geo.clip"><code class="xref py py-func docutils literal notranslate"><span class="pre">lair.geo.clip()</span></code></a>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>BaseGrid</em> – The regridded grid, on EPSG:4326 lat/lon whatever its CRS was.</p>
+<dd class="field-even"><p><em>Inventory</em> – The clipped inventory.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Self" title="(in Python v3.15)"><em>Self</em></a></p>
+<dd class="field-odd"><p>Self</p>
 </dd>
 </dl>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <dl class="simple">
-<dt><a class="reference internal" href="lair.geo.regrid.html#lair.geo.regrid" title="lair.geo.regrid"><code class="xref py py-obj docutils literal notranslate"><span class="pre">regrid</span></code></a></dt><dd><p>The same for xarray data.</p>
-</dd>
-<dt><a class="reference internal" href="lair.geo.BaseGrid.resample.html#lair.geo.BaseGrid.resample" title="lair.geo.BaseGrid.resample"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BaseGrid.resample</span></code></a></dt><dd><p>To a new resolution over the same area.</p>
+<dt><a class="reference internal" href="lair.geo.clip.html#lair.geo.clip" title="lair.geo.clip"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lair.geo.clip</span></code></a></dt><dd><p>The same for xarray data.</p>
 </dd>
 </dl>
 </div>
@@ -861,20 +855,20 @@ Care should be taken when using this method, especially with global datasets.</p
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="lair.geo.BaseGrid.copy.html"
+       href="lair.inventories.Inventory.total_emissions.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">lair.geo.BaseGrid.copy</p>
+        <p class="prev-next-title">lair.inventories.Inventory.total_emissions</p>
       </div>
     </a>
     <a class="right-next"
-       href="lair.geo.BaseGrid.reproject.html"
+       href="lair.inventories.Inventory.convert_units.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">lair.geo.BaseGrid.reproject</p>
+        <p class="prev-next-title">lair.inventories.Inventory.convert_units</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -897,14 +891,14 @@ Care should be taken when using this method, especially with global datasets.</p
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lair.geo.BaseGrid.regrid"><code class="docutils literal notranslate"><span class="pre">BaseGrid.regrid()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lair.inventories.Inventory.clip"><code class="docutils literal notranslate"><span class="pre">Inventory.clip()</span></code></a></li>
 </ul>
   </nav></div>
 
   <div class="sidebar-secondary-item">
 
   <div class="tocsection sourcelink">
-    <a href="../_sources/_autosummary/lair.geo.BaseGrid.regrid.rst.txt">
+    <a href="../_sources/_autosummary/lair.inventories.Inventory.clip.rst.txt">
       <i class="fa-solid fa-file-lines"></i> Show Source
     </a>
   </div>

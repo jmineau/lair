@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>lair.geo.BaseGrid.gridcell_area &#8212; lair dev</title>
+    <title>lair.inventories.Inventory.gridcell_area &#8212; lair dev</title>
   
   
   
@@ -40,12 +40,12 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=3606e433"></script>
+    <script src="../_static/documentation_options.js?v=54895df1"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = '_autosummary/lair.geo.BaseGrid.gridcell_area';</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_autosummary/lair.inventories.Inventory.gridcell_area';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/lair/switcher.json';
@@ -56,13 +56,13 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="lair.geo.BaseGrid.clip" href="lair.geo.BaseGrid.clip.html" />
-    <link rel="prev" title="lair.geo.BaseGrid" href="lair.geo.BaseGrid.html" />
+    <link rel="next" title="lair.inventories.Inventory.total_emissions" href="lair.inventories.Inventory.total_emissions.html" />
+    <link rel="prev" title="lair.inventories.Inventory.data" href="lair.inventories.Inventory.data.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev73+g8fa87890f" />
+  <meta name="docsearch:version" content="2026.12.13.dev77+g0f6bf3084" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -71,7 +71,7 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LAIR">
-  <meta property="og:title" content="lair.geo.BaseGrid.gridcell_area">
+  <meta property="og:title" content="lair.inventories.Inventory.gridcell_area">
   <meta property="og:description" content="Python package for land-air interactions research.">
 
   </head>
@@ -474,13 +474,13 @@
 </ul>
 </details></li>
 </ul>
-<ul class="nav bd-sidenav">
+<ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="lair.hrrr.html">lair.hrrr</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="lair.hrrr.PROJECTION.html">lair.hrrr.PROJECTION</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.hrrr.Winds.html">lair.hrrr.Winds</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="lair.inventories.html">lair.inventories</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="lair.inventories.html">lair.inventories</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="lair.inventories.INVENTORY_DIR_ENV.html">lair.inventories.INVENTORY_DIR_ENV</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.inventories.convert_units.html">lair.inventories.convert_units</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.inventories.molecular_weight.html">lair.inventories.molecular_weight</a></li>
@@ -507,12 +507,15 @@
 </ul>
 </details></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.inventories.GFEIv2.html">lair.inventories.GFEIv2</a></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="lair.inventories.Inventory.html">lair.inventories.Inventory</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 current active has-children"><a class="reference internal" href="lair.inventories.Inventory.html">lair.inventories.Inventory</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.absolute_emissions.html">lair.inventories.Inventory.absolute_emissions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.collapsed.html">lair.inventories.Inventory.collapsed</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.data.html">lair.inventories.Inventory.data</a></li>
+<li class="toctree-l3 current active"><a aria-current="page" class="current reference internal" href="#">lair.inventories.Inventory.gridcell_area</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.total_emissions.html">lair.inventories.Inventory.total_emissions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.clip.html">lair.inventories.Inventory.clip</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.convert_units.html">lair.inventories.Inventory.convert_units</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.copy.html">lair.inventories.Inventory.copy</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.get_files.html">lair.inventories.Inventory.get_files</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.get_standard_name.html">lair.inventories.Inventory.get_standard_name</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.get_units.html">lair.inventories.Inventory.get_units</a></li>
@@ -606,8 +609,8 @@
 </ul>
 </details></li>
 </ul>
-<ul class="current nav bd-sidenav">
-<li class="toctree-l1 current active has-children"><a class="reference internal" href="lair.geo.html">lair.geo</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="lair.geo.html">lair.geo</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.PC.html">lair.geo.PC</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.add_lat_ticks.html">lair.geo.add_lat_ticks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.add_latlon_ticks.html">lair.geo.add_latlon_ticks</a></li>
@@ -631,15 +634,6 @@
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.round_latlon.html">lair.geo.round_latlon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.wrap_lons.html">lair.geo.wrap_lons</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.write_rio_crs.html">lair.geo.write_rio_crs</a></li>
-<li class="toctree-l2 current active has-children"><a class="reference internal" href="lair.geo.BaseGrid.html">lair.geo.BaseGrid</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l3 current active"><a aria-current="page" class="current reference internal" href="#">lair.geo.BaseGrid.gridcell_area</a></li>
-<li class="toctree-l3"><a class="reference internal" href="lair.geo.BaseGrid.clip.html">lair.geo.BaseGrid.clip</a></li>
-<li class="toctree-l3"><a class="reference internal" href="lair.geo.BaseGrid.copy.html">lair.geo.BaseGrid.copy</a></li>
-<li class="toctree-l3"><a class="reference internal" href="lair.geo.BaseGrid.regrid.html">lair.geo.BaseGrid.regrid</a></li>
-<li class="toctree-l3"><a class="reference internal" href="lair.geo.BaseGrid.reproject.html">lair.geo.BaseGrid.reproject</a></li>
-<li class="toctree-l3"><a class="reference internal" href="lair.geo.BaseGrid.resample.html">lair.geo.BaseGrid.resample</a></li>
-</ul>
-</details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="lair.geo.CRS.html">lair.geo.CRS</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="lair.geo.CRS.epsg.html">lair.geo.CRS.epsg</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.geo.CRS.proj4.html">lair.geo.CRS.proj4</a></li>
@@ -784,12 +778,12 @@
     <li class="breadcrumb-item"><a href="../api.html" class="nav-link">API Reference</a></li>
     
     
-    <li class="breadcrumb-item"><a href="lair.geo.html" class="nav-link">lair.geo</a></li>
+    <li class="breadcrumb-item"><a href="lair.inventories.html" class="nav-link">lair.inventories</a></li>
     
     
-    <li class="breadcrumb-item"><a href="lair.geo.BaseGrid.html" class="nav-link">lair.geo.BaseGrid</a></li>
+    <li class="breadcrumb-item"><a href="lair.inventories.Inventory.html" class="nav-link">lair.inventories.Inventory</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">lair.geo.BaseGrid.gridcell_area</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">lair.inventories.Inventory.gridcell_area</span></li>
   </ul>
 </nav>
 </div>
@@ -806,11 +800,11 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="lair-geo-basegrid-gridcell-area">
-<h1>lair.geo.BaseGrid.gridcell_area<a class="headerlink" href="#lair-geo-basegrid-gridcell-area" title="Link to this heading">#</a></h1>
+  <section id="lair-inventories-inventory-gridcell-area">
+<h1>lair.inventories.Inventory.gridcell_area<a class="headerlink" href="#lair-inventories-inventory-gridcell-area" title="Link to this heading">#</a></h1>
 <dl class="py property">
-<dt class="sig sig-object py" id="lair.geo.BaseGrid.gridcell_area">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">BaseGrid.</span></span><span class="sig-name descname"><span class="pre">gridcell_area</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray" title="(in xarray v2026.12.0)"><span class="pre">DataArray</span></a></span><a class="headerlink" href="#lair.geo.BaseGrid.gridcell_area" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="lair.inventories.Inventory.gridcell_area">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Inventory.</span></span><span class="sig-name descname"><span class="pre">gridcell_area</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray" title="(in xarray v2026.12.0)"><span class="pre">DataArray</span></a></span><a class="headerlink" href="#lair.inventories.Inventory.gridcell_area" title="Link to this definition">#</a></dt>
 <dd><p>Calculate the grid cell area in km^2.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -820,17 +814,21 @@
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <dl class="simple">
-<dt><a class="reference internal" href="lair.geo.gridcell_area.html#lair.geo.gridcell_area" title="lair.geo.gridcell_area"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gridcell_area</span></code></a></dt><dd><p>How each cell’s area is computed.</p>
+<dt><a class="reference internal" href="lair.geo.gridcell_area.html#lair.geo.gridcell_area" title="lair.geo.gridcell_area"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lair.geo.gridcell_area</span></code></a></dt><dd><p>How each cell’s area is computed.</p>
 </dd>
 </dl>
 </div>
 <p class="rubric">Examples</p>
 <p>Two rows of 0.1 degree cells near Salt Lake City:</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lair.geo</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseGrid</span><span class="p">,</span> <span class="n">generate_regular_grid</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">data</span> <span class="o">=</span> <span class="n">generate_regular_grid</span><span class="p">(</span>
-<span class="gp">... </span>    <span class="o">-</span><span class="mf">112.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">111.8</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">40.6</span><span class="p">,</span> <span class="mf">40.8</span><span class="p">,</span> <span class="mf">0.1</span>
-<span class="gp">... </span><span class="p">)</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">set_spatial_dims</span><span class="p">(</span><span class="n">x_dim</span><span class="o">=</span><span class="s2">"lon"</span><span class="p">,</span> <span class="n">y_dim</span><span class="o">=</span><span class="s2">"lat"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">BaseGrid</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="s2">"EPSG:4326"</span><span class="p">)</span><span class="o">.</span><span class="n">gridcell_area</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lair.inventories</span><span class="w"> </span><span class="kn">import</span> <span class="n">Inventory</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ds</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="p">{</span><span class="s2">"energy"</span><span class="p">:</span> <span class="p">((</span><span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)))},</span>
+<span class="gp">... </span>    <span class="n">coords</span><span class="o">=</span><span class="p">{</span><span class="s2">"lat"</span><span class="p">:</span> <span class="p">[</span><span class="mf">40.65</span><span class="p">,</span> <span class="mf">40.75</span><span class="p">],</span> <span class="s2">"lon"</span><span class="p">:</span> <span class="p">[</span><span class="o">-</span><span class="mf">111.95</span><span class="p">,</span> <span class="o">-</span><span class="mf">111.85</span><span class="p">]},</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">inv</span> <span class="o">=</span> <span class="n">Inventory</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">pollutant</span><span class="o">=</span><span class="s2">"CH4"</span><span class="p">,</span> <span class="n">src_units</span><span class="o">=</span><span class="s2">"kg m-2 s-1"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">inv</span><span class="o">.</span><span class="n">gridcell_area</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="go">array([[93.922, 93.922],</span>
 <span class="go">       [93.783, 93.783]])</span>
 </pre></div>
@@ -850,20 +848,20 @@
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="lair.geo.BaseGrid.html"
+       href="lair.inventories.Inventory.data.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">lair.geo.BaseGrid</p>
+        <p class="prev-next-title">lair.inventories.Inventory.data</p>
       </div>
     </a>
     <a class="right-next"
-       href="lair.geo.BaseGrid.clip.html"
+       href="lair.inventories.Inventory.total_emissions.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">lair.geo.BaseGrid.clip</p>
+        <p class="prev-next-title">lair.inventories.Inventory.total_emissions</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -886,14 +884,14 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lair.geo.BaseGrid.gridcell_area"><code class="docutils literal notranslate"><span class="pre">BaseGrid.gridcell_area</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lair.inventories.Inventory.gridcell_area"><code class="docutils literal notranslate"><span class="pre">Inventory.gridcell_area</span></code></a></li>
 </ul>
   </nav></div>
 
   <div class="sidebar-secondary-item">
 
   <div class="tocsection sourcelink">
-    <a href="../_sources/_autosummary/lair.geo.BaseGrid.gridcell_area.rst.txt">
+    <a href="../_sources/_autosummary/lair.inventories.Inventory.gridcell_area.rst.txt">
       <i class="fa-solid fa-file-lines"></i> Show Source
     </a>
   </div>
