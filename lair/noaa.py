@@ -16,7 +16,6 @@ import logging
 import multiprocessing
 import os
 import re
-from abc import ABCMeta
 from collections.abc import Sequence
 from concurrent.futures.process import BrokenProcessPool
 from contextlib import nullcontext
@@ -195,7 +194,7 @@ def _cache_file(*parts: str) -> Path:
     return path
 
 
-class CarbonTracker(metaclass=ABCMeta):
+class CarbonTracker:
     """
     NOAA CarbonTracker
 
