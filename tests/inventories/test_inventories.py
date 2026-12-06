@@ -586,7 +586,7 @@ class TestConvertUnitsCalendar:
         gg = inv.convert_units("Gg/km**2/yr").absolute_emissions["energy"].values
         np.testing.assert_allclose(gg * 1e6, kg, rtol=1e-12)
 
-    def test_standardize_units_uses_the_calendar(self):
+    def test_convert_units_to_per_day_uses_the_calendar(self):
         import pandas as pd
 
         time = pd.date_range("2019-01-01", periods=2, freq="YS")
@@ -594,9 +594,8 @@ class TestConvertUnitsCalendar:
             {"energy": (("time", "lat", "lon"), np.ones((2, 2, 2)))},
             coords={"time": time, "lat": [40.05, 40.15], "lon": [-111.95, -111.85]},
         )
-        inv = inventories.Inventory(
-            ds, pollutant="CH4", src_units="Mg km-2 a-1", standardize_units=True
-        )
+        inv = inventories.Inventory(ds, pollutant="CH4", src_units="Mg km-2 a-1")
+        inv = inv.convert_units("kg km-2 d-1")
         # 1 Mg km-2 in the year, per day of that year, in kg km-2 d-1
         np.testing.assert_allclose(_values(inv), [1e3 / 365, 1e3 / 366], rtol=1e-12)
 
@@ -1827,15 +1826,6 @@ class TestPerVariableUnits:
         assert np.unique(total.values).tolist() == pytest.approx([1.001])
         assert total.attrs["units"] == "kg/m**2/s"
         assert float(inv.integrate().isel(time=0)) > 0
-
-    def test_standardize_units_then_totals(self):
-        inv = inventories.Inventory(
-            self._ds("g m-2 s-1"), pollutant="CH4", standardize_units=True
-        )
-        total = inv.total_emissions
-        assert total.attrs["units"] == "kg/km**2/d"
-        # 1 kg + 1 g per m2 per s, in kg per km2 per day
-        assert np.unique(total.values).tolist() == pytest.approx([1.001 * 1e6 * 86400])
 
 
 @pytest.fixture
