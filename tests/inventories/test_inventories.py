@@ -341,6 +341,15 @@ class TestBaseInventory:
     def test_collapsed_has_sector_dim(self, inventory):
         assert "sector" in inventory.collapsed.dims
 
+    def test_copy_is_deep(self, inventory):
+        copied = inventory.copy()
+        assert isinstance(copied, inventories.Inventory)
+        assert copied.data is not inventory.data
+
+    def test_clip_takes_no_extent(self, inventory):
+        with pytest.raises(TypeError, match="extent2bbox"):
+            inventory.clip(extent=(-113, -110, 41, 43))
+
     def test_data_exposes_variables(self, inventory):
         assert set(inventory.data.data_vars) == {"energy", "agriculture"}
 
@@ -976,7 +985,24 @@ class TestProjectedInventory:
         pytest.importorskip("xesmf")
         inv = _lcc_inventory()
         out = self._call(inv, name, inplace=inplace)
+        assert (out is inv) == inplace
         assert out.crs.epsg == out.data.rio.crs.to_epsg() == 4326
+
+    def test_clip_reads_bbox_in_degrees(self):
+        # The same lon/lat box keeps the same cells as geo.clip (#292)
+        from lair import geo
+
+        inv = _lcc_inventory()
+        bb = (-111.95, 40.70, -111.85, 40.80)
+        expected = dict(geo.clip(inv.data, bbox=bb).sizes)
+        assert dict(inv.clip(bbox=bb).data.sizes) == expected
+
+    @pytest.mark.parametrize("crs", ["OGC:CRS84", "EPSG:4269"])
+    def test_reproject_rejects_any_geographic_crs(self, crs):
+        inv = _lcc_inventory()
+        inv.crs = inventories.CRS(crs)
+        with pytest.raises(ValueError, match="already in lat lon"):
+            inv.reproject(0.01)
 
     def test_a_resampled_inventory_clips_in_degrees_and_is_not_reprojected(self):
         pytest.importorskip("xesmf")

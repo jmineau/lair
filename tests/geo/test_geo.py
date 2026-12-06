@@ -283,14 +283,6 @@ def test_write_rio_crs_sets_crs():
     assert out.rio.crs is not None
 
 
-def test_basegrid_copy_is_independent():
-    grid = geo.write_rio_crs(
-        geo.generate_regular_grid(-112, -110, 1.0, 40, 42, 1.0), 4326
-    )
-    bgrid = geo.BaseGrid(grid, crs=geo.CRS(4326))
-    assert isinstance(bgrid.copy(), geo.BaseGrid)
-
-
 def test_points_along_line():
     from shapely import LineString
 
@@ -519,12 +511,6 @@ def test_round_latlon():
     assert out.lon.values.tolist() == [-112.0, -111.01]
 
 
-def test_basegrid_construction():
-    grid = geo.generate_regular_grid(-112, -110, 1.0, 40, 42, 1.0)
-    bgrid = geo.BaseGrid(grid, crs=geo.CRS(4326))
-    assert isinstance(bgrid, geo.BaseGrid)
-
-
 @pytest.fixture
 def latlon_grid():
     """
@@ -560,8 +546,6 @@ class TestClip:
         extent = (-113, -110, 41, 43)
         with pytest.raises(TypeError, match="extent2bbox"):
             geo.clip(latlon_grid, extent=extent, crs=4326)
-        with pytest.raises(TypeError, match="extent2bbox"):
-            geo.BaseGrid(latlon_grid.emis, crs=4326).clip(extent=extent)
         # The bridge converts it
         by_bbox = geo.clip(latlon_grid, bbox=geo.extent2bbox(extent), crs=4326)
         assert by_bbox.sizes == {"lat": 3, "lon": 4}
@@ -1096,14 +1080,6 @@ class TestDataArrayInput:
         assert out.name == "emis"
         np.testing.assert_allclose(out, geo.regrid(latlon_grid, out_grid).emis)
 
-    def test_basegrid(self, da):
-        pytest.importorskip("xesmf")
-        bgrid = geo.BaseGrid(da, crs=4326)
-        coarse = bgrid.resample(2.0)
-        assert isinstance(coarse.data, DataArray)
-        assert coarse.data.sizes["lat"] < da.sizes["lat"]
-        assert float(bgrid.gridcell_area.min()) > 0
-
 
 def _geod_cell_area(lat1, lat2, lon1, lon2, n=400):
     """A lat-lon cell's area [km2] from pyproj's geodesics, its parallels densified."""
@@ -1211,199 +1187,39 @@ class TestGridcellAreaCRS:
             geo.gridcell_area(grid)
 
 
-class TestBaseGridOperations:
-    def test_clip_reads_bbox_in_degrees_on_a_projected_grid(self):
-        # The same lon/lat box keeps the same cells with geo.clip and
-        # BaseGrid.clip; before #292 BaseGrid read it in meters (no data)
-        import pyproj
+def test_resample_a_projected_constant_field_stays_constant():
+    pytest.importorskip("xesmf")
+    # UTM 12N cells of 1 km around Salt Lake City, a field of 3: a bilinear
+    # regrid onto lat/lon cannot make any other value where it has a source
+    import xarray as xr
+    from pyproj import Transformer
 
-        lcc = "+proj=lcc +lat_1=33 +lat_2=45 +lat_0=40 +lon_0=-97 +ellps=WGS84 +units=m"
-        to_lcc = pyproj.Transformer.from_crs(4326, lcc, always_xy=True)
-        x0, y0 = to_lcc.transform(-111.9, 40.75)
-        steps = 1000 * np.arange(-10, 10) + 500
-        p = geo.write_rio_crs(
-            DataArray(
-                np.ones((20, 20)),
-                dims=("y", "x"),
-                coords={"x": x0 + steps, "y": y0 + steps},
-            ),
-            lcc,
-        )
-        bb = (-111.95, 40.70, -111.85, 40.80)
-        grid = geo.BaseGrid(p, lcc)
-        expected = dict(geo.clip(p, bbox=bb).sizes)
-        assert dict(grid.clip(bbox=bb).data.sizes) == expected
-        # bounds in the data's own meters still work with crs=
-        x_bounds = (x0 - 3000, y0 - 3000, x0 + 3000, y0 + 3000)
-        assert grid.clip(bbox=x_bounds, crs=grid.crs).data.sizes["x"] == 6
-
-    def test_clip_returns_new_grid(self, latlon_grid):
-        bgrid = geo.BaseGrid(latlon_grid, crs=4326)
-        clipped = bgrid.clip(bbox=(-113, 41, -110, 43))
-        assert clipped is not bgrid
-        assert clipped.data.sizes == {"lat": 3, "lon": 4}
-        # Original is untouched (not inplace).
-        assert bgrid.data.sizes == {"lat": 5, "lon": 6}
-
-    def test_clip_inplace(self, latlon_grid):
-        bgrid = geo.BaseGrid(latlon_grid, crs=4326)
-        same = bgrid.clip(bbox=(-113, 41, -110, 43), inplace=True)
-        assert same is bgrid
-        assert bgrid.data.sizes == {"lat": 3, "lon": 4}
-
-    def test_resample(self, latlon_grid):
-        pytest.importorskip("xesmf")
-        bgrid = geo.BaseGrid(latlon_grid, crs=4326)
-        coarse = bgrid.resample(2.0)
-        assert coarse.data.sizes["lat"] < latlon_grid.sizes["lat"]
-
-    def test_regrid_to_target(self, latlon_grid):
-        pytest.importorskip("xesmf")
-        out_grid = geo.generate_regular_grid(-114, -108, 2.0, 40, 45, 2.0)
-        out_grid.lat.attrs["units"] = "degrees_north"
-        out_grid.lon.attrs["units"] = "degrees_east"
-        bgrid = geo.BaseGrid(latlon_grid, crs=4326)
-        regridded = bgrid.regrid(out_grid)
-        assert regridded.data.sizes["lat"] == out_grid.sizes["lat"]
-
-    def test_regrid_inplace(self, latlon_grid):
-        pytest.importorskip("xesmf")
-        out_grid = geo.generate_regular_grid(-114, -108, 2.0, 40, 45, 2.0)
-        out_grid.lat.attrs["units"] = "degrees_north"
-        out_grid.lon.attrs["units"] = "degrees_east"
-        bgrid = geo.BaseGrid(latlon_grid, crs=4326)
-        assert bgrid.regrid(out_grid, inplace=True) is bgrid
-        assert bgrid.data.sizes["lat"] == out_grid.sizes["lat"]
-
-    def test_resample_inplace(self, latlon_grid):
-        pytest.importorskip("xesmf")
-        bgrid = geo.BaseGrid(latlon_grid, crs=4326)
-        assert bgrid.resample(2.0, inplace=True) is bgrid
-        assert bgrid.data.sizes["lat"] < latlon_grid.sizes["lat"]
-
-    @pytest.mark.parametrize("inplace", [False, True])
-    def test_reproject_a_constant_field_stays_constant(self, inplace):
-        pytest.importorskip("xesmf")
-        # UTM 12N cells of 1 km around Salt Lake City, a field of 3: a bilinear
-        # regrid onto lat/lon cannot make any other value where it has a source
-        import xarray as xr
-        from pyproj import Transformer
-
-        x = 4.1e5 + 1000.0 * np.arange(10)
-        y = 4.51e6 + 1000.0 * np.arange(10)
-        lon, lat = Transformer.from_crs(32612, 4326, always_xy=True).transform(
-            *np.meshgrid(x, y)
-        )
-        ds = xr.Dataset(
-            {"v": (("y", "x"), np.full((10, 10), 3.0))},
-            coords={
-                "y": y,
-                "x": x,
-                "lat": (("y", "x"), lat, {"units": "degrees_north"}),
-                "lon": (("y", "x"), lon, {"units": "degrees_east"}),
-            },
-        ).rio.set_spatial_dims(x_dim="x", y_dim="y")
-        bgrid = geo.BaseGrid(geo.write_rio_crs(ds, 32612), crs=32612)
-        out = bgrid.reproject(0.02, inplace=inplace)
-        assert (out is bgrid) == inplace
-        assert out.crs.epsg == 4326
-        assert {"lat", "lon"} <= set(out.data.dims)
-        # The cell at the middle of the source patch is 3 (cells beyond the
-        # patch have no source to take a value from)
-        middle = out.data["v"].sel(
-            lat=lat[4:6, 4:6].mean(), lon=lon[4:6, 4:6].mean(), method="nearest"
-        )
-        assert float(middle) == pytest.approx(3.0)
-        # Any other cell has no source: 0 or NaN, whichever regrid gives there
-        values = out.data["v"].values
-        has_source = np.isfinite(values) & ~np.isclose(values, 0.0)
-        np.testing.assert_allclose(values[has_source], 3.0)
-
-    def test_gridcell_area_property(self, latlon_grid):
-        bgrid = geo.BaseGrid(latlon_grid, crs=4326)
-        assert float(bgrid.gridcell_area.min()) > 0
-
-    @pytest.mark.parametrize("crs", [4326, "OGC:CRS84", "EPSG:4269"])
-    def test_reproject_rejects_latlon(self, latlon_grid, crs):
-        # Any geographic source CRS is already lat/lon
-        bgrid = geo.BaseGrid(latlon_grid, crs=crs)
-        with pytest.raises(ValueError, match="already in lat lon"):
-            bgrid.reproject(2.0)
-
-
-class TestOperationsLeaveTheInput:
-    """
-    clip, regrid, resample and reproject return a new grid, leaving the input as it was.
-
-    They copy the grid shallowly and give the copy new data, so none of them may
-    write into the data the input still holds.
-    """
-
-    @staticmethod
-    def _utm_grid():
-        import xarray as xr
-        from pyproj import Transformer
-
-        x = 4.1e5 + 1000.0 * np.arange(10)
-        y = 4.51e6 + 1000.0 * np.arange(10)
-        lon, lat = Transformer.from_crs(32612, 4326, always_xy=True).transform(
-            *np.meshgrid(x, y)
-        )
-        ds = xr.Dataset(
-            {"v": (("y", "x"), np.full((10, 10), 3.0), {"units": "kg"})},
-            coords={
-                "y": y,
-                "x": x,
-                "lat": (("y", "x"), lat, {"units": "degrees_north"}),
-                "lon": (("y", "x"), lon, {"units": "degrees_east"}),
-            },
-        ).rio.set_spatial_dims(x_dim="x", y_dim="y")
-        return geo.BaseGrid(geo.write_rio_crs(ds, 32612), crs=32612)
-
-    @staticmethod
-    def _call(name, bgrid, **kwargs):
-        if name == "clip":
-            return bgrid.clip(bbox=(-113, 41, -110, 43), **kwargs)
-        if name == "regrid":
-            out_grid = geo.generate_regular_grid(-114, -108, 2.0, 40, 45, 2.0)
-            out_grid.lat.attrs["units"] = "degrees_north"
-            out_grid.lon.attrs["units"] = "degrees_east"
-            return bgrid.regrid(out_grid, **kwargs)
-        if name == "resample":
-            return bgrid.resample(2.0, **kwargs)
-        return bgrid.reproject(0.02, **kwargs)
-
-    @pytest.mark.parametrize("name", ["regrid", "resample", "reproject"])
-    @pytest.mark.parametrize("inplace", [False, True])
-    def test_the_result_is_on_lat_lon(self, name, inplace):
-        # the data is written on EPSG:4326, so the grid's crs says so (#282)
-        pytest.importorskip("xesmf")
-        bgrid = self._utm_grid()
-        if name == "resample":  # _call's 2 degrees is wider than this 10 km patch
-            out = bgrid.resample(0.02, inplace=inplace)
-        else:
-            out = self._call(name, bgrid, inplace=inplace)
-        assert (out is bgrid) == inplace
-        assert out.crs.epsg == out.data.rio.crs.to_epsg() == 4326
-
-    @pytest.mark.parametrize("name", ["clip", "regrid", "resample", "reproject"])
-    def test_the_input_is_not_changed(self, name, latlon_grid):
-        import xarray as xr
-
-        if name != "clip":
-            pytest.importorskip("xesmf")
-        bgrid = self._utm_grid() if name == "reproject" else None
-        bgrid = bgrid or geo.BaseGrid(latlon_grid, crs=4326)
-        data, crs = bgrid.data, bgrid.crs
-        before = data.copy(deep=True)
-
-        out = self._call(name, bgrid)
-
-        assert out is not bgrid
-        assert bgrid.data is data and bgrid.crs is crs
-        xr.testing.assert_identical(bgrid.data, before)  # values, attrs, coords
-        assert bgrid.crs.epsg == (32612 if name == "reproject" else 4326)
-        assert out.data is not data
+    x = 4.1e5 + 1000.0 * np.arange(10)
+    y = 4.51e6 + 1000.0 * np.arange(10)
+    lon, lat = Transformer.from_crs(32612, 4326, always_xy=True).transform(
+        *np.meshgrid(x, y)
+    )
+    ds = xr.Dataset(
+        {"v": (("y", "x"), np.full((10, 10), 3.0))},
+        coords={
+            "y": y,
+            "x": x,
+            "lat": (("y", "x"), lat, {"units": "degrees_north"}),
+            "lon": (("y", "x"), lon, {"units": "degrees_east"}),
+        },
+    ).rio.set_spatial_dims(x_dim="x", y_dim="y")
+    out = geo.resample(geo.write_rio_crs(ds, 32612), 0.02)
+    assert {"lat", "lon"} <= set(out.dims)
+    # The cell at the middle of the source patch is 3 (cells beyond the
+    # patch have no source to take a value from)
+    middle = out["v"].sel(
+        lat=lat[4:6, 4:6].mean(), lon=lon[4:6, 4:6].mean(), method="nearest"
+    )
+    assert float(middle) == pytest.approx(3.0)
+    # Any other cell has no source: 0 or NaN, whichever regrid gives there
+    values = out["v"].values
+    has_source = np.isfinite(values) & ~np.isclose(values, 0.0)
+    np.testing.assert_allclose(values[has_source], 3.0)
 
 
 class TestTickHelpers:
