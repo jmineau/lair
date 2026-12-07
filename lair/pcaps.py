@@ -49,9 +49,9 @@ def valleyheatdeficit(data: xr.Dataset, integration_height: float) -> pd.Series:
 
     Notes
     -----
-    ``data`` needs temperature in degrees Celsius, pressure in hPa, ``time``
-    and ``height`` dimensions, and the ``interpolation_interval`` attribute
-    that ``get_soundings`` sets. Each sounding is integrated from its own
+    ``data`` needs temperature in degrees Celsius, pressure in hPa, and
+    ``time`` and ``height`` dimensions; the levels may be spaced unevenly.
+    Each sounding is integrated from its own
     lowest level with data up to ``integration_height``, so soundings whose
     ground differs (levels below it are NaN) each start at their ground.
 
@@ -78,7 +78,6 @@ def valleyheatdeficit(data: xr.Dataset, integration_height: float) -> pd.Series:
     ...         "time": pd.to_datetime(["2024-01-15 00:00", "2024-01-15 12:00"]),
     ...         "height": height,
     ...     },
-    ...     attrs={"elevation": 1289.0, "interpolation_interval": 10},
     ... )
     >>> valleyheatdeficit(soundings, integration_height=2200).round(1)
     Time_UTC
@@ -104,7 +103,7 @@ def valleyheatdeficit(data: xr.Dataset, integration_height: float) -> pd.Series:
     Tv_layer = hypsometric(
         p1=p.isel(height=slice(0, -1)).values,
         p2=p.isel(height=slice(1, None)).values,
-        deltaz=data.interpolation_interval,  # m
+        deltaz=np.diff(data["height"].values),  # m, as the integral below
     )  # K
     # Layer means sit at the layer midpoints. Average adjacent layers to get Tv
     # at the levels (linear in height), and use the end layers' means at a
