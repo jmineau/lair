@@ -138,6 +138,19 @@ class TestDiurnalPlotValues:
         assert ax.get_ylabel() == "CH4 [ppm]"
         assert ax.get_xlabel() == "Time [MST]"
 
+    @pytest.mark.parametrize(
+        ("index_tz", "label"),
+        [
+            (None, "Time [UTC]"),  # a naive index is UTC
+            ("UTC", "Time [UTC]"),
+            ("America/Denver", "Time [America/Denver]"),
+        ],
+    )
+    def test_the_label_names_the_zone_of_the_index(self, index_tz, label):
+        df = self._two_days()
+        df.index = df.index.tz_localize("UTC").tz_convert(index_tz)
+        assert plotter.diurnalPlot(df, "CH4").get_xlabel() == label
+
     def test_count_is_plotted_when_asked_for(self):
         ax = plotter.diurnalPlot(
             self._two_days(), "CH4", stats=["count"], colors={"count": "red"}
