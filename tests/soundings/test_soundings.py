@@ -29,6 +29,12 @@ def test_importable():
     assert soundings is not None
 
 
+def _stub_wyoming(monkeypatch, fake):
+    """Replace siphon's Wyoming client by ``fake``; skip without siphon."""
+    pytest.importorskip("siphon")
+    monkeypatch.setattr("siphon.simplewebservice.wyoming.WyomingUpperAir", fake)
+
+
 #: The module that is blocked, for each download package that may be missing
 _BLOCKED = {"requests": "requests", "siphon": "siphon.simplewebservice.wyoming"}
 
@@ -668,7 +674,7 @@ class TestDownloadSounding:
     @pytest.fixture
     def wyoming(self, monkeypatch):
         fake = _FakeWyoming()
-        monkeypatch.setattr("siphon.simplewebservice.wyoming.WyomingUpperAir", fake)
+        _stub_wyoming(monkeypatch, fake)
         return fake
 
     def test_writes_csv_that_sounding_reads(self, tmp_path, wyoming):
@@ -769,7 +775,7 @@ class TestDownloadSoundingUnits:
 
         def download(frame):
             fake = _FakeWyoming(frame=frame)
-            monkeypatch.setattr("siphon.simplewebservice.wyoming.WyomingUpperAir", fake)
+            _stub_wyoming(monkeypatch, fake)
             date = dt.datetime(2024, 1, 15, 12)
             return soundings.download_sounding("SLC", date, str(tmp_path))
 
@@ -868,7 +874,7 @@ class TestDownloadSoundingUnits:
         self, tmp_path, monkeypatch
     ):
         fake = _FakeWyoming(frame=lambda t, s: _current_frame(t, s, wind_unit="wibble"))
-        monkeypatch.setattr("siphon.simplewebservice.wyoming.WyomingUpperAir", fake)
+        _stub_wyoming(monkeypatch, fake)
         with pytest.raises(ValueError, match="'wibble'"):
             soundings.download_soundings(
                 "SLC", "2024-01-15 00:00", "2024-01-15 12:00", str(tmp_path)
@@ -905,7 +911,7 @@ class TestDownloadSoundingUnits:
         # What valleyheatdeficit needs: the elevation in the profile's attributes,
         # and winds that are knots like the soundings saved before
         fake = _FakeWyoming(frame=lambda t, s: _current_frame(t, s))
-        monkeypatch.setattr("siphon.simplewebservice.wyoming.WyomingUpperAir", fake)
+        _stub_wyoming(monkeypatch, fake)
         ds = soundings.get_soundings(
             "SLC",
             start="2024-01-15 12:00",
@@ -927,7 +933,7 @@ class TestDownloadSoundingsErrors:
 
     def _run(self, tmp_path, monkeypatch, errors):
         fake = _FakeWyoming(errors)
-        monkeypatch.setattr("siphon.simplewebservice.wyoming.WyomingUpperAir", fake)
+        _stub_wyoming(monkeypatch, fake)
         sleeps = []
         monkeypatch.setattr(soundings, "sleep", sleeps.append)
         soundings.download_soundings("SLC", self.START, self.END, str(tmp_path))
@@ -983,7 +989,7 @@ class TestDownloadSoundingsErrors:
         noon = pd.Timestamp("2024-01-01 12:00")
         busy = requests.exceptions.HTTPError("503: Please try again later.")
         fake = _FakeWyoming({noon: [busy] * 50})  # never stops saying so
-        monkeypatch.setattr("siphon.simplewebservice.wyoming.WyomingUpperAir", fake)
+        _stub_wyoming(monkeypatch, fake)
         sleeps = []
         monkeypatch.setattr(soundings, "sleep", sleeps.append)
 
@@ -1035,6 +1041,7 @@ class TestDownloadSoundingsSiphonErrors:
         import re
         from types import SimpleNamespace
 
+        pytest.importorskip("siphon")
         import requests
         from siphon.http_util import HTTPEndPoint
 
@@ -1087,12 +1094,12 @@ class TestGetSoundingsDownloads:
     @pytest.fixture
     def wyoming(self, monkeypatch):
         fake = _FakeWyoming()
-        monkeypatch.setattr("siphon.simplewebservice.wyoming.WyomingUpperAir", fake)
+        _stub_wyoming(monkeypatch, fake)
         return fake
 
     def test_empty_dir_downloads_then_reads(self, tmp_path, monkeypatch):
         fake = _FakeWyoming()
-        monkeypatch.setattr("siphon.simplewebservice.wyoming.WyomingUpperAir", fake)
+        _stub_wyoming(monkeypatch, fake)
         station_dir = tmp_path / "SLC"  # does not exist yet
         ds = soundings.get_soundings(
             "SLC",
@@ -1197,7 +1204,7 @@ class TestGetSoundingsDownloads:
         # Wyoming has no sounding for the period: asking again would not help
         error = ValueError("No data available for 2024-01-01 00Z")
         fake = _FakeWyoming({pd.Timestamp("2024-01-01 00:00"): [error]})
-        monkeypatch.setattr("siphon.simplewebservice.wyoming.WyomingUpperAir", fake)
+        _stub_wyoming(monkeypatch, fake)
         with pytest.raises(ValueError, match="No soundings found") as info:
             soundings.get_soundings(
                 "SLC",
