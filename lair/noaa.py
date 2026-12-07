@@ -1041,6 +1041,12 @@ class GMLData:
         GMLData.apply_qaqc : Keeps the samples with good flags.
         GMLData.download : Fetches the file first.
         """
+        lower = (self.specie.lower(), self.site.lower())
+        if not self.filepath.exists() and (self.specie, self.site) != lower:
+            raise FileNotFoundError(
+                f"{self.filepath} does not exist; NOAA's file names are lower "
+                f"case, so give specie={lower[0]!r} and site={lower[1]!r}"
+            )
         if self.driver == "pandas" and self.frequency == "month":
             data = self._read_monthly()
         elif self.driver == "pandas":
