@@ -827,6 +827,34 @@ class TestMolefractionsProperty:
         )
         assert set(shift) == {pd.Timedelta(hours=1)}
 
+    def test_co2_cache_notices_an_edited_preprocess_function(
+        self, ct_co2, tmp_path, monkeypatch
+    ):
+        # The CO2 reader passes the same function as CH4, so an edit to the
+        # time handling reaches its cache key too
+        monkeypatch.setenv("LAIR_CACHE_DIR", str(tmp_path / "cache"))
+        ct_co2.cache = True
+        first = ct_co2.molefractions
+
+        original = CarbonTracker._preprocess_molefractions
+
+        def shifted(ds):
+            ds = original(ds)
+            return ds.assign_coords(time=ds.time + pd.Timedelta(hours=1))
+
+        shifted.__qualname__ = original.__qualname__  # the same name, other code
+        shifted.__module__ = original.__module__
+        monkeypatch.setattr(
+            CarbonTracker, "_preprocess_molefractions", staticmethod(shifted)
+        )
+        again = CarbonTrackerCO2(
+            "CT2019B", carbon_tracker_dir=tmp_path, parallel_parse=False
+        )
+        shift = pd.DatetimeIndex(again.molefractions.time.values) - pd.DatetimeIndex(
+            first.time.values
+        )
+        assert set(shift) == {pd.Timedelta(hours=1)}
+
     def test_co2_opens_only_its_grid(self, ct_co2):
         ds = ct_co2.molefractions
         assert ds.latitude.values.tolist() == [40.0, 41.0]  # nam1x1, not glb3x2
