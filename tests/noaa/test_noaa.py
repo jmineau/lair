@@ -9,6 +9,7 @@ small synthetic files shaped like the real releases.
 
 import multiprocessing
 from concurrent.futures.process import BrokenProcessPool
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -72,16 +73,6 @@ class TestCarbonTrackerPaths:
         assert "CarbonTrackerCH4" in repr(ct)
         assert "CT-CH4-2025" in repr(ct)
         assert str(ct) == "CarbonTrackerCH4(CT-CH4-2025)"
-
-    def test_molefraction_file_for_date(self, tmp_path):
-        ct = CarbonTrackerCH4(version="CT-CH4-2025", carbon_tracker_dir=tmp_path)
-        month = ct.molefractions_dir / "2020" / "01"
-        month.mkdir(parents=True)
-        target = month / "CT-CH4-2025.molefrac_glb3x2_2020-01-15.nc"
-        target.touch()
-        assert ct._molefraction_file_for_date("2020-01-15") == target
-        # No file for an unrelated date.
-        assert ct._molefraction_file_for_date("2020-02-01") is None
 
 
 class TestOneFilePerDayCheck:
@@ -298,13 +289,13 @@ class TestCarbonTrackerCO2:
         d.mkdir(parents=True)
         for grid in ("glb3x2", "nam1x1"):
             (d / f"CT2019B.molefrac_{grid}_2015-06-01.nc").touch()
-        assert (
-            ct._molefraction_file_for_date("2015-06-01").name
-            == "CT2019B.molefrac_nam1x1_2015-06-01.nc"
-        )
+        assert [Path(f).name for f in ct._molefraction_files()] == [
+            "CT2019B.molefrac_nam1x1_2015-06-01.nc"
+        ]
         glb = CarbonTrackerCO2("CT2019B", carbon_tracker_dir=tmp_path, grid="glb3x2")
-        assert "glb3x2" in glb._molefraction_file_for_date("2015-06-01").name
-        assert ct._molefraction_file_for_date("2015-06-02") is None
+        assert [Path(f).name for f in glb._molefraction_files()] == [
+            "CT2019B.molefrac_glb3x2_2015-06-01.nc"
+        ]
 
     def test_background_is_already_ppm(self):
         class _FakeCO2(CarbonTrackerCO2):
@@ -646,6 +637,32 @@ class TestSampleFromFiles:
         out = ct_ch4.sample(points)
         assert out["ct_ch4_ppb"].tolist() == [1900.0, 1800.0]
         assert out["ct_longitude"].tolist() == [-112.0, -111.0]
+
+    def test_two_files_for_a_day_raise_as_molefractions_does(self, ct_ch4):
+        # CT-CH4-2026 sorts before CT-CH4-2023: the old lookup took the last name
+        month = ct_ch4.molefractions_dir / "2020" / "01"
+        _molefraction_day("2020-01-01", (2222.0, 2222.0)).to_netcdf(
+            month / "CT-CH4-2026.molefrac_glb3x2_2020-01-01.nc"
+        )
+        with pytest.raises(ValueError, match="Two molefraction files cover 2020-01-01"):
+            ct_ch4.sample(_POINTS.iloc[[0]])
+        # A day with one file is still read
+        assert ct_ch4.sample(_POINTS.iloc[[1]])["ct_ch4_ppb"].tolist() == [1800.0]
+
+    def test_files_in_the_folder_itself_are_found(self, ct_ch4):
+        # molefractions globs at any depth; so does sample
+        month = ct_ch4.molefractions_dir / "2020" / "01"
+        for file in month.iterdir():
+            file.rename(ct_ch4.molefractions_dir / file.name)
+        out = ct_ch4.sample(_POINTS.iloc[[0, 1]])
+        assert out["ct_ch4_ppb"].tolist() == [1900.0, 1800.0]
+
+    def test_days_without_a_file_are_named_in_a_warning(self, ct_ch4, caplog):
+        with caplog.at_level("WARNING", logger="lair.noaa"):
+            out = ct_ch4.sample(_POINTS)  # 2020-01-05 has no file
+        assert len(out) == 2
+        assert "2020-01-05" in caplog.text
+        assert "2020-01-01" not in caplog.text
 
     def test_samples_a_runtraj_endpoints_table(self, ct_ch4):
         # The columns runtraj's ``particles.runtraj.endpoints()`` gives, as is

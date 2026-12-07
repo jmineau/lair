@@ -484,9 +484,7 @@ class CarbonTracker:
         04:30, ... UTC). It opens every file of the version; with
         ``cache=True`` a later read loads the cache instead.
         """
-        files = sorted(
-            str(f) for f in self.molefractions_dir.glob(self._molefractions_glob)
-        )
+        files = self._molefraction_files()
         if not files:
             raise FileNotFoundError(
                 f"No molefraction files matching {self._molefractions_glob} in "
@@ -510,12 +508,11 @@ class CarbonTracker:
             parallel=self.parallel_parse,
         )
 
-    def _molefraction_file_for_date(self, date) -> Path | None:
-        """Molefraction file covering a UTC ``date`` (newest match), if present."""
-        date = pd.Timestamp(date).date()
-        month_dir = self.molefractions_dir / f"{date.year}" / f"{date.month:02d}"
-        matches = sorted(month_dir.glob(f"*molefrac*_{date}.nc"))
-        return matches[-1] if matches else None
+    def _molefraction_files(self) -> list[str]:
+        """Return the molefraction files of the version, sorted."""
+        return sorted(
+            str(f) for f in self.molefractions_dir.glob(self._molefractions_glob)
+        )
 
     @staticmethod
     def _sample_field(
@@ -596,7 +593,8 @@ class CarbonTracker:
         example ``particles.runtraj.endpoints()``); any other columns (e.g.
         ``indx``, ``receptor``) are carried through for downstream grouping. Returns one row
         per input point with ``ct_<specie>_<units>`` and the CT cell/level used.
-        Points whose UTC date has no molefraction file are dropped.
+        Points whose UTC date has no molefraction file are dropped, with a
+        warning that names the days; the index of the result is ``0..n-1``.
 
         Each point takes the time step whose center is nearest: the steps are
         3-hour means labeled by their centers (``ct_time``: 01:30, 04:30, ...
@@ -617,6 +615,12 @@ class CarbonTracker:
             cell, time and level it came from (``ct_latitude``,
             ``ct_longitude``, ``ct_time``, ``ct_level``). A point outside the
             grid gets NaN.
+
+        Raises
+        ------
+        ValueError
+            If two files cover one day of the points, as for
+            :attr:`molefractions`. The message names the day and both files.
 
         See Also
         --------
@@ -641,12 +645,27 @@ class CarbonTracker:
         points = points.reset_index(drop=True)
         if points.empty:
             return points
-        dates = pd.DatetimeIndex(pd.to_datetime(points["time"], utc=True)).normalize()
-        file_for = {d: self._molefraction_file_for_date(d) for d in dates.unique()}
-        keep = dates.map(lambda d: file_for[d] is not None).to_numpy()
-        points = points.loc[keep].reset_index(drop=True)
-        files = sorted({f for f in file_for.values() if f is not None})
-        if points.empty or not files:
+        days = pd.DatetimeIndex(pd.to_datetime(points["time"], utc=True)).strftime(
+            "%Y-%m-%d"
+        )
+        # The files of those days, found as molefractions finds its files
+        wanted = set(days)
+        by_day: dict[str, list[str]] = {}
+        for file in self._molefraction_files():
+            match = _DAY_IN_NAME.search(Path(file).name)
+            if match and match.group(1) in wanted:
+                by_day.setdefault(match.group(1), []).append(file)
+        files = sorted(f for day_files in by_day.values() for f in day_files)
+        _check_one_file_per_day(files)
+        missing = sorted(wanted - by_day.keys())
+        if missing:
+            logger.warning(
+                "No molefraction file for %d day(s); their points are dropped: %s",
+                len(missing),
+                ", ".join(missing),
+            )
+        points = points.loc[days.isin(list(by_day))].reset_index(drop=True)
+        if points.empty:
             return points
         with _open_mfdataset(files, preprocess=self._preprocess_molefractions) as ds:
             return self._sample_field(points, ds, self.specie, self.units)
@@ -902,14 +921,6 @@ class CarbonTrackerCO2(CarbonTracker):
         CarbonTracker.molefractions : Reads them.
         """
         return self.directory / "molefractions" / "co2_total"
-
-    def _molefraction_file_for_date(self, date) -> Path | None:
-        """Molefraction file on ``self.grid`` covering a UTC ``date``, if present."""
-        date = pd.Timestamp(date).date()
-        matches = sorted(
-            self.molefractions_dir.glob(f"*molefrac_{self.grid}_{date}.nc")
-        )
-        return matches[-1] if matches else None
 
     @staticmethod
     def _preprocess_molefractions(ds: xr.Dataset) -> xr.Dataset:
