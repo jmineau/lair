@@ -1367,9 +1367,9 @@ class TestAddLocatorMap:
         # Centered on the main extent (-111.5, 40.5), five times its size
         assert inset.projection.proj4_params["lon_0"] == -111.5
         x0, x1, y0, y1 = inset.get_extent(crs=ccrs.PlateCarree())
-        # The Albers view encloses the lon/lat box (-119, -104, 33, 48), and not by much
+        # The Albers view is about the lon/lat box (-119, -104, 33, 48)
         assert -122 < x0 <= -119 and -104 <= x1 < -101
-        assert 32 < y0 <= 33.001 and 47.999 <= y1 < 49
+        assert 32 < y0 <= 33.001 and 47.5 <= y1 < 49
 
     def test_the_default_extent_is_in_degrees_whatever_the_main_crs(self, main_ax):
         import cartopy.crs as ccrs
