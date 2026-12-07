@@ -40,14 +40,16 @@ The rule in :mod:`lair.meteorology` is plain SI in, plain SI out: pressure in
 pascals, temperature in kelvin, and the result in kelvin. So 850 hPa goes in as
 85000. If your values carry units, pass them as quantities of ``lair.units``
 (the `pint <https://pint.readthedocs.io>`_ unit registry; :doc:`examples/units`
-converts a flux from moles to mass with it). lair converts them to SI on the way
-in, and the result is still a plain number in kelvin:
+converts a flux from moles to mass with it), or as a ``DataArray`` with a
+``units`` attribute, as a file read with xarray gives. lair converts them to SI
+on the way in, and the result is still a plain number in kelvin:
 
 .. ipython:: python
 
    from lair import units
 
    poisson(units.Quantity(2, "degC"), 850 * units.hPa)
+   poisson(T, xr.DataArray([850.0, 700.0, 500.0], dims="level", attrs={"units": "hPa"}))
 
 Plain numbers are the rule because the same function then works on a float, a
 numpy array, a pandas column or an xarray ``DataArray``, and most of those

@@ -10,10 +10,11 @@ returns meters, ``ideal_gas_law("p", ...)`` returns Pa). The physical constants
 are used as plain SI floats internally.
 
 pint Quantities (and pint-quantified xarray DataArrays) are accepted for
-convenience: they are converted to SI magnitudes on the way in (so
-``850 * units("hPa")`` becomes ``85000.0`` and ``0 degC`` becomes ``273.15``),
-and the result is still a plain SI number, never a Quantity. Attach units to the
-result yourself if you want them.
+convenience, and so is an xarray DataArray that names its unit in a ``units``
+attribute, as a file read with xarray does: they are converted to SI magnitudes
+on the way in (so ``850 * units("hPa")`` becomes ``85000.0`` and ``0 degC``
+becomes ``273.15``), and the result is still a plain SI number, never a
+Quantity. Attach units to the result yourself if you want them.
 
 .. note::
     It would be nice to wrap these functions with `pint` end to end, but numpy
@@ -47,12 +48,15 @@ _R = TypeVar("_R")
 
 
 def _to_si(x: Any) -> Any:
-    """Return ``x`` as a plain SI magnitude if it carries pint units."""
+    """Return ``x`` as a plain SI magnitude if it carries pint units or a ``units`` attribute."""
     # pint's stubs type pint.Quantity as a TypeVar; at runtime it is the class
     # every registry's Quantity subclasses
     # pyrefly: ignore[invalid-argument]
     if isinstance(x, pint.Quantity):
         return x.to_base_units().magnitude
+    # pyrefly: ignore[invalid-argument]
+    if isinstance(x, xr.DataArray) and "units" in x.attrs:
+        x = x.pint.quantify()
     # pyrefly: ignore[invalid-argument]
     if isinstance(x, xr.DataArray) and isinstance(x.data, pint.Quantity):
         return x.copy(data=x.data.to_base_units().magnitude)
