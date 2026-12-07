@@ -77,6 +77,16 @@ class TestValleyHeatDeficit:
             vhd = pcaps.valleyheatdeficit(data, integration_height=2200)
             np.testing.assert_allclose(vhd.to_numpy(), expected, rtol=1e-3)
 
+    def test_units_attributes_are_not_converted_twice(self):
+        # A sounding read from a file names its units (degC, hPa); the
+        # function converts them itself, and meteorology must not do it again
+        times = pd.date_range("2024-01-01", periods=2, freq="12h")
+        ds, z, T, p = _sounding(times)
+        ds["temperature"].attrs["units"] = "degC"
+        ds["pressure"].attrs["units"] = "hPa"
+        vhd = pcaps.valleyheatdeficit(ds, integration_height=2200)
+        np.testing.assert_allclose(vhd.to_numpy(), _reference_vhd(z, T, p), rtol=1e-3)
+
     def test_returns_the_annotated_series(self):
         ds, *_ = _sounding(pd.date_range("2024-01-01", periods=2, freq="12h"))
         vhd = pcaps.valleyheatdeficit(ds, integration_height=2200)
