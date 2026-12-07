@@ -111,8 +111,8 @@ value there; the ``ct_`` columns say which cell, time and level it came from.
 Each time step is a mean over 3 hours, labeled by the center of its period
 (``ct_time``: 01:30, 04:30, ... UTC) in every release, so a point takes the
 mean of the period it is in: 17:00 takes 15:00 to 18:00, labeled 16:30.
-A point outside the grid gets NaN, and a point on a day with no file in the
-folder is dropped.
+A point outside the grid gets NaN, and so does a point on a day with no file in
+the folder, which a warning names.
 
 .. _carbontracker-background:
 
