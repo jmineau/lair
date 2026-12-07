@@ -980,6 +980,79 @@ class TestDownloadSoundingsErrors:
             self._run(tmp_path, monkeypatch, {noon: [error]})
 
 
+class TestDownloadSoundingsSiphonErrors:
+    """
+    The HTTP errors siphon wraps, as the installed siphon wraps them.
+
+    Only the HTTP GET is replaced, so what ``WyomingUpperAir`` makes of an
+    HTTPError (siphon 0.11 raises an empty ``ValueError`` chained to it) is the
+    installed siphon's own.
+    """
+
+    START, END = "2024-01-01 00:00", "2024-01-02 00:00"  # 00Z, 12Z, 00Z
+
+    @staticmethod
+    def _csv(time):
+        """Wyoming's CSV for a sounding: what siphon reads."""
+        return (
+            "pressure_hPa,geopotential height_m,temperature_degC,"
+            "dew point temperature_degC,wind direction_degree,wind speed_m/s,"
+            "time,latitude,longitude\n"
+            f"870,1289,2,-3,180,5,{time},40.77,-111.95\n"
+            f"700,3050,-12,-20,250,10,{time},40.77,-111.95\n"
+        )
+
+    def _run(self, tmp_path, monkeypatch, errors):
+        """Download three soundings; ``errors`` maps a time to its pending errors."""
+        import re
+        from types import SimpleNamespace
+
+        import requests
+        from siphon.http_util import HTTPEndPoint
+
+        def get_path(_endpoint, path, params=None):
+            time = re.search(r"datetime=([\d-]+ [\d:]+)&", path).group(1)
+            pending = errors.get(time[:16])
+            if pending:
+                # siphon's own wording of a failed request
+                raise requests.HTTPError(
+                    f"Error accessing {path}\nServer Error ({pending.pop(0)})"
+                )
+            return SimpleNamespace(text=self._csv(time))
+
+        monkeypatch.setattr(HTTPEndPoint, "get_path", get_path)
+        sleeps = []
+        monkeypatch.setattr(soundings, "sleep", sleeps.append)
+        soundings.download_soundings("SLC", self.START, self.END, str(tmp_path))
+        return sleeps
+
+    @staticmethod
+    def _saved(tmp_path):
+        return sorted(p.name for p in tmp_path.iterdir())
+
+    @pytest.mark.parametrize(
+        "status", [" 503: Please try again later", " 503: Service Unavailable"]
+    )
+    def test_a_busy_server_is_retried(self, tmp_path, monkeypatch, status):
+        sleeps = self._run(tmp_path, monkeypatch, {"2024-01-01 12:00": [status] * 2})
+        assert sleeps == [2, 4]
+        assert len(self._saved(tmp_path)) == 3
+
+    def test_a_missing_sounding_is_skipped(self, tmp_path, monkeypatch):
+        errors = {"2024-01-01 12:00": [" 404: No data available"]}
+        sleeps = self._run(tmp_path, monkeypatch, errors)
+        assert sleeps == []
+        assert self._saved(tmp_path) == ["SLC_2024010100.csv", "SLC_2024010200.csv"]
+
+    def test_another_http_error_stops_with_its_status(self, tmp_path, monkeypatch):
+        import requests
+
+        errors = {"2024-01-01 12:00": [" 500: Internal Server Error"]}
+        with pytest.raises(requests.exceptions.HTTPError, match="500: Internal"):
+            self._run(tmp_path, monkeypatch, errors)
+        assert self._saved(tmp_path) == ["SLC_2024010100.csv"]
+
+
 class TestGetSoundingsDownloads:
     """``get_soundings`` downloads only with ``download=True``."""
 
