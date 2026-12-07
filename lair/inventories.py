@@ -32,7 +32,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pint
-import pyproj
 import xarray as xr
 from xarray import DataArray, Dataset
 
@@ -43,6 +42,7 @@ from lair.geo import (
     CRS,
     PC,
     _lonlat_names,
+    pyproj,
     round_latlon,
     wrap_lons,
     write_rio_crs,

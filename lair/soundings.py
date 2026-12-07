@@ -6,7 +6,8 @@ heights; :func:`get_soundings` reads a station's soundings for a period, all
 on the same heights, and :func:`download_soundings` fetches them from Wyoming.
 The folder is an argument or ``$LAIR_SOUNDING_DIR/<station>``.
 :doc:`/examples/soundings` reads two soundings and computes their potential
-temperature. The module needs the ``requests`` extra.
+temperature. Reading files needs no extra; downloading them needs the
+``requests`` extra.
 """
 
 import datetime as dt
@@ -24,11 +25,6 @@ from lair._optional import import_optional_dependency
 from lair.air import wind_direction
 from lair.clock import to_naive_utc
 from lair.config import get_data_dir
-
-# Optional dependencies
-requests = import_optional_dependency("requests")
-siphon = import_optional_dependency("siphon")
-from siphon.simplewebservice.wyoming import WyomingUpperAir
 
 logger = logging.getLogger(__name__)
 
@@ -450,7 +446,8 @@ def download_sounding(
     path = Path(sounding_dir, f"{station}_{date:%Y%m%d%H}.csv")
     if not path.exists():
         logger.info("Downloading %s on %s...", station, f"{date:%Y-%m-%d %H:%M}")
-        df = _winds_to_knots(WyomingUpperAir.request_data(date, station))
+        wyoming = import_optional_dependency("siphon.simplewebservice.wyoming")
+        df = _winds_to_knots(wyoming.WyomingUpperAir.request_data(date, station))
         if "elevation" not in df.columns:
             df["elevation"] = _first_level_height(df)
         df.to_csv(path, index=False)
@@ -515,6 +512,7 @@ def download_soundings(
     ...     "SLC", "2024-01-01", "2024-01-31 12:00", sounding_dir="soundings/SLC"
     ... )
     """
+    requests = import_optional_dependency("requests")
     logger.info("Downloading soundings...")
 
     # Snap to the 00/12 UTC synoptic times; date_range would otherwise anchor
