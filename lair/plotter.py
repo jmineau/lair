@@ -380,10 +380,11 @@ def seasonalPlot(
     ----------
     data : pd.DataFrame
         Data to plot.
-    param : str, optional
-        Parameter to plot. Defaults to 'CH4'.
-    units : str, optional
-        Units of the parameter for the ylabel. Defaults to 'ppm'.
+    param : str
+        Parameter to plot.
+    units : str | None, optional
+        Units of the parameter for the ylabel. Defaults to None (no units in
+        the label).
     ax : plt.Axes | None, optional
         Axis to plot on. Defaults to None.
 

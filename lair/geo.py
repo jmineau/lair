@@ -1311,7 +1311,8 @@ def regrid(
     next to its first, so the outer cells across the dateline are reached.
 
     .. note::
-        At present, `xesmf` only supports regridding lat-lon grids. self.data must be on a lat-lon grid.
+        ``out_grid`` must be a lat-lon grid. ``data`` may be on a lat-lon grid or
+        on a projected one with 2-D ``lon`` and ``lat`` coordinates (Vulcan's).
         Possibly could use `xesmf.frontend.BaseRegridder` to regrid to a generic grid.
 
     .. warning::

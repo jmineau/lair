@@ -596,8 +596,11 @@ class Inventory:
     ----------
     data : str | Path | xr.Dataset
         The inventory data. If a string or Path, the path to the data. If an xr.Dataset, the data itself.
-        Data should have dimensions of time, lat, lon and each variable should be a different emissions sector.
-        If the source data is not in the correct format, the `_process` method should be overridden.
+        Each variable should be a different emissions sector, on a time dimension
+        and the grid's two axes: ``lat`` and ``lon``, or the grid's own x and y
+        names (``x``/``y``, ``longitude``/``latitude``), with 2-D ``lon`` and
+        ``lat`` coordinates when the grid is projected (``crs``). A Dataset is
+        used as given; the subclasses read and process a product's files.
         EDGAR's NaN, a cell with no emission, is read as 0, so in EDGAR NaN marks
         only the cells outside a :meth:`clip`; EPA and GFEI keep NaN outside
         their country, where there is no data.
@@ -1189,7 +1192,8 @@ class Inventory:
             Whether to modify the data in place. Default is False (returns a
             new copy with the clipped data).
         kwargs : Any
-            None are taken; see :func:`lair.geo.clip`.
+            None are taken; ``extent=`` raises a ``TypeError`` that names
+            :func:`lair.geo.extent2bbox` (see :func:`lair.geo.clip`).
 
         Returns
         -------
@@ -1224,7 +1228,9 @@ class Inventory:
         a polygon (``clip(geom=)``) keeps its total.
 
         .. note::
-            At present, `xesmf` only supports regridding lat-lon grids. self.data must be on a lat-lon grid.
+            ``out_grid`` must be a lat-lon grid. The data may be on a lat-lon
+            grid or on a projected one with 2-D ``lon`` and ``lat`` coordinates
+            (Vulcan's).
             Possibly could use `xesmf.frontend.BaseRegridder` to regrid to a generic grid.
 
         .. warning::
@@ -1233,14 +1239,13 @@ class Inventory:
 
         Parameters
         ----------
-        out_grid : xr.DataArray
-            The new grid to resample to. Must be a lat-lon grid.
-        method : str, optional
-            The regridding method, by default 'conservative'.
-
-            .. note::
-                Other `xesmf` regrid methods can be passed,
-                but it is **highly** encouraged to use a conservative method for fluxes.
+        out_grid : xr.Dataset
+            The grid to regrid to, with lat-lon coordinates (see
+            :func:`lair.geo.generate_regular_grid`).
+        method : {'conservative', 'conservative_normed'}, optional
+            The regridding method, by default 'conservative'. An interpolating
+            method (:func:`lair.geo.regrid` takes them) does not keep the total
+            of a flux.
         inplace : bool, optional
             Whether to modify the data in place, by default False.
 
@@ -3029,7 +3034,8 @@ class Vulcan(Inventory):
             Whether to modify the data in place. Default is False (returns a
             new, clipped inventory).
         kwargs : Any
-            None are taken; see :func:`lair.geo.clip`.
+            None are taken; ``extent=`` raises a ``TypeError`` that names
+            :func:`lair.geo.extent2bbox` (see :func:`lair.geo.clip`).
 
         Returns
         -------

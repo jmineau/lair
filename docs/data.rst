@@ -117,8 +117,8 @@ What lair caches
 
 Two things. The ``molefractions`` attribute of :class:`~lair.noaa.CarbonTrackerCH4`
 and :class:`~lair.noaa.CarbonTrackerCO2`, which opens every file of a version at
-once, is saved as a file in ``LAIR_CACHE_DIR``, with a hidden index file beside
-it. ``sample()`` and ``background()`` save nothing. The other is NOAA's CCG
+once, is saved in ``LAIR_CACHE_DIR`` as one ``.pkl`` file for each list of
+files. ``sample()`` and ``background()`` save nothing. The other is NOAA's CCG
 filter, which ``lair.background`` needs (:ref:`ccg-filter-download`). Nothing
 else in lair writes to the cache folder:
 

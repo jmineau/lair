@@ -109,11 +109,10 @@ functions named here hold the details.
   (`CarbonTracker._preprocess_molefractions`): CT-CH4-2025's own `time` and
   `time_bounds` are 1.5 h late. Check a new release's `time` against its
   `time_components` before trusting either.
-- **`thoning_filter`'s `sampleinterval`** is in days: the step of the even grid
-  NOAA's filter interpolates onto before its FFT. lair passes the median step
-  only when NOAA's own estimate would divide by zero. A grid coarser than the
-  data samples it rather than averaging, which biases hourly data with a
-  diurnal cycle; test a change against the daily curve.
+- **`thoning_filter`'s `sampleinterval`** is explained in that function's
+  docstring. A grid coarser than the data samples it rather than averaging,
+  which biases hourly data with a diurnal cycle; test a change against the
+  daily curve.
 
 ## Docs examples
 

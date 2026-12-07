@@ -2,9 +2,8 @@
 Tests for lair.geo.
 
 Requires the `geo` extra (cartopy/shapely/pyproj/rasterio/rioxarray) — skipped
-when not installed (run in the pixi environment for full coverage). The pure
-geometry/coordinate helpers are tested here; the plotting and regridding paths
-are not.
+when not installed. The regridding tests also need `xesmf` (and ESMF) and skip
+without it; run in the pixi environment for full coverage.
 """
 
 import numpy as np
