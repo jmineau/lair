@@ -23,18 +23,6 @@ inventories = pytest.importorskip(
 from lair.pollutants import POLLUTANTS, get_pollutant  # noqa: E402
 
 
-class TestMolecularWeight:
-    def test_methane(self):
-        assert inventories.molecular_weight("CH4").to(
-            "g/mol"
-        ).magnitude == pytest.approx(16.0425, abs=1e-3)
-
-    def test_carbon_dioxide(self):
-        assert inventories.molecular_weight("CO2").to(
-            "g/mol"
-        ).magnitude == pytest.approx(44.0096, abs=1e-3)
-
-
 class TestOneMolarMass:
     @pytest.mark.parametrize(
         "name, g_per_mol",
@@ -79,9 +67,6 @@ class TestOneMolarMass:
         assert float(out[0]) == pytest.approx(1000.0)
         with pytest.raises(ValueError, match="BC has no chemical formula"):
             inventories.convert_units(a, "BC", "mol m-2 s-1")
-
-    def test_one_source(self):
-        assert not hasattr(inventories, "_MASS_BASIS")
 
     def test_convert_units_with_a_lower_case_name(self):
         a = xr.DataArray([1.0], dims="x", attrs={"units": "kg m-2 s-1"})
@@ -333,9 +318,6 @@ class TestBaseInventory:
     def test_get_units(self, inventory):
         assert inventory.get_units() == ("kg", "m**2", "s")
 
-    def test_get_files_none_for_in_memory(self, inventory):
-        assert inventory.get_files() is None
-
     def test_total_emissions_sums_sectors(self, inventory):
         assert np.unique(inventory.total_emissions.values).tolist() == [3.0]
 
@@ -447,7 +429,7 @@ class TestBaseInventory:
     @pytest.mark.parametrize("time_step, seconds", [("daily", 86400), ("hourly", 3600)])
     def test_absolute_emissions_sub_monthly(self, inventory, time_step, seconds):
         inv = inventories.Inventory(
-            inventory.data.pint.dequantify(),
+            inventory.data,
             pollutant="CH4",
             src_units="kg/m**2/s",
             time_step=time_step,
@@ -492,7 +474,7 @@ class TestBaseInventory:
         import pandas as pd
 
         time = pd.date_range("2019-01-01", periods=2, freq="YS")
-        ds = inventory.data.pint.dequantify().assign_coords(time=time)
+        ds = inventory.data.assign_coords(time=time)
         inv = inventories.Inventory(ds, pollutant="CH4", src_units="kg/m**2/s")
         absolute = inv.absolute_emissions["energy"]
         per_m2 = absolute / (inv.gridcell_area * 1e6)
@@ -1262,12 +1244,12 @@ class TestVulcan:
 
     def test_carbon_converted_to_co2(self, vulcan_dir):
         v = inventories.Vulcan(inventory_dir=vulcan_dir)
-        onroad = v.data["onroad"].pint.dequantify()
+        onroad = v.data["onroad"]
         np.testing.assert_allclose(onroad.values, 2.0 * C_TO_CO2, rtol=1e-4)
 
     def test_no_emission_cells_are_zero(self, vulcan_dir):
         v = inventories.Vulcan(inventory_dir=vulcan_dir)
-        elec = v.data["elec_prod"].pint.dequantify()
+        elec = v.data["elec_prod"]
         assert not bool(elec.isnull().any())
         # one source cell, 2 years, converted from tC to CO2
         assert float(elec.sum()) == pytest.approx(2 * 200.0 * C_TO_CO2, rel=1e-4)
@@ -1317,17 +1299,12 @@ class TestVulcan:
 
 
 class TestPollutantNames:
-    def test_nox_uses_no2_mass(self):
-        assert inventories.molecular_weight("NOx").magnitude == pytest.approx(
-            inventories.molecular_weight("NO2").magnitude
-        )
-
     @pytest.mark.parametrize(
         "given, kept", [("NOx", "NOx"), ("ch4", "CH4"), ("CO2", "CO2")]
     )
     def test_pollutant_case(self, inventory, given, kept):
         inv = inventories.Inventory(
-            inventory.data.pint.dequantify(), pollutant=given, src_units="kg/m**2/s"
+            inventory.data, pollutant=given, src_units="kg/m**2/s"
         )
         assert inv.pollutant == kept
 
@@ -1579,14 +1556,23 @@ class TestEDGARv8:
 
 class TestEDGARv7:
     @staticmethod
-    def _write(root, pollutant, code):
+    def _write(root, pollutant, code, flux=1.0):
         d = root / "EDGAR" / "v7" / pollutant / code
         d.mkdir(parents=True)
         var = f"emi_{pollutant.lower()}"
         xr.Dataset(
-            {var: (("lat", "lon"), np.ones((2, 2)), {"units": "kg m-2 s-1"})},
+            {var: (("lat", "lon"), flux * np.ones((2, 2)), {"units": "kg m-2 s-1"})},
             coords={"lat": [40.05, 40.15], "lon": [-111.95, -111.85]},
         ).to_netcdf(d / f"v7.0_FT2021_{pollutant}_2021_{code}.0.1x0.1.nc")
+
+    def test_empty_cell_is_zero(self, tmp_path):
+        # EDGAR writes NaN where no sector emits; read as 0, the regional mean
+        # counts that cell (NaN would leave it out: 2.0 instead of 1.5)
+        flux = np.array([[np.nan, 1.0], [1.0, 1.0]])
+        for code in ("AGS", "ENF"):
+            self._write(tmp_path, "CH4", code, flux)
+        e = inventories.EDGARv7("CH4", inventory_dir=tmp_path)
+        assert float(e.total_emissions.mean()) == pytest.approx(1.5)
 
     def test_other_pollutant(self, tmp_path):
         self._write(tmp_path, "N2O", "AGS")
@@ -1723,7 +1709,7 @@ class TestEDGARYears:
         assert set(inv.data.indexes["time"].year) == {2019}
         # each sector holds that year's value only
         for sector in inv.data.data_vars:
-            assert set(inv.data[sector].pint.dequantify().values.ravel()) == {19.0}
+            assert set(inv.data[sector].values.ravel()) == {19.0}
 
     def test_same_data_as_the_years_of_a_full_read(self, tmp_path, case):
         _edgar_years_archive(tmp_path, [2018, 2019, 2020])
@@ -1733,10 +1719,7 @@ class TestEDGARYears:
         assert set(some.data.data_vars) == set(want.data_vars)
         assert some.data.indexes["time"].equals(want.indexes["time"])
         for sector in want.data_vars:
-            np.testing.assert_array_equal(
-                some.data[sector].pint.dequantify().values,
-                want[sector].pint.dequantify().values,
-            )
+            np.testing.assert_array_equal(some.data[sector].values, want[sector].values)
 
     def test_open_ended(self, tmp_path, case):
         _edgar_years_archive(tmp_path, [2018, 2019, 2020])
@@ -1883,7 +1866,6 @@ class TestPerVariableUnits:
             inv.get_units()
 
     def test_convert_units_then_totals(self):
-        pytest.importorskip("xesmf")
         inv = inventories.Inventory(self._ds("g m-2 s-1"), pollutant="CH4")
         inv = inv.convert_units("kg m-2 s-1")
         assert inv.get_units() == ("kg", "m**2", "s")
@@ -2185,6 +2167,7 @@ class TestInventoryFromFiles:
 
     def test_a_dataset_has_no_files(self, inventory):
         assert inventory.path is None
+        assert inventory.get_files() is None
         with pytest.raises(ValueError, match="built from a Dataset and has no files"):
             inventory._file_root()
 
@@ -2316,35 +2299,6 @@ def test_bounds_that_were_not_decoded_raise():
         inventories._label_period_starts(ds)
 
 
-class TestMultiModelLabels:
-    def test_a_model_is_selected_by_its_label(self, tmp_path):
-        # Models named by text (WetCHARTs numbers them): 'b' is three times 'a'
-        import pandas as pd
-
-        values = np.ones((2, 1, 2, 2))
-        values[1] = 3.0
-        ds = xr.Dataset(
-            {"wetlands": (("model", "time", "lat", "lon"), values)},
-            coords={
-                "model": ["a", "b"],
-                "time": pd.date_range("2020-01-01", periods=1, freq="YS"),
-                "lat": [40.05, 40.15],
-                "lon": [-111.95, -111.85],
-            },
-        )
-        ds["wetlands"].attrs["units"] = "kg/m**2/s"
-        ds.to_netcdf(tmp_path / "models.nc")
-        inv = inventories.MultiModelInventory(
-            str(tmp_path / "models.nc"),
-            pollutant="CH4",
-            src_units="kg/m**2/s",
-            model="b",
-        )
-        assert "model" not in inv.data.dims
-        assert (inv.data["wetlands"] == 3.0).all()
-        assert inv.multimodel_data.sizes["model"] == 2
-
-
 class TestMultiModelDataset:
     """A Dataset with a model dimension is treated as a file's data is."""
 
@@ -2370,10 +2324,18 @@ class TestMultiModelDataset:
             },
         )
 
-    def test_the_named_model_is_selected_and_the_ensemble_kept(self):
-        inv = inventories.MultiModelInventory(self._ensemble(), "CH4", model="b")
+    @pytest.fixture(params=["a Dataset", "a file"])
+    def ensemble(self, request, tmp_path):
+        ds = self._ensemble()
+        if request.param == "a Dataset":
+            return ds
+        ds.to_netcdf(tmp_path / "models.nc")
+        return str(tmp_path / "models.nc")
+
+    def test_the_named_model_is_selected_and_the_ensemble_kept(self, ensemble):
+        inv = inventories.MultiModelInventory(ensemble, "CH4", model="b")
         assert "model" not in inv.data.dims
-        assert (inv.data["wetlands"].pint.dequantify() == 3.0).all()
+        assert (inv.data["wetlands"] == 3.0).all()
         assert inv.multimodel_data.sizes["model"] == 2
         assert inv.integrate().dims == ("time",)
 
@@ -2381,7 +2343,7 @@ class TestMultiModelDataset:
     def test_the_default_and_the_statistics_reduce_the_models(self, statistic):
         inv = inventories.MultiModelInventory(self._ensemble(), "CH4", model=statistic)
         assert "model" not in inv.data.dims
-        assert (inv.data["wetlands"].pint.dequantify() == 2.0).all()
+        assert (inv.data["wetlands"] == 2.0).all()
         assert inv.multimodel_data.sizes["model"] == 2
 
     def test_multimodel_data_stays_as_read_and_clips_with_geo(self):
@@ -2411,7 +2373,7 @@ class TestMultiModelDataset:
     def test_model_zero_is_a_member_not_the_mean(self):
         ds = self._ensemble().assign_coords(model=[0, 1])
         inv = inventories.MultiModelInventory(ds, "CH4", model=0)
-        assert (inv.data["wetlands"].pint.dequantify() == 1.0).all()
+        assert (inv.data["wetlands"] == 1.0).all()
 
     def test_units_survive_the_selection(self):
         inv = inventories.MultiModelInventory(self._ensemble(), "CH4", model="a")
