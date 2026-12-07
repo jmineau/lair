@@ -241,6 +241,9 @@ class TestCRS:
         assert isinstance(proj4, str) and proj4
         assert isinstance(crs.wkt, str) and crs.wkt
 
+    def test_a_compound_crs_is_read(self):
+        assert geo.CRS("EPSG:4326+5773").to_pyproj().is_compound
+
     def test_repr_and_str_mention_epsg(self):
         crs = geo.CRS(4326)
         assert "4326" in str(crs)

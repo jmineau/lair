@@ -145,7 +145,7 @@ class TestSumSectors:
     def test_a_sector_without_units_raises(self):
         ds = self._two_sectors("kg m-2 s-1", "kg m-2 s-1")
         del ds["b"].attrs["units"]
-        with pytest.raises(ValueError, match="different units.*b: None"):
+        with pytest.raises(ValueError, match=r"No units attribute on \['b'\]"):
             inventories.sum_sectors(ds)
 
     def test_two_spellings_of_one_unit_are_the_same(self):
@@ -2013,11 +2013,11 @@ INVENTORY_CASES = {
     "EPAv1 annual": ("epa_v1_dir", lambda d: inventories.EPAv1(inventory_dir=d)),
     "EPAv1 monthly": (
         "epa_v1_dir",
-        lambda d: inventories.EPAv1(time_step="Monthly", inventory_dir=d),
+        lambda d: inventories.EPAv1(time_step="monthly", inventory_dir=d),
     ),
     "EPAv1 daily": (
         "epa_v1_dir",
-        lambda d: inventories.EPAv1(time_step="Daily", inventory_dir=d),
+        lambda d: inventories.EPAv1(time_step="daily", inventory_dir=d),
     ),
     "EPAv2 annual": ("epa_v2_dir", lambda d: inventories.EPAv2(inventory_dir=d)),
     "EPAv2 monthly": (
@@ -2257,8 +2257,8 @@ class TestCalendarSteps:
         np.testing.assert_allclose(self._seconds(inv), [14 * 86400] * 2)
 
     def test_a_step_that_is_not_known_raises(self):
-        with pytest.raises(ValueError, match="Time step weekly not supported"):
-            _ = _flux_of_one("weekly", "7D", "kg m-2 s-1").absolute_emissions
+        with pytest.raises(ValueError, match="time_step must be one of"):
+            _flux_of_one("weekly", "7D", "kg m-2 s-1")
 
     def test_converting_a_quarterly_flux_uses_pints_year(self):
         # No pint unit is one quarter, so nothing is per step: 1 kg m-2 s-1 is
@@ -2568,3 +2568,57 @@ class TestVulcanErrors:
         v = inventories.Vulcan(time_step="hourly", inventory_dir=vulcan_hourly_dir)
         with pytest.raises(ValueError, match="only available for annual data"):
             v.get_uncertainties("lower")
+
+
+class TestErrorsNameTheCause:
+    """Input an inventory cannot use fails at once, naming what is wrong (#396)."""
+
+    @pytest.fixture
+    def plain(self):
+        import pandas as pd
+
+        def make(units="kg m-2 s-1", with_time=True):
+            time = pd.date_range("2020-01-01", periods=2, freq="YS")
+            coords = {"lat": [40.0, 41.0], "lon": [-112.0, -111.0]}
+            if with_time:
+                data = ("time", "lat", "lon"), np.ones((2, 2, 2))
+                coords["time"] = time
+            else:
+                data = ("lat", "lon"), np.ones((2, 2))
+            return xr.Dataset({"a": (*data, {"units": units})}, coords=coords)
+
+        return make
+
+    @pytest.mark.parametrize("time_step", ["yearly", "Annual"])
+    def test_time_step_is_checked_when_the_inventory_is_made(self, plain, time_step):
+        with pytest.raises(ValueError, match="time_step must be one of"):
+            inventories.Inventory(plain(), "CH4", time_step=time_step)
+
+    def test_epav1_does_not_lower_the_time_step(self, tmp_path):
+        with pytest.raises(ValueError, match="time_step must be one of"):
+            inventories.EPAv1(time_step="Monthly", inventory_dir=tmp_path)
+
+    def test_a_per_second_flux_needs_a_time_dimension(self, plain):
+        inv = inventories.Inventory(plain(with_time=False), "CH4")
+        with pytest.raises(ValueError, match="no time dimension"):
+            inv.integrate()
+
+    def test_a_per_year_flux_does_not(self, plain):
+        inv = inventories.Inventory(plain("kg m-2 yr-1", with_time=False), "CH4")
+        assert float(inv.integrate()) > 0
+
+    def test_a_projected_grid_without_2d_lon_lat_says_so(self):
+        inv = _lcc_inventory()
+        inv.data = inv.data.drop_vars(["lat", "lon"])
+        with pytest.raises(ValueError, match="2-D lon and lat"):
+            inv.resample(0.01)
+
+    def test_convert_units_names_the_dimensions_not_a_formula(self):
+        flux = xr.DataArray([1.0], dims="x", attrs={"units": "kg m-2 s-1"})
+        with pytest.raises(ValueError, match=r"Cannot convert to 'kg m-2'.*\[time\]"):
+            inventories.convert_units(flux, "BC", "kg m-2")
+
+    def test_sum_sectors_of_quantified_data_says_what_to_pass(self, plain):
+        inv = inventories.Inventory(plain(), "CH4")
+        with pytest.raises(ValueError, match="No units attribute"):
+            inventories.sum_sectors(inv.quantify())

@@ -208,21 +208,11 @@ class CRS:
         # Convert input to pyproj.CRS
         if isinstance(crs, CRS):
             self.crs = crs.crs
-        elif isinstance(crs, int):
-            self.crs = pyproj.CRS.from_epsg(crs)
-        elif isinstance(crs, str) and crs.startswith("EPSG:"):
-            epsg = int(crs.split(":")[1])
-            self.crs = pyproj.CRS.from_epsg(epsg)
-        elif isinstance(crs, ccrs.CRS):
-            self.crs = pyproj.CRS.from_user_input(crs)
-        elif isinstance(crs, pyproj.CRS):
-            self.crs = crs
         elif isinstance(crs, rasterio.CRS):
             with rasterio.Env(OSR_WKT_FORMAT="WKT2_2018"):
                 self.crs = pyproj.CRS.from_wkt(crs.wkt)
         else:
-            # If not any of the above, try to convert to pyproj.CRS
-            # using the from_user_input method
+            # A string, an int, a cartopy or pyproj CRS: pyproj reads them all
             self.crs = pyproj.CRS.from_user_input(crs)
 
     def __repr__(self):

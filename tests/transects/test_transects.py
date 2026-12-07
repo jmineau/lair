@@ -455,3 +455,25 @@ def test_missing_extra_names_it(package, extra, call, monkeypatch):
     monkeypatch.delitem(sys.modules, f"{package}.signal", raising=False)
     with pytest.raises(ImportError, match=rf"`{extra}` extra"):
         call()
+
+
+@pytest.mark.parametrize(
+    "call, option",
+    [
+        pytest.param(
+            lambda: transects.magnitude(np.ones((3, 2)), stat="max"),
+            "stat",
+            id="magnitude",
+        ),
+        pytest.param(
+            lambda: transects.profile(
+                np.ones((3, 2)), pd.date_range("2024-01-01", periods=3), by="day"
+            ),
+            "by",
+            id="profile",
+        ),
+    ],
+)
+def test_a_misspelled_option_lists_the_choices(call, option):
+    with pytest.raises(ValueError, match=rf"{option} must be one of \[.*\], not"):
+        call()
