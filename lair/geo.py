@@ -1363,7 +1363,9 @@ def regrid(
     ------
     ValueError
         If ``method`` is ``'bilinear'`` or ``'patch'`` and ``data`` is one cell
-        wide along an axis: interpolation needs two cell centers along each.
+        wide along an axis: interpolation needs two cell centers along each. Or
+        if ``out_grid`` has 2-D ``lat`` and ``lon`` that are not a lat-lon grid
+        (a curvilinear grid, such as a Lambert grid's).
 
     See Also
     --------
@@ -1399,6 +1401,15 @@ def regrid(
     # to them, and the result back to the output grid's names
     out_names = _lonlat_names(out_grid)
     out_grid = out_grid.rename(out_names)
+    # 2-D lat/lon are made 1-D below: right only for a lat-lon grid written in 2-D
+    if out_grid["lon"].ndim == 2:
+        lat, lon = out_grid["lat"], out_grid["lon"]
+        spread = max(abs(lat - lat.isel(x=0)).max(), abs(lon - lon.isel(y=0)).max())
+        if float(spread) > 1e-6:  # degrees
+            raise ValueError(
+                "out_grid must be a lat-lon grid: its 2-D lat and lon vary along "
+                "both axes (a curvilinear grid)."
+            )
 
     # Use cf-xarray to calculate the bounds of the grid cells (Dataset only;
     # a DataArray is turned back into one at the end)
