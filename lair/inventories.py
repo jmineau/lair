@@ -569,6 +569,8 @@ class Inventory:
         The inventory data. If a string or Path, the path to the data. If an xr.Dataset, the data itself.
         Data should have dimensions of time, lat, lon and each variable should be a different emissions sector.
         If the source data is not in the correct format, the `_process` method should be overridden.
+        Data read from a path has its NaN, a cell with no emission, set to 0, so
+        NaN marks only the cells outside a :meth:`clip`.
     pollutant : str
         The pollutant, as a chemical formula (``'CH4'``). An all-lowercase name
         is upper-cased (``'ch4'``); a mixed-case one is kept (``'NOx'``).
@@ -660,6 +662,9 @@ class Inventory:
 
                 # Apply inventory-specific processing
                 ds = self._process(ds)
+                # A file's NaN is a cell with no emission (EDGAR, EPA, GFEI):
+                # make it 0, so NaN means only "outside a clip"
+                ds = ds.fillna(0)
         elif isinstance(data, Dataset):
             self.path = None
             ds = data

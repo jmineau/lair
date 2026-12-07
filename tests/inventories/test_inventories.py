@@ -1511,6 +1511,20 @@ class TestEDGARv8:
         e = inventories.EDGARv8("CH4", time_step="monthly", inventory_dir=tmp_path)
         assert set(e.data.data_vars) == {"Fuel_exploitation", "Agriculture"}
 
+    def test_empty_cell_is_zero(self, tmp_path):
+        # EDGAR writes NaN where no sector emits; read as 0, the regional mean
+        # counts that cell (NaN would leave it out: 2.0 instead of 1.5)
+        flux = np.array([[np.nan, 1.0], [1.0, 1.0]])
+        d = tmp_path / "EDGAR" / "v8" / "CH4"
+        for code, name in [
+            ("ENF", "Enteric fermentation"),
+            ("SWD_LDF", "Solid waste landfills"),
+        ]:
+            f = d / code / f"v8.0_FT2022_GHG_CH4_2020_{code}_flx.nc"
+            _edgar_v8_file(f, name, 2020, monthly=False, value=flux)
+        e = inventories.EDGARv8("CH4", inventory_dir=tmp_path)
+        assert float(e.total_emissions.mean()) == pytest.approx(1.5)
+
 
 class TestEDGARv7:
     @staticmethod
