@@ -312,9 +312,6 @@ def inventory():
 
 
 class TestBaseInventory:
-    def test_standard_name(self, inventory):
-        assert inventory.get_standard_name() == "annual_CH4_emissions"
-
     def test_get_units(self, inventory):
         assert inventory.get_units() == ("kg", "m**2", "s")
 
@@ -641,7 +638,7 @@ def test_import_does_not_change_user_arithmetic():
 @pytest.fixture
 def described():
     """
-    An Inventory whose variables carry long_name/standard_name as the loaders' do.
+    An Inventory whose variables carry a long_name as the loaders' do.
     """
     import pandas as pd
 
@@ -660,7 +657,6 @@ def described():
         ds[var].attrs = {
             "units": "kg/m**2/s",
             "long_name": f"{var}_Emissions",
-            "standard_name": "annual_CH4_emissions",
         }
     return inventories.Inventory(ds, pollutant="CH4")
 
@@ -675,9 +671,6 @@ def _assert_described(data, units):
 class TestAttributes:
     def test_data(self, described):
         _assert_described(described.data, "kg/m**2/s")
-        assert described.data["energy"].attrs["standard_name"] == (
-            "annual_CH4_emissions"
-        )
 
     def test_total_emissions(self, described):
         total = described.total_emissions
@@ -689,12 +682,12 @@ class TestAttributes:
     def test_absolute_emissions(self, described):
         absolute = described.absolute_emissions
         assert absolute.attrs["long_name"] == "Absolute Emissions"
-        assert absolute.attrs["standard_name"] == "annual_emissions_per_gridcell"
+        assert "standard_name" not in absolute.attrs
         _assert_described(absolute, "kg")
 
     def test_integrate(self, described):
         total = described.integrate()
-        # Not absolute_emissions' "annual_emissions_per_gridcell": cells are summed
+        # Not absolute_emissions' attributes: cells are summed
         assert total.attrs == {"long_name": "Total Emissions", "units": "kg"}
         assert total.dims == ("time",)
 
@@ -749,7 +742,7 @@ class TestAttributes:
         w = inventories.WetCHARTs(inventory_dir=wetcharts_dir)
         attrs = w.data["wetlands"].attrs
         assert attrs["long_name"] == "Wetland_CH4_Emissions"
-        assert attrs["standard_name"] == "monthly_CH4_emissions"
+        assert "standard_name" not in attrs  # lair's own names are not CF's
         assert attrs["units"] == "mg/m**2/d"
 
     def test_vulcan(self, vulcan_dir):
@@ -768,8 +761,7 @@ class TestAttributes:
             attrs = monthly.data[var].attrs
             assert attrs["long_name"] == f"{var}_Emissions", var
             assert attrs["IPCC_Code"], var
-            # The data are monthly, so is their name (#256)
-            assert attrs["standard_name"] == "monthly_CH4_emissions", var
+            assert "standard_name" not in attrs, var  # lair's own names are not CF's
 
 
 class TestClipToPolygonThenRegrid:
@@ -882,13 +874,13 @@ class TestOperationsLeaveTheInventory:
             "resample": lambda: flux.resample(0.2),
         }
         before = flux.data.copy(deep=True)
-        src_units, crs = flux.src_units, flux.crs
+        crs = flux.crs
 
         out = calls[name]()
 
         assert out is not flux
         xr.testing.assert_identical(flux.data, before)  # values, attrs, coords
-        assert flux.src_units == src_units and flux.crs is crs
+        assert flux.crs is crs
         assert out.data is not flux.data
 
     def test_resample_leaves_a_clipped_vulcan_as_it_was(self, vulcan_dir):
@@ -1834,9 +1826,11 @@ class TestPerVariableUnits:
         assert inv.quantify()["a"].pint.units == inventories.units("kg m-2 s-1")
         assert inv.quantify()["b"].pint.units == inventories.units("mol m-2 s-1")
 
-    def test_common_units_become_src_units(self):
+    def test_the_units_are_not_kept_apart_from_the_data(self):
         inv = inventories.Inventory(self._ds("kg m-2 s-1"), pollutant="CH4")
-        assert inv.src_units == "kg m-2 s-1"
+        assert not hasattr(inv, "src_units")
+        inv.data["a"].attrs["units"] = "g m-2 s-1"
+        assert inv.quantify()["a"].pint.units == inventories.units("g m-2 s-1")
 
     def test_variable_without_units_raises(self):
         with pytest.raises(ValueError, match="b"):
@@ -2579,7 +2573,6 @@ class TestGFEIv1:
         assert set(sd.data_vars) == set(expected)
         for sector, value in expected.items():
             assert (sd[sector] == value).all()
-            assert sd[sector].attrs["standard_name"] == f"{kind}_standard_deviation"
         assert sd.indexes["time"].year.tolist() == [2016]
 
 

@@ -62,13 +62,10 @@ __all__ = [
     "sum_sectors",
     "Inventory",
     "MultiModelInventory",
-    "EDGAR",
     "EDGARv7",
     "EDGARv8",
-    "EPA",
     "EPAv1",
     "EPAv2",
-    "GFEI",
     "GFEIv1",
     "GFEIv2",
     "Vulcan",
@@ -615,7 +612,9 @@ class Inventory:
     daily and the top of the hour for hourly. So ``sel(time="2020-01-01")``
     selects January 2020 in every monthly inventory.
 
-    Each parameter but ``data`` is also an attribute of the same name.
+    Each parameter but ``data`` and ``src_units`` is also an attribute of the
+    same name; the units are in each variable's ``units`` attribute
+    (:meth:`get_units`).
 
     Parameters
     ----------
@@ -742,12 +741,8 @@ class Inventory:
                     "Units must be provided in the data attributes or as an "
                     f"argument (no units attribute on {missing})"
                 )
-            if len(set(var_units.values())) == 1:
-                src_units = next(iter(var_units.values()))
 
-        # src_units is None only when the variables carry different units
-        self.src_units: str | pint.registry.Unit | None = src_units
-        ds = self._quantify(ds)
+        ds = self._quantify(ds, src_units)
 
         # Set the rioxarray CRS on the grid's own x/y dimensions. Projected
         # inventories (e.g. Vulcan) are on x/y with 2D lat/lon coords.
@@ -757,29 +752,10 @@ class Inventory:
         # object, so an edit to it stays. `quantify` makes the pint view.
         self._data: Dataset = ds.pint.dequantify(_DEFAULT_PINT_FMT)
 
-    def get_standard_name(self) -> str:
-        """
-        Get the standard name of the inventory.
-
-        Returns
-        -------
-        str
-            The standard name: ``<time_step>_<pollutant>_emissions``, such as
-            ``annual_CH4_emissions``. The loaders give it to each variable as
-            its ``standard_name`` attribute.
-
-        See Also
-        --------
-        Inventory.data : The variables that carry it.
-        """
-        return f"{self.time_step.lower()}_{self.pollutant}_emissions"
-
-    def _sector_attrs(self, name: str) -> dict[str, str]:
-        """Return the ``long_name`` and ``standard_name`` the loaders give a sector."""
-        return {
-            "long_name": f"{name}_Emissions",
-            "standard_name": self.get_standard_name(),
-        }
+    @staticmethod
+    def _sector_attrs(name: str) -> dict[str, str]:
+        """Return the ``long_name`` the loaders give a sector."""
+        return {"long_name": f"{name}_Emissions"}
 
     def get_files(self) -> None | list[Path]:
         """
@@ -794,7 +770,7 @@ class Inventory:
 
         See Also
         --------
-        EDGAR.get_files : EDGAR's files, chosen by year.
+        EDGARv8.get_files : EDGAR's files, chosen by year.
         """
         if self.path is None:
             return None
@@ -927,10 +903,7 @@ class Inventory:
             # Multiply by the time in the time step to get mass|substance per gridcell
             absolute = absolute * (seconds_per_step * units("s")).pint.to(time_unit)
 
-        absolute.attrs = {
-            "long_name": "Absolute Emissions",
-            "standard_name": f"{self.time_step.lower()}_emissions_per_gridcell",
-        }
+        absolute.attrs = {"long_name": "Absolute Emissions"}
         return absolute.pint.dequantify(_DEFAULT_PINT_FMT)
 
     @property
@@ -1090,12 +1063,10 @@ class Inventory:
         ).pint.dequantify(_DEFAULT_PINT_FMT)
         if inplace:
             self._data = data
-            self.src_units = dst_units
             return self
         else:
             new = copy.copy(self)
             new._data = data
-            new.src_units = dst_units
             return new
 
     @_keep_attrs
@@ -1460,12 +1431,13 @@ class Inventory:
         # Resulting ds hould have coords of time, lat, lon and all variables should be emissions
         return data
 
-    def _quantify(self, data: Dataset) -> Dataset:
+    @staticmethod
+    def _quantify(data: Dataset, src_units: str | None) -> Dataset:
         # Quantify the entire dataset at once to keep coord indexes consistent.
         # Without src_units, pint-xarray reads each variable's units attribute.
         units_map = None
-        if self.src_units is not None:
-            units_map = {var: self.src_units for var in data.data_vars}
+        if src_units is not None:
+            units_map = {var: src_units for var in data.data_vars}
         return _quantify_data_only(data, units_map)
 
 
@@ -1588,7 +1560,7 @@ def _year_spans(years: Sequence[int]) -> str:
     return ", ".join(spans)
 
 
-class EDGAR(Inventory):
+class _EDGAR(Inventory):
     """
     EDGAR - Emissions Database for Global Atmospheric Research
 
@@ -1642,7 +1614,7 @@ class EDGAR(Inventory):
     EDGARv7 : The version before it.
     """
 
-    src_units: str = "kg m-2 s-1"
+    _src_units: str = "kg m-2 s-1"
     _nan_is_zero = True
 
     #: The first and last year to read, set by the subclasses: None reads from
@@ -1919,7 +1891,7 @@ class EDGAR(Inventory):
         return _sector_variable(self.sectors[sector]["description"])
 
 
-class EDGARv7(EDGAR):
+class EDGARv7(_EDGAR):
     """
     EDGAR v7 - Global Greenhouse Gas Emissions
 
@@ -1941,8 +1913,9 @@ class EDGARv7(EDGAR):
         The first year to read, by default the first year the archive has.
     end : int, optional
         The last year to read (included), by default the last year the archive
-        has. Only the files of the years from ``start`` to ``end`` are opened,
-        as :class:`EDGAR` says.
+        has. Each file holds one year, named in its name, so only the files of
+        the years from ``start`` to ``end`` are opened. A year in the range with
+        no files is logged as a warning.
 
     Raises
     ------
@@ -2000,7 +1973,7 @@ class EDGARv7(EDGAR):
             _product_dir(inventory_dir, "EDGAR", self.version), pollutant
         )
         super().__init__(
-            path, pollutant, src_units=self.src_units, version=self.version
+            path, pollutant, src_units=self._src_units, version=self.version
         )
 
     def _preprocess(self, ds: Dataset) -> Dataset:
@@ -2028,7 +2001,7 @@ class EDGARv7(EDGAR):
         return data
 
 
-class EDGARv8(EDGAR):
+class EDGARv8(_EDGAR):
     """
     EDGAR v8 - Global Greenhouse Gas Emissions
 
@@ -2058,8 +2031,9 @@ class EDGARv8(EDGAR):
         The first year to read, by default the first year the archive has.
     end : int, optional
         The last year to read (included), by default the last year the archive
-        has. Only the files of the years from ``start`` to ``end`` are opened,
-        as :class:`EDGAR` says.
+        has. Each file holds one year, named in its name, so only the files of
+        the years from ``start`` to ``end`` are opened. A year in the range with
+        no files is logged as a warning.
 
     Raises
     ------
@@ -2132,7 +2106,7 @@ class EDGARv8(EDGAR):
         super().__init__(
             path,
             pollutant,
-            src_units=self.src_units,
+            src_units=self._src_units,
             time_step=time_step,
             version=self.version,
         )
@@ -2166,7 +2140,7 @@ class EDGARv8(EDGAR):
         return data
 
 
-class EPA(Inventory):
+class _EPA(Inventory):
     """
     United States Environmental Protection Agency (EPA) Gridded Methane Emissions
 
@@ -2185,14 +2159,6 @@ class EPA(Inventory):
     ``Combustion_Mobile``). One that does not follow that form, such as a total,
     is left out with a warning that names it, so it cannot enter
     ``total_emissions`` twice.
-
-    lair's totals differ a little from EPA's own. EPA's files give each cell's
-    area on a sphere of 6371 km (their ``grid_cell_area``, which lair drops);
-    lair uses the area on the WGS84 ellipsoid, as for every inventory
-    (:func:`lair.geo.gridcell_area`). A 0.1 degree cell in the Salt Lake Valley
-    (40.75 N) is 93.783 km2 on the ellipsoid and 93.668 km2 on the sphere, so
-    lair's totals there are about 0.12% above EPA's. The difference changes
-    with latitude: about 0.2% below at 25 N and 0.3% above at 49 N.
 
     Parameters
     ----------
@@ -2217,7 +2183,7 @@ class EPA(Inventory):
     """
 
     pollutant: str = "CH4"
-    src_units: str = "molec cm-2 s-1"
+    _src_units: str = "molec cm-2 s-1"
 
     _emissions_prefix: str
     _variable_pattern: str = r"{}(?:_Supp)?_([1-9][A-Z]?[1-9]?[a-z]*)_([A-Za-z_]*)"
@@ -2271,7 +2237,7 @@ class EPA(Inventory):
         return data
 
 
-class EPAv1(EPA):
+class EPAv1(_EPA):
     """
     EPA Gridded 2012 Methane Emissions
 
@@ -2310,7 +2276,8 @@ class EPAv1(EPA):
 
     See Also
     --------
-    EPAv2 : The gridded GHGI of the years after.
+    EPAv2 : The gridded GHGI of the years after; its description says why lair's
+        totals differ a little from EPA's own.
 
     Notes
     -----
@@ -2357,7 +2324,7 @@ class EPAv1(EPA):
         super().__init__(
             path,
             self.pollutant,
-            src_units=self.src_units,
+            src_units=self._src_units,
             time_step=self.time_step,
             version=self.version,
         )
@@ -2382,7 +2349,7 @@ class EPAv1(EPA):
         return data
 
 
-class EPAv2(EPA):
+class EPAv2(_EPA):
     """
     EPA U.S. Anthropogenic Methane Greenhouse Gas Inventory
 
@@ -2407,6 +2374,14 @@ class EPAv2(EPA):
     ``scale_by_month=True`` keeps every sector, holding those without monthly scale
     factors at their annual rate, so its total covers the same sectors.
 
+    lair's totals differ a little from EPA's own. EPA's files give each cell's
+    area on a sphere of 6371 km (their ``grid_cell_area``, which lair drops);
+    lair uses the area on the WGS84 ellipsoid, as for every inventory
+    (:func:`lair.geo.gridcell_area`). A 0.1 degree cell in the Salt Lake Valley
+    (40.75 N) is 93.783 km2 on the ellipsoid and 93.668 km2 on the sphere, so
+    lair's totals there are about 0.12% above EPA's. The difference changes
+    with latitude: about 0.2% below at 25 N and 0.3% above at 49 N.
+
     Parameters
     ----------
     express : bool, optional
@@ -2417,10 +2392,6 @@ class EPAv2(EPA):
         (:meth:`get_monthly_scale_factors`).
     inventory_dir : str or os.PathLike, optional
         Root of the inventory archive, by default ``$LAIR_INVENTORY_DIR``.
-
-    See Also
-    --------
-    EPA : Why lair's totals differ a little from EPA's own.
 
     Notes
     -----
@@ -2475,12 +2446,11 @@ class EPAv2(EPA):
         self.scale_by_month = scale_by_month
 
         path = os.path.join(self.epa_dir, self.version, "express" if express else "")
-        # _process names the variables after time_step (get_standard_name), and
-        # it runs inside super().__init__, so the time step is set here
+        # The time step is set here: it runs inside super().__init__
         super().__init__(
             path,
             self.pollutant,
-            src_units=self.src_units,
+            src_units=self._src_units,
             time_step="monthly" if scale_by_month else "annual",
             version=self.version,
         )
@@ -2561,7 +2531,7 @@ class EPAv2(EPA):
         return data
 
 
-class GFEI(Inventory):
+class _GFEI(Inventory):
     """
     Global Fuel Exploitation Inventory (GFEI)
 
@@ -2584,7 +2554,7 @@ class GFEI(Inventory):
     """
 
     pollutant: str = "CH4"
-    src_units: str = "Mg km-2 a-1"
+    _src_units: str = "Mg km-2 a-1"
 
     _file_prefix: str
 
@@ -2592,7 +2562,7 @@ class GFEI(Inventory):
         """Initialize the inventory; the class docstring describes the parameters."""
         path = _product_dir(inventory_dir, "GFEI", str(self.version))
         super().__init__(
-            path, self.pollutant, src_units=self.src_units, version=self.version
+            path, self.pollutant, src_units=self._src_units, version=self.version
         )
 
     def get_files(self) -> list[Path]:
@@ -2638,7 +2608,7 @@ class GFEI(Inventory):
         return data
 
 
-class GFEIv1(GFEI):
+class GFEIv1(_GFEI):
     """
     Global Fuel Exploitation Inventory v1
 
@@ -2723,7 +2693,6 @@ class GFEIv1(GFEI):
             # Rename based on filename
             var = self._strip_var_names(ds, suffix=f"_{short}")
             ds = ds.rename_vars({short: var})
-            ds[var].attrs["standard_name"] = f"{kind}_standard_deviation"
 
             return _at_year_start(ds, ds.year)
 
@@ -2733,7 +2702,7 @@ class GFEIv1(GFEI):
         return sd
 
 
-class GFEIv2(GFEI):
+class GFEIv2(_GFEI):
     """
     Global Fuel Exploitation Inventory v2
 
@@ -3050,7 +3019,7 @@ class WetCHARTs(MultiModelInventory):
 
     version: str = "v1.3.1"
     pollutant = "CH4"
-    src_units: str = "mg m-2 d-1"
+    _src_units: str = "mg m-2 d-1"
     time_step = "monthly"
 
     def __init__(
@@ -3064,7 +3033,7 @@ class WetCHARTs(MultiModelInventory):
         super().__init__(
             path,
             self.pollutant,
-            src_units=self.src_units,
+            src_units=self._src_units,
             time_step=self.time_step,
             version=self.version,
             model=model,
