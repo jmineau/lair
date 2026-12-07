@@ -489,15 +489,13 @@ def _product_dir(inventory_dir: str | os.PathLike | None, *parts: str) -> str:
     return os.path.join(get_data_dir(INVENTORY_DIR_ENV, inventory_dir), *parts)
 
 
-def _spelled_differently(path: str) -> str:
-    """Say so when the last part of ``path`` exists beside it in another case."""
-    path_ = Path(path)
-    if not path_.parent.is_dir():
-        return ""
-    for sibling in path_.parent.iterdir():
-        if sibling.name != path_.name and sibling.name.lower() == path_.name.lower():
-            return f": the folder {sibling.name!r} is there, and folder names are case-sensitive"
-    return ""
+def _pollutant_dir(parent: str, pollutant: str) -> str:
+    """Join ``pollutant`` to ``parent``, as the one folder there that spells it in any case."""
+    if os.path.isdir(parent) and not os.path.isdir(os.path.join(parent, pollutant)):
+        same = [d for d in os.listdir(parent) if d.lower() == pollutant.lower()]
+        if len(same) == 1:
+            pollutant = same[0]
+    return os.path.join(parent, pollutant)
 
 
 def _at_year_start(data: Dataset, year: Any) -> Dataset:
@@ -720,7 +718,6 @@ class Inventory:
             if not files:
                 raise FileNotFoundError(
                     f"No {type(self).__name__} files found under {self.path}"
-                    + _spelled_differently(self.path)
                 )
             # Loaders' arithmetic (ensemble means, scale factors, unit
             # factors) must keep the variables' attributes
@@ -1984,7 +1981,7 @@ class EDGARv7(EDGAR):
     Parameters
     ----------
     pollutant : str
-        The pollutant, as the name of its folder (``'CH4'``).
+        The pollutant, as the name of its folder (``'CH4'``), in any case.
     inventory_dir : str or os.PathLike, optional
         Root of the inventory archive, by default ``$LAIR_INVENTORY_DIR``.
     start : int, optional
@@ -2046,7 +2043,9 @@ class EDGARv7(EDGAR):
     ) -> None:
         """Initialize the EDGAR inventory; the class docstring describes the parameters."""
         self._set_years(start, end)
-        path = _product_dir(inventory_dir, "EDGAR", self.version, pollutant)
+        path = _pollutant_dir(
+            _product_dir(inventory_dir, "EDGAR", self.version), pollutant
+        )
         super().__init__(
             path, pollutant, src_units=self.src_units, version=self.version
         )
@@ -2097,7 +2096,7 @@ class EDGARv8(EDGAR):
     Parameters
     ----------
     pollutant : str
-        The pollutant, as the name of its folder (``'CH4'``).
+        The pollutant, as the name of its folder (``'CH4'``), in any case.
     time_step : Literal['annual', 'monthly'], optional
         The time step of the data, by default 'annual'.
     inventory_dir : str or os.PathLike, optional
@@ -2168,11 +2167,13 @@ class EDGARv8(EDGAR):
         """Initialize the EDGAR inventory; the class docstring describes the parameters."""
         _check_time_step(time_step, ["annual", "monthly"])
         self._set_years(start, end)
-        path = _product_dir(
-            inventory_dir,
-            "EDGAR",
-            self.version,
-            "" if time_step == "annual" else time_step,
+        path = _pollutant_dir(
+            _product_dir(
+                inventory_dir,
+                "EDGAR",
+                self.version,
+                "" if time_step == "annual" else time_step,
+            ),
             pollutant,
         )
         super().__init__(
