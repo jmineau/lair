@@ -1527,6 +1527,23 @@ class TestEDGARv8:
         description = v7.sectors[code]["description"]
         assert self._variables(tmp_path, description) == {v7.get_sector_name(code)}
 
+    def test_a_pollutant_spelled_in_another_case_names_the_folder(self, tmp_path):
+        _edgar_v8_file(
+            tmp_path
+            / "EDGAR"
+            / "v8"
+            / "CH4"
+            / "ENF"
+            / "v8.0_FT2022_GHG_CH4_2020_ENF_flx.nc",
+            "Enteric fermentation",
+            2020,
+            monthly=False,
+        )
+        if (tmp_path / "EDGAR" / "v8" / "ch4").exists():
+            pytest.skip("folder names ignore case on this file system")
+        with pytest.raises(FileNotFoundError, match="the folder 'CH4' is there"):
+            inventories.EDGARv8("ch4", inventory_dir=tmp_path)
+
     def test_monthly_keeps_fuel_exploitation(self, tmp_path):
         # Monthly CH4 has only FUEL_EXPLOITATION (no COAL/GAS/OIL split)
         d = tmp_path / "EDGAR" / "v8" / "monthly" / "CH4"

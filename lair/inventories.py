@@ -489,6 +489,17 @@ def _product_dir(inventory_dir: str | os.PathLike | None, *parts: str) -> str:
     return os.path.join(get_data_dir(INVENTORY_DIR_ENV, inventory_dir), *parts)
 
 
+def _spelled_differently(path: str) -> str:
+    """Say so when the last part of ``path`` exists beside it in another case."""
+    path_ = Path(path)
+    if not path_.parent.is_dir():
+        return ""
+    for sibling in path_.parent.iterdir():
+        if sibling.name != path_.name and sibling.name.lower() == path_.name.lower():
+            return f": the folder {sibling.name!r} is there, and folder names are case-sensitive"
+    return ""
+
+
 def _at_year_start(data: Dataset, year: Any) -> Dataset:
     """Give an annual file the ``time`` coordinate of January 1 of ``year``."""
     return data.expand_dims(time=[dt.datetime(int(year), 1, 1)])
@@ -709,6 +720,7 @@ class Inventory:
             if not files:
                 raise FileNotFoundError(
                     f"No {type(self).__name__} files found under {self.path}"
+                    + _spelled_differently(self.path)
                 )
             # Loaders' arithmetic (ensemble means, scale factors, unit
             # factors) must keep the variables' attributes
