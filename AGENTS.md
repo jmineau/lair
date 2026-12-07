@@ -120,9 +120,10 @@ CONTRIBUTING.md, "Checks"). Tests of modules behind a missing extra
   (a `ValueError` names the variable), resolved at call time, never at import.
   The docs' "Data locations" lists the variables.
 - **Units:** SI is the baseline; prefer pint-aware code where it exists.
-  `meteorology` is plain SI in and out (`_si_inputs` converts pint inputs;
-  results are never Quantities); callers that want units convert at their own
-  boundary, as `pcaps.valleyheatdeficit` does.
+  `meteorology` is plain SI in and out (`_si_inputs` converts pint inputs and
+  a DataArray with a `units` attribute; results are never Quantities); callers
+  that want units convert at their own boundary, as `pcaps.valleyheatdeficit`
+  does.
 - **pandas 3 only** (`pandas>=3.0`): no branches, `try/except` or tests for
   pandas 2. `'1h'` (`'1H'` raises), `'D'`, `sep=r'\s+'`, no chained assignment.
 - **Time:** a naive time is UTC (`examples/clock` has the rest). A time
