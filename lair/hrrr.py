@@ -49,7 +49,7 @@ PROJECTION: ccrs.CRS = ccrs.LambertConformal(
 @dataclasses.dataclass
 class _ZarrId:
     """
-    Class to store information about a HRRR zarr file.
+    Class to store information about a HRRR analysis zarr file.
 
     Each parameter is also an attribute of the same name.
 
@@ -67,13 +67,6 @@ class _ZarrId:
         variable level
     var_name : str
         variable name
-    model_type : 'anl' | 'fcst'
-        analysis or forecast
-
-    Methods
-    -------
-    format_chunk_id(chunk_id)
-        Format chunk_id for zarr url.
 
     See Also
     --------
@@ -92,17 +85,15 @@ class _ZarrId:
     ...     level_type="sfc",
     ...     var_level="10m_above_ground",
     ...     var_name="UGRD",
-    ...     model_type="anl",
     ... )
     >>> _create_s3_group_url(zarr_id)
-    's3://hrrrzarr/sfc/20240115/20240115_12z_anl.zarr/10m_above_ground/UGRD'
+    'sfc/20240115/20240115_12z_anl.zarr/10m_above_ground/UGRD'
     """
 
     run_hour: dt.datetime
     level_type: Literal["sfc", "prs"]
     var_level: str
     var_name: str
-    model_type: Literal["anl", "fcst"]
 
     def __post_init__(self):
         # The S3 key keeps only the hour, so 13:45 would read the 13z run (#251)
@@ -113,47 +104,6 @@ class _ZarrId:
                 "per hour; round the time first (for example "
                 "pd.Timestamp(t).round('h'))"
             )
-
-    def format_chunk_id(self, chunk_id):
-        """
-        Format chunk_id for zarr url.
-
-        Parameters
-        ----------
-        chunk_id : str
-            Chunk id, for example ``"4.5"``.
-
-        Returns
-        -------
-        str
-            formatted chunk_id
-
-        See Also
-        --------
-        lair.hrrr._create_s3_chunk_url : Uses it to name a chunk.
-
-        Examples
-        --------
-        A forecast has a leading time index; an analysis does not:
-
-        >>> import datetime as dt
-        >>> from lair.hrrr import _ZarrId
-        >>> kwargs = dict(
-        ...     run_hour=dt.datetime(2024, 1, 15, 12),
-        ...     level_type="sfc",
-        ...     var_level="10m_above_ground",
-        ...     var_name="UGRD",
-        ... )
-        >>> _ZarrId(model_type="anl", **kwargs).format_chunk_id("4.5")
-        '4.5'
-        >>> _ZarrId(model_type="fcst", **kwargs).format_chunk_id("4.5")
-        '0.4.5'
-        """
-        if self.model_type == "fcst":
-            # Extra id part since forecasts have an additional (time) dimension
-            return "0." + str(chunk_id)
-        else:
-            return chunk_id
 
 
 def _winds_frame(u_grid, v_grid, lon: float, times) -> pd.DataFrame:
@@ -301,7 +251,7 @@ class Winds:
         # Generate zarr ids
         variables = [("UGRD", "10m_above_ground"), ("VGRD", "10m_above_ground")]
         self.zarr_ids = _generate_zarr_ids(
-            times=self.times, level_type="sfc", variables=variables, model_type="anl"
+            times=self.times, level_type="sfc", variables=variables
         )
 
         # Download variables on threads; map keeps the order of the ids
@@ -322,7 +272,7 @@ class Winds:
         )
 
 
-def _create_s3_group_url(zarr_id: _ZarrId, prefix: bool = True) -> str:
+def _create_s3_group_url(zarr_id: _ZarrId) -> str:
     """
     Create the s3 group url for a zarr id.
 
@@ -336,8 +286,6 @@ def _create_s3_group_url(zarr_id: _ZarrId, prefix: bool = True) -> str:
     ----------
     zarr_id : _ZarrId
         _ZarrId instance
-    prefix : bool
-        include prefix
 
     Returns
     -------
@@ -359,21 +307,18 @@ def _create_s3_group_url(zarr_id: _ZarrId, prefix: bool = True) -> str:
     >>> from zoneinfo import ZoneInfo
     >>> from lair.hrrr import _ZarrId, _create_s3_group_url
     >>> local = dt.datetime(2024, 1, 15, 5, tzinfo=ZoneInfo("America/Denver"))
-    >>> zarr_id = _ZarrId(local, "sfc", "10m_above_ground", "UGRD", "anl")
-    >>> _create_s3_group_url(zarr_id, prefix=False)
+    >>> zarr_id = _ZarrId(local, "sfc", "10m_above_ground", "UGRD")
+    >>> _create_s3_group_url(zarr_id)
     'sfc/20240115/20240115_12z_anl.zarr/10m_above_ground/UGRD'
     """
-    url = "s3://hrrrzarr/" if prefix else ""  # Skip when using boto3
     # strftime formats a tz-aware time in its own zone, so convert it first
     run_hour = to_naive_utc(zarr_id.run_hour)
-    url += run_hour.strftime(
-        f"{zarr_id.level_type}/%Y%m%d/%Y%m%d_%Hz_{zarr_id.model_type}.zarr/"
-    )
+    url = run_hour.strftime(f"{zarr_id.level_type}/%Y%m%d/%Y%m%d_%Hz_anl.zarr/")
     url += f"{zarr_id.var_level}/{zarr_id.var_name}"
     return url
 
 
-def _create_s3_subgroup_url(zarr_id: _ZarrId, prefix: bool = True) -> str:
+def _create_s3_subgroup_url(zarr_id: _ZarrId) -> str:
     """
     Create the s3 subgroup url for a zarr id.
 
@@ -385,8 +330,6 @@ def _create_s3_subgroup_url(zarr_id: _ZarrId, prefix: bool = True) -> str:
     ----------
     zarr_id : _ZarrId
         _ZarrId instance
-    prefix : bool
-        include prefix
 
     Returns
     -------
@@ -403,17 +346,17 @@ def _create_s3_subgroup_url(zarr_id: _ZarrId, prefix: bool = True) -> str:
     >>> import datetime as dt
     >>> from lair.hrrr import _ZarrId, _create_s3_subgroup_url
     >>> zarr_id = _ZarrId(
-    ...     dt.datetime(2024, 1, 15, 12), "sfc", "10m_above_ground", "UGRD", "anl"
+    ...     dt.datetime(2024, 1, 15, 12), "sfc", "10m_above_ground", "UGRD"
     ... )
-    >>> _create_s3_subgroup_url(zarr_id, prefix=False)
+    >>> _create_s3_subgroup_url(zarr_id)
     'sfc/20240115/20240115_12z_anl.zarr/10m_above_ground/UGRD/10m_above_ground'
     """
-    url = _create_s3_group_url(zarr_id, prefix)
+    url = _create_s3_group_url(zarr_id)
     url += f"/{zarr_id.var_level}"
     return url
 
 
-def _create_s3_chunk_url(zarr_id: _ZarrId, chunk_id, prefix: bool = False) -> str:
+def _create_s3_chunk_url(zarr_id: _ZarrId, chunk_id) -> str:
     """
     Create the s3 chunk url for a zarr id.
 
@@ -426,12 +369,9 @@ def _create_s3_chunk_url(zarr_id: _ZarrId, chunk_id, prefix: bool = False) -> st
     zarr_id : _ZarrId
         _ZarrId instance
     chunk_id : str
-        Name of the chunk's object in the zarr group, for example ``"4.5"``
-        (forecasts get a leading time index, see ``_ZarrId.format_chunk_id``).
+        Name of the chunk's object in the zarr group, for example ``"4.5"``.
         It is the ``chunk_id`` of a point in the HRRR chunk index (see
         ``_get_nearest_point``).
-    prefix : bool
-        include prefix
 
     Returns
     -------
@@ -449,13 +389,13 @@ def _create_s3_chunk_url(zarr_id: _ZarrId, chunk_id, prefix: bool = False) -> st
     >>> import datetime as dt
     >>> from lair.hrrr import _ZarrId, _create_s3_chunk_url
     >>> zarr_id = _ZarrId(
-    ...     dt.datetime(2024, 1, 15, 12), "sfc", "10m_above_ground", "UGRD", "anl"
+    ...     dt.datetime(2024, 1, 15, 12), "sfc", "10m_above_ground", "UGRD"
     ... )
     >>> _create_s3_chunk_url(zarr_id, "4.5")
     'sfc/20240115/20240115_12z_anl.zarr/10m_above_ground/UGRD/10m_above_ground/UGRD/4.5'
     """
-    url = _create_s3_subgroup_url(zarr_id, prefix)
-    url += f"/{zarr_id.var_name}/{zarr_id.format_chunk_id(chunk_id)}"
+    url = _create_s3_subgroup_url(zarr_id)
+    url += f"/{zarr_id.var_name}/{chunk_id}"
     return url
 
 
@@ -559,7 +499,6 @@ def _generate_zarr_ids(
     times: list[dt.datetime],
     level_type: Literal["sfc", "prs"],
     variables: list[tuple[str, str]],
-    model_type: Literal["anl", "fcst"],
 ):
     """
     Generate _ZarrId instance for multiple times and variables
@@ -574,8 +513,6 @@ def _generate_zarr_ids(
         veritical level
     variables : [(str, str)]
         list of tuples: (var_name, var_level)
-    model_type : str
-        'anl' | 'fcst'
 
     Returns
     -------
@@ -595,9 +532,7 @@ def _generate_zarr_ids(
     >>> import datetime as dt
     >>> from lair.hrrr import _generate_zarr_ids
     >>> times = [dt.datetime(2024, 1, 15, 12), dt.datetime(2024, 1, 15, 13)]
-    >>> ids = _generate_zarr_ids(
-    ...     times, "sfc", [("UGRD", "10m_above_ground")], model_type="anl"
-    ... )
+    >>> ids = _generate_zarr_ids(times, "sfc", [("UGRD", "10m_above_ground")])
     >>> list(ids)
     [('UGRD', '10m_above_ground')]
     >>> [z.run_hour.hour for z in ids[("UGRD", "10m_above_ground")]]
@@ -613,21 +548,18 @@ def _generate_zarr_ids(
                 level_type=level_type,
                 var_name=var[0],
                 var_level=var[1],
-                model_type=model_type,
             )
             ids[var].append(ID)
 
     return ids
 
 
-def _decompress_chunk(zarr_id: _ZarrId, compressed_data: bytes):
+def _decompress_chunk(compressed_data: bytes):
     """
     Decompress s3 chunk data.
 
     Parameters
     ----------
-    zarr_id : _ZarrId
-        _ZarrId instance
     compressed_data : bytes
         compressed data
 
@@ -645,35 +577,17 @@ def _decompress_chunk(zarr_id: _ZarrId, compressed_data: bytes):
     --------
     An analysis chunk is 150 by 150 half-precision numbers; here, a made-up one:
 
-    >>> import datetime as dt
     >>> import numcodecs
     >>> import numpy as np
-    >>> from lair.hrrr import _ZarrId, _decompress_chunk
-    >>> zarr_id = _ZarrId(
-    ...     dt.datetime(2024, 1, 15, 12), "sfc", "10m_above_ground", "UGRD", "anl"
-    ... )
+    >>> from lair.hrrr import _decompress_chunk
     >>> raw = np.arange(150 * 150, dtype="<f2").tobytes()
-    >>> chunk = _decompress_chunk(
-    ...     zarr_id, bytes(numcodecs.blosc.compress(raw, b"zstd", 5))
-    ... )
+    >>> chunk = _decompress_chunk(bytes(numcodecs.blosc.compress(raw, b"zstd", 5)))
     >>> chunk.shape, chunk[0, :3]
     ((150, 150), array([0., 1., 2.], dtype=float16))
     """
     buffer = ncd.blosc.decompress(compressed_data)
 
-    dtype = "<f2"
-    if zarr_id.var_level == "surface" and zarr_id.var_name == "PRES":
-        dtype = "<f4"
-
-    chunk = np.frombuffer(buffer, dtype=dtype)
-
-    if zarr_id.model_type == "anl":
-        arr = np.reshape(chunk, (150, 150))
-    else:
-        entry_size = 22500
-        arr = np.reshape(chunk, (len(chunk) // entry_size, 150, 150))
-
-    return arr
+    return np.frombuffer(buffer, dtype="<f2").reshape(150, 150)
 
 
 def _get_value(s3, zarr_id: _ZarrId, chunk_id, nearest_point: xr.Dataset):
@@ -711,17 +625,10 @@ def _get_value(s3, zarr_id: _ZarrId, chunk_id, nearest_point: xr.Dataset):
     >>> import datetime as dt
     >>> from lair.hrrr import _ZarrId, _get_value
     >>> zarr_id = _ZarrId(
-    ...     dt.datetime(2024, 1, 15, 12), "sfc", "10m_above_ground", "UGRD", "anl"
+    ...     dt.datetime(2024, 1, 15, 12), "sfc", "10m_above_ground", "UGRD"
     ... )
     >>> u = _get_value(s3, zarr_id, point.chunk_id.values, point)  # doctest: +SKIP
     """
     compressed_data = _retrieve_object(s3, _create_s3_chunk_url(zarr_id, chunk_id))
-    chunk_data = _decompress_chunk(zarr_id, compressed_data)
-    if zarr_id.model_type == "fcst":
-        return chunk_data[
-            :, nearest_point.in_chunk_y.values, nearest_point.in_chunk_x.values
-        ]
-    else:
-        return chunk_data[
-            nearest_point.in_chunk_y.values, nearest_point.in_chunk_x.values
-        ]
+    chunk_data = _decompress_chunk(compressed_data)
+    return chunk_data[nearest_point.in_chunk_y.values, nearest_point.in_chunk_x.values]
