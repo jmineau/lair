@@ -475,12 +475,28 @@ def _label_period_starts(data: Dataset, bounds: str = "time_bnds") -> Dataset:
     Returns
     -------
     xr.Dataset
-        The data with ``time`` set to the lower bound of each step.
+        The data with ``time`` set to the lower bound of each step, without the
+        bounds variable and ``crs``, which the loaders do not need.
     """
     start = data[bounds][:, 0]
     if not np.issubdtype(start.dtype, np.datetime64):
         raise ValueError(f"{bounds!r} was not decoded to datetimes ({start.dtype})")
-    return data.assign_coords(time=start.values)
+    return data.assign_coords(time=start.values).drop_vars([bounds, "crs"])
+
+
+def _product_dir(inventory_dir: str | os.PathLike | None, *parts: str) -> str:
+    """Join ``parts`` to the inventory root, ``inventory_dir`` or ``$LAIR_INVENTORY_DIR``."""
+    return os.path.join(get_data_dir(INVENTORY_DIR_ENV, inventory_dir), *parts)
+
+
+def _at_year_start(data: Dataset, year: Any) -> Dataset:
+    """Give an annual file the ``time`` coordinate of January 1 of ``year``."""
+    return data.expand_dims(time=[dt.datetime(int(year), 1, 1)])
+
+
+def _sector_variable(description: str) -> str:
+    """Turn a sector's description into a variable name: spaces and ``(&-`` to ``_``."""
+    return re.sub(r"[\s\(\&\-]", "_", description).replace(")", "").replace(",", "")
 
 
 def _seconds_per_step(data: Dataset, time_step: str) -> DataArray:
@@ -749,6 +765,13 @@ class Inventory:
         """
         return f"{self.time_step.lower()}_{self.pollutant}_emissions"
 
+    def _sector_attrs(self, name: str) -> dict[str, str]:
+        """Return the ``long_name`` and ``standard_name`` the loaders give a sector."""
+        return {
+            "long_name": f"{name}_Emissions",
+            "standard_name": self.get_standard_name(),
+        }
+
     def get_files(self) -> None | list[Path]:
         """
         Get the inventory files.
@@ -881,15 +904,14 @@ class Inventory:
         Inventory.total_emissions : The flux in each cell, every sector added.
         """
         # Extract current unit information
-        _, area_unit, time_unit = self.get_units(pint=False)
+        quantity_unit, area_unit, time_unit = self.get_units(pint=False)
 
         # Multiply by the gridcell area to get mass|substance per time per time step
         data = self.quantify()
         absolute = data * (self.gridcell_area * units("km**2")).pint.to(area_unit)
 
         # A rate per time step covers exactly one step: cancel the time unit
-        step_unit = _STEP_UNITS.get(self.time_step)
-        if step_unit is not None and units.Unit(time_unit) == units.Unit(step_unit):
+        if _is_per_step(f"{quantity_unit}/{area_unit}/{time_unit}", self.time_step):
             absolute = absolute * units(time_unit)
         else:
             seconds_per_step = _seconds_per_step(data, self.time_step)
@@ -1932,10 +1954,7 @@ class EDGAR(Inventory):
         if sector not in self.sectors:
             return sector
         # Retrieve the description from the sectors dictionary
-        description = self.sectors[sector]["description"]
-        # Substitute unwanted characters in the 'description' key to create 'name'
-        name = re.sub(r"[\s\(\&\-]", "_", description).replace(")", "").replace(",", "")
-        return name
+        return _sector_variable(self.sectors[sector]["description"])
 
 
 class EDGARv7(EDGAR):
@@ -2015,10 +2034,7 @@ class EDGARv7(EDGAR):
     ) -> None:
         """Initialize the EDGAR inventory; the class docstring describes the parameters."""
         self._set_years(start, end)
-        self.edgar_dir = os.path.join(
-            get_data_dir(INVENTORY_DIR_ENV, inventory_dir), "EDGAR"
-        )
-        path = os.path.join(self.edgar_dir, self.version, pollutant)
+        path = _product_dir(inventory_dir, "EDGAR", self.version, pollutant)
         super().__init__(
             path, pollutant, src_units=self.src_units, version=self.version
         )
@@ -2037,18 +2053,13 @@ class EDGARv7(EDGAR):
         var = self.get_sector_name(sector_code)
 
         ds = ds.rename({f"emi_{self.pollutant.lower()}": var})
-        ds[var].attrs["long_name"] = f"{var}_Emissions"
-        ds[var].attrs["standard_name"] = self.get_standard_name()
-
-        # Add time coordinate
-        ds = ds.expand_dims(time=[dt.datetime(int(year), 1, 1)])
-        return ds
+        ds[var].attrs.update(self._sector_attrs(var))
+        return _at_year_start(ds, year)
 
     def _process(self, data: Dataset) -> Dataset:
         data = data.assign_coords(lon=wrap_lons(data.lon)).sortby("lon")
 
-        # Round grid to nearest 0.1 degrees
-        # - cell coordinates are center-of-cell, so we actually need to round to nearest 0.05
+        # Round the cell centers to 0.01 degrees to remove float noise
         data = round_latlon(data, 2, 2)
         return data
 
@@ -2145,11 +2156,9 @@ class EDGARv8(EDGAR):
         """Initialize the EDGAR inventory; the class docstring describes the parameters."""
         _check_time_step(time_step, ["annual", "monthly"])
         self._set_years(start, end)
-        self.edgar_dir = os.path.join(
-            get_data_dir(INVENTORY_DIR_ENV, inventory_dir), "EDGAR"
-        )
-        path = os.path.join(
-            self.edgar_dir,
+        path = _product_dir(
+            inventory_dir,
+            "EDGAR",
             self.version,
             "" if time_step == "annual" else time_step,
             pollutant,
@@ -2165,21 +2174,13 @@ class EDGARv8(EDGAR):
     def _preprocess(self, ds: Dataset) -> Dataset:
         # Rename var and add attributes
         old_var = "fluxes"
-        var = (
-            ds[old_var]
-            .attrs["long_name"]
-            .replace(" ", "_")
-            .replace(",", "")
-            .replace("-", "_")
-        )
+        var = _sector_variable(ds[old_var].attrs["long_name"])
         ds = ds.rename({old_var: var})
         attrs = ds[var].attrs
-        attrs["long_name"] = f"{var}_Emissions"
-        attrs["standard_name"] = self.get_standard_name()
+        attrs.update(self._sector_attrs(var))
 
         if self.time_step == "annual":
-            # Add time coordinate to annual data
-            ds = ds.expand_dims(time=[dt.datetime(int(attrs["year"]), 1, 1)])
+            ds = _at_year_start(ds, attrs["year"])
         else:
             # Monthly files label each month by its 15th and have no time
             # bounds: label by the 1st instead
@@ -2254,8 +2255,6 @@ class EPA(Inventory):
 
     _emissions_prefix: str
     _variable_pattern: str = r"{}(?:_Supp)?_([1-9][A-Z]?[1-9]?[a-z]*)_([A-Za-z_]*)"
-    _lat_deci = 2
-    _lon_deci = 2
 
     def _extract_ipcc_code_and_short_name(self, var_name, prefix):
         pattern = self._variable_pattern.format(prefix)
@@ -2284,8 +2283,7 @@ class EPA(Inventory):
                     unmatched.append(var)
                     continue
                 attrs["IPCC_Code"] = ipcc_code
-                attrs["long_name"] = f"{short_name}_Emissions"
-                attrs["standard_name"] = self.get_standard_name()
+                attrs.update(self._sector_attrs(short_name))
                 attrs.pop(
                     "source_category", None
                 )  # remove source_category attribute for v2 (same as IPCC code)
@@ -2302,9 +2300,8 @@ class EPA(Inventory):
             data = data.drop_vars(unmatched)
         data = data.rename(name_dict)
 
-        # Round grid to nearest 0.1 degrees
-        # - cell coordinates are center-of-cell, so we actually need to round to nearest 0.05
-        data = round_latlon(data, self._lat_deci, self._lon_deci)
+        # Round the cell centers to 0.01 degrees to remove float noise
+        data = round_latlon(data, 2, 2)
         return data
 
 
@@ -2385,11 +2382,11 @@ class EPAv1(EPA):
         """Initialize the inventory; the class docstring describes the parameters."""
         self.time_step = time_step
         _check_time_step(self.time_step, ["annual", "monthly", "daily"])
-        self.epa_dir = os.path.join(
-            get_data_dir(INVENTORY_DIR_ENV, inventory_dir), "EPA"
-        )
-        path = os.path.join(
-            self.epa_dir, self.version, f"GEPA_{self.time_step.capitalize()}.nc"
+        path = _product_dir(
+            inventory_dir,
+            "EPA",
+            self.version,
+            f"GEPA_{self.time_step.capitalize()}.nc",
         )
         super().__init__(
             path,
@@ -2404,7 +2401,7 @@ class EPAv1(EPA):
 
         # Format time coordinates
         if self.time_step == "annual":
-            data = data.expand_dims(time=[dt.datetime(self.year, 1, 1)])
+            data = _at_year_start(data, self.year)
         elif self.time_step == "monthly":
             data = data.assign_coords(
                 time=[dt.datetime(self.year, month, 1) for month in range(1, 13)]
@@ -2507,9 +2504,7 @@ class EPAv2(EPA):
         inventory_dir: str | os.PathLike | None = None,
     ) -> None:
         """Initialize the inventory; the class docstring describes the parameters."""
-        self.epa_dir = os.path.join(
-            get_data_dir(INVENTORY_DIR_ENV, inventory_dir), "EPA"
-        )
+        self.epa_dir = _product_dir(inventory_dir, "EPA")
         self.express = express
         self.scale_by_month = scale_by_month
 
@@ -2563,7 +2558,7 @@ class EPAv2(EPA):
         sf = self.get_monthly_scale_factors()
 
         # Round grid coordinates due to floating point errors
-        sf = round_latlon(sf, self._lat_deci, self._lon_deci)
+        sf = round_latlon(sf, 2, 2)
 
         monthly = self._apply_monthly_scale_factors(data, sf)
 
@@ -2629,9 +2624,7 @@ class GFEI(Inventory):
 
     def __init__(self, *, inventory_dir: str | os.PathLike | None = None) -> None:
         """Initialize the inventory; the class docstring describes the parameters."""
-        path = os.path.join(
-            get_data_dir(INVENTORY_DIR_ENV, inventory_dir), "GFEI", str(self.version)
-        )
+        path = _product_dir(inventory_dir, "GFEI", str(self.version))
         super().__init__(
             path, self.pollutant, src_units=self.src_units, version=self.version
         )
@@ -2661,14 +2654,8 @@ class GFEI(Inventory):
         # Rename the variable to the filename suffix
         var = self._strip_var_names(ds)
         ds = ds.rename_vars({"emis_ch4": var})
-        ds[var].attrs = {
-            "long_name": f"{var}_Emissions",
-            "standard_name": self.get_standard_name(),
-        }
-
-        # Add time coordinate
-        ds = ds.expand_dims(time=[dt.datetime(int(ds.year), 1, 1)])
-        return ds
+        ds[var].attrs = self._sector_attrs(var)
+        return _at_year_start(ds, ds.year)
 
     def _process(self, data: Dataset) -> Dataset:
         # Drop the 'Total_Fuel_Exploitation' variable (can be calculated)
@@ -2680,8 +2667,7 @@ class GFEI(Inventory):
         data.lon.attrs["units"] = "degrees_east"
         data.lat.attrs["units"] = "degrees_north"
 
-        # Round grid to nearest 0.1 degrees
-        # - cell coordinates are center-of-cell, so we actually need to round to nearest 0.05
+        # Round the cell centers to 0.01 degrees to remove float noise
         data = round_latlon(data, 2, 2)
         return data
 
@@ -2773,9 +2759,7 @@ class GFEIv1(GFEI):
             ds = ds.rename_vars({short: var})
             ds[var].attrs["standard_name"] = f"{kind}_standard_deviation"
 
-            # Add time coordinate
-            ds = ds.expand_dims(time=[dt.datetime(int(ds.year), 1, 1)])
-            return ds
+            return _at_year_start(ds, ds.year)
 
         p = self._file_root()
         files = [f for f in p.glob(f"*{short}.nc") if "All" not in f.stem]
@@ -2942,16 +2926,15 @@ class Vulcan(Inventory):
     ) -> None:
         """Initialize the inventory; the class docstring describes the parameters."""
         _check_time_step(time_step, self._time_step_dict)
-        self.vulcan_dir = os.path.join(
-            get_data_dir(INVENTORY_DIR_ENV, inventory_dir), "vulcan"
-        )
         src_units = self._time_step_dict[time_step]["src_units"]
         self._glob_pattern = self._time_step_dict[time_step]["glob_pattern"]
         self._sep = self._time_step_dict[time_step]["sep"]
         self.region = region
         if region == "AK":
             raise ValueError("Alaska region not supported - issues with 180th meridian")
-        path = os.path.join(self.vulcan_dir, self.version, "data/native", time_step)
+        path = _product_dir(
+            inventory_dir, "vulcan", self.version, "data/native", time_step
+        )
         super().__init__(
             path,
             self.pollutant,
@@ -3118,10 +3101,7 @@ class Vulcan(Inventory):
         sector = "_".join(parts[5:-1]) if self._sep == "_" else parts[5]
         ds = ds.rename({"carbon_emissions": sector})
         # Times are mid-year / mid-hour: label by the start of each step
-        ds = _label_period_starts(ds)
-        # Drop unnecessary variables and dims
-        ds = ds.drop_vars(["time_bnds", "crs"])
-        return ds
+        return _label_period_starts(ds)
 
     def _process(self, data: Dataset) -> Dataset:
         # Vulcan marks cells without emissions as NaN (most cells of the point
@@ -3207,10 +3187,7 @@ class WetCHARTs(MultiModelInventory):
         inventory_dir: str | os.PathLike | None = None,
     ):
         """Initialize the inventory; the class docstring describes the parameters."""
-        self.wetcharts_dir = os.path.join(
-            get_data_dir(INVENTORY_DIR_ENV, inventory_dir), "WetCHARTs"
-        )
-        path = os.path.join(self.wetcharts_dir, self.version)
+        path = _product_dir(inventory_dir, "WetCHARTs", self.version)
         super().__init__(
             path,
             self.pollutant,
@@ -3224,13 +3201,9 @@ class WetCHARTs(MultiModelInventory):
         # Times are mid-month: label by the first of the month
         data = _label_period_starts(data)
 
-        # Drop unnecessary variables and dims
-        data = data.drop_vars(["time_bnds", "crs"])
-
         # Rename variables
         data = data.rename({"wetland_CH4_emissions": "wetlands"})
-        data.wetlands.attrs["long_name"] = "Wetland_CH4_Emissions"
-        data.wetlands.attrs["standard_name"] = self.get_standard_name()
+        data.wetlands.attrs.update(self._sector_attrs("Wetland_CH4"))
 
         # Cells outside wetlands are NaN (most of the grid). Treat them as zero,
         # as for Vulcan: otherwise conservative regridding turns every coarse
