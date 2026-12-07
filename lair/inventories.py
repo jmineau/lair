@@ -1236,9 +1236,8 @@ class Inventory:
         kilometer of ground is that much different from the native one (about
         1% near Salt Lake City, 5% at 25 N).
         """
-        grid = self._prepare_regrid(inplace)
-        data = geo.regrid(grid.data, out_grid=out_grid, method=method)
-        return grid._with_latlon_data(data)
+        data = geo.regrid(self._prepared_data(), out_grid=out_grid, method=method)
+        return self._with_latlon_data(data, inplace)
 
     def resample(
         self,
@@ -1286,9 +1285,8 @@ class Inventory:
 
             fine = inv.resample(0.01)
         """
-        grid = self._prepare_regrid(inplace)
-        data = geo.resample(grid.data, resolution=resolution, method=method)
-        return grid._with_latlon_data(data)
+        data = geo.resample(self._prepared_data(), resolution=resolution, method=method)
+        return self._with_latlon_data(data, inplace)
 
     def reproject(
         self,
@@ -1334,13 +1332,12 @@ class Inventory:
         if self.crs.to_pyproj().is_geographic:
             raise ValueError("Data is already in lat lon")
 
-        grid = self._prepare_regrid(inplace)
-        data = geo.resample(grid.data, resolution=resolution, method=method)
-        return grid._with_latlon_data(data)
+        data = geo.resample(self._prepared_data(), resolution=resolution, method=method)
+        return self._with_latlon_data(data, inplace)
 
-    def _prepare_regrid(self, inplace: bool) -> Self:
+    def _prepared_data(self) -> Dataset:
         """
-        Return self (or a copy) with the data ready for a regrid to lat/lon.
+        Return the data ready for a regrid to lat/lon, leaving ``self`` as it is.
 
         A NaN cell has no emissions here, as after ``clip(geom=)``; xesmf's
         conservative regrid would turn every target cell touching one into NaN
@@ -1351,22 +1348,21 @@ class Inventory:
         projection's areal scale (map area over true area) makes it per true
         area, so ``integrate()`` gives the same mass before and after.
         """
-        grid = self if inplace else copy.copy(self)
         with xr.set_options(keep_attrs=True):
-            data = grid.data.fillna(0)
-            if not grid.crs.to_pyproj().is_geographic:
-                factors = pyproj.Proj(grid.crs.to_pyproj()).get_factors(
+            data = self.data.fillna(0)
+            if not self.crs.to_pyproj().is_geographic:
+                factors = pyproj.Proj(self.crs.to_pyproj()).get_factors(
                     data.lon.values, data.lat.values
                 )
                 data = data * xr.DataArray(factors.areal_scale, dims=data.lat.dims)
-            grid.data = data
-        return grid
+        return data
 
-    def _with_latlon_data(self, data: Dataset) -> Self:
-        """Give this inventory the regridded data, on EPSG:4326."""
-        self.crs = CRS("EPSG:4326")
-        self.data = write_rio_crs(data, self.crs)
-        return self
+    def _with_latlon_data(self, data: Dataset, inplace: bool) -> Self:
+        """Give this inventory (or a copy) the regridded data, on EPSG:4326."""
+        grid = self if inplace else copy.copy(self)
+        grid.crs = CRS("EPSG:4326")
+        grid.data = write_rio_crs(data, grid.crs)
+        return grid
 
     @_keep_attrs
     def plot(

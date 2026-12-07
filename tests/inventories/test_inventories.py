@@ -7,6 +7,7 @@ loaders (EDGAR, EPA, GFEI, Vulcan, WetCHARTs) on tiny synthetic archives shaped
 like the real files, including their time encodings (checked with ncdump -h).
 """
 
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -986,6 +987,18 @@ class TestProjectedInventory:
         out = self._call(inv, name, inplace=inplace)
         assert (out is inv) == inplace
         assert out.crs.epsg == out.data.rio.crs.to_epsg() == 4326
+
+    @pytest.mark.parametrize("name", ["regrid", "resample", "reproject"])
+    def test_a_failed_regrid_leaves_the_inventory_as_it_was(self, name, monkeypatch):
+        # As on a pip install without ESMF: the regrid raises after the data is
+        # prepared (NaN filled, flux times the areal scale)
+        monkeypatch.setitem(sys.modules, "xesmf", None)
+        inv = _lcc_inventory()
+        crs, before = inv.crs, inv.data.copy(deep=True)
+        with pytest.raises(ImportError, match="xesmf"):
+            self._call(inv, name, inplace=True)
+        assert inv.crs is crs
+        xr.testing.assert_identical(inv.data, before)
 
     def test_clip_reads_bbox_in_degrees(self):
         # The same lon/lat box keeps the same cells as geo.clip (#292)
