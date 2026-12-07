@@ -175,6 +175,7 @@ without it:
   Any text counts, including ``0``. An empty value does not. With it set,
   ``import lair.background`` uses a copy that is already in the cache folder,
   and otherwise raises an ``ImportError`` that says the download was skipped.
+  ``lair.setup_ccg_filter()``, called on purpose, still downloads.
 * **Place the file yourself,** for example when your network allows HTTPS but
   not FTP. NOAA serves the same zip over HTTPS. The commands below put the file
   where lair looks for it (the cache folder; ``LAIR_CACHE_DIR`` if you set it).

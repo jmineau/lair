@@ -123,7 +123,7 @@ def test_cache_variable_set_after_import_is_used(tmp_path):
     code = (
         "import os, lair, lair.noaa\n"
         "os.environ['LAIR_CACHE_DIR'] = os.environ.pop('NEW_CACHE_DIR')\n"
-        "print(lair.noaa._cache_file('carbontracker', 'x.pkl'))\n"
+        "print(lair.config._cache_file('carbontracker', 'x.pkl'))\n"
     )
     env = {k: v for k, v in os.environ.items() if k not in ("LAIR_CACHE_DIR", "HOME")}
     env.update(

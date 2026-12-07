@@ -163,6 +163,11 @@ _CCG_FILTER_SHA256 = "e651b787e438ae74e0f4d13336311ed07a2a876b19dc7213d4650618b3
 _CCG_FILTER_MODULE = "lair._noaa_ccg_filter"
 
 
+def _ccg_filter_file() -> Path:
+    """Return where the CCG filter is kept (the folder may not exist)."""
+    return config.get_cache_dir() / "ccg_filter" / "ccg_filter.py"
+
+
 def _has_ccg_checksum(path: Path) -> bool:
     """Return whether ``path`` is a file with the expected SHA-256."""
     try:
@@ -171,7 +176,7 @@ def _has_ccg_checksum(path: Path) -> bool:
         return False
 
 
-def setup_ccg_filter() -> Path | None:
+def setup_ccg_filter() -> Path:
     """
     Fetch the CCG filter from NOAA GML into the cache folder.
 
@@ -186,7 +191,8 @@ def setup_ccg_filter() -> Path | None:
     lair was written against before it is saved; a different file raises a
     ``ValueError`` and nothing is kept. A file already in the folder is checked
     the same way before it is used, and replaced by a fresh download when it
-    does not match.
+    does not match. ``LAIR_SKIP_CCG_DOWNLOAD`` stops only the automatic download
+    when ``lair.background`` is imported; this function always downloads.
 
     Called on its own, it raises when the download fails, the zip holds no
     ``ccg_filter.py`` or the checksum does not match, and leaves no partial file
@@ -200,14 +206,16 @@ def setup_ccg_filter() -> Path | None:
 
     Returns
     -------
-    pathlib.Path or None
-        The path of ``ccg_filter.py``, or None when it is not there and
-        ``LAIR_SKIP_CCG_DOWNLOAD`` forbids the download.
+    pathlib.Path
+        The path of ``ccg_filter.py``.
 
     Raises
     ------
     ValueError
         If the file NOAA serves does not have the expected checksum.
+    OSError
+        If the cache folder cannot be made; the message names
+        ``LAIR_CACHE_DIR``.
 
     See Also
     --------
@@ -223,25 +231,16 @@ def setup_ccg_filter() -> Path | None:
     import tempfile
     import zipfile
 
-    ccg_filter_file = config.get_cache_dir() / "ccg_filter" / "ccg_filter.py"
+    ccg_filter_file = _ccg_filter_file()
 
     if _has_ccg_checksum(ccg_filter_file):
         return ccg_filter_file
-    if os.getenv("LAIR_SKIP_CCG_DOWNLOAD"):
-        # Offline/CI/read-only: skip the FTP download (see docstring)
-        if ccg_filter_file.exists():
-            logger.warning(
-                "Not using %s: its checksum is not NOAA's current filter, and "
-                "LAIR_SKIP_CCG_DOWNLOAD forbids fetching a new copy.",
-                ccg_filter_file,
-            )
-        return None
     if ccg_filter_file.exists():
         logger.warning("Replacing %s: its checksum does not match.", ccg_filter_file)
 
     # The temporary directory sits next to the target so os.replace stays on one
     # filesystem (atomic); it is removed on exit, whether or not we succeed.
-    ccg_filter_file.parent.mkdir(parents=True, exist_ok=True)
+    config._cache_file("ccg_filter", "ccg_filter.py")  # makes the folder
     with tempfile.TemporaryDirectory(
         prefix=".ccg_filter-", dir=ccg_filter_file.parent
     ) as tmp:
@@ -296,20 +295,31 @@ def _load_ccg_filter() -> ModuleType:
         if e.name != _CCG_FILTER_MODULE:
             raise
 
-    try:
-        path = setup_ccg_filter()
-    except Exception as e:
-        raise ImportError(
-            "lair.background needs NOAA's CCG filter, which could not be set up "
-            f"({type(e).__name__}: {e}). Run lair.setup_ccg_filter() once the "
-            "cause is fixed (it needs outbound FTP to ftp.gml.noaa.gov)."
-        ) from e
-    if path is None:
-        raise ImportError(
-            "lair.background needs NOAA's CCG filter, which isn't installed, "
-            "and LAIR_SKIP_CCG_DOWNLOAD is set, so lair did not download it. "
-            "Unset the variable and run lair.setup_ccg_filter()."
-        )
+    if os.getenv("LAIR_SKIP_CCG_DOWNLOAD"):
+        # Offline/CI/read-only: no download from here (see setup_ccg_filter)
+        path = _ccg_filter_file()
+        if not _has_ccg_checksum(path):
+            if path.exists():
+                logger.warning(
+                    "Not using %s: its checksum is not NOAA's current filter, and "
+                    "LAIR_SKIP_CCG_DOWNLOAD forbids fetching a new copy.",
+                    path,
+                )
+            raise ImportError(
+                "lair.background needs NOAA's CCG filter, which isn't installed, "
+                "and LAIR_SKIP_CCG_DOWNLOAD is set, so lair did not download it. "
+                "Unset the variable and run lair.setup_ccg_filter()."
+            )
+    else:
+        try:
+            path = setup_ccg_filter()
+        except Exception as e:
+            raise ImportError(
+                "lair.background needs NOAA's CCG filter, which could not be set "
+                f"up ({type(e).__name__}: {e}). lair.setup_ccg_filter() downloads "
+                "it from ftp.gml.noaa.gov into the cache folder: run it once the "
+                "cause is fixed."
+            ) from e
 
     spec = importlib.util.spec_from_file_location(_CCG_FILTER_MODULE, path)
     if spec is None or spec.loader is None:  # not a .py file we can load

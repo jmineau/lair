@@ -113,3 +113,44 @@ def get_cache_dir() -> Path:
     if path:
         return Path(path)
     return Path(os.path.expanduser("~"), ".cache", "lair")
+
+
+def _cache_file(*parts: str) -> Path:
+    """
+    Path of a file or folder in the lair cache, with its parent folder made.
+
+    The cache folder (``LAIR_CACHE_DIR``, default ``~/.cache/lair``) is read
+    and made here, the first time something is cached, and not when lair is
+    imported.
+
+    Parameters
+    ----------
+    *parts : str
+        Path of the file below the cache folder.
+
+    Returns
+    -------
+    Path
+        The path (not created).
+
+    Raises
+    ------
+    OSError
+        If the folder cannot be made (a :exc:`PermissionError` when the
+        location is read-only). The message names the folder and says to set
+        ``LAIR_CACHE_DIR``.
+    """
+    cache_dir = get_cache_dir()
+    path = cache_dir.joinpath(*parts)
+    try:
+        # exist_ok: many processes (e.g. SLURM tasks) may make it at once
+        path.parent.mkdir(parents=True, exist_ok=True)
+    except OSError as e:
+        # OSError(errno, ...) gives the matching subclass, e.g. PermissionError
+        raise OSError(
+            e.errno,
+            f"Cannot make the cache folder {path.parent} ({e.strerror}). Set "
+            f"the LAIR_CACHE_DIR environment variable (now {cache_dir}) to a "
+            "folder you can write to.",
+        ) from e
+    return path

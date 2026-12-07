@@ -10,6 +10,7 @@ either way and never reach NOAA.
 
 import hashlib
 import importlib
+import logging
 import os
 import sys
 import zipfile
@@ -100,6 +101,32 @@ def test_skipped_download_says_how_to_install_it(cache, monkeypatch):
     assert "LAIR_SKIP_CCG_DOWNLOAD" in str(info.value)
     assert calls == []
     assert not cache.exists()
+
+
+def test_skipped_download_does_not_use_a_bad_copy(cache, monkeypatch, caplog):
+    target = cache / "ccg_filter" / "ccg_filter.py"
+    target.parent.mkdir(parents=True)
+    target.write_text("# edited\n")
+    monkeypatch.setenv("LAIR_SKIP_CCG_DOWNLOAD", "1")
+    with (
+        caplog.at_level(logging.WARNING, logger="lair"),
+        pytest.raises(ImportError, match="LAIR_SKIP_CCG_DOWNLOAD"),
+    ):
+        import_background()
+    assert "Not using" in caplog.text
+    assert target.read_text() == "# edited\n"
+
+
+def test_unmakeable_cache_folder_names_the_variable_not_ftp(
+    cache, tmp_path, monkeypatch
+):
+    blocker = tmp_path / "blocker"
+    blocker.write_text("")  # a file in the way, as in a read-only home
+    monkeypatch.setenv("LAIR_CACHE_DIR", str(blocker / "cache"))
+    fake_ftp(monkeypatch)
+    with pytest.raises(ImportError, match="LAIR_CACHE_DIR") as info:
+        import_background()
+    assert "outbound FTP" not in str(info.value)
 
 
 def test_failed_download_says_why(cache, monkeypatch):
