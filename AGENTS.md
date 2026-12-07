@@ -126,10 +126,12 @@ CONTRIBUTING.md, "Checks"). Tests of modules behind a missing extra
   does.
 - **pandas 3 only** (`pandas>=3.0`): no branches, `try/except` or tests for
   pandas 2. `'1h'` (`'1H'` raises), `'D'`, `sep=r'\s+'`, no chained assignment.
-- **Time:** a naive time is UTC (`examples/clock` has the rest). A time
-  formatted into a request, an S3 key or a file name is converted to UTC first,
-  since `strftime` writes a tz-aware time in its own zone. `clock.to_naive_utc`
-  does it.
+- **Time:** a naive time is UTC (`examples/clock` has the rest), and a time
+  with a zone is converted to naive UTC on the way in, never refused or kept
+  as it is: naive UTC is the rule at every package boundary. A time formatted
+  into a request, an S3 key or a file name is converted to UTC first, since
+  `strftime` writes a tz-aware time in its own zone. `clock.to_naive_utc` does
+  it.
 - **Attribution:** code adapted from Brian Blaylock's Carpenter Workshop
   (credited in the README and docs), NOAA GML's CCG filter, and StackOverflow
   (linked in docstrings) keeps its credit when refactored.
