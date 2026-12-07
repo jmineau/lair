@@ -133,7 +133,7 @@ class TestTimer:
 
 
 class TestTimezones:
-    def test_utc_to_mst_offset(self, sample_datetimes):
+    def test_utc_to_mst_offset(self):
         # MST is UTC-7 (no DST).
         converted = clock.convert_timezones(
             [dt.datetime(2024, 1, 1, 18)], "Etc/GMT+7", fromtz="UTC"
