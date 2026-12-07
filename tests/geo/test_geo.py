@@ -531,7 +531,6 @@ def latlon_grid():
     )
     ds.lat.attrs["units"] = "degrees_north"
     ds.lon.attrs["units"] = "degrees_east"
-    ds = ds.rio.set_spatial_dims(x_dim="lon", y_dim="lat")
     return geo.write_rio_crs(ds, 4326)
 
 
@@ -549,6 +548,20 @@ class TestClip:
         # The bridge converts it
         by_bbox = geo.clip(latlon_grid, bbox=geo.extent2bbox(extent), crs=4326)
         assert by_bbox.sizes == {"lat": 3, "lon": 4}
+
+    def test_clip_takes_lairs_crs_and_a_plain_lon_lat_grid(self):
+        from rioxarray.exceptions import MissingSpatialDimensionError
+
+        # A grid with only write_crs has no x/y rioxarray knows, as the other
+        # geo functions accept; crs may be a geo.CRS
+        grid = geo.generate_regular_grid(-112.2, -111.8, 0.1, 40.6, 41.0, 0.1)
+        plain = grid.rio.write_crs(4326)
+        clipped = geo.clip(plain, bbox=(-112.1, 40.7, -111.9, 40.9), crs=geo.CRS(4326))
+        assert clipped.sizes == {"lat": 2, "lon": 2}
+        # The caller's grid is not changed
+        assert plain.rio.crs is not None
+        with pytest.raises(MissingSpatialDimensionError):
+            plain.rio.x_dim  # noqa: B018
 
     def test_bbox_across_the_antimeridian_raises(self):
         # shapely.box(170, -50, -170, -30) is the 340 degrees outside that span
@@ -603,7 +616,6 @@ class TestClip:
                 coords={"lat": lat, "lon": lon},
                 dims=("lat", "lon"),
             )
-            da = da.rio.set_spatial_dims(x_dim="lon", y_dim="lat")
             return geo.write_rio_crs(da, 4326)
 
         return make
@@ -678,7 +690,7 @@ class TestClip:
 
         grid = edge_grid().expand_dims(time=[0, 1]).rename("v")
         ds = grid.to_dataset().assign(k=("time", [1.0, 2.0]))
-        ds = geo.write_rio_crs(ds.rio.set_spatial_dims(x_dim="lon", y_dim="lat"), 4326)
+        ds = geo.write_rio_crs(ds, 4326)
         clipped = geo.clip(ds, geom=box(-112.05, 40.65, -111.85, 40.85))
         assert clipped["k"].dims == ("time",)
         assert clipped["v"].sizes == {"time": 2, "lat": 3, "lon": 3}
@@ -716,7 +728,7 @@ class TestClip:
         da = xr.DataArray(
             np.ones((y.size, x.size)), coords={"y": y, "x": x}, dims=("y", "x")
         )
-        return geo.write_rio_crs(da.rio.set_spatial_dims(x_dim="x", y_dim="y"), lcc)
+        return geo.write_rio_crs(da, lcc)
 
     def test_geom_edges_follow_the_curve_in_a_projected_grid(self, lcc_grid):
         """A lon/lat box keeps the cells whose centers are in it, not a chord."""
@@ -758,7 +770,7 @@ class TestClip:
             coords={"lat": [40.75], "lon": [-112.05]},
             dims=("lat", "lon"),
         )
-        da = geo.write_rio_crs(da.rio.set_spatial_dims(x_dim="lon", y_dim="lat"), 4326)
+        da = geo.write_rio_crs(da, 4326)
         # UTM 12N coordinates of about (-112.05, 40.75)
         box = shapely.box(400_000, 4_500_000, 430_000, 4_530_000)
         clipped = geo.clip(da, geom=box, crs="EPSG:32612")
@@ -889,7 +901,6 @@ class TestResampleRegrid:
         )
         ds.lat.attrs["units"] = "degrees_north"
         ds.lon.attrs["units"] = "degrees_east"
-        ds = ds.rio.set_spatial_dims(x_dim="lon", y_dim="lat")
         return geo.write_rio_crs(ds, 4326)
 
     @staticmethod
@@ -1004,9 +1015,7 @@ class TestResampleRegrid:
             dims=("lat", "lon"),
             coords={"lat": lat, "lon": lon},
         )
-        return geo.write_rio_crs(
-            field.rio.set_spatial_dims(x_dim="lon", y_dim="lat"), 4326
-        )
+        return geo.write_rio_crs(field, 4326)
 
     @pytest.mark.parametrize("lon0", [-180.0, 0.0])
     def test_bilinear_resample_of_a_global_field_wraps(self, lon0):
@@ -1069,7 +1078,7 @@ class TestDataArrayInput:
         da = xr.DataArray(
             np.ones((3, 4)), coords={"y": y, "x": x}, dims=("y", "x"), name="v"
         )
-        da = geo.write_rio_crs(da.rio.set_spatial_dims(x_dim="x", y_dim="y"), 32612)
+        da = geo.write_rio_crs(da, 32612)
         np.testing.assert_allclose(geo.gridcell_area(da).values, 2.0)
 
     def test_resample(self, latlon_grid, da):

@@ -1160,9 +1160,7 @@ class Inventory:
         --------
         lair.geo.clip : The same for xarray data.
         """
-        data = geo.clip(
-            self.data, bbox=bbox, geom=geom, crs=CRS(crs).to_rasterio(), **kwargs
-        )
+        data = geo.clip(self.data, bbox=bbox, geom=geom, crs=crs, **kwargs)
         if inplace:
             self.data = data
             return self
