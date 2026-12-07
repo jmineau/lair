@@ -22,9 +22,8 @@ inventory. Three rules come out of it:
    This page does not run when the docs build. It needs the ``geo`` and
    ``science`` extras (see :ref:`optional-dependencies`), EDGAR's files, and the
    internet the first time cartopy draws a feature. The output and the figures
-   below were recorded from one run of this code on 2026-10-29, with lair
-   2026.12.11.dev9+g55e932b18. The last figure, the made-up footprint with its
-   locator map, was drawn again on 2026-10-30.
+   below were recorded from one run of this code on 2026-12-07, with lair
+   2026.12.13.dev81+g4b80bf71e.
 
 The data
 --------
@@ -54,7 +53,7 @@ years of EDGAR v8's methane, on the whole globe, and it takes about a minute:
       ...: t0 = time.time()
       ...: ax = inv.plot()
       ...: print(f"mean of every year: {time.time() - t0:.0f} s")
-   mean of every year: 41 s
+   mean of every year: 61 s
 
 ``time`` picks one step instead: an integer position (``-1`` is the last), or a
 label such as ``"2022-01-01"``. EDGAR's annual steps are labeled by the start of
@@ -65,7 +64,7 @@ the year (see :doc:`inventory`). Reading one year is far quicker:
    In [2]: t0 = time.time()
       ...: ax = inv.plot(time="2022-01-01")
       ...: print(f"2022 only: {time.time() - t0:.0f} s")
-   2022 only: 3 s
+   2022 only: 4 s
 
 ``sector=`` draws one sector instead of the total. Use a name from
 ``inv.data.data_vars``, spelled as it is there (``"Power_Industry"``).
