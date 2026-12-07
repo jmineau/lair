@@ -828,7 +828,9 @@ def clip(
     Raises
     ------
     ValueError
-        Unless exactly one of ``bbox`` and ``geom`` is given.
+        Unless exactly one of ``bbox`` and ``geom`` is given, or if ``bbox``'s
+        west edge is east of its east edge (a box across the antimeridian:
+        clip each side, or move the data to 0-360 with :func:`wrap_lons`).
     TypeError
         If ``extent`` is given (a map's view; use ``bbox``, or convert it with
         :func:`extent2bbox`), or if any other keyword argument is given.
@@ -857,6 +859,13 @@ def clip(
         )
     if (bbox is not None) + (geom is not None) != 1:
         raise ValueError("Exactly one of bbox or geom must be provided.")
+    # shapely.box swaps the edges, which keeps the other side of the globe
+    if bbox is not None and bbox[0] > bbox[2]:
+        raise ValueError(
+            f"bbox's west edge ({bbox[0]}) is east of its east edge ({bbox[2]}). "
+            "For a box across the antimeridian, clip each side separately, or "
+            "give the data and the box 0-360 longitudes (wrap_lons(lon, base=0))."
+        )
 
     # Store the cell size, so a clip one cell wide still has it (#244). A grid
     # already one cell wide keeps whatever transform it has.
@@ -938,7 +947,13 @@ def _clip_to_geom(
     y = data[data.rio.y_dim].values
     keep = shapely.intersects_xy(region, x[np.newaxis, :], y[:, np.newaxis])
     if not keep.any():
-        raise NoDataInBounds("No data found in bounds.")
+        msg = "No data found in bounds."
+        if data_crs.is_geographic and x.max() > 180 and region.bounds[0] < 0:
+            msg += (
+                " The data's longitudes run past 180 and the bounds' are negative:"
+                " give both the same convention (wrap_lons)."
+            )
+        raise NoDataInBounds(msg)
 
     # The window around the kept cells, so that rows and columns of NaN
     # between kept cells stay and those outside them go

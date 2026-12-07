@@ -550,6 +550,23 @@ class TestClip:
         by_bbox = geo.clip(latlon_grid, bbox=geo.extent2bbox(extent), crs=4326)
         assert by_bbox.sizes == {"lat": 3, "lon": 4}
 
+    def test_bbox_across_the_antimeridian_raises(self):
+        # shapely.box(170, -50, -170, -30) is the 340 degrees outside that span
+        grid = geo.write_rio_crs(
+            geo.generate_regular_grid(-180, 180, 10, -60, 60, 10), 4326
+        )
+        with pytest.raises(ValueError, match="antimeridian"):
+            geo.clip(grid, bbox=(170, -50, -170, -30))
+
+    def test_negative_bbox_on_a_0_360_grid_says_why(self):
+        from rioxarray.exceptions import NoDataInBounds
+
+        grid = geo.write_rio_crs(
+            geo.generate_regular_grid(240, 256, 1, 35, 45, 1), 4326
+        )
+        with pytest.raises(NoDataInBounds, match="wrap_lons"):
+            geo.clip(grid, bbox=(-112.5, 40, -111, 41))
+
     def test_clip_geom(self, latlon_grid):
         from shapely.geometry import box
 
