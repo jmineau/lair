@@ -15,11 +15,11 @@ from collections.abc import Callable, Sequence
 from contextlib import ContextDecorator
 from dataclasses import dataclass, field
 from typing import Any, ClassVar, Literal
-from zoneinfo import ZoneInfo
 
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
+import xarray as xr
 
 __all__ = [
     "AFTERNOON",
@@ -555,12 +555,16 @@ def convert_timezones(
 
     Parameters
     ----------
-    x : dt.datetime | pd.Timestamp | list[dt.datetime] | pd.DatetimeIndex | pd.Series | pd.DataFrame
+    x : dt.datetime | pd.Timestamp | list[dt.datetime] | np.ndarray | xr.DataArray | pd.DatetimeIndex | pd.Series | pd.DataFrame
         The times to convert: a single time, a list (or other iterable) of
-        them, a DatetimeIndex, the values of a Series, or the index of a
-        DataFrame.
-    totz : str
-        The timezone to convert the times to.
+        them, a ``datetime64`` array or time coordinate (converted as a
+        DatetimeIndex), a DatetimeIndex, the values of a Series, or the index of
+        a DataFrame.
+    totz : str | datetime.tzinfo
+        The timezone to convert the times to: anything pandas'
+        ``tz_convert`` reads, the same for every kind of ``x`` (a name such as
+        ``'America/Denver'``, an offset such as ``'-07:00'``, a ``ZoneInfo`` or a
+        ``datetime.timezone``).
     fromtz : str, optional
         The timezone of the naive input times. Required if any input time is
         naive (tz-aware times are converted from their own timezone).
@@ -580,7 +584,8 @@ def convert_timezones(
     Returns
     -------
     dt.datetime | pd.Timestamp | list[dt.datetime] | pd.DatetimeIndex | pd.Series | pd.DataFrame
-        The converted times, of the type of ``x``. A single time gives a single
+        The converted times, of the type of ``x`` (a DatetimeIndex for an array
+        or a time coordinate). A single time gives a single
         time, converted the way each element of a list is: a ``datetime`` stays
         a ``datetime`` and a ``pd.Timestamp`` stays a ``pd.Timestamp`` (``pd.NaT``
         if ``ambiguous`` or ``nonexistent`` is ``'NaT'`` and the time is one of
@@ -636,6 +641,17 @@ def convert_timezones(
         )
         return out
 
+    # An array or a time coordinate converts as an index, as to_naive_utc takes them
+    if isinstance(x, (np.ndarray, xr.DataArray)):
+        return convert_timezones(
+            pd.DatetimeIndex(np.asarray(x)),
+            totz,
+            fromtz,
+            naive=naive,
+            ambiguous=ambiguous,
+            nonexistent=nonexistent,
+        )
+
     if isinstance(x, (pd.Series, pd.DatetimeIndex)):
         # If the times are not tz-aware, assign them the fromtz timezone.
         if datetime_accessor(x).tz is None:
@@ -682,9 +698,12 @@ def convert_timezones(
             else:
                 times[i] = t.to_pydatetime()
 
-    # Convert the times to the specified timezone.
-    zone = ZoneInfo(totz)
-    converted = [t if t is pd.NaT else t.astimezone(zone) for t in times]
+    # Convert with pandas, as an index does, so totz is read one way
+    def convert(t):
+        out = pd.Timestamp(t).tz_convert(totz)
+        return out if isinstance(t, pd.Timestamp) else out.to_pydatetime()
+
+    converted = [t if t is pd.NaT else convert(t) for t in times]
 
     if naive:
         converted = [t if t is pd.NaT else t.replace(tzinfo=None) for t in converted]
