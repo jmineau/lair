@@ -536,10 +536,13 @@ class CarbonTracker:
             .tz_convert(None)
             .values
         )
+        lat = points["lat"].to_numpy()
+        # CarbonTracker's longitudes run -180 to 180: 248 is 112 degrees west
+        lon = (points["lon"].to_numpy() + 180.0) % 360.0 - 180.0
         sel = ds.sel(
             time=xr.DataArray(t, dims=dim),
-            latitude=xr.DataArray(points["lat"].to_numpy(), dims=dim),
-            longitude=xr.DataArray(points["lon"].to_numpy(), dims=dim),
+            latitude=xr.DataArray(lat, dims=dim),
+            longitude=xr.DataArray(lon, dims=dim),
             method="nearest",
         )
         zagl = xr.DataArray(points["zagl"].to_numpy(), dims=dim)
@@ -559,17 +562,17 @@ class CarbonTracker:
 
         # Nearest-cell selection would clamp points outside the grid to its edge
         in_domain = np.ones(len(points), dtype=bool)
-        for coord, col in (("latitude", "lat"), ("longitude", "lon")):
+        for coord, p in (("latitude", lat), ("longitude", lon)):
             centers = ds[coord].values
             if centers.size > 1:
                 half = np.abs(np.diff(centers)).max() / 2
-                p = points[col].to_numpy()
                 in_domain &= (p >= centers.min() - half) & (p <= centers.max() + half)
         has_layer = mask.any(dim="level") & xr.DataArray(in_domain, dims=dim)
         values = (
             sel[variable].where(mask).max(dim="level", skipna=True).where(has_layer)
         )
-        level_idx = mask.argmax(dim="level")
+        # A dask array when the files were opened lazily; isel needs it in memory
+        level_idx = mask.argmax(dim="level").compute()
         used_level = (
             xr.DataArray(ds["level"].values, dims="level")
             .isel(level=level_idx)
@@ -579,8 +582,8 @@ class CarbonTracker:
         out = points.reset_index(drop=True).copy()
         out[f"ct_{variable}_{units}"] = values.load().to_numpy()
         out["ct_time"] = pd.to_datetime(sel["time"].load().to_numpy())
-        out["ct_latitude"] = sel["latitude"].load().to_numpy()
-        out["ct_longitude"] = sel["longitude"].load().to_numpy()
+        out["ct_latitude"] = np.where(in_domain, sel["latitude"].load(), np.nan)
+        out["ct_longitude"] = np.where(in_domain, sel["longitude"].load(), np.nan)
         out["ct_level"] = used_level.load().to_numpy()
         return out
 
@@ -604,7 +607,8 @@ class CarbonTracker:
         ----------
         points : pd.DataFrame
             The points, with the columns ``time`` (UTC), ``lat`` and
-            ``lon`` (degrees) and ``zagl`` (meters above ground).
+            ``lon`` (degrees; 0 to 360 is wrapped to -180 to 180) and ``zagl``
+            (meters above ground).
 
         Returns
         -------

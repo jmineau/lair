@@ -256,6 +256,9 @@ class TestSampleField:
         assert out["ct_ch4_ppb"].iloc[0] == 1900.0
         assert np.isnan(out["ct_ch4_ppb"].iloc[1])
         assert np.isnan(out["ct_level"].iloc[1])
+        # The cell the lookup clamped to is not reported
+        assert np.isnan(out["ct_latitude"].iloc[1])
+        assert out["ct_latitude"].iloc[0] == 40.0
 
     def test_a_one_cell_axis_has_no_edge_to_test(self):
         # One latitude (a grid one cell tall): its cell width is unknown, so only
@@ -631,6 +634,17 @@ class TestSampleFromFiles:
             pd.Timestamp("2020-01-02 00:00"),
         ]
         assert out["ct_latitude"].tolist() == [40.0, 41.0]
+        assert out["ct_longitude"].tolist() == [-112.0, -111.0]
+
+    def test_one_point(self, ct_ch4):
+        # The files open lazily, and a dask level index fails isel for one point
+        out = ct_ch4.sample(_POINTS.iloc[[0]])
+        assert out["ct_ch4_ppb"].tolist() == [1900.0]
+
+    def test_a_longitude_in_0_360_is_wrapped(self, ct_ch4):
+        points = _POINTS.iloc[[0, 1]].assign(lon=[248.0, 248.9])  # -112, -111.1
+        out = ct_ch4.sample(points)
+        assert out["ct_ch4_ppb"].tolist() == [1900.0, 1800.0]
         assert out["ct_longitude"].tolist() == [-112.0, -111.0]
 
     def test_samples_a_runtraj_endpoints_table(self, ct_ch4):
