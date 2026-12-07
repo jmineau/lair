@@ -592,12 +592,7 @@ def add_locator_map(
     ax: GeoAxes,
     main_extent: list[float] | tuple[float, float, float, float],
     main_extent_crs: ccrs.CRS,
-    locator_extent: list[float] | tuple[float, float, float, float] = (
-        -125,
-        -105,
-        30,
-        50,
-    ),
+    locator_extent: list[float] | tuple[float, float, float, float] | None = None,
     bounds: tuple[float, float, float, float] = (0.7, 0.7, 0.29, 0.29),
     locator_crs: ccrs.Projection | None = None,
     color: str = "red",
@@ -612,8 +607,8 @@ def add_locator_map(
     The locator map is an inset of ``ax``, placed by ``bounds`` as a fraction of
     the main axes. It shows land, ocean and state boundaries (Natural Earth,
     1:50 million by default) and the extent of the main map as an outline, or
-    filled with ``fill=True``. The defaults put a map of the western United
-    States in the upper right corner.
+    filled with ``fill=True``. By default it shows the area around the main
+    map, centered on it, in the upper right corner.
 
     Parameters
     ----------
@@ -626,15 +621,15 @@ def add_locator_map(
         CRS of the main extent
     locator_extent : list[float], optional
         Extent of the locator map, ``[west, east, south, north]`` in degrees
-        of longitude and latitude, by default the western United States,
-        ``(-125, -105, 30, 50)``
+        of longitude and latitude, by default the main extent's center with
+        five times its width and height, clipped to the globe
     bounds : tuple[left, bottom, width, height], optional
         Position of the locator map as fractions (0 to 1) of ``ax``, as for
         ``Axes.inset_axes``, by default the upper right corner,
         ``(0.7, 0.7, 0.29, 0.29)``
     locator_crs : ccrs.Projection, optional
         Projection of the locator map, by default an Albers equal-area
-        projection centered at 111 degrees west
+        projection centered on the longitude of the main extent's center
     color : str, optional
         Color of the main-extent box drawn on the locator map (its outline, and
         its fill when ``fill=True``), by default ``"red"``
@@ -667,7 +662,7 @@ def add_locator_map(
 
     Examples
     --------
-    A locator map of the western United States in the upper right corner of
+    A locator map of the area around the main map in the upper right corner of
     ``ax``, with the main map's extent outlined in red (:doc:`/examples/maps`
     draws one)::
 
@@ -693,8 +688,25 @@ def add_locator_map(
     import cartopy.feature as cfeature
     from shapely.geometry import box
 
+    minx, miny, maxx, maxy = extent2bbox(main_extent)
+    corners = PC.transform_points(
+        main_extent_crs,
+        np.array([minx, maxx, minx, maxx]),
+        np.array([miny, miny, maxy, maxy]),
+    )[:, :2]
+    (west, south), (east, north) = corners.min(axis=0), corners.max(axis=0)
+    # shortcut: a main extent across the antimeridian gets a world-wide locator
+    center_lon, center_lat = (west + east) / 2, (south + north) / 2
+    if locator_extent is None:
+        half_width, half_height = 2.5 * (east - west), 2.5 * (north - south)
+        locator_extent = (
+            max(center_lon - half_width, -180),
+            min(center_lon + half_width, 180),
+            max(center_lat - half_height, -90),
+            min(center_lat + half_height, 90),
+        )
     if locator_crs is None:
-        locator_crs = ccrs.AlbersEqualArea(central_longitude=-111)
+        locator_crs = ccrs.AlbersEqualArea(central_longitude=center_lon)
 
     locator_ax: GeoAxes = ax.inset_axes(bounds, projection=locator_crs, zorder=zorder)
     locator_ax.set_extent(locator_extent, crs=ccrs.PlateCarree())
