@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=22e83e3f"></script>
+    <script src="../../_static/documentation_options.js?v=1c42538e"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev99+g04f910dcd" />
+  <meta name="docsearch:version" content="2026.12.13.dev101+g5bb4ecf43" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -551,9 +551,11 @@
     <span class="c1"># NaN, and the dataset's ``elevation`` is only one sounding's (#242)</span>
     <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">height</span><span class="o">=</span><span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">integration_height</span><span class="p">))</span>
 
-    <span class="c1"># lair.meteorology works in plain SI: convert the sounding units here</span>
-    <span class="n">T</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">temperature</span> <span class="o">+</span> <span class="mf">273.15</span>  <span class="c1"># degC -&gt; K</span>
-    <span class="n">p</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">pressure</span> <span class="o">*</span> <span class="mi">100</span>  <span class="c1"># hPa -&gt; Pa</span>
+    <span class="c1"># lair.meteorology works in plain SI: convert the sounding units here, and</span>
+    <span class="c1"># say the result is SI, because arithmetic keeps a ``units`` attribute</span>
+    <span class="c1"># (degC, hPa) that meteorology would convert a second time</span>
+    <span class="n">T</span> <span class="o">=</span> <span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">temperature</span> <span class="o">+</span> <span class="mf">273.15</span><span class="p">)</span><span class="o">.</span><span class="n">assign_attrs</span><span class="p">(</span><span class="n">units</span><span class="o">=</span><span class="s2">"K"</span><span class="p">)</span>  <span class="c1"># degC -&gt; K</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">pressure</span> <span class="o">*</span> <span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">assign_attrs</span><span class="p">(</span><span class="n">units</span><span class="o">=</span><span class="s2">"Pa"</span><span class="p">)</span>  <span class="c1"># hPa -&gt; Pa</span>
 
     <span class="c1"># Calculate potential temperature using poisson's equation</span>
     <span class="n">theta</span> <span class="o">=</span> <span class="n">poisson</span><span class="p">(</span><span class="n">T</span><span class="o">=</span><span class="n">T</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="n">p</span><span class="p">,</span> <span class="n">p0</span><span class="o">=</span><span class="mf">1e5</span><span class="p">)</span>  <span class="c1"># K</span>

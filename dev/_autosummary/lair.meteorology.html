@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=22e83e3f"></script>
+    <script src="../_static/documentation_options.js?v=1c42538e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev99+g04f910dcd" />
+  <meta name="docsearch:version" content="2026.12.13.dev101+g5bb4ecf43" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -804,10 +804,11 @@ results are the same kinds of plain numbers in SI units (e.g. <code class="docut
 returns meters, <code class="docutils literal notranslate"><span class="pre">ideal_gas_law(&quot;p&quot;,</span> <span class="pre">...)</span></code> returns Pa). The physical constants
 are used as plain SI floats internally.</p>
 <p>pint Quantities (and pint-quantified xarray DataArrays) are accepted for
-convenience: they are converted to SI magnitudes on the way in (so
-<code class="docutils literal notranslate"><span class="pre">850</span> <span class="pre">*</span> <span class="pre">units(&quot;hPa&quot;)</span></code> becomes <code class="docutils literal notranslate"><span class="pre">85000.0</span></code> and <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">degC</span></code> becomes <code class="docutils literal notranslate"><span class="pre">273.15</span></code>),
-and the result is still a plain SI number, never a Quantity. Attach units to the
-result yourself if you want them.</p>
+convenience, and so is an xarray DataArray that names its unit in a <code class="docutils literal notranslate"><span class="pre">units</span></code>
+attribute, as a file read with xarray does: they are converted to SI magnitudes
+on the way in (so <code class="docutils literal notranslate"><span class="pre">850</span> <span class="pre">*</span> <span class="pre">units(&quot;hPa&quot;)</span></code> becomes <code class="docutils literal notranslate"><span class="pre">85000.0</span></code> and <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">degC</span></code>
+becomes <code class="docutils literal notranslate"><span class="pre">273.15</span></code>), and the result is still a plain SI number, never a
+Quantity. Attach units to the result yourself if you want them.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>It would be nice to wrap these functions with <cite>pint</cite> end to end, but numpy

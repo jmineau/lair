@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=22e83e3f"></script>
+    <script src="_static/documentation_options.js?v=1c42538e"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev99+g04f910dcd" />
+  <meta name="docsearch:version" content="2026.12.13.dev101+g5bb4ecf43" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -514,12 +514,20 @@ three pressure levels.</p>
 pascals, temperature in kelvin, and the result in kelvin. So 850 hPa goes in as
 85000. If your values carry units, pass them as quantities of <code class="docutils literal notranslate"><span class="pre">lair.units</span></code>
 (the <a class="reference external" href="https://pint.readthedocs.io">pint</a> unit registry; <a class="reference internal" href="examples/units.html"><span class="doc">Convert a methane flux from moles to mass</span></a>
-converts a flux from moles to mass with it). lair converts them to SI on the way
-in, and the result is still a plain number in kelvin:</p>
+converts a flux from moles to mass with it), or as a <code class="docutils literal notranslate"><span class="pre">DataArray</span></code> with a
+<code class="docutils literal notranslate"><span class="pre">units</span></code> attribute, as a file read with xarray gives. lair converts them to SI
+on the way in, and the result is still a plain number in kelvin:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [7]: </span><span class="kn">from</span><span class="w"> </span><span class="nn">lair</span><span class="w"> </span><span class="kn">import</span> <span class="n">units</span>
 
 <span class="gp">In [8]: </span><span class="n">poisson</span><span class="p">(</span><span class="n">units</span><span class="o">.</span><span class="n">Quantity</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"degC"</span><span class="p">),</span> <span class="mi">850</span> <span class="o">*</span> <span class="n">units</span><span class="o">.</span><span class="n">hPa</span><span class="p">)</span>
 <span class="gh">Out[8]: </span><span class="go">np.float64(288.22325401883245)</span>
+
+<span class="gp">In [9]: </span><span class="n">poisson</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">([</span><span class="mf">850.0</span><span class="p">,</span> <span class="mf">700.0</span><span class="p">,</span> <span class="mf">500.0</span><span class="p">],</span> <span class="n">dims</span><span class="o">=</span><span class="s2">"level"</span><span class="p">,</span> <span class="n">attrs</span><span class="o">=</span><span class="p">{</span><span class="s2">"units"</span><span class="p">:</span> <span class="s2">"hPa"</span><span class="p">}))</span>
+<span class="gh">Out[9]: </span>
+<span class="go">&lt;xarray.DataArray (level: 3)&gt; Size: 24B</span>
+<span class="go">array([288.06612704, 293.41969721, 304.73389672])</span>
+<span class="go">Coordinates:</span>
+<span class="go">  * level    (level) int64 24B 850 700 500</span>
 </pre></div>
 </div>
 <p>Plain numbers are the rule because the same function then works on a float, a

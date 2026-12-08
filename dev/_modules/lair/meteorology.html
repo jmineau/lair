@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=22e83e3f"></script>
+    <script src="../../_static/documentation_options.js?v=1c42538e"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev99+g04f910dcd" />
+  <meta name="docsearch:version" content="2026.12.13.dev101+g5bb4ecf43" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -468,10 +468,11 @@
 <span class="sd">are used as plain SI floats internally.</span>
 
 <span class="sd">pint Quantities (and pint-quantified xarray DataArrays) are accepted for</span>
-<span class="sd">convenience: they are converted to SI magnitudes on the way in (so</span>
-<span class="sd">``850 * units("hPa")`` becomes ``85000.0`` and ``0 degC`` becomes ``273.15``),</span>
-<span class="sd">and the result is still a plain SI number, never a Quantity. Attach units to the</span>
-<span class="sd">result yourself if you want them.</span>
+<span class="sd">convenience, and so is an xarray DataArray that names its unit in a ``units``</span>
+<span class="sd">attribute, as a file read with xarray does: they are converted to SI magnitudes</span>
+<span class="sd">on the way in (so ``850 * units("hPa")`` becomes ``85000.0`` and ``0 degC``</span>
+<span class="sd">becomes ``273.15``), and the result is still a plain SI number, never a</span>
+<span class="sd">Quantity. Attach units to the result yourself if you want them.</span>
 
 <span class="sd">.. note::</span>
 <span class="sd">    It would be nice to wrap these functions with `pint` end to end, but numpy</span>
@@ -505,12 +506,15 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_to_si</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return ``x`` as a plain SI magnitude if it carries pint units."""</span>
+<span class="w">    </span><span class="sd">"""Return ``x`` as a plain SI magnitude if it carries pint units or a ``units`` attribute."""</span>
     <span class="c1"># pint's stubs type pint.Quantity as a TypeVar; at runtime it is the class</span>
     <span class="c1"># every registry's Quantity subclasses</span>
     <span class="c1"># pyrefly: ignore[invalid-argument]</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">pint</span><span class="o">.</span><span class="n">Quantity</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">x</span><span class="o">.</span><span class="n">to_base_units</span><span class="p">()</span><span class="o">.</span><span class="n">magnitude</span>
+    <span class="c1"># pyrefly: ignore[invalid-argument]</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">"units"</span> <span class="ow">in</span> <span class="n">x</span><span class="o">.</span><span class="n">attrs</span><span class="p">:</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">quantify</span><span class="p">()</span>
     <span class="c1"># pyrefly: ignore[invalid-argument]</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">pint</span><span class="o">.</span><span class="n">Quantity</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">x</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">x</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">to_base_units</span><span class="p">()</span><span class="o">.</span><span class="n">magnitude</span><span class="p">)</span>
