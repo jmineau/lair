@@ -1196,6 +1196,27 @@ class TestGetSoundingsPandas:
         assert (df["pw"] == 10.0).all()
         assert sorted(df["height"].unique()) == [1289.0, 1389.0, 1489.0]
 
+    @pytest.mark.parametrize("driver", ["pandas", "xarray"])
+    def test_soundings_come_in_time_order_whatever_the_disk_lists_first(
+        self, tmp_path, monkeypatch, driver
+    ):
+        # A gap filled later is written after the newer files, and a disk lists
+        # files in its own order: pin the listing to the newest first
+        hours = pd.date_range("2024-01-01", periods=4, freq="12h")
+        for t in [hours[2], hours[3], hours[0], hours[1]]:
+            _write_sounding(tmp_path, "SLC", t, top=1389.0)
+        listdir = soundings.os.listdir
+        monkeypatch.setattr(
+            soundings.os, "listdir", lambda path: sorted(listdir(path), reverse=True)
+        )
+        data = soundings.get_soundings("SLC", sounding_dir=str(tmp_path), driver=driver)
+        expected = [t.to_pydatetime() for t in hours]
+        if driver == "xarray":
+            assert pd.DatetimeIndex(data.time.values).tolist() == hours.tolist()
+        else:
+            assert list(data["time"].drop_duplicates()) == expected
+            assert data.index.is_unique
+
     def test_a_sounding_without_pw_has_no_pw(self, tmp_path):
         # The 00 UTC file has precipitable water (10 mm), the 12 UTC file has none
         _write_sounding(tmp_path, "SLC", pd.Timestamp("2024-01-01 00:00"), top=1289.0)

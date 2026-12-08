@@ -299,7 +299,7 @@ def merge(soundings: list) -> pd.DataFrame:
                 df[attr] = getattr(sounding, attr)
         dfs.append(df)
 
-    return pd.concat(dfs)
+    return pd.concat(dfs, ignore_index=True)
 
 
 def _unwrap_heights(height: pd.Series, source: str) -> pd.Series:
@@ -617,7 +617,8 @@ def get_soundings(
     Returns
     -------
     xr.Dataset | pd.DataFrame
-        The sounding data.
+        The sounding data, in time order (a DataFrame has one row for each
+        level, numbered 0 to n - 1).
 
     Raises
     ------
@@ -704,6 +705,9 @@ def get_soundings(
             message += " Pass download=True (with start and end) to download them."
         raise ValueError(message)
 
+    # os.listdir's order is the disk's, not the clock's
+    soundings.sort(key=lambda sounding: sounding.time)
+
     if driver in ["xarray", "nc"]:
         # One set of heights for every sounding, from the lowest surface, so
         # the profiles line up and stay evenly spaced
@@ -714,7 +718,7 @@ def get_soundings(
                 for sounding in soundings
             ],
             dim="time",
-        ).sortby("time")
+        )
     elif driver in ["pandas", "csv"]:
         data = merge(soundings)
     else:
