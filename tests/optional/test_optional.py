@@ -7,6 +7,7 @@ helper is ever promoted/renamed, rename this directory to match.
 
 import ast
 import re
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -160,3 +161,24 @@ def test_every_call_in_lair_names_a_package_in_the_table():
     assert calls, "found no calls: the scan is broken"
     missing = set(calls) - set(_EXTRA_OF)
     assert not missing, f"add {missing} to its extra in pyproject.toml and to _EXTRA_OF"
+
+
+def test_a_missing_geo_extra_names_the_extra_on_import_of_inventories(tmp_path):
+    # Without the extra, `import lair.inventories` raised a bare
+    # ModuleNotFoundError for pyproj (imported before lair.geo, whose check names
+    # the extra). A fresh interpreter, since lair.geo is already imported here.
+    code = (
+        "import sys\n"
+        "for name in ('pyproj', 'cartopy'):\n"
+        "    sys.modules[name] = None  # makes the import fail\n"
+        "try:\n"
+        "    import lair.inventories\n"
+        "except ImportError as e:\n"
+        "    print(type(e).__name__, e)\n"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", code], cwd=tmp_path, capture_output=True, text=True
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.startswith("ImportError Optional `lair` dependency")
+    assert "`geo` extra" in result.stdout
