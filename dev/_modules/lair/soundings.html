@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=e26dcde9"></script>
+    <script src="../../_static/documentation_options.js?v=3f7f4ae1"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev88+g9f2614515" />
+  <meta name="docsearch:version" content="2026.12.13.dev93+gc5e95436e" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -464,7 +464,8 @@
 <span class="sd">on the same heights, and :func:`download_soundings` fetches them from Wyoming.</span>
 <span class="sd">The folder is an argument or ``$LAIR_SOUNDING_DIR/&lt;station&gt;``.</span>
 <span class="sd">:doc:`/examples/soundings` reads two soundings and computes their potential</span>
-<span class="sd">temperature. The module needs the ``requests`` extra.</span>
+<span class="sd">temperature. Reading files needs no extra; downloading them needs the</span>
+<span class="sd">``requests`` extra.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dt</span>
@@ -482,11 +483,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair.air</span><span class="w"> </span><span class="kn">import</span> <span class="n">wind_direction</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair.clock</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_naive_utc</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_data_dir</span>
-
-<span class="c1"># Optional dependencies</span>
-<span class="n">requests</span> <span class="o">=</span> <span class="n">import_optional_dependency</span><span class="p">(</span><span class="s2">"requests"</span><span class="p">)</span>
-<span class="n">siphon</span> <span class="o">=</span> <span class="n">import_optional_dependency</span><span class="p">(</span><span class="s2">"siphon"</span><span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">siphon.simplewebservice.wyoming</span><span class="w"> </span><span class="kn">import</span> <span class="n">WyomingUpperAir</span>
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
@@ -765,7 +761,7 @@
                 <span class="n">df</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">sounding</span><span class="p">,</span> <span class="n">attr</span><span class="p">)</span>
         <span class="n">dfs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
 
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">dfs</span><span class="p">)</span></div>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">dfs</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
 
 
 
@@ -919,7 +915,8 @@
     <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">sounding_dir</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">station</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">date</span><span class="si">:</span><span class="s2">%Y%m%d%H</span><span class="si">}</span><span class="s2">.csv"</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Downloading </span><span class="si">%s</span><span class="s2"> on </span><span class="si">%s</span><span class="s2">..."</span><span class="p">,</span> <span class="n">station</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">date</span><span class="si">:</span><span class="s2">%Y-%m-%d %H:%M</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="n">df</span> <span class="o">=</span> <span class="n">_winds_to_knots</span><span class="p">(</span><span class="n">WyomingUpperAir</span><span class="o">.</span><span class="n">request_data</span><span class="p">(</span><span class="n">date</span><span class="p">,</span> <span class="n">station</span><span class="p">))</span>
+        <span class="n">wyoming</span> <span class="o">=</span> <span class="n">import_optional_dependency</span><span class="p">(</span><span class="s2">"siphon.simplewebservice.wyoming"</span><span class="p">)</span>
+        <span class="n">df</span> <span class="o">=</span> <span class="n">_winds_to_knots</span><span class="p">(</span><span class="n">wyoming</span><span class="o">.</span><span class="n">WyomingUpperAir</span><span class="o">.</span><span class="n">request_data</span><span class="p">(</span><span class="n">date</span><span class="p">,</span> <span class="n">station</span><span class="p">))</span>
         <span class="k">if</span> <span class="s2">"elevation"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
             <span class="n">df</span><span class="p">[</span><span class="s2">"elevation"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_first_level_height</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
         <span class="n">df</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
@@ -964,13 +961,13 @@
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
 <span class="sd">        If the unit siphon reports for a wind is not one :func:`download_sounding`</span>
-<span class="sd">        can convert, or Wyoming answers with an error other than "No data</span>
-<span class="sd">        available" (a sounding Wyoming does not have is logged and skipped).</span>
+<span class="sd">        can convert.</span>
 <span class="sd">    requests.exceptions.HTTPError</span>
-<span class="sd">        For an HTTP error other than Wyoming's "Please try again later". That</span>
-<span class="sd">        answer asks for the same sounding again after 2 seconds, then 4, 8 and so</span>
-<span class="sd">        on; the error is raised, naming the sounding, if the 10th request is</span>
-<span class="sd">        still told to try again later.</span>
+<span class="sd">        For an HTTP error other than Wyoming's "No data available" (a 404: the</span>
+<span class="sd">        sounding is logged and skipped) or "Please try again later" (a 503).</span>
+<span class="sd">        That answer asks for the same sounding again after 2 seconds, then 4, 8</span>
+<span class="sd">        and so on; the error is raised, naming the sounding, if the 10th request</span>
+<span class="sd">        is still told to try again later.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -987,6 +984,7 @@
 <span class="sd">    ...     "SLC", "2024-01-01", "2024-01-31 12:00", sounding_dir="soundings/SLC"</span>
 <span class="sd">    ... )</span>
 <span class="sd">    """</span>
+    <span class="n">requests</span> <span class="o">=</span> <span class="n">import_optional_dependency</span><span class="p">(</span><span class="s2">"requests"</span><span class="p">)</span>
     <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Downloading soundings..."</span><span class="p">)</span>
 
     <span class="c1"># Snap to the 00/12 UTC synoptic times; date_range would otherwise anchor</span>
@@ -1005,14 +1003,21 @@
                 <span class="n">download_sounding</span><span class="p">(</span><span class="n">station</span><span class="p">,</span> <span class="n">date</span><span class="p">,</span> <span class="n">sounding_dir</span><span class="p">)</span>
             <span class="k">except</span> <span class="ne">IndexError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
                 <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Error downloading </span><span class="si">%s</span><span class="s2"> on </span><span class="si">%s</span><span class="s2">: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">station</span><span class="p">,</span> <span class="n">stamp</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
-            <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Error downloading </span><span class="si">%s</span><span class="s2"> on </span><span class="si">%s</span><span class="s2">: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">station</span><span class="p">,</span> <span class="n">stamp</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
-                <span class="k">if</span> <span class="s2">"No data available"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">):</span>
-                    <span class="k">raise</span>
-            <span class="k">except</span> <span class="n">requests</span><span class="o">.</span><span class="n">exceptions</span><span class="o">.</span><span class="n">HTTPError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Error downloading </span><span class="si">%s</span><span class="s2"> on </span><span class="si">%s</span><span class="s2">: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">station</span><span class="p">,</span> <span class="n">stamp</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
-                <span class="k">if</span> <span class="s2">"Please try again later"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">):</span>
-                    <span class="k">raise</span>
+            <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="n">requests</span><span class="o">.</span><span class="n">exceptions</span><span class="o">.</span><span class="n">HTTPError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="c1"># siphon 0.11 raises Wyoming's HTTP error as a ValueError with no</span>
+                <span class="c1"># message, chained to the HTTPError; siphon 0.10 raised it as is</span>
+                <span class="n">http_error</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="n">e</span><span class="o">.</span><span class="n">__cause__</span>
+                    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">__cause__</span><span class="p">,</span> <span class="n">requests</span><span class="o">.</span><span class="n">exceptions</span><span class="o">.</span><span class="n">HTTPError</span><span class="p">)</span>
+                    <span class="k">else</span> <span class="n">e</span>
+                <span class="p">)</span>
+                <span class="n">reason</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">http_error</span><span class="p">)</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Error downloading </span><span class="si">%s</span><span class="s2"> on </span><span class="si">%s</span><span class="s2">: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">station</span><span class="p">,</span> <span class="n">stamp</span><span class="p">,</span> <span class="n">reason</span><span class="p">)</span>
+                <span class="c1"># siphon words a status as "Server Error ( 503: ...)"</span>
+                <span class="k">if</span> <span class="s2">"No data available"</span> <span class="ow">in</span> <span class="n">reason</span> <span class="ow">or</span> <span class="s2">" 404:"</span> <span class="ow">in</span> <span class="n">reason</span><span class="p">:</span>
+                    <span class="k">break</span>
+                <span class="k">if</span> <span class="s2">"Please try again later"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">reason</span> <span class="ow">and</span> <span class="s2">" 503:"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">reason</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="n">http_error</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
                 <span class="k">if</span> <span class="n">attempt</span> <span class="o">==</span> <span class="n">_MAX_ATTEMPTS</span><span class="p">:</span>
                     <span class="k">raise</span> <span class="n">requests</span><span class="o">.</span><span class="n">exceptions</span><span class="o">.</span><span class="n">HTTPError</span><span class="p">(</span>
                         <span class="sa">f</span><span class="s2">"Wyoming still answered 'Please try again later' for </span><span class="si">{</span><span class="n">station</span><span class="si">}</span><span class="s2"> "</span>
@@ -1085,7 +1090,8 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    xr.Dataset | pd.DataFrame</span>
-<span class="sd">        The sounding data.</span>
+<span class="sd">        The sounding data, in time order (a DataFrame has one row for each</span>
+<span class="sd">        level, numbered 0 to n - 1).</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -1172,6 +1178,9 @@
             <span class="n">message</span> <span class="o">+=</span> <span class="s2">" Pass download=True (with start and end) to download them."</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
 
+    <span class="c1"># os.listdir's order is the disk's, not the clock's</span>
+    <span class="n">soundings</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">sounding</span><span class="p">:</span> <span class="n">sounding</span><span class="o">.</span><span class="n">time</span><span class="p">)</span>
+
     <span class="k">if</span> <span class="n">driver</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"xarray"</span><span class="p">,</span> <span class="s2">"nc"</span><span class="p">]:</span>
         <span class="c1"># One set of heights for every sounding, from the lowest surface, so</span>
         <span class="c1"># the profiles line up and stay evenly spaced</span>
@@ -1182,7 +1191,7 @@
                 <span class="k">for</span> <span class="n">sounding</span> <span class="ow">in</span> <span class="n">soundings</span>
             <span class="p">],</span>
             <span class="n">dim</span><span class="o">=</span><span class="s2">"time"</span><span class="p">,</span>
-        <span class="p">)</span><span class="o">.</span><span class="n">sortby</span><span class="p">(</span><span class="s2">"time"</span><span class="p">)</span>
+        <span class="p">)</span>
     <span class="k">elif</span> <span class="n">driver</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"pandas"</span><span class="p">,</span> <span class="s2">"csv"</span><span class="p">]:</span>
         <span class="n">data</span> <span class="o">=</span> <span class="n">merge</span><span class="p">(</span><span class="n">soundings</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>

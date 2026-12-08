@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=e26dcde9"></script>
+    <script src="../_static/documentation_options.js?v=3f7f4ae1"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev88+g9f2614515" />
+  <meta name="docsearch:version" content="2026.12.13.dev93+gc5e95436e" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -811,7 +811,8 @@
 example <code class="docutils literal notranslate"><span class="pre">particles.runtraj.endpoints()</span></code>); any other columns (e.g.
 <code class="docutils literal notranslate"><span class="pre">indx</span></code>, <code class="docutils literal notranslate"><span class="pre">receptor</span></code>) are carried through for downstream grouping. Returns one row
 per input point with <code class="docutils literal notranslate"><span class="pre">ct_&lt;specie&gt;_&lt;units&gt;</span></code> and the CT cell/level used.
-Points whose UTC date has no molefraction file are dropped.</p>
+Points whose UTC date has no molefraction file are dropped, with a
+warning that names the days; the index of the result is <code class="docutils literal notranslate"><span class="pre">0..n-1</span></code>.</p>
 <p>Each point takes the time step whose center is nearest: the steps are
 3-hour means labeled by their centers (<code class="docutils literal notranslate"><span class="pre">ct_time</span></code>: 01:30, 04:30, …
 UTC), so a point takes the mean of the period it is in, and a point on
@@ -819,7 +820,8 @@ the boundary of two periods (03:00) takes the later one.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>points</strong> (<em>pd.DataFrame</em>) – The points, with the columns <code class="docutils literal notranslate"><span class="pre">time</span></code> (UTC), <code class="docutils literal notranslate"><span class="pre">lat</span></code> and
-<code class="docutils literal notranslate"><span class="pre">lon</span></code> (degrees) and <code class="docutils literal notranslate"><span class="pre">zagl</span></code> (meters above ground).</p>
+<code class="docutils literal notranslate"><span class="pre">lon</span></code> (degrees; 0 to 360 is wrapped to -180 to 180) and <code class="docutils literal notranslate"><span class="pre">zagl</span></code>
+(meters above ground).</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><em>pd.DataFrame</em> – The points, with <code class="docutils literal notranslate"><span class="pre">ct_&lt;specie&gt;_&lt;units&gt;</span></code> (<code class="docutils literal notranslate"><span class="pre">ct_ch4_ppb</span></code>) and the
@@ -827,8 +829,12 @@ cell, time and level it came from (<code class="docutils literal notranslate"><s
 <code class="docutils literal notranslate"><span class="pre">ct_longitude</span></code>, <code class="docutils literal notranslate"><span class="pre">ct_time</span></code>, <code class="docutils literal notranslate"><span class="pre">ct_level</span></code>). A point outside the
 grid gets NaN.</p>
 </dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><em>DataFrame</em></a></p>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If two files cover one day of the points, as for
+    <a class="reference internal" href="lair.noaa.CarbonTracker.molefractions.html#lair.noaa.CarbonTracker.molefractions" title="lair.noaa.CarbonTracker.molefractions"><code class="xref py py-attr docutils literal notranslate"><span class="pre">molefractions</span></code></a>. The message names the day and both files.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><em>DataFrame</em></a></p>
 </dd>
 </dl>
 <div class="admonition seealso">
