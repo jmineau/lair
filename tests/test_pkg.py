@@ -424,29 +424,21 @@ class TestSetupCcgFilter:
         assert self._target(folder).read_text() == self.SOURCE
         assert sorted(p.name for p in folder.iterdir()) == ["ccg_filter.py"]
 
-    def test_skip_env_var(self, folder, monkeypatch):
+    def test_skip_env_var_does_not_stop_a_call_on_purpose(self, folder, monkeypatch):
+        # The variable stops the automatic download of ``import lair.background``
         calls = []
         self._stub_ftp(monkeypatch, {"ccg_filter.py": self.SOURCE}, calls)
         monkeypatch.setenv("LAIR_SKIP_CCG_DOWNLOAD", "1")
-        assert lair.setup_ccg_filter() is None
-        assert calls == []
-        assert list(folder.iterdir()) == []
+        assert lair.setup_ccg_filter() == self._target(folder)
+        assert len(calls) == 1
 
     def test_skip_env_var_still_uses_a_good_copy(self, folder, monkeypatch):
         calls = []
         self._stub_ftp(monkeypatch, {"ccg_filter.py": self.SOURCE}, calls)
         self._target(folder).write_bytes(self.SOURCE.encode())
-        monkeypatch.setenv("LAIR_SKIP_CCG_DOWNLOAD", "0")  # any text skips
+        monkeypatch.setenv("LAIR_SKIP_CCG_DOWNLOAD", "0")
         assert lair.setup_ccg_filter() == self._target(folder)
         assert calls == []
-
-    def test_skip_env_var_does_not_use_a_bad_copy(self, folder, monkeypatch, caplog):
-        self._target(folder).write_text("# edited\n")
-        monkeypatch.setenv("LAIR_SKIP_CCG_DOWNLOAD", "1")
-        with caplog.at_level(logging.WARNING, logger="lair"):
-            assert lair.setup_ccg_filter() is None
-        assert "Not using" in caplog.text
-        assert self._target(folder).read_text() == "# edited\n"
 
     def test_download_failure_leaves_nothing(self, folder, monkeypatch):
         def fail():

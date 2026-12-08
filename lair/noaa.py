@@ -28,7 +28,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-from lair.config import get_cache_dir, get_data_dir
+from lair.config import _cache_file, get_data_dir
 from lair.parallel import _allowed_cpus
 from lair.records import Cacher, ftp_download
 
@@ -151,47 +151,6 @@ def _check_one_file_per_day(files: Sequence[str]) -> None:
             f"{day} to {repeated[-1]}."
         )
     raise ValueError(message)
-
-
-def _cache_file(*parts: str) -> Path:
-    """
-    Path of a file or folder in the lair cache, with its parent folder made.
-
-    The cache folder (``LAIR_CACHE_DIR``, default ``~/.cache/lair``) is read
-    and made here, the first time something is cached, and not when lair is
-    imported.
-
-    Parameters
-    ----------
-    *parts : str
-        Path of the file below the cache folder.
-
-    Returns
-    -------
-    Path
-        The path (not created).
-
-    Raises
-    ------
-    OSError
-        If the folder cannot be made (a :exc:`PermissionError` when the
-        location is read-only). The message names the folder and says to set
-        ``LAIR_CACHE_DIR``.
-    """
-    cache_dir = get_cache_dir()
-    path = cache_dir.joinpath(*parts)
-    try:
-        # exist_ok: many processes (e.g. SLURM tasks) may make it at once
-        path.parent.mkdir(parents=True, exist_ok=True)
-    except OSError as e:
-        # OSError(errno, ...) gives the matching subclass, e.g. PermissionError
-        raise OSError(
-            e.errno,
-            f"Cannot make the cache folder {path.parent} ({e.strerror}). Set "
-            f"the LAIR_CACHE_DIR environment variable (now {cache_dir}) to a "
-            "folder you can write to, or pass cache=False.",
-        ) from e
-    return path
 
 
 class CarbonTracker:

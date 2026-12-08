@@ -70,12 +70,13 @@ module (`from lair.meteorology import poisson`).
   A failure raises an `ImportError` from `lair.background` that names
   `lair.setup_ccg_filter()`; an error inside NOAA's code (no `scipy`) is not
   masked. A new NOAA filter means a new constant and a new lair release.
-- **`LAIR_SKIP_CCG_DOWNLOAD`** skips the download (any non-empty value, `0`
-  included); a copy already in the cache folder with the right checksum is
-  still used. Where it is set and cleared: CONTRIBUTING.md, "Setup".
+- **`LAIR_SKIP_CCG_DOWNLOAD`** skips the download `lair.background` would start
+  (any non-empty value, `0` included; the `ImportError` is raised in
+  `_load_ccg_filter`); a copy already in the cache folder with the right
+  checksum is still used. `setup_ccg_filter()` called directly ignores it. Where it is set and cleared: CONTRIBUTING.md, "Setup".
 - **The cache folder is made on first use, never at import.**
   `config.get_cache_dir()` reads `LAIR_CACHE_DIR` at each call (no
-  module-level constant). `lair.noaa._cache_file` and `setup_ccg_filter()`
+  module-level constant). `lair.config._cache_file` (used by `noaa` and `setup_ccg_filter()`)
   make the folder when they first write; a new cache user does the same.
   `tests/config` and `tests/noaa` check a read-only home.
 - **No global xarray options.** Code that needs attributes kept scopes it

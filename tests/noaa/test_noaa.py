@@ -1058,20 +1058,20 @@ class TestCacheFolder:
 
     def test_folder_that_exists_is_fine(self, tmp_path, monkeypatch):
         # Many processes (e.g. SLURM tasks) make the folder at about the same time
-        import lair.noaa as noaa
+        from lair import config
 
         monkeypatch.setenv("LAIR_CACHE_DIR", str(tmp_path / "cache"))
-        first = noaa._cache_file("a", "b.pkl")
+        first = config._cache_file("a", "b.pkl")
         assert first.parent.is_dir()
-        assert noaa._cache_file("a", "b.pkl") == first
+        assert config._cache_file("a", "b.pkl") == first
 
     def test_variable_is_read_each_time_not_at_import(self, tmp_path, monkeypatch):
         # lair is already imported here: setting the variable now must count
-        import lair.noaa as noaa
+        from lair import config
 
         for name in ("first", "second"):
             monkeypatch.setenv("LAIR_CACHE_DIR", str(tmp_path / name))
-            path = noaa._cache_file("a", "b.pkl")
+            path = config._cache_file("a", "b.pkl")
             assert path == tmp_path / name / "a" / "b.pkl"
             assert path.parent.is_dir()
 
