@@ -632,6 +632,19 @@ class TestSampleFromFiles:
         out = ct_ch4.sample(_POINTS.iloc[[0]])
         assert out["ct_ch4_ppb"].tolist() == [1900.0]
 
+    def test_times_with_a_zone_are_read_as_utc(self, ct_ch4):
+        # 18:00 on 2020-01-01 in Denver is 01:00 UTC on 01-02: another file
+        utc = _POINTS.iloc[[0, 1]]
+        local = utc.assign(
+            time=pd.to_datetime(utc["time"])
+            .dt.tz_localize("UTC")
+            .dt.tz_convert("America/Denver")
+        )
+        pd.testing.assert_frame_equal(
+            ct_ch4.sample(local).drop(columns="time"),
+            ct_ch4.sample(utc).drop(columns="time"),
+        )
+
     def test_a_longitude_in_0_360_is_wrapped(self, ct_ch4):
         points = _POINTS.iloc[[0, 1]].assign(lon=[248.0, 248.9])  # -112, -111.1
         out = ct_ch4.sample(points)

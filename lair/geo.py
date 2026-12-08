@@ -30,6 +30,7 @@ from numpy.typing import ArrayLike
 from xarray import DataArray, Dataset
 
 from lair._optional import import_optional_dependency
+from lair.constants import R_earth
 
 #: An xarray object; functions annotated with it return the type they're given
 _XarrayT = TypeVar("_XarrayT", bound=DataArray | Dataset)
@@ -990,6 +991,9 @@ def _clip_to_geom(
     return data.where(mask).isel(window)
 
 
+#: The mean Earth radius [km], the default sphere of :func:`haversine`
+_R_EARTH_KM = R_earth.m_as("km")
+
 #: WGS84 semi-major axis [km] and flattening (NGA TR8350.2, table 3.1)
 _WGS84_A = 6378.137
 _WGS84_F = 1 / 298.257223563
@@ -1854,10 +1858,7 @@ def earth_radius(lat: ArrayLike) -> ArrayLike:
     >>> radius.attrs
     {'long_name': 'Earth radius', 'units': 'km'}
     """
-    # define oblate spheroid from WGS84
-    a = 6378137
-    b = 6356752.3142
-    e2 = 1 - (b**2 / a**2)
+    e2 = _WGS84_F * (2 - _WGS84_F)
 
     # convert from geodecic to geocentric
     # see equation 3-110 in WGS84
@@ -1866,9 +1867,8 @@ def earth_radius(lat: ArrayLike) -> ArrayLike:
 
     # radius equation
     # see equation 3-107 in WGS84
-    r = (a * (1 - e2) ** 0.5) / (1 - (e2 * np.cos(lat_gc) ** 2)) ** 0.5
+    r = (_WGS84_A * (1 - e2) ** 0.5) / (1 - (e2 * np.cos(lat_gc) ** 2)) ** 0.5
 
-    r /= 1000  # convert to km
     if isinstance(r, DataArray):
         # The ufuncs above kept the latitude's attributes (units: degrees_north,
         # axis: 'Y', ...) and name: label the radius as what it is (issue #139).
@@ -1921,7 +1921,7 @@ def gridcell_area_from_latlon(
     return area.values
 
 
-def haversine(lat1, lon1, lat2, lon2, R=6371, deg=True):
+def haversine(lat1, lon1, lat2, lon2, R=_R_EARTH_KM, deg=True):
     """
     Great-circle distance between two points on a sphere (haversine formula).
 
@@ -1935,7 +1935,7 @@ def haversine(lat1, lon1, lat2, lon2, R=6371, deg=True):
         First point.
     lat2, lon2 : float or array-like
         Second point.
-    R : float, default 6371
+    R : float, default ``lair.constants.R_earth`` in km (6371)
         Sphere radius. The result is in the same units (default: mean Earth
         radius in km, so the result is in km).
     deg : bool, default True

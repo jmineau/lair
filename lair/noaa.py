@@ -28,6 +28,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
+from lair.clock import to_naive_utc
 from lair.config import _cache_file, get_data_dir
 from lair.parallel import _allowed_cpus
 from lair.records import Cacher, ftp_download
@@ -489,11 +490,7 @@ class CarbonTracker:
         outside the horizontal grid (e.g. a regional CO2 grid) are NaN.
         """
         dim = "points"
-        t = (
-            pd.DatetimeIndex(pd.to_datetime(points["time"], utc=True))
-            .tz_convert(None)
-            .values
-        )
+        t = to_naive_utc(points["time"]).values
         lat = points["lat"].to_numpy()
         # CarbonTracker's longitudes run -180 to 180: 248 is 112 degrees west
         lon = (points["lon"].to_numpy() + 180.0) % 360.0 - 180.0
@@ -606,9 +603,7 @@ class CarbonTracker:
         points = points.reset_index(drop=True)
         if points.empty:
             return points
-        days = pd.DatetimeIndex(pd.to_datetime(points["time"], utc=True)).strftime(
-            "%Y-%m-%d"
-        )
+        days = to_naive_utc(points["time"]).dt.strftime("%Y-%m-%d")
         # The files of those days, found as molefractions finds its files
         wanted = set(days)
         by_day: dict[str, list[str]] = {}
@@ -1052,9 +1047,7 @@ class GMLData:
             data = pd.read_csv(
                 self.filepath, sep=" ", comment="#", parse_dates=["datetime"]
             )
-            # pandas-stubs type `.dt` of an untyped column as the generic accessor
-            # pyrefly: ignore[missing-attribute]
-            data["datetime"] = data.datetime.dt.tz_localize(None)
+            data["datetime"] = to_naive_utc(data["datetime"])
             data = data.dropna(subset=["datetime"]).set_index("datetime").sort_index()
         else:
             data = xr.open_dataset(self.filepath)

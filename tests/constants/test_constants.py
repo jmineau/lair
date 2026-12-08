@@ -26,7 +26,7 @@ from lair import units
         ("h", 6.62607015e-34, "J * s"),
         ("R_earth", 6371, "km"),
         ("c", 299792458, "m / s"),
-        ("sigma", 5.67e-8, "W / m**2 / K**4"),
+        ("sigma", 5.670374419e-8, "W / m**2 / K**4"),
     ],
 )
 def test_constant_values_and_units(name, magnitude, unit):

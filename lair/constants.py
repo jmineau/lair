@@ -1,8 +1,9 @@
 """
 Physical constants, as pint quantities of :data:`lair.units`.
 
-``lair.meteorology`` uses them as plain SI numbers. pint has no constants of its
-own yet (https://github.com/hgrecco/pint/issues/1078), so lair keeps them here.
+``lair.meteorology`` uses them as plain SI numbers. The physical constants
+(:data:`Na`, :data:`kb`, :data:`h`, :data:`c`, :data:`sigma`, :data:`Rstar`) are
+pint's, in SI units; the atmospheric ones are lair's own choices.
 
 Each constant is a pint quantity: a number with its unit. Multiply it into a
 calculation and the units follow, or take the number in the unit you want with
@@ -51,7 +52,7 @@ from lair import units
 #: .. seealso:: :data:`kb`, :data:`Rstar`
 #:
 #: :meta hide-value:
-Na = 6.02214076e23 * units("1 / mol")
+Na = (1 * units.avogadro_constant).to("1 / mol")
 
 #: The Boltzmann constant, 1.380649e-23 J/K.
 #:
@@ -63,7 +64,7 @@ Na = 6.02214076e23 * units("1 / mol")
 #: .. seealso:: :data:`Rstar`, :data:`Na`, :func:`lair.meteorology.ideal_gas_law`
 #:
 #: :meta hide-value:
-kb = 1.380649e-23 * units("J / K")
+kb = (1 * units.boltzmann_constant).to("J / K")
 
 #: The density of liquid water, 997 kg/m^3.
 #:
@@ -243,7 +244,7 @@ L_s = L + L_f
 #: .. seealso:: :data:`c`, :data:`kb`
 #:
 #: :meta hide-value:
-h = 6.62607015e-34 * units("J * s")
+h = (1 * units.planck_constant).to("J * s")
 
 #: The mean radius of the Earth, 6371 km.
 #:
@@ -252,9 +253,9 @@ h = 6.62607015e-34 * units("J * s")
 #: 6378.137 km and its polar radius is 6356.752 km), so a distance computed with
 #: this value is right to about 0.3% at most. The unit is kilometers, unlike
 #: the other constants, which are in SI base units: use ``R_earth.m_as("m")``
-#: for meters. The functions of lair do not use it.
+#: for meters. :func:`lair.geo.haversine` uses it.
 #:
-#: .. seealso:: :data:`g`
+#: .. seealso:: :data:`g`, :func:`lair.geo.haversine`
 #:
 #: :meta hide-value:
 R_earth = 6371 * units("km")
@@ -278,18 +279,18 @@ epsilon = Rd / Rv
 #: .. seealso:: :data:`h`
 #:
 #: :meta hide-value:
-c = 299792458 * units("m / s")
+c = (1 * units.speed_of_light).to("m / s")
 
-#: The Stefan-Boltzmann constant, 5.67e-8 W/(m^2 K^4).
+#: The Stefan-Boltzmann constant, 5.670374419e-8 W/(m^2 K^4).
 #:
-#: The power a black body radiates per square meter is ``sigma * T**4``. The
-#: precise value is 5.670374419e-8 (it follows from :data:`kb`, :data:`h` and
-#: :data:`c`), so this one is 0.007% low. The functions of lair do not use it.
+#: The power a black body radiates per square meter is ``sigma * T**4``. It
+#: follows from :data:`kb`, :data:`h` and :data:`c`, so it is exact. The
+#: functions of lair do not use it.
 #:
 #: .. seealso:: :data:`kb`, :data:`h`, :data:`c`
 #:
 #: :meta hide-value:
-sigma = 5.67e-8 * units("W / m**2 / K**4")
+sigma = (1 * units.stefan_boltzmann_constant).to("W / m**2 / K**4")
 
 #: The universal gas constant, 8.314462618 J/(mol K).
 #:
@@ -301,4 +302,4 @@ sigma = 5.67e-8 * units("W / m**2 / K**4")
 #: .. seealso:: :data:`Rd`, :data:`Rv`, :data:`kb`, :data:`Na`, :func:`lair.meteorology.ideal_gas_law`
 #:
 #: :meta hide-value:
-Rstar = kb * Na
+Rstar = (1 * units.molar_gas_constant).to("J / mol / K")

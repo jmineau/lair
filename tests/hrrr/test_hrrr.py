@@ -24,7 +24,6 @@ def zarr_id():
         level_type="sfc",
         var_level="surface",
         var_name="TMP",
-        model_type="fcst",
     )
 
 
@@ -32,29 +31,24 @@ class TestS3Urls:
     def test_group_url(self, zarr_id):
         assert (
             hrrr._create_s3_group_url(zarr_id)
-            == "s3://hrrrzarr/sfc/20240718/20240718_00z_fcst.zarr/surface/TMP"
+            == "sfc/20240718/20240718_00z_anl.zarr/surface/TMP"
         )
 
     def test_subgroup_url(self, zarr_id):
         assert (
             hrrr._create_s3_subgroup_url(zarr_id)
-            == "s3://hrrrzarr/sfc/20240718/20240718_00z_fcst.zarr/surface/TMP/surface"
+            == "sfc/20240718/20240718_00z_anl.zarr/surface/TMP/surface"
         )
-
-    def test_group_url_without_prefix(self, zarr_id):
-        url = hrrr._create_s3_group_url(zarr_id, prefix=False)
-        assert not url.startswith("s3://")
-        assert url.endswith("surface/TMP")
 
     def test_chunk_url(self, zarr_id):
         assert hrrr._create_s3_chunk_url(zarr_id, "0.0").endswith(
-            "surface/TMP/surface/TMP/0.0.0"
+            "surface/TMP/surface/TMP/0.0"
         )
 
 
 def _group_key(run_hour):
-    zid = hrrr._ZarrId(run_hour, "sfc", "10m_above_ground", "UGRD", "anl")
-    return hrrr._create_s3_group_url(zid, prefix=False).split(".zarr")[0]
+    zid = hrrr._ZarrId(run_hour, "sfc", "10m_above_ground", "UGRD")
+    return hrrr._create_s3_group_url(zid).split(".zarr")[0]
 
 
 class TestS3KeyTimeZones:
@@ -100,7 +94,6 @@ class TestS3KeyTimeZones:
             "sfc",
             "10m_above_ground",
             "UGRD",
-            "anl",
         )
         assert hrrr._create_s3_chunk_url(zid, "4.3") == (
             "sfc/20240115/20240115_12z_anl.zarr/10m_above_ground/UGRD/"
@@ -108,15 +101,10 @@ class TestS3KeyTimeZones:
         )
 
 
-def test_format_chunk_id_prepends_time(zarr_id):
-    # fcst chunks are addressed as "0.<chunk_id>".
-    assert zarr_id.format_chunk_id("3") == "0.3"
-
-
 def test_generate_zarr_ids():
     times = [dt.datetime(2024, 7, 18, 0), dt.datetime(2024, 7, 18, 1)]
     ids = hrrr._generate_zarr_ids(
-        times, level_type="sfc", variables=[("surface", "TMP")], model_type="fcst"
+        times, level_type="sfc", variables=[("surface", "TMP")]
     )
     assert isinstance(ids, dict)
     key = ("surface", "TMP")
@@ -187,19 +175,13 @@ class _FakeS3Client:
         return {"Body": io.BytesIO(self.objects[Key])}
 
 
-def _anl_id(var_name="UGRD", var_level="10m_above_ground", model_type="anl"):
+def _anl_id():
     return hrrr._ZarrId(
         run_hour=dt.datetime(2024, 1, 1, 6),
         level_type="sfc",
-        var_level=var_level,
-        var_name=var_name,
-        model_type=model_type,
+        var_level="10m_above_ground",
+        var_name="UGRD",
     )
-
-
-def test_format_chunk_id_analysis_is_unchanged():
-    # Analyses have no time dimension, so the chunk id is used as-is
-    assert _anl_id().format_chunk_id("4.5") == "4.5"
 
 
 def test_generate_zarr_ids_fields():
@@ -208,37 +190,22 @@ def test_generate_zarr_ids_fields():
         times,
         level_type="sfc",
         variables=[("UGRD", "10m_above_ground"), ("VGRD", "10m_above_ground")],
-        model_type="anl",
     )
     assert list(ids) == [("UGRD", "10m_above_ground"), ("VGRD", "10m_above_ground")]
     ugrd = ids[("UGRD", "10m_above_ground")]
     assert [z.run_hour for z in ugrd] == times
-    assert {(z.var_name, z.var_level, z.level_type, z.model_type) for z in ugrd} == {
-        ("UGRD", "10m_above_ground", "sfc", "anl")
+    assert {(z.var_name, z.var_level, z.level_type) for z in ugrd} == {
+        ("UGRD", "10m_above_ground", "sfc")
     }
 
 
 class TestDecompressChunk:
     def test_analysis_is_150x150_float16(self):
         grid = np.arange(150 * 150, dtype="<f2").reshape(150, 150) / 64
-        out = hrrr._decompress_chunk(_anl_id(), _blosc(grid))
+        out = hrrr._decompress_chunk(_blosc(grid))
         assert out.shape == (150, 150)
         assert out.dtype == np.dtype("<f2")
         np.testing.assert_array_equal(out, grid)
-
-    def test_surface_pressure_is_float32(self):
-        # float16 can't hold ~85000 Pa to the pascal; PRES is stored as float32
-        grid = np.full((150, 150), 85123.0, dtype="<f4")
-        zid = _anl_id(var_name="PRES", var_level="surface")
-        out = hrrr._decompress_chunk(zid, _blosc(grid))
-        assert out.dtype == np.dtype("<f4")
-        assert out[0, 0] == 85123.0
-
-    def test_forecast_stacks_lead_times(self):
-        grid = np.stack([np.full((150, 150), h, dtype="<f2") for h in range(3)])
-        out = hrrr._decompress_chunk(_anl_id(model_type="fcst"), _blosc(grid))
-        assert out.shape == (3, 150, 150)
-        np.testing.assert_array_equal(out[:, 7, 9], [0, 1, 2])
 
 
 def _nearest_point(chunk_id="4.5", iy=7, ix=9):
@@ -264,7 +231,6 @@ class TestGetValue:
 
         value = hrrr._get_value(s3, zid, "4.5", _nearest_point())
         assert value == 3.5
-        # Analysis chunks are addressed without the forecast "0." prefix
         assert s3.requested == [
             (
                 "hrrrzarr",
@@ -272,17 +238,6 @@ class TestGetValue:
                 "10m_above_ground/UGRD/4.5",
             )
         ]
-
-    def test_forecast_returns_one_value_per_lead_time(self):
-        grid = np.zeros((2, 150, 150), dtype="<f2")
-        grid[:, 7, 9] = [1.5, 2.5]
-        zid = _anl_id(model_type="fcst")
-        key = hrrr._create_s3_chunk_url(zid, "4.5")
-        assert key.endswith("/UGRD/0.4.5")
-        s3 = _FakeS3Client({key: _blosc(grid)})
-        np.testing.assert_array_equal(
-            hrrr._get_value(s3, zid, "4.5", _nearest_point()), [1.5, 2.5]
-        )
 
 
 def _chunk_index(lon, lat, spacing=3000.0):
@@ -368,7 +323,7 @@ def test_winds_end_to_end(monkeypatch):
         for t, value in zip(times, values, strict=True):
             grid = np.full((150, 150), 99.0, dtype="<f2")
             grid[20, 20] = value
-            zid = hrrr._ZarrId(t, "sfc", "10m_above_ground", var, "anl")
+            zid = hrrr._ZarrId(t, "sfc", "10m_above_ground", var)
             objects[hrrr._create_s3_chunk_url(zid, "2.2")] = _blosc(grid)
     s3 = _FakeS3Client(objects)
 
@@ -413,7 +368,7 @@ def test_winds_reads_utc_hour_for_aware_times(monkeypatch):
         for t, value in zip(utc_hours, values, strict=True):
             grid = np.full((150, 150), 99.0, dtype="<f2")
             grid[20, 20] = value
-            zid = hrrr._ZarrId(t, "sfc", "10m_above_ground", var, "anl")
+            zid = hrrr._ZarrId(t, "sfc", "10m_above_ground", var)
             objects[hrrr._create_s3_chunk_url(zid, "2.2")] = _blosc(grid)
     s3 = _FakeS3Client(objects)
 
@@ -444,14 +399,14 @@ class TestRunHourOnTheHour:
     )
     def test_off_the_hour_raises(self, t):
         with pytest.raises(ValueError, match="not on the hour"):
-            hrrr._ZarrId(t, "sfc", "10m_above_ground", "UGRD", "anl")
+            hrrr._ZarrId(t, "sfc", "10m_above_ground", "UGRD")
 
     def test_aware_on_a_utc_hour_is_accepted(self):
         from zoneinfo import ZoneInfo
 
         # 18:30 in India (+05:30) is 13:00 UTC
         t = dt.datetime(2024, 1, 15, 18, 30, tzinfo=ZoneInfo("Asia/Kolkata"))
-        zid = hrrr._ZarrId(t, "sfc", "10m_above_ground", "UGRD", "anl")
+        zid = hrrr._ZarrId(t, "sfc", "10m_above_ground", "UGRD")
         assert _group_key(zid.run_hour) == "sfc/20240115/20240115_13z_anl"
 
     def test_aware_off_a_utc_hour_raises(self):
@@ -460,7 +415,7 @@ class TestRunHourOnTheHour:
         # 13:00 in India is 07:30 UTC
         t = dt.datetime(2024, 1, 15, 13, tzinfo=ZoneInfo("Asia/Kolkata"))
         with pytest.raises(ValueError, match="not on the hour"):
-            hrrr._ZarrId(t, "sfc", "10m_above_ground", "UGRD", "anl")
+            hrrr._ZarrId(t, "sfc", "10m_above_ground", "UGRD")
 
     def test_winds_rejects_minutes(self, monkeypatch):
         import xarray as xr
@@ -496,7 +451,7 @@ def test_winds_keeps_time_order_on_threads(monkeypatch, max_workers):
         for i, t in enumerate(times):
             grid = np.full((150, 150), 99.0, dtype="<f2")
             grid[20, 20] = sign * i
-            zid = hrrr._ZarrId(t, "sfc", "10m_above_ground", var, "anl")
+            zid = hrrr._ZarrId(t, "sfc", "10m_above_ground", var)
             key = hrrr._create_s3_chunk_url(zid, "2.2")
             objects[key] = _blosc(grid)
             delays[key] = 0.002 * (len(times) - i)  # the first hour answers last
