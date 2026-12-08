@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=df74e9ca"></script>
+    <script src="../_static/documentation_options.js?v=38db70c8"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev80+gbf8261eb0" />
+  <meta name="docsearch:version" content="2026.12.13.dev81+geb52f6dd5" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -806,10 +806,14 @@
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>x</strong> (<em>dt.datetime</em><em> | </em><em>pd.Timestamp</em><em> | </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><em>dt.datetime</em><em>] </em><em>| </em><em>pd.DatetimeIndex</em><em> | </em><em>pd.Series</em><em> | </em><em>pd.DataFrame</em>) – The times to convert: a single time, a list (or other iterable) of
-them, a DatetimeIndex, the values of a Series, or the index of a
-DataFrame.</p></li>
-<li><p><strong>totz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The timezone to convert the times to.</p></li>
+<li><p><strong>x</strong> (<em>dt.datetime</em><em> | </em><em>pd.Timestamp</em><em> | </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><em>dt.datetime</em><em>] </em><em>| </em><em>np.ndarray</em><em> | </em><em>xr.DataArray</em><em> | </em><em>pd.DatetimeIndex</em><em> | </em><em>pd.Series</em><em> | </em><em>pd.DataFrame</em>) – The times to convert: a single time, a list (or other iterable) of
+them, a <code class="docutils literal notranslate"><span class="pre">datetime64</span></code> array or time coordinate (converted as a
+DatetimeIndex), a DatetimeIndex, the values of a Series, or the index of
+a DataFrame.</p></li>
+<li><p><strong>totz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.tzinfo" title="(in Python v3.15)"><em>datetime.tzinfo</em></a>) – The timezone to convert the times to: anything pandas’
+<code class="docutils literal notranslate"><span class="pre">tz_convert</span></code> reads, the same for every kind of <code class="docutils literal notranslate"><span class="pre">x</span></code> (a name such as
+<code class="docutils literal notranslate"><span class="pre">'America/Denver'</span></code>, an offset such as <code class="docutils literal notranslate"><span class="pre">'-07:00'</span></code>, a <code class="docutils literal notranslate"><span class="pre">ZoneInfo</span></code> or a
+<code class="docutils literal notranslate"><span class="pre">datetime.timezone</span></code>).</p></li>
 <li><p><strong>fromtz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – The timezone of the naive input times. Required if any input time is
 naive (tz-aware times are converted from their own timezone).</p></li>
 <li><p><strong>naive</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – If True, drop the time zone from the result and keep the clock time of
@@ -824,7 +828,8 @@ spring-forward), with pandas <code class="docutils literal notranslate"><span cl
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>dt.datetime | pd.Timestamp | list[dt.datetime] | pd.DatetimeIndex | pd.Series | pd.DataFrame</em> – The converted times, of the type of <code class="docutils literal notranslate"><span class="pre">x</span></code>. A single time gives a single
+<dd class="field-even"><p><em>dt.datetime | pd.Timestamp | list[dt.datetime] | pd.DatetimeIndex | pd.Series | pd.DataFrame</em> – The converted times, of the type of <code class="docutils literal notranslate"><span class="pre">x</span></code> (a DatetimeIndex for an array
+or a time coordinate). A single time gives a single
 time, converted the way each element of a list is: a <code class="docutils literal notranslate"><span class="pre">datetime</span></code> stays
 a <code class="docutils literal notranslate"><span class="pre">datetime</span></code> and a <code class="docutils literal notranslate"><span class="pre">pd.Timestamp</span></code> stays a <code class="docutils literal notranslate"><span class="pre">pd.Timestamp</span></code> (<code class="docutils literal notranslate"><span class="pre">pd.NaT</span></code>
 if <code class="docutils literal notranslate"><span class="pre">ambiguous</span></code> or <code class="docutils literal notranslate"><span class="pre">nonexistent</span></code> is <code class="docutils literal notranslate"><span class="pre">'NaT'</span></code> and the time is one of

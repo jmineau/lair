@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=df74e9ca"></script>
+    <script src="../../_static/documentation_options.js?v=38db70c8"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev80+gbf8261eb0" />
+  <meta name="docsearch:version" content="2026.12.13.dev81+geb52f6dd5" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -473,11 +473,11 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">ContextDecorator</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ClassVar</span><span class="p">,</span> <span class="n">Literal</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">zoneinfo</span><span class="w"> </span><span class="kn">import</span> <span class="n">ZoneInfo</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
     <span class="s2">"AFTERNOON"</span><span class="p">,</span>
@@ -1048,12 +1048,16 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    x : dt.datetime | pd.Timestamp | list[dt.datetime] | pd.DatetimeIndex | pd.Series | pd.DataFrame</span>
+<span class="sd">    x : dt.datetime | pd.Timestamp | list[dt.datetime] | np.ndarray | xr.DataArray | pd.DatetimeIndex | pd.Series | pd.DataFrame</span>
 <span class="sd">        The times to convert: a single time, a list (or other iterable) of</span>
-<span class="sd">        them, a DatetimeIndex, the values of a Series, or the index of a</span>
-<span class="sd">        DataFrame.</span>
-<span class="sd">    totz : str</span>
-<span class="sd">        The timezone to convert the times to.</span>
+<span class="sd">        them, a ``datetime64`` array or time coordinate (converted as a</span>
+<span class="sd">        DatetimeIndex), a DatetimeIndex, the values of a Series, or the index of</span>
+<span class="sd">        a DataFrame.</span>
+<span class="sd">    totz : str | datetime.tzinfo</span>
+<span class="sd">        The timezone to convert the times to: anything pandas'</span>
+<span class="sd">        ``tz_convert`` reads, the same for every kind of ``x`` (a name such as</span>
+<span class="sd">        ``'America/Denver'``, an offset such as ``'-07:00'``, a ``ZoneInfo`` or a</span>
+<span class="sd">        ``datetime.timezone``).</span>
 <span class="sd">    fromtz : str, optional</span>
 <span class="sd">        The timezone of the naive input times. Required if any input time is</span>
 <span class="sd">        naive (tz-aware times are converted from their own timezone).</span>
@@ -1073,7 +1077,8 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    dt.datetime | pd.Timestamp | list[dt.datetime] | pd.DatetimeIndex | pd.Series | pd.DataFrame</span>
-<span class="sd">        The converted times, of the type of ``x``. A single time gives a single</span>
+<span class="sd">        The converted times, of the type of ``x`` (a DatetimeIndex for an array</span>
+<span class="sd">        or a time coordinate). A single time gives a single</span>
 <span class="sd">        time, converted the way each element of a list is: a ``datetime`` stays</span>
 <span class="sd">        a ``datetime`` and a ``pd.Timestamp`` stays a ``pd.Timestamp`` (``pd.NaT``</span>
 <span class="sd">        if ``ambiguous`` or ``nonexistent`` is ``'NaT'`` and the time is one of</span>
@@ -1129,6 +1134,17 @@
         <span class="p">)</span>
         <span class="k">return</span> <span class="n">out</span>
 
+    <span class="c1"># An array or a time coordinate converts as an index, as to_naive_utc takes them</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="n">convert_timezones</span><span class="p">(</span>
+            <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x</span><span class="p">)),</span>
+            <span class="n">totz</span><span class="p">,</span>
+            <span class="n">fromtz</span><span class="p">,</span>
+            <span class="n">naive</span><span class="o">=</span><span class="n">naive</span><span class="p">,</span>
+            <span class="n">ambiguous</span><span class="o">=</span><span class="n">ambiguous</span><span class="p">,</span>
+            <span class="n">nonexistent</span><span class="o">=</span><span class="n">nonexistent</span><span class="p">,</span>
+        <span class="p">)</span>
+
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">)):</span>
         <span class="c1"># If the times are not tz-aware, assign them the fromtz timezone.</span>
         <span class="k">if</span> <span class="n">datetime_accessor</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">tz</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -1175,9 +1191,12 @@
             <span class="k">else</span><span class="p">:</span>
                 <span class="n">times</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">to_pydatetime</span><span class="p">()</span>
 
-    <span class="c1"># Convert the times to the specified timezone.</span>
-    <span class="n">zone</span> <span class="o">=</span> <span class="n">ZoneInfo</span><span class="p">(</span><span class="n">totz</span><span class="p">)</span>
-    <span class="n">converted</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span> <span class="k">if</span> <span class="n">t</span> <span class="ow">is</span> <span class="n">pd</span><span class="o">.</span><span class="n">NaT</span> <span class="k">else</span> <span class="n">t</span><span class="o">.</span><span class="n">astimezone</span><span class="p">(</span><span class="n">zone</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">times</span><span class="p">]</span>
+    <span class="c1"># Convert with pandas, as an index does, so totz is read one way</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">convert</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">t</span><span class="p">)</span><span class="o">.</span><span class="n">tz_convert</span><span class="p">(</span><span class="n">totz</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">out</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="k">else</span> <span class="n">out</span><span class="o">.</span><span class="n">to_pydatetime</span><span class="p">()</span>
+
+    <span class="n">converted</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span> <span class="k">if</span> <span class="n">t</span> <span class="ow">is</span> <span class="n">pd</span><span class="o">.</span><span class="n">NaT</span> <span class="k">else</span> <span class="n">convert</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">times</span><span class="p">]</span>
 
     <span class="k">if</span> <span class="n">naive</span><span class="p">:</span>
         <span class="n">converted</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span> <span class="k">if</span> <span class="n">t</span> <span class="ow">is</span> <span class="n">pd</span><span class="o">.</span><span class="n">NaT</span> <span class="k">else</span> <span class="n">t</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">tzinfo</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">converted</span><span class="p">]</span>
