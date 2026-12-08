@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=54895df1"></script>
+    <script src="../../_static/documentation_options.js?v=106f94ad"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev77+g0f6bf3084" />
+  <meta name="docsearch:version" content="2026.12.13.dev78+g20eaedf21" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -509,9 +509,9 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    ``data`` needs temperature in degrees Celsius, pressure in hPa, ``time``</span>
-<span class="sd">    and ``height`` dimensions, and the ``interpolation_interval`` attribute</span>
-<span class="sd">    that ``get_soundings`` sets. Each sounding is integrated from its own</span>
+<span class="sd">    ``data`` needs temperature in degrees Celsius, pressure in hPa, and</span>
+<span class="sd">    ``time`` and ``height`` dimensions; the levels may be spaced unevenly.</span>
+<span class="sd">    Each sounding is integrated from its own</span>
 <span class="sd">    lowest level with data up to ``integration_height``, so soundings whose</span>
 <span class="sd">    ground differs (levels below it are NaN) each start at their ground.</span>
 
@@ -538,7 +538,6 @@
 <span class="sd">    ...         "time": pd.to_datetime(["2024-01-15 00:00", "2024-01-15 12:00"]),</span>
 <span class="sd">    ...         "height": height,</span>
 <span class="sd">    ...     },</span>
-<span class="sd">    ...     attrs={"elevation": 1289.0, "interpolation_interval": 10},</span>
 <span class="sd">    ... )</span>
 <span class="sd">    &gt;&gt;&gt; valleyheatdeficit(soundings, integration_height=2200).round(1)</span>
 <span class="sd">    Time_UTC</span>
@@ -564,7 +563,7 @@
     <span class="n">Tv_layer</span> <span class="o">=</span> <span class="n">hypsometric</span><span class="p">(</span>
         <span class="n">p1</span><span class="o">=</span><span class="n">p</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">height</span><span class="o">=</span><span class="nb">slice</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
         <span class="n">p2</span><span class="o">=</span><span class="n">p</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">height</span><span class="o">=</span><span class="nb">slice</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
-        <span class="n">deltaz</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">interpolation_interval</span><span class="p">,</span>  <span class="c1"># m</span>
+        <span class="n">deltaz</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"height"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">),</span>  <span class="c1"># m, as the integral below</span>
     <span class="p">)</span>  <span class="c1"># K</span>
     <span class="c1"># Layer means sit at the layer midpoints. Average adjacent layers to get Tv</span>
     <span class="c1"># at the levels (linear in height), and use the end layers' means at a</span>

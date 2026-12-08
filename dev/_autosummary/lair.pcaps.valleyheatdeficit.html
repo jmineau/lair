@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=54895df1"></script>
+    <script src="../_static/documentation_options.js?v=106f94ad"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev77+g0f6bf3084" />
+  <meta name="docsearch:version" content="2026.12.13.dev78+g20eaedf21" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -835,9 +835,9 @@ al. (2014) use 2200 m for the Salt Lake Valley.</p></li>
 </dl>
 </div>
 <p class="rubric">Notes</p>
-<p><code class="docutils literal notranslate"><span class="pre">data</span></code> needs temperature in degrees Celsius, pressure in hPa, <code class="docutils literal notranslate"><span class="pre">time</span></code>
-and <code class="docutils literal notranslate"><span class="pre">height</span></code> dimensions, and the <code class="docutils literal notranslate"><span class="pre">interpolation_interval</span></code> attribute
-that <code class="docutils literal notranslate"><span class="pre">get_soundings</span></code> sets. Each sounding is integrated from its own
+<p><code class="docutils literal notranslate"><span class="pre">data</span></code> needs temperature in degrees Celsius, pressure in hPa, and
+<code class="docutils literal notranslate"><span class="pre">time</span></code> and <code class="docutils literal notranslate"><span class="pre">height</span></code> dimensions; the levels may be spaced unevenly.
+Each sounding is integrated from its own
 lowest level with data up to <code class="docutils literal notranslate"><span class="pre">integration_height</span></code>, so soundings whose
 ground differs (levels below it are NaN) each start at their ground.</p>
 <p class="rubric">Examples</p>
@@ -861,7 +861,6 @@ and a well-mixed one (6.5 K per kilometer), 12 hours apart:</p>
 <span class="gp">... </span>        <span class="s2">"time"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">([</span><span class="s2">"2024-01-15 00:00"</span><span class="p">,</span> <span class="s2">"2024-01-15 12:00"</span><span class="p">]),</span>
 <span class="gp">... </span>        <span class="s2">"height"</span><span class="p">:</span> <span class="n">height</span><span class="p">,</span>
 <span class="gp">... </span>    <span class="p">},</span>
-<span class="gp">... </span>    <span class="n">attrs</span><span class="o">=</span><span class="p">{</span><span class="s2">"elevation"</span><span class="p">:</span> <span class="mf">1289.0</span><span class="p">,</span> <span class="s2">"interpolation_interval"</span><span class="p">:</span> <span class="mi">10</span><span class="p">},</span>
 <span class="gp">... </span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">valleyheatdeficit</span><span class="p">(</span><span class="n">soundings</span><span class="p">,</span> <span class="n">integration_height</span><span class="o">=</span><span class="mi">2200</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 <span class="go">Time_UTC</span>
