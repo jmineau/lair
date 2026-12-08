@@ -269,7 +269,8 @@ def transit_times(time: np.ndarray, stat: str = "median") -> pd.DatetimeIndex:
     Parameters
     ----------
     time : np.ndarray
-        Time matrix ``time[transit, point]``, in POSIX seconds or datetime64, as
+        Time matrix ``time[transit, point]``: POSIX seconds, datetime64, or
+        times (a time-zone-aware one is converted to UTC; a naive one is UTC), as
         from :func:`transect_matrix`.
     stat : str, optional
         How to reduce each transit's times: ``"median"`` (the default), ``"min"``
@@ -298,16 +299,13 @@ def transit_times(time: np.ndarray, stat: str = "median") -> pd.DatetimeIndex:
     >>> list(transit_times(time, "max").strftime("%H:%M:%S"))
     ['00:02:00', '01:01:00']
     """
-    t = np.asarray(time)
-    if np.issubdtype(t.dtype, np.datetime64):
-        t = t.astype("datetime64[s]").astype(float)
-        t[np.isnat(np.asarray(time))] = np.nan
+    t = _time_seconds(np.ravel(time)).reshape(np.shape(time))
     func = {"median": np.nanmedian, "min": np.nanmin, "max": np.nanmax}[stat]
     import warnings
 
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
-        rep = func(t.astype(float), axis=1)
+        rep = func(t, axis=1)
     return pd.to_datetime(rep, unit="s")
 
 

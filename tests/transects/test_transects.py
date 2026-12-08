@@ -358,6 +358,24 @@ def test_transit_times_from_datetime64(stat, expected):
     assert pd.isna(tt[1])
 
 
+def test_transit_times_takes_time_zone_aware_times():
+    # A matrix pivoted from an aware column is an object array of Timestamps
+    df = pd.DataFrame(
+        {
+            "transit": [0, 0, 1, 1],
+            "point": [0, 1, 0, 1],
+            "time": pd.date_range(
+                "2024-01-15 17:00:00.5", periods=4, freq="min", tz="America/Denver"
+            ),
+        }
+    )
+    time = df.pivot(index="transit", columns="point", values="time").to_numpy()
+    tt = transects.transit_times(time)
+    # 17:00:30.5 Denver is 00:00:30.5 UTC, and the half second is kept
+    assert tt[0] == pd.Timestamp("2024-01-16 00:00:30.500")
+    assert tt[1] == pd.Timestamp("2024-01-16 00:02:30.500")
+
+
 def test_lag_positions_without_any_time_is_all_nan():
     time = np.full(4, np.datetime64("NaT", "s"), dtype="datetime64[s]")
     xy = np.arange(8.0).reshape(4, 2)
