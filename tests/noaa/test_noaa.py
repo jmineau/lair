@@ -1215,6 +1215,10 @@ class TestGMLDataReading:
         ]
         assert data["value"].tolist() == [1900.0, 1910.0]
 
+    def test_a_name_with_capitals_says_noaa_uses_lower_case(self, tmp_path):
+        with pytest.raises(FileNotFoundError, match="specie='ch4' and site='uta'"):
+            _ = GMLData("CH4", "UTA", gml_dir=str(tmp_path)).data
+
     def test_monthly_without_data_fields_raises(self, tmp_path):
         g = GMLData("ch4", "uta", frequency="month", gml_dir=str(tmp_path))
         g.directory.mkdir(parents=True)
