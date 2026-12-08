@@ -2408,12 +2408,17 @@ class TestEPALoaders:
         assert epa._extract_ipcc_code_and_short_name(name, prefix) == expected
 
 
-def _epa_with_total(root, version):
-    """An EPA archive of one sector and a variable with the prefix that is not one."""
+def _epa_with_total(root, version, outside=1.0):
+    """
+    An EPA archive of one sector and a variable with the prefix that is not one.
+
+    ``outside`` is the sector's value in one cell (NaN: outside the country).
+    """
     import pandas as pd
 
     grid = {"lat": [40.05, 40.15], "lon": [-111.95, -111.85]}
     ones = np.ones((2, 2))
+    ones[0, 0] = outside
     if version == "v1":
         prefix, file = "emissions", "GEPA_Annual.nc"
         dims, values, coords = ("lat", "lon"), ones, grid
@@ -2454,6 +2459,19 @@ class TestEPAUnmatchedName:
         assert float(epa.total_emissions.max()) == pytest.approx(
             float(epa.data["Combustion_Mobile"].max())
         )
+
+    @pytest.mark.parametrize(
+        "version, load",
+        [
+            ("v1", lambda d: inventories.EPAv1(inventory_dir=d)),
+            ("v2", lambda d: inventories.EPAv2(inventory_dir=d)),
+        ],
+    )
+    def test_nan_outside_the_country_stays_nan(self, tmp_path, version, load):
+        # no data is not no emission: a mean must not count that cell as 0
+        _epa_with_total(tmp_path, version, outside=np.nan)
+        epa = load(tmp_path)
+        assert int(epa.data["Combustion_Mobile"].isnull().sum()) == 1
 
     def test_no_warning_when_every_variable_matches(self, epa_v1_dir, caplog):
         with caplog.at_level("WARNING", logger="lair.inventories"):
@@ -2497,6 +2515,18 @@ class TestGFEIv1:
         assert set(gfei.data.data_vars) == {"Coal", "Gas"}
         assert float(gfei.data["Coal"].max()) == 10.0
         assert float(gfei.data["Gas"].max()) == 20.0
+
+    def test_nan_outside_the_country_stays_nan(self, gfei_v1_dir):
+        # no data is not no emission: a mean must not count that cell as 0
+        coal = (
+            gfei_v1_dir / "GFEI" / "v1" / "Global_Fuel_Exploitation_Inventory_Coal.nc"
+        )
+        with xr.open_dataset(coal) as ds:
+            ds = ds.load()
+        ds["emis_ch4"][0, 0] = np.nan
+        ds.to_netcdf(coal)
+        gfei = inventories.GFEIv1(inventory_dir=gfei_v1_dir)
+        assert int(gfei.data["Coal"].isnull().sum()) == 1
 
     @pytest.mark.parametrize(
         "kind, expected",

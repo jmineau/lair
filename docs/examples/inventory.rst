@@ -212,7 +212,8 @@ km2) times the seconds in the year:
    absolute_emissions: 8,582,388 kg
 
 EDGAR leaves a sector's cell empty (NaN) where that sector emits nothing; lair
-reads it as 0, so a NaN in an inventory means only a cell outside a clip.
+reads it as 0, so a NaN in EDGAR means only a cell outside a clip. EPA and GFEI
+keep NaN outside their country, where there is no data.
 :func:`~lair.inventories.sum_sectors`, which ``total_emissions`` and
 ``integrate()`` use, keeps NaN in a cell where every sector is NaN.
 
@@ -319,10 +320,11 @@ outermost cell centers, came out NaN: bilinear interpolation does not reach them
 So send a flux through the inventory's own ``regrid`` or ``resample``, or pass
 the method yourself: ``method="conservative"`` to ``lair.geo.regrid`` or
 ``lair.geo.resample``. That keeps the total only where the flux has no NaN: a
-coarse cell touching a NaN, such as a cell outside a ``clip(geom=)``, comes out
-NaN, while the inventory's own methods read NaN as 0. The two defaults
-differ on purpose: ``lair.geo`` handles any field, and not every field is
-conserved, while an inventory always holds fluxes.
+coarse cell touching a NaN, such as a cell outside a ``clip(geom=)`` or outside
+the country of an EPA or GFEI grid, comes out NaN, while the inventory's own
+methods read NaN as 0. The two defaults differ on purpose: ``lair.geo`` handles
+any field, and not every field is conserved, while an inventory always holds
+fluxes.
 
 Next
 ----
