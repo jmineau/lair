@@ -216,7 +216,7 @@ def diurnalPlot(
     param: str,
     stats: str | list[str] | None = None,
     units: str | None = None,
-    tz: str = "UTC",
+    tz: str | None = None,
     freq: str = "1h",
     ax: plt.Axes | None = None,
     colors: str | dict[str, str] | None = None,
@@ -236,10 +236,9 @@ def diurnalPlot(
     units : str | None, optional
         Units of the parameter for the ylabel. Defaults to None.
     tz : str, optional
-        Timezone of the data. Defaults to 'UTC'.
-
-        .. warning::
-            DOES NOT CONVERT TIMEZONES.
+        The zone named in the x-axis label, a label only: the hours are those
+        of the index (:func:`~lair.clock.diurnal`), which this does not convert.
+        By default None: the index's own zone (a naive index is UTC).
 
     freq : str, optional
         Frequency of the data. Defaults to '1h'.
@@ -356,6 +355,8 @@ def diurnalPlot(
     labels = [key for key in legend_elements]
     ax.legend(handles, labels)
 
+    if tz is None:
+        tz = str(getattr(data.index, "tz", None) or "UTC")
     ax.set(xlabel=f"Time [{tz}]", ylabel=_with_units(param, units))
 
     return ax
