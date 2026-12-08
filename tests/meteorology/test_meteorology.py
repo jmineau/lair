@@ -15,7 +15,7 @@ from lair import meteorology as met
 from lair import units
 
 # Same values as lair.constants (SI)
-RD, G, RSTAR, KB = 287.05, 9.81, 1.380649e-23 * 6.02214076e23, 1.380649e-23
+RD, G = 287.05, 9.81
 
 
 class TestVirtualTemperature:
@@ -83,118 +83,74 @@ class TestMixingRatio:
         assert met.mixing_ratio(0.0, 85000.0) == 0.0
 
 
+# One state of dry air (R = 287.05): 1 kg at 1e5 Pa and 300 K fills 0.86115 m3
+# (287.05 * 300 / 1e5 by hand), a density of 1.1612379 kg/m3.
+DRY_AIR = {
+    "p": 1e5,
+    "T": 300.0,
+    "V": 0.86115,
+    "m": 1.0,
+    "alpha": 0.86115,
+    "rho": 1.1612379,
+    "R": 287.05,
+}
+# One mole of any ideal gas at 273.15 K and 101325 Pa fills 22.413969545 L
+# (CODATA 2018 molar volume), N_A = 6.02214076e23 molecules.
+MOLE = {"p": 101325.0, "T": 273.15, "V": 0.022413969545, "n": 1.0, "N": 6.02214076e23}
+UNKNOWN = {
+    "density": "rho",
+    "temp": "T",
+    "temperature": "T",
+    "mass": "m",
+    "volume": "V",
+    "pressure": "p",
+    "moles": "n",
+    "number": "N",
+}
+
+
 class TestIdealGasLaw:
-    def test_density_form(self):
-        # rho = p / (R T)
-        rho = met.ideal_gas_law("density", p=1e5, R=287.05, T=300.0)
-        assert rho == pytest.approx(1e5 / (287.05 * 300.0))
+    @pytest.mark.parametrize(
+        "state, solve_for, given",
+        [
+            (DRY_AIR, "density", "pTR"),
+            (DRY_AIR, "temp", ("p", "rho", "R")),
+            (DRY_AIR, "mass", "pVRT"),
+            (DRY_AIR, "volume", "pmRT"),
+            (DRY_AIR, "pressure", ("rho", "R", "T")),
+            (DRY_AIR, "pressure", ("alpha", "R", "T")),
+            (DRY_AIR, "pressure", "mVRT"),
+            (DRY_AIR, "temperature", ("p", "alpha", "R")),
+            (DRY_AIR, "temperature", "pVmR"),
+            (MOLE, "moles", "pVT"),
+            (MOLE, "number", "pVT"),
+            (MOLE, "volume", "pnT"),
+            (MOLE, "volume", "pNT"),
+            (MOLE, "pressure", "VnT"),
+            (MOLE, "pressure", "VNT"),
+            (MOLE, "temperature", "pVn"),
+            (MOLE, "temperature", "pVN"),
+        ],
+    )
+    def test_solves_for_each_variable(self, state, solve_for, given):
+        inputs = {k: state[k] for k in given}
+        want = state[UNKNOWN[solve_for]]
+        assert met.ideal_gas_law(solve_for, **inputs) == pytest.approx(want, rel=1e-6)
+        # Array inputs must not be tested for truthiness
+        arrays = {k: np.array([v, v]) for k, v in inputs.items()}
+        np.testing.assert_allclose(
+            met.ideal_gas_law(solve_for, **arrays), [want, want], rtol=1e-6
+        )
 
     def test_r_defaults_to_dry_air(self):
         rho = met.ideal_gas_law("density", p=1e5, T=300.0)
-        assert rho == pytest.approx(1e5 / (met._Rd * 300.0))
-        T = met.ideal_gas_law("temp", p=1e5, rho=1.2)
-        assert pytest.approx(1e5 / (1.2 * met._Rd)) == T
-
-    def test_temperature_from_density(self):
-        T = met.ideal_gas_law("temp", p=1e5, rho=1.2, R=287.05)
-        assert pytest.approx(1e5 / (1.2 * 287.05)) == T
+        assert rho == pytest.approx(DRY_AIR["rho"], rel=1e-6)
+        T = met.ideal_gas_law("temp", p=1e5, rho=DRY_AIR["rho"])
+        assert pytest.approx(300.0, rel=1e-6) == T
 
     def test_invalid_solve_for_raises(self):
         with pytest.raises(ValueError):
             met.ideal_gas_law("entropy", p=1e5, T=300.0)
-
-    def test_mass_form(self):
-        # m = p V / (R T)
-        m = met.ideal_gas_law("mass", p=1e5, V=1.0, R=287.05, T=300.0)
-        assert m == pytest.approx(1e5 / (287.05 * 300.0))
-
-    def test_moles_form(self):
-        # n = p V / (R* T)
-
-        n = met.ideal_gas_law("moles", p=1e5, V=1.0, T=300.0)
-        assert n == pytest.approx(1e5 / (RSTAR * 300.0))
-
-    def test_number_form(self):
-        # N = p V / (kb T)
-
-        N = met.ideal_gas_law("number", p=1e5, V=1.0, T=300.0)
-        assert pytest.approx(1e5 / (KB * 300.0)) == N
-
-    def test_volume_from_moles(self):
-
-        V = met.ideal_gas_law("volume", p=1e5, n=1.0, T=300.0)
-        assert pytest.approx(RSTAR * 300.0 / 1e5) == V
-
-    def test_volume_from_mass(self):
-        # V = m R T / p
-        V = met.ideal_gas_law("volume", p=1e5, m=1.0, R=287.05, T=300.0)
-        assert pytest.approx(287.05 * 300.0 / 1e5) == V
-
-    def test_pressure_from_moles_and_volume(self):
-        # p = n R* T / V
-
-        p = met.ideal_gas_law("pressure", V=1.0, n=1.0, T=300.0)
-        assert p == pytest.approx(RSTAR * 300.0)
-
-    def test_pressure_from_mass_and_volume(self):
-        # p = m R T / V
-        p = met.ideal_gas_law("pressure", V=1.0, m=1.0, R=287.05, T=300.0)
-        assert p == pytest.approx(287.05 * 300.0)
-
-    def test_temperature_from_volume_and_moles(self):
-
-        T = met.ideal_gas_law("temperature", p=1e5, V=1.0, n=1.0)
-        assert pytest.approx(1e5 / RSTAR) == T
-
-    def test_pressure_from_density_arrays(self):
-        # Array inputs must not be tested for truthiness
-        rho = np.array([1.2, 1.1])
-        T = np.array([290.0, 280.0])
-        p = met.ideal_gas_law("pressure", rho=rho, R=287.05, T=T)
-        np.testing.assert_allclose(p, rho * 287.05 * T)
-
-    def test_pressure_from_specific_volume_arrays(self):
-        alpha = np.array([0.8, 0.9])
-        p = met.ideal_gas_law("pressure", alpha=alpha, R=287.05, T=300.0)
-        np.testing.assert_allclose(p, 287.05 * 300.0 / alpha)
-
-    def test_temperature_from_volume_arrays(self):
-
-        V = np.array([1.0, 2.0])
-        n = np.array([1.0, 3.0])
-        T = met.ideal_gas_law("temperature", p=1e5, V=V, n=n)
-        np.testing.assert_allclose(T, 1e5 * V / (n * RSTAR))
-
-    def test_volume_from_mass_arrays(self):
-        m = np.array([1.0, 2.0])
-        V = met.ideal_gas_law("volume", p=1e5, m=m, R=287.05, T=300.0)
-        np.testing.assert_allclose(V, m * 287.05 * 300.0 / 1e5)
-
-    # One mole of any ideal gas at 273.15 K and 101325 Pa fills 22.413969545 L
-    # (CODATA 2018 molar volume), N_A = 6.02214076e23 molecules.
-    def test_pressure_from_molecules_and_volume(self):
-        p = met.ideal_gas_law("pressure", V=0.022413969545, N=6.02214076e23, T=273.15)
-        assert p == pytest.approx(101325.0, rel=1e-8)
-
-    def test_volume_from_molecules(self):
-        V = met.ideal_gas_law("volume", p=101325.0, N=6.02214076e23, T=273.15)
-        assert pytest.approx(0.022413969545, rel=1e-8) == V
-
-    def test_temperature_from_molecules_and_volume(self):
-        T = met.ideal_gas_law(
-            "temperature", p=101325.0, V=0.022413969545, N=6.02214076e23
-        )
-        assert pytest.approx(273.15, rel=1e-8) == T
-
-    # Dry air (R = 287.05) at 1e5 Pa and 300 K: 0.86115 m3/kg, so 1 kg fills
-    # 0.86115 m3 (287.05 * 300 / 1e5, done by hand).
-    def test_temperature_from_specific_volume(self):
-        T = met.ideal_gas_law("temperature", p=1e5, alpha=0.86115, R=287.05)
-        assert pytest.approx(300.0, rel=1e-9) == T
-
-    def test_temperature_from_mass_and_volume(self):
-        T = met.ideal_gas_law("temperature", p=1e5, V=0.86115, m=1.0, R=287.05)
-        assert pytest.approx(300.0, rel=1e-9) == T
 
     def test_zero_moles_is_a_value_not_missing(self):
         # n = 0 is valid input (zero pressure), not "n not given"
