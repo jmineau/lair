@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=106f94ad"></script>
+    <script src="../../_static/documentation_options.js?v=3da27f21"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev78+g20eaedf21" />
+  <meta name="docsearch:version" content="2026.12.13.dev79+gdfa9c697d" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -688,7 +688,7 @@
     <span class="n">param</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">stats</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">tz</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"UTC"</span><span class="p">,</span>
+    <span class="n">tz</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">freq</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"1h"</span><span class="p">,</span>
     <span class="n">ax</span><span class="p">:</span> <span class="n">plt</span><span class="o">.</span><span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">colors</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -708,10 +708,9 @@
 <span class="sd">    units : str | None, optional</span>
 <span class="sd">        Units of the parameter for the ylabel. Defaults to None.</span>
 <span class="sd">    tz : str, optional</span>
-<span class="sd">        Timezone of the data. Defaults to 'UTC'.</span>
-
-<span class="sd">        .. warning::</span>
-<span class="sd">            DOES NOT CONVERT TIMEZONES.</span>
+<span class="sd">        The zone named in the x-axis label, a label only: the hours are those</span>
+<span class="sd">        of the index (:func:`~lair.clock.diurnal`), which this does not convert.</span>
+<span class="sd">        By default None: the index's own zone (a naive index is UTC).</span>
 
 <span class="sd">    freq : str, optional</span>
 <span class="sd">        Frequency of the data. Defaults to '1h'.</span>
@@ -828,6 +827,8 @@
     <span class="n">labels</span> <span class="o">=</span> <span class="p">[</span><span class="n">key</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">legend_elements</span><span class="p">]</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">handles</span><span class="p">,</span> <span class="n">labels</span><span class="p">)</span>
 
+    <span class="k">if</span> <span class="n">tz</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">tz</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="s2">"tz"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"UTC"</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Time [</span><span class="si">{</span><span class="n">tz</span><span class="si">}</span><span class="s2">]"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="n">_with_units</span><span class="p">(</span><span class="n">param</span><span class="p">,</span> <span class="n">units</span><span class="p">))</span>
 
     <span class="k">return</span> <span class="n">ax</span></div>
