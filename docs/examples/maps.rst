@@ -187,9 +187,11 @@ west, around a point in the Salt Lake Valley:
 
 :func:`~lair.geo.add_locator_map` adds a locator map, a small map of where the
 main map is, inside the main map. It takes the main map's axes, its extent and
-the CRS of that extent. The locator map shows the western United States
-(Natural Earth land, ocean and state lines) in the upper right corner, and
-outlines the main extent in red. ``locator_extent`` sets its view, in degrees;
+the CRS of that extent. The locator map shows the area around the main extent,
+five times as wide and as tall (Natural Earth land, ocean and state lines), in
+the upper right corner, and outlines the main extent in red. The example asks
+for the western United States with ``locator_extent``, which sets the view in
+degrees;
 ``bounds`` its position, as fractions of the main axes (``Axes.inset_axes``'s
 rectangle, ``(left, bottom, width, height)``); ``locator_crs`` its projection
 (an Albers equal-area map by default); ``color`` and ``linewidth`` the outline;
@@ -204,7 +206,7 @@ quicker to draw):
       ...: ax.set_title("A made-up footprint")
       ...: main_extent = [-112.2, -111.5, 40.4, 41.0]
       ...: geo.add_latlon_ticks(ax, main_extent)
-      ...: geo.add_locator_map(ax, main_extent, ccrs.PlateCarree())
+      ...: geo.add_locator_map(ax, main_extent, ccrs.PlateCarree(), locator_extent=[-125, -105, 30, 50])
       ...: fig.savefig("maps_footprint.png", dpi=100, bbox_inches="tight")
 
 .. image:: maps_footprint.png

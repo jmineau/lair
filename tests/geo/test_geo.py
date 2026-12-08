@@ -1352,7 +1352,9 @@ class TestAddLocatorMap:
         assert inset in main_ax.child_axes
         assert inset.get_figure() is main_ax.get_figure()
 
-    def test_defaults_are_the_western_us_in_the_upper_right(self, main_ax):
+    def test_defaults_are_the_area_around_the_main_extent_in_the_upper_right(
+        self, main_ax
+    ):
         import cartopy.crs as ccrs
 
         inset = geo.add_locator_map(main_ax, self.MAIN_EXTENT, ccrs.PlateCarree())
@@ -1362,11 +1364,38 @@ class TestAddLocatorMap:
         )
         assert inset.get_zorder() == 8
         assert isinstance(inset.projection, ccrs.AlbersEqualArea)
-        assert inset.projection.proj4_params["lon_0"] == -111
+        # Centered on the main extent (-111.5, 40.5), five times its size
+        assert inset.projection.proj4_params["lon_0"] == -111.5
         x0, x1, y0, y1 = inset.get_extent(crs=ccrs.PlateCarree())
-        # The Albers view encloses the lon/lat box (-125, -105, 30, 50), and not by much
-        assert -129.5 < x0 <= -125 and -105 <= x1 < -103
-        assert 29 < y0 <= 30 and 50 <= y1 < 51
+        # The Albers view is about the lon/lat box (-119, -104, 33, 48)
+        assert -122 < x0 <= -119 and -104 <= x1 < -101
+        assert 32 < y0 <= 33.001 and 47.5 <= y1 < 49
+
+    def test_the_default_extent_is_in_degrees_whatever_the_main_crs(self, main_ax):
+        import cartopy.crs as ccrs
+
+        # The main extent in meters of an Albers map, around (-111.5, 40.5)
+        crs = ccrs.AlbersEqualArea(central_longitude=-111.5, central_latitude=40.5)
+        inset = geo.add_locator_map(
+            main_ax, [-150_000, 150_000, -100_000, 100_000], crs
+        )
+        assert inset.projection.proj4_params["lon_0"] == pytest.approx(-111.5)
+        x0, x1, y0, y1 = inset.get_extent(crs=ccrs.PlateCarree())
+        assert -122 < x0 < -118 and -105 < x1 < -101
+        assert 35 < y0 < 37 and 44 < y1 < 46
+
+    def test_the_default_extent_stops_at_the_edge_of_the_globe(self, main_ax):
+        import cartopy.crs as ccrs
+
+        inset = geo.add_locator_map(
+            main_ax,
+            [-170, -10, -60, 60],
+            ccrs.PlateCarree(),
+            locator_crs=ccrs.PlateCarree(),
+        )
+        np.testing.assert_allclose(
+            inset.get_extent(crs=ccrs.PlateCarree()), (-180, 180, -90, 90)
+        )
 
     def test_bounds_are_fractions_of_the_main_axes(self, main_ax):
         import cartopy.crs as ccrs
