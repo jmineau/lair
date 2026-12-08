@@ -113,7 +113,7 @@ def test_along_route_distance():
     d = transects.along_route_distance(
         np.array([-111.9, -111.9]), np.array([40.7, 40.709])
     )
-    assert d[0] == 0.0 and d[1] == pytest.approx(1.0, abs=0.01)
+    assert d[0] == 0.0 and d[1] == pytest.approx(1000.0, abs=10)
 
 
 def test_merge_and_pool_routes():

@@ -11,7 +11,7 @@ transit has no data at a point). Persistence questions are answered per point:
 - :func:`magnitude`          — mean or median enhancement, over detected transits or all
 - :func:`transit_times`      — one representative timestamp per transit
 - :func:`profile`            — detection frequency and magnitude binned by hour / weekday / month
-- :func:`along_route_distance` — cumulative geodesic distance of the points [km]
+- :func:`along_route_distance` — cumulative geodesic distance of the points [m]
 
 Building the matrix from a georeferenced time series (the *transect builder*, after
 Mitchell et al. 2018's algorithm):
@@ -407,7 +407,8 @@ def along_route_distance(lon: np.ndarray, lat: np.ndarray) -> np.ndarray:
     Returns
     -------
     np.ndarray
-        Distance from the first point on the WGS84 ellipsoid (km), starting at 0.
+        Distance from the first point on the WGS84 ellipsoid (meters), starting
+        at 0, the unit every other distance in this module is in.
 
     See Also
     --------
@@ -419,19 +420,19 @@ def along_route_distance(lon: np.ndarray, lat: np.ndarray) -> np.ndarray:
 
     Examples
     --------
-    Three points 0.01 degrees of latitude apart, about 1.11 km:
+    Three points 0.01 degrees of latitude apart, about 1110 m:
 
     >>> import numpy as np
     >>> from lair.transects import along_route_distance
     >>> lon = np.array([-111.9, -111.9, -111.9])
     >>> lat = np.array([40.70, 40.71, 40.72])
-    >>> along_route_distance(lon, lat).round(2)  # doctest: +SKIP
-    array([0.  , 1.11, 2.22])
+    >>> along_route_distance(lon, lat).round()  # doctest: +SKIP
+    array([   0., 1110., 2221.])
     """
     Geod = import_optional_dependency("pyproj").Geod
 
     seg = Geod(ellps="WGS84").line_lengths(np.asarray(lon), np.asarray(lat))
-    return np.concatenate([[0.0], np.cumsum(seg)]) / 1000.0
+    return np.concatenate([[0.0], np.cumsum(seg)])
 
 
 def merge_route_points(
