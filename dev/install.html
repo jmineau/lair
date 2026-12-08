@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=3da27f21"></script>
+    <script src="_static/documentation_options.js?v=df74e9ca"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev79+gdfa9c697d" />
+  <meta name="docsearch:version" content="2026.12.13.dev80+gbf8261eb0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -636,7 +636,8 @@ that runs offline:</p>
 </div>
 <p>Any text counts, including <code class="docutils literal notranslate"><span class="pre">0</span></code>. An empty value does not. With it set,
 <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">lair.background</span></code> uses a copy that is already in the cache folder,
-and otherwise raises an <code class="docutils literal notranslate"><span class="pre">ImportError</span></code> that says the download was skipped.</p>
+and otherwise raises an <code class="docutils literal notranslate"><span class="pre">ImportError</span></code> that says the download was skipped.
+<code class="docutils literal notranslate"><span class="pre">lair.setup_ccg_filter()</span></code>, called on purpose, still downloads.</p>
 </li>
 <li><p><strong>Place the file yourself,</strong> for example when your network allows HTTPS but
 not FTP. NOAA serves the same zip over HTTPS. The commands below put the file

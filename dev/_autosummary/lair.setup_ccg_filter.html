@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=3da27f21"></script>
+    <script src="../_static/documentation_options.js?v=df74e9ca"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev79+gdfa9c697d" />
+  <meta name="docsearch:version" content="2026.12.13.dev80+gbf8261eb0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -813,7 +813,8 @@ yourself.</p>
 lair was written against before it is saved; a different file raises a
 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> and nothing is kept. A file already in the folder is checked
 the same way before it is used, and replaced by a fresh download when it
-does not match.</p>
+does not match. <code class="docutils literal notranslate"><span class="pre">LAIR_SKIP_CCG_DOWNLOAD</span></code> stops only the automatic download
+when <code class="docutils literal notranslate"><span class="pre">lair.background</span></code> is imported; this function always downloads.</p>
 <p>Called on its own, it raises when the download fails, the zip holds no
 <code class="docutils literal notranslate"><span class="pre">ccg_filter.py</span></code> or the checksum does not match, and leaves no partial file
 behind. The file is moved into place atomically, so concurrent first uses
@@ -824,14 +825,17 @@ installed uses it.</p>
 one place <code class="docutils literal notranslate"><span class="pre">lair.background</span></code> loads it from.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>pathlib.Path or None</em> – The path of <code class="docutils literal notranslate"><span class="pre">ccg_filter.py</span></code>, or None when it is not there and
-<code class="docutils literal notranslate"><span class="pre">LAIR_SKIP_CCG_DOWNLOAD</span></code> forbids the download.</p>
+<dd class="field-odd"><p><em>pathlib.Path</em> – The path of <code class="docutils literal notranslate"><span class="pre">ccg_filter.py</span></code>.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the file NOAA serves does not have the expected checksum.</p>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the file NOAA serves does not have the expected checksum.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#OSError" title="(in Python v3.15)"><strong>OSError</strong></a> – If the cache folder cannot be made; the message names
+    <code class="docutils literal notranslate"><span class="pre">LAIR_CACHE_DIR</span></code>.</p></li>
+</ul>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><em>Path</em></a> | None</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><em>Path</em></a></p>
 </dd>
 </dl>
 <div class="admonition seealso">

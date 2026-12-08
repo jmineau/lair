@@ -134,7 +134,8 @@ else in lair writes to the cache folder:
 lair makes the folder the first time it saves something there, not when it is
 imported, so ``import lair`` works with a read-only home directory. If the folder
 cannot be made, the error names it and ``LAIR_CACHE_DIR``: set the variable to a
-folder you can write to, or pass ``cache=False``, which saves nothing.
+folder you can write to. ``CarbonTracker`` also takes ``cache=False``, which
+saves nothing.
 
 What a ``molefractions`` entry holds, how large it is, when a new one is made,
 and how to start again are in :ref:`the CarbonTracker example's Caching section

@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=3da27f21"></script>
+    <script src="../_static/documentation_options.js?v=df74e9ca"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev79+gdfa9c697d" />
+  <meta name="docsearch:version" content="2026.12.13.dev80+gbf8261eb0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -618,6 +618,11 @@
 <span class="n">_CCG_FILTER_MODULE</span> <span class="o">=</span> <span class="s2">"lair._noaa_ccg_filter"</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_ccg_filter_file</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return where the CCG filter is kept (the folder may not exist)."""</span>
+    <span class="k">return</span> <span class="n">config</span><span class="o">.</span><span class="n">get_cache_dir</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"ccg_filter"</span> <span class="o">/</span> <span class="s2">"ccg_filter.py"</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_has_ccg_checksum</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return whether ``path`` is a file with the expected SHA-256."""</span>
     <span class="k">try</span><span class="p">:</span>
@@ -628,7 +633,7 @@
 
 <div class="viewcode-block" id="setup_ccg_filter">
 <a class="viewcode-back" href="../_autosummary/lair.setup_ccg_filter.html#lair.setup_ccg_filter">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">setup_ccg_filter</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">setup_ccg_filter</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Fetch the CCG filter from NOAA GML into the cache folder.</span>
 
@@ -643,7 +648,8 @@
 <span class="sd">    lair was written against before it is saved; a different file raises a</span>
 <span class="sd">    ``ValueError`` and nothing is kept. A file already in the folder is checked</span>
 <span class="sd">    the same way before it is used, and replaced by a fresh download when it</span>
-<span class="sd">    does not match.</span>
+<span class="sd">    does not match. ``LAIR_SKIP_CCG_DOWNLOAD`` stops only the automatic download</span>
+<span class="sd">    when ``lair.background`` is imported; this function always downloads.</span>
 
 <span class="sd">    Called on its own, it raises when the download fails, the zip holds no</span>
 <span class="sd">    ``ccg_filter.py`` or the checksum does not match, and leaves no partial file</span>
@@ -657,14 +663,16 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    pathlib.Path or None</span>
-<span class="sd">        The path of ``ccg_filter.py``, or None when it is not there and</span>
-<span class="sd">        ``LAIR_SKIP_CCG_DOWNLOAD`` forbids the download.</span>
+<span class="sd">    pathlib.Path</span>
+<span class="sd">        The path of ``ccg_filter.py``.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
 <span class="sd">        If the file NOAA serves does not have the expected checksum.</span>
+<span class="sd">    OSError</span>
+<span class="sd">        If the cache folder cannot be made; the message names</span>
+<span class="sd">        ``LAIR_CACHE_DIR``.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -680,25 +688,16 @@
     <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
 
-    <span class="n">ccg_filter_file</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get_cache_dir</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"ccg_filter"</span> <span class="o">/</span> <span class="s2">"ccg_filter.py"</span>
+    <span class="n">ccg_filter_file</span> <span class="o">=</span> <span class="n">_ccg_filter_file</span><span class="p">()</span>
 
     <span class="k">if</span> <span class="n">_has_ccg_checksum</span><span class="p">(</span><span class="n">ccg_filter_file</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">ccg_filter_file</span>
-    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"LAIR_SKIP_CCG_DOWNLOAD"</span><span class="p">):</span>
-        <span class="c1"># Offline/CI/read-only: skip the FTP download (see docstring)</span>
-        <span class="k">if</span> <span class="n">ccg_filter_file</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
-                <span class="s2">"Not using </span><span class="si">%s</span><span class="s2">: its checksum is not NOAA's current filter, and "</span>
-                <span class="s2">"LAIR_SKIP_CCG_DOWNLOAD forbids fetching a new copy."</span><span class="p">,</span>
-                <span class="n">ccg_filter_file</span><span class="p">,</span>
-            <span class="p">)</span>
-        <span class="k">return</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="n">ccg_filter_file</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Replacing </span><span class="si">%s</span><span class="s2">: its checksum does not match."</span><span class="p">,</span> <span class="n">ccg_filter_file</span><span class="p">)</span>
 
     <span class="c1"># The temporary directory sits next to the target so os.replace stays on one</span>
     <span class="c1"># filesystem (atomic); it is removed on exit, whether or not we succeed.</span>
-    <span class="n">ccg_filter_file</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">config</span><span class="o">.</span><span class="n">_cache_file</span><span class="p">(</span><span class="s2">"ccg_filter"</span><span class="p">,</span> <span class="s2">"ccg_filter.py"</span><span class="p">)</span>  <span class="c1"># makes the folder</span>
     <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">(</span>
         <span class="n">prefix</span><span class="o">=</span><span class="s2">".ccg_filter-"</span><span class="p">,</span> <span class="nb">dir</span><span class="o">=</span><span class="n">ccg_filter_file</span><span class="o">.</span><span class="n">parent</span>
     <span class="p">)</span> <span class="k">as</span> <span class="n">tmp</span><span class="p">:</span>
@@ -754,20 +753,31 @@
         <span class="k">if</span> <span class="n">e</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="n">_CCG_FILTER_MODULE</span><span class="p">:</span>
             <span class="k">raise</span>
 
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">path</span> <span class="o">=</span> <span class="n">setup_ccg_filter</span><span class="p">()</span>
-    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
-            <span class="s2">"lair.background needs NOAA's CCG filter, which could not be set up "</span>
-            <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">). Run lair.setup_ccg_filter() once the "</span>
-            <span class="s2">"cause is fixed (it needs outbound FTP to ftp.gml.noaa.gov)."</span>
-        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
-    <span class="k">if</span> <span class="n">path</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
-            <span class="s2">"lair.background needs NOAA's CCG filter, which isn't installed, "</span>
-            <span class="s2">"and LAIR_SKIP_CCG_DOWNLOAD is set, so lair did not download it. "</span>
-            <span class="s2">"Unset the variable and run lair.setup_ccg_filter()."</span>
-        <span class="p">)</span>
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"LAIR_SKIP_CCG_DOWNLOAD"</span><span class="p">):</span>
+        <span class="c1"># Offline/CI/read-only: no download from here (see setup_ccg_filter)</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">_ccg_filter_file</span><span class="p">()</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">_has_ccg_checksum</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                    <span class="s2">"Not using </span><span class="si">%s</span><span class="s2">: its checksum is not NOAA's current filter, and "</span>
+                    <span class="s2">"LAIR_SKIP_CCG_DOWNLOAD forbids fetching a new copy."</span><span class="p">,</span>
+                    <span class="n">path</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
+                <span class="s2">"lair.background needs NOAA's CCG filter, which isn't installed, "</span>
+                <span class="s2">"and LAIR_SKIP_CCG_DOWNLOAD is set, so lair did not download it. "</span>
+                <span class="s2">"Unset the variable and run lair.setup_ccg_filter()."</span>
+            <span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">path</span> <span class="o">=</span> <span class="n">setup_ccg_filter</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
+                <span class="s2">"lair.background needs NOAA's CCG filter, which could not be set "</span>
+                <span class="sa">f</span><span class="s2">"up (</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">). lair.setup_ccg_filter() downloads "</span>
+                <span class="s2">"it from ftp.gml.noaa.gov into the cache folder: run it once the "</span>
+                <span class="s2">"cause is fixed."</span>
+            <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
 
     <span class="n">spec</span> <span class="o">=</span> <span class="n">importlib</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">spec_from_file_location</span><span class="p">(</span><span class="n">_CCG_FILTER_MODULE</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">spec</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">spec</span><span class="o">.</span><span class="n">loader</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># not a .py file we can load</span>

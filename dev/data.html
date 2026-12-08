@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=3da27f21"></script>
+    <script src="_static/documentation_options.js?v=df74e9ca"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev79+gdfa9c697d" />
+  <meta name="docsearch:version" content="2026.12.13.dev80+gbf8261eb0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -601,7 +601,8 @@ else in lair writes to the cache folder:</p>
 <p>lair makes the folder the first time it saves something there, not when it is
 imported, so <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">lair</span></code> works with a read-only home directory. If the folder
 cannot be made, the error names it and <code class="docutils literal notranslate"><span class="pre">LAIR_CACHE_DIR</span></code>: set the variable to a
-folder you can write to, or pass <code class="docutils literal notranslate"><span class="pre">cache=False</span></code>, which saves nothing.</p>
+folder you can write to. <code class="docutils literal notranslate"><span class="pre">CarbonTracker</span></code> also takes <code class="docutils literal notranslate"><span class="pre">cache=False</span></code>, which
+saves nothing.</p>
 <p>What a <code class="docutils literal notranslate"><span class="pre">molefractions</span></code> entry holds, how large it is, when a new one is made,
 and how to start again are in <a class="reference internal" href="examples/carbontracker.html#carbontracker-caching"><span class="std std-ref">the CarbonTracker example’s Caching section</span></a>.</p>
 </section>
