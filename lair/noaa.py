@@ -398,8 +398,10 @@ class CarbonTracker:
         the times are centers. So when a file has ``time_components`` the
         time comes from them (as ``datetime64[ns]``, the resolution xarray
         decodes ``time`` to), ``time_bounds`` move with it, and
-        ``time_components`` are dropped.
+        ``time_components`` are dropped. ``decimal_date``, which CT2019B's files
+        add and which repeats the times as fractional years, is dropped too.
         """
+        ds = ds.drop_vars("decimal_date", errors="ignore")
         if "time_components" not in ds:
             return ds
         centers = np.array(
@@ -880,12 +882,6 @@ class CarbonTrackerCO2(CarbonTracker):
         CarbonTracker.molefractions : Reads them.
         """
         return self.directory / "molefractions" / "co2_total"
-
-    @staticmethod
-    def _preprocess_molefractions(ds: xr.Dataset) -> xr.Dataset:
-        # The times as for CH4; decimal_date repeats them as fractional years
-        ds = CarbonTracker._preprocess_molefractions(ds)
-        return ds.drop_vars("decimal_date", errors="ignore")
 
 
 class GMLData:
