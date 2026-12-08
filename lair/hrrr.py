@@ -176,7 +176,7 @@ class Winds:
         analysis, so 05:00 in ``America/Denver`` in January reads the 12 UTC
         analysis. Each must fall on a UTC hour; a time such as 13:45 raises a
         ``ValueError`` before any wind is downloaded.
-    max_workers : int, default 16
+    workers : int, default 16
         Number of S3 objects downloaded at once, on threads (also the size of
         the client's connection pool). ``1`` downloads them one at a time; a
         value below 1 raises a ``ValueError``.
@@ -221,11 +221,11 @@ class Winds:
     lat: float
     lon: float
     times: list[dt.datetime]
-    max_workers: int = 16
+    workers: int = 16
 
     def __post_init__(self):
-        if self.max_workers < 1:
-            raise ValueError(f"max_workers must be at least 1, got {self.max_workers}")
+        if self.workers < 1:
+            raise ValueError(f"workers must be at least 1, got {self.workers}")
 
         # Connect to AWS servers
         fs = s3fs.S3FileSystem(anon=True)
@@ -236,7 +236,7 @@ class Winds:
             service_name="s3",
             region_name="us-west-1",
             config=Config(
-                signature_version=UNSIGNED, max_pool_connections=self.max_workers
+                signature_version=UNSIGNED, max_pool_connections=self.workers
             ),
         )
 
@@ -256,7 +256,7 @@ class Winds:
 
         # Download variables on threads; map keeps the order of the ids
         var_data = {}
-        with ThreadPoolExecutor(max_workers=self.max_workers) as pool:
+        with ThreadPoolExecutor(max_workers=self.workers) as pool:
             for (var_name, _), ids in self.zarr_ids.items():
                 var_data[var_name] = list(
                     pool.map(

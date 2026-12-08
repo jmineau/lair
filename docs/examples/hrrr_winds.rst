@@ -6,8 +6,8 @@ Utah campus. Three rules come out of it:
 
 * **Winds downloads as it is created.** :class:`~lair.hrrr.Winds` fetches the
   wind analysis at the HRRR grid point nearest to the point you give, several
-  hours at once (``max_workers``), from a public archive on AWS. Nothing is saved to disk, and no
-  ``LAIR_*`` variable is needed.
+  hours at once (``workers``), from a public archive on AWS. Nothing is saved to disk, and
+  no ``LAIR_*`` variable is needed.
 * **The point must be inside the HRRR domain** (the contiguous United States
   and nearby areas). A point more than half a grid cell outside it raises a
   ``ValueError`` that names the point, instead of returning the nearest edge

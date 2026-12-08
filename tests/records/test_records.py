@@ -608,6 +608,10 @@ class TestWgetDownload:
         records.wget_download(url, str(tmp_path))
         assert calls == [["wget", "-O", str(tmp_path / "file.csv"), url]]
 
+    def test_workers_below_one_raise(self, tmp_path, calls):
+        with pytest.raises(ValueError, match="workers must be at least 1"):
+            records.wget_download("https://example.com/a.csv", str(tmp_path), workers=0)
+
     def test_prefix_with_leading_slash(self, tmp_path, calls):
         url = "https://example.com/pub/data/file.csv"
         records.wget_download(url, str(tmp_path), prefix="/pub")

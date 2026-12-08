@@ -186,7 +186,7 @@ def wget_download(
     urls: str | list[str],
     download_dir: str | os.PathLike,
     prefix: str | None = None,
-    num_threads: int = 1,
+    workers: int = 1,
     unzip: bool = True,
 ):
     """
@@ -202,8 +202,9 @@ def wget_download(
         The common prefix to use for the local directory structure. Defaults to None.
         If None, the files will be downloaded directly into the download_dir.
         If an empty string, the entire structure will be recreated.
-    num_threads : int, optional
-        Maximum number of threads to use for downloading. Defaults to 1.
+    workers : int, optional
+        Number of files downloaded at once, on threads. Defaults to 1. A value
+        below 1 raises a ``ValueError``.
     unzip : bool, optional
         Whether to unzip the downloaded files if they are ZIP files. Defaults to True.
 
@@ -227,6 +228,9 @@ def wget_download(
     import subprocess
     from concurrent.futures import ThreadPoolExecutor
     from urllib.parse import urlparse
+
+    if workers < 1:
+        raise ValueError(f"workers must be at least 1, got {workers}")
 
     def download_file(url: str):
         """
@@ -273,7 +277,7 @@ def wget_download(
     if isinstance(urls, str):
         urls = [urls]  # a bare string would otherwise be iterated per character
 
-    with ThreadPoolExecutor(max_workers=num_threads) as executor:
+    with ThreadPoolExecutor(max_workers=workers) as executor:
         # Consume the results so exceptions raised in the workers surface here
         list(executor.map(download_file, urls))
 

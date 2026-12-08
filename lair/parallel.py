@@ -11,7 +11,7 @@ import multiprocessing
 import os
 from collections.abc import Callable
 from functools import partial
-from typing import Any, Literal
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +30,7 @@ def _allowed_cpus() -> int:
     return multiprocessing.cpu_count()
 
 
-def parallelize(func: Callable, num_processes: int | Literal["max"] = 1) -> Callable:
+def parallelize(func: Callable, workers: int = 1) -> Callable:
     """
     Parallelize a function across an iterable.
 
@@ -38,12 +38,13 @@ def parallelize(func: Callable, num_processes: int | Literal["max"] = 1) -> Call
     ----------
     func : function
         The function to parallelize.
-    num_processes : int or 'max', optional
-        The number of processes to use. Uses the minimum of the number of
-        items in the iterable and the number of CPUs requested, and never
-        more than the CPUs this process may run on (a Slurm job's CPUs, not
-        every CPU of the node; macOS and Windows count the machine's CPUs). If
-        'max', uses all of those CPUs. Default is 1.
+    workers : int, optional
+        The number of worker processes. Uses the minimum of the number of
+        items in the iterable and ``workers``, and never more than the CPUs
+        this process may run on (a Slurm job's CPUs, not every CPU of the
+        node; macOS and Windows count the machine's CPUs). ``-1`` uses all of
+        those CPUs. Default is 1. ``0`` or a number below ``-1`` raises a
+        ``ValueError``.
 
     Returns
     -------
@@ -55,7 +56,7 @@ def parallelize(func: Callable, num_processes: int | Literal["max"] = 1) -> Call
     -----
     Use the call form only, binding the result to a new name::
 
-        run = parallelize(func, num_processes=4)
+        run = parallelize(func, workers=4)
         results = run(items)
 
     Don't use it as a decorator (``@parallelize``) or rebind the original
@@ -78,14 +79,18 @@ def parallelize(func: Callable, num_processes: int | Literal["max"] = 1) -> Call
     >>> from lair.parallel import parallelize
     >>> def add(x, b=0):
     ...     return x + b
-    >>> run = parallelize(add, num_processes=1)
+    >>> run = parallelize(add, workers=1)
     >>> run([1, 2, 3], b=10)
     [11, 12, 13]
 
-    With ``num_processes=4``, a script puts ``func`` at module level and the call
+    With ``workers=4``, a script puts ``func`` at module level and the call
     under ``if __name__ == "__main__":``, so that each worker can import the
     script without running the call again.
     """
+    if workers != -1 and workers < 1:
+        raise ValueError(
+            f"workers must be at least 1, or -1 for every CPU, got {workers}"
+        )
     func_name = func.__name__
 
     def parallelized(iterable, **kwargs) -> list[Any]:
@@ -109,22 +114,22 @@ def parallelize(func: Callable, num_processes: int | Literal["max"] = 1) -> Call
 
         # Determine the number of processes to use
         cpu_count = _allowed_cpus()
-        if num_processes == "max":
+        if workers == -1:
             processes = cpu_count
-        elif num_processes > cpu_count:
+        elif workers > cpu_count:
             logger.warning(
                 "%s processes requested, but this process may use only %d CPU(s).",
-                num_processes,
+                workers,
                 cpu_count,
             )
             processes = cpu_count
         else:
-            processes = num_processes
+            processes = workers
 
         if processes > len(items):
             logger.info(
                 "%s processes requested, but there are only %d items in the iterable.",
-                num_processes,
+                workers,
                 len(items),
             )
             processes = len(items)

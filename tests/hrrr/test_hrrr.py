@@ -439,8 +439,8 @@ def test_retrieve_object_with_client():
     assert s3.requested == [("hrrrzarr", "a/b")]
 
 
-@pytest.mark.parametrize("max_workers", [1, 8])
-def test_winds_keeps_time_order_on_threads(monkeypatch, max_workers):
+@pytest.mark.parametrize("workers", [1, 8])
+def test_winds_keeps_time_order_on_threads(monkeypatch, workers):
     """Downloads on threads finish out of order; the values keep the times' order."""
     import xarray as xr
 
@@ -464,7 +464,7 @@ def test_winds_keeps_time_order_on_threads(monkeypatch, max_workers):
     )
     monkeypatch.setattr(hrrr.boto3, "client", lambda **kwargs: s3)
 
-    winds = hrrr.Winds(lat=lat, lon=lon, times=times, max_workers=max_workers)
+    winds = hrrr.Winds(lat=lat, lon=lon, times=times, workers=workers)
 
     assert len(s3.requested) == 2 * len(times)
     assert list(winds.data.index) == times
@@ -491,22 +491,22 @@ def test_winds_connection_pool_holds_one_connection_per_thread(monkeypatch):
 
     # The run time is off the hour, so Winds stops after making its client.
     times = [dt.datetime(2024, 1, 15, 13, 45)]
-    for max_workers in (16, 3):
+    for workers in (16, 3):
         with pytest.raises(ValueError, match="13:45"):
-            hrrr.Winds(lat=38.5, lon=-97.5, times=times, max_workers=max_workers)
+            hrrr.Winds(lat=38.5, lon=-97.5, times=times, workers=workers)
 
     assert [c["config"].max_pool_connections for c in clients] == [16, 3]
 
 
-@pytest.mark.parametrize("max_workers", [0, -2])
-def test_winds_rejects_fewer_than_one_worker(monkeypatch, max_workers):
+@pytest.mark.parametrize("workers", [0, -2])
+def test_winds_rejects_fewer_than_one_worker(monkeypatch, workers):
     s3fs_calls = []
     monkeypatch.setattr(hrrr.s3fs, "S3FileSystem", lambda anon: s3fs_calls.append(anon))
-    with pytest.raises(ValueError, match="max_workers"):
+    with pytest.raises(ValueError, match="workers"):
         hrrr.Winds(
             lat=38.5,
             lon=-97.5,
             times=[dt.datetime(2024, 1, 15, 13)],
-            max_workers=max_workers,
+            workers=workers,
         )
     assert s3fs_calls == []  # nothing was opened
