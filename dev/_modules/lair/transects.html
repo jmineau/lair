@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=86d852ae"></script>
+    <script src="../../_static/documentation_options.js?v=e26dcde9"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev82+g1179da8a0" />
+  <meta name="docsearch:version" content="2026.12.13.dev88+g9f2614515" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -469,7 +469,7 @@
 <span class="sd">- :func:`magnitude`          — mean or median enhancement, over detected transits or all</span>
 <span class="sd">- :func:`transit_times`      — one representative timestamp per transit</span>
 <span class="sd">- :func:`profile`            — detection frequency and magnitude binned by hour / weekday / month</span>
-<span class="sd">- :func:`along_route_distance` — cumulative geodesic distance of the points [km]</span>
+<span class="sd">- :func:`along_route_distance` — cumulative geodesic distance of the points [m]</span>
 
 <span class="sd">Building the matrix from a georeferenced time series (the *transect builder*, after</span>
 <span class="sd">Mitchell et al. 2018's algorithm):</span>
@@ -741,7 +741,8 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    time : np.ndarray</span>
-<span class="sd">        Time matrix ``time[transit, point]``, in POSIX seconds or datetime64, as</span>
+<span class="sd">        Time matrix ``time[transit, point]``: POSIX seconds, datetime64, or</span>
+<span class="sd">        times (a time-zone-aware one is converted to UTC; a naive one is UTC), as</span>
 <span class="sd">        from :func:`transect_matrix`.</span>
 <span class="sd">    stat : str, optional</span>
 <span class="sd">        How to reduce each transit's times: ``"median"`` (the default), ``"min"``</span>
@@ -770,16 +771,13 @@
 <span class="sd">    &gt;&gt;&gt; list(transit_times(time, "max").strftime("%H:%M:%S"))</span>
 <span class="sd">    ['00:02:00', '01:01:00']</span>
 <span class="sd">    """</span>
-    <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">time</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">issubdtype</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">datetime64</span><span class="p">):</span>
-        <span class="n">t</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"datetime64[s]"</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
-        <span class="n">t</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">isnat</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">time</span><span class="p">))]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">_time_seconds</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="n">time</span><span class="p">))</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">shape</span><span class="p">(</span><span class="n">time</span><span class="p">))</span>
     <span class="n">func</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"median"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmedian</span><span class="p">,</span> <span class="s2">"min"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmin</span><span class="p">,</span> <span class="s2">"max"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmax</span><span class="p">}[</span><span class="n">stat</span><span class="p">]</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 
     <span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">():</span>
         <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="ne">RuntimeWarning</span><span class="p">)</span>
-        <span class="n">rep</span> <span class="o">=</span> <span class="n">func</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">rep</span> <span class="o">=</span> <span class="n">func</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">rep</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"s"</span><span class="p">)</span></div>
 
 
@@ -885,7 +883,8 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    np.ndarray</span>
-<span class="sd">        Distance from the first point on the WGS84 ellipsoid (km), starting at 0.</span>
+<span class="sd">        Distance from the first point on the WGS84 ellipsoid (meters), starting</span>
+<span class="sd">        at 0, the unit every other distance in this module is in.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -897,19 +896,19 @@
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    Three points 0.01 degrees of latitude apart, about 1.11 km:</span>
+<span class="sd">    Three points 0.01 degrees of latitude apart, about 1110 m:</span>
 
 <span class="sd">    &gt;&gt;&gt; import numpy as np</span>
 <span class="sd">    &gt;&gt;&gt; from lair.transects import along_route_distance</span>
 <span class="sd">    &gt;&gt;&gt; lon = np.array([-111.9, -111.9, -111.9])</span>
 <span class="sd">    &gt;&gt;&gt; lat = np.array([40.70, 40.71, 40.72])</span>
-<span class="sd">    &gt;&gt;&gt; along_route_distance(lon, lat).round(2)  # doctest: +SKIP</span>
-<span class="sd">    array([0.  , 1.11, 2.22])</span>
+<span class="sd">    &gt;&gt;&gt; along_route_distance(lon, lat).round()  # doctest: +SKIP</span>
+<span class="sd">    array([   0., 1110., 2221.])</span>
 <span class="sd">    """</span>
     <span class="n">Geod</span> <span class="o">=</span> <span class="n">import_optional_dependency</span><span class="p">(</span><span class="s2">"pyproj"</span><span class="p">)</span><span class="o">.</span><span class="n">Geod</span>
 
     <span class="n">seg</span> <span class="o">=</span> <span class="n">Geod</span><span class="p">(</span><span class="n">ellps</span><span class="o">=</span><span class="s2">"WGS84"</span><span class="p">)</span><span class="o">.</span><span class="n">line_lengths</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">lon</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">lat</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">seg</span><span class="p">)])</span> <span class="o">/</span> <span class="mf">1000.0</span></div>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">seg</span><span class="p">)])</span></div>
 
 
 

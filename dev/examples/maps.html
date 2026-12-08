@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=86d852ae"></script>
+    <script src="../_static/documentation_options.js?v=e26dcde9"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev82+g1179da8a0" />
+  <meta name="docsearch:version" content="2026.12.13.dev88+g9f2614515" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -644,9 +644,11 @@ west, around a point in the Salt Lake Valley:</p>
 </div>
 <p><a class="reference internal" href="../_autosummary/lair.geo.add_locator_map.html#lair.geo.add_locator_map" title="lair.geo.add_locator_map"><code class="xref py py-func docutils literal notranslate"><span class="pre">add_locator_map()</span></code></a> adds a locator map, a small map of where the
 main map is, inside the main map. It takes the main map’s axes, its extent and
-the CRS of that extent. The locator map shows the western United States
-(Natural Earth land, ocean and state lines) in the upper right corner, and
-outlines the main extent in red. <code class="docutils literal notranslate"><span class="pre">locator_extent</span></code> sets its view, in degrees;
+the CRS of that extent. The locator map shows the area around the main extent,
+five times as wide and as tall (Natural Earth land, ocean and state lines), in
+the upper right corner, and outlines the main extent in red. The example asks
+for the western United States with <code class="docutils literal notranslate"><span class="pre">locator_extent</span></code>, which sets the view in
+degrees;
 <code class="docutils literal notranslate"><span class="pre">bounds</span></code> its position, as fractions of the main axes (<code class="docutils literal notranslate"><span class="pre">Axes.inset_axes</span></code>’s
 rectangle, <code class="docutils literal notranslate"><span class="pre">(left,</span> <span class="pre">bottom,</span> <span class="pre">width,</span> <span class="pre">height)</span></code>); <code class="docutils literal notranslate"><span class="pre">locator_crs</span></code> its projection
 (an Albers equal-area map by default); <code class="docutils literal notranslate"><span class="pre">color</span></code> and <code class="docutils literal notranslate"><span class="pre">linewidth</span></code> the outline;
@@ -658,7 +660,7 @@ quicker to draw):</p>
 <span class="gp">   ...: </span><span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"A made-up footprint"</span><span class="p">)</span>
 <span class="gp">   ...: </span><span class="n">main_extent</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mf">112.2</span><span class="p">,</span> <span class="o">-</span><span class="mf">111.5</span><span class="p">,</span> <span class="mf">40.4</span><span class="p">,</span> <span class="mf">41.0</span><span class="p">]</span>
 <span class="gp">   ...: </span><span class="n">geo</span><span class="o">.</span><span class="n">add_latlon_ticks</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">main_extent</span><span class="p">)</span>
-<span class="gp">   ...: </span><span class="n">geo</span><span class="o">.</span><span class="n">add_locator_map</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">main_extent</span><span class="p">,</span> <span class="n">ccrs</span><span class="o">.</span><span class="n">PlateCarree</span><span class="p">())</span>
+<span class="gp">   ...: </span><span class="n">geo</span><span class="o">.</span><span class="n">add_locator_map</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">main_extent</span><span class="p">,</span> <span class="n">ccrs</span><span class="o">.</span><span class="n">PlateCarree</span><span class="p">(),</span> <span class="n">locator_extent</span><span class="o">=</span><span class="p">[</span><span class="o">-</span><span class="mi">125</span><span class="p">,</span> <span class="o">-</span><span class="mi">105</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">50</span><span class="p">])</span>
 <span class="gp">   ...: </span><span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">"maps_footprint.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s2">"tight"</span><span class="p">)</span>
 </pre></div>
 </div>

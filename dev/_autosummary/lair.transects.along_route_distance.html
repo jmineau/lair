@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=86d852ae"></script>
+    <script src="../_static/documentation_options.js?v=e26dcde9"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev82+g1179da8a0" />
+  <meta name="docsearch:version" content="2026.12.13.dev88+g9f2614515" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -811,7 +811,8 @@
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>np.ndarray</em> – Distance from the first point on the WGS84 ellipsoid (km), starting at 0.</p>
+<dd class="field-even"><p><em>np.ndarray</em> – Distance from the first point on the WGS84 ellipsoid (meters), starting
+at 0, the unit every other distance in this module is in.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><em>ndarray</em></a></p>
@@ -827,13 +828,13 @@
 <p class="rubric">Notes</p>
 <p>Needs the <code class="docutils literal notranslate"><span class="pre">geo</span></code> extra (pyproj).</p>
 <p class="rubric">Examples</p>
-<p>Three points 0.01 degrees of latitude apart, about 1.11 km:</p>
+<p>Three points 0.01 degrees of latitude apart, about 1110 m:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lair.transects</span><span class="w"> </span><span class="kn">import</span> <span class="n">along_route_distance</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">lon</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mf">111.9</span><span class="p">,</span> <span class="o">-</span><span class="mf">111.9</span><span class="p">,</span> <span class="o">-</span><span class="mf">111.9</span><span class="p">])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">lat</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">40.70</span><span class="p">,</span> <span class="mf">40.71</span><span class="p">,</span> <span class="mf">40.72</span><span class="p">])</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">along_route_distance</span><span class="p">(</span><span class="n">lon</span><span class="p">,</span> <span class="n">lat</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
-<span class="go">array([0.  , 1.11, 2.22])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">along_route_distance</span><span class="p">(</span><span class="n">lon</span><span class="p">,</span> <span class="n">lat</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">()</span>
+<span class="go">array([   0., 1110., 2221.])</span>
 </pre></div>
 </div>
 </dd></dl>

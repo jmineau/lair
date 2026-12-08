@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=86d852ae"></script>
+    <script src="../../_static/documentation_options.js?v=e26dcde9"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev82+g1179da8a0" />
+  <meta name="docsearch:version" content="2026.12.13.dev88+g9f2614515" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1085,12 +1085,7 @@
     <span class="n">ax</span><span class="p">:</span> <span class="n">GeoAxes</span><span class="p">,</span>
     <span class="n">main_extent</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
     <span class="n">main_extent_crs</span><span class="p">:</span> <span class="n">ccrs</span><span class="o">.</span><span class="n">CRS</span><span class="p">,</span>
-    <span class="n">locator_extent</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="o">-</span><span class="mi">125</span><span class="p">,</span>
-        <span class="o">-</span><span class="mi">105</span><span class="p">,</span>
-        <span class="mi">30</span><span class="p">,</span>
-        <span class="mi">50</span><span class="p">,</span>
-    <span class="p">),</span>
+    <span class="n">locator_extent</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">bounds</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.29</span><span class="p">,</span> <span class="mf">0.29</span><span class="p">),</span>
     <span class="n">locator_crs</span><span class="p">:</span> <span class="n">ccrs</span><span class="o">.</span><span class="n">Projection</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"red"</span><span class="p">,</span>
@@ -1105,8 +1100,8 @@
 <span class="sd">    The locator map is an inset of ``ax``, placed by ``bounds`` as a fraction of</span>
 <span class="sd">    the main axes. It shows land, ocean and state boundaries (Natural Earth,</span>
 <span class="sd">    1:50 million by default) and the extent of the main map as an outline, or</span>
-<span class="sd">    filled with ``fill=True``. The defaults put a map of the western United</span>
-<span class="sd">    States in the upper right corner.</span>
+<span class="sd">    filled with ``fill=True``. By default it shows the area around the main</span>
+<span class="sd">    map, centered on it, in the upper right corner.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -1119,15 +1114,15 @@
 <span class="sd">        CRS of the main extent</span>
 <span class="sd">    locator_extent : list[float], optional</span>
 <span class="sd">        Extent of the locator map, ``[west, east, south, north]`` in degrees</span>
-<span class="sd">        of longitude and latitude, by default the western United States,</span>
-<span class="sd">        ``(-125, -105, 30, 50)``</span>
+<span class="sd">        of longitude and latitude, by default the main extent's center with</span>
+<span class="sd">        five times its width and height, clipped to the globe</span>
 <span class="sd">    bounds : tuple[left, bottom, width, height], optional</span>
 <span class="sd">        Position of the locator map as fractions (0 to 1) of ``ax``, as for</span>
 <span class="sd">        ``Axes.inset_axes``, by default the upper right corner,</span>
 <span class="sd">        ``(0.7, 0.7, 0.29, 0.29)``</span>
 <span class="sd">    locator_crs : ccrs.Projection, optional</span>
 <span class="sd">        Projection of the locator map, by default an Albers equal-area</span>
-<span class="sd">        projection centered at 111 degrees west</span>
+<span class="sd">        projection centered on the longitude of the main extent's center</span>
 <span class="sd">    color : str, optional</span>
 <span class="sd">        Color of the main-extent box drawn on the locator map (its outline, and</span>
 <span class="sd">        its fill when ``fill=True``), by default ``"red"``</span>
@@ -1160,7 +1155,7 @@
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    A locator map of the western United States in the upper right corner of</span>
+<span class="sd">    A locator map of the area around the main map in the upper right corner of</span>
 <span class="sd">    ``ax``, with the main map's extent outlined in red (:doc:`/examples/maps`</span>
 <span class="sd">    draws one)::</span>
 
@@ -1186,8 +1181,25 @@
     <span class="kn">import</span><span class="w"> </span><span class="nn">cartopy.feature</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cfeature</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">shapely.geometry</span><span class="w"> </span><span class="kn">import</span> <span class="n">box</span>
 
+    <span class="n">minx</span><span class="p">,</span> <span class="n">miny</span><span class="p">,</span> <span class="n">maxx</span><span class="p">,</span> <span class="n">maxy</span> <span class="o">=</span> <span class="n">extent2bbox</span><span class="p">(</span><span class="n">main_extent</span><span class="p">)</span>
+    <span class="n">corners</span> <span class="o">=</span> <span class="n">PC</span><span class="o">.</span><span class="n">transform_points</span><span class="p">(</span>
+        <span class="n">main_extent_crs</span><span class="p">,</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">minx</span><span class="p">,</span> <span class="n">maxx</span><span class="p">,</span> <span class="n">minx</span><span class="p">,</span> <span class="n">maxx</span><span class="p">]),</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">miny</span><span class="p">,</span> <span class="n">miny</span><span class="p">,</span> <span class="n">maxy</span><span class="p">,</span> <span class="n">maxy</span><span class="p">]),</span>
+    <span class="p">)[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span>
+    <span class="p">(</span><span class="n">west</span><span class="p">,</span> <span class="n">south</span><span class="p">),</span> <span class="p">(</span><span class="n">east</span><span class="p">,</span> <span class="n">north</span><span class="p">)</span> <span class="o">=</span> <span class="n">corners</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="n">corners</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="c1"># shortcut: a main extent across the antimeridian gets a world-wide locator</span>
+    <span class="n">center_lon</span><span class="p">,</span> <span class="n">center_lat</span> <span class="o">=</span> <span class="p">(</span><span class="n">west</span> <span class="o">+</span> <span class="n">east</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="p">(</span><span class="n">south</span> <span class="o">+</span> <span class="n">north</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+    <span class="k">if</span> <span class="n">locator_extent</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">half_width</span><span class="p">,</span> <span class="n">half_height</span> <span class="o">=</span> <span class="mf">2.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">east</span> <span class="o">-</span> <span class="n">west</span><span class="p">),</span> <span class="mf">2.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">north</span> <span class="o">-</span> <span class="n">south</span><span class="p">)</span>
+        <span class="n">locator_extent</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="nb">max</span><span class="p">(</span><span class="n">center_lon</span> <span class="o">-</span> <span class="n">half_width</span><span class="p">,</span> <span class="o">-</span><span class="mi">180</span><span class="p">),</span>
+            <span class="nb">min</span><span class="p">(</span><span class="n">center_lon</span> <span class="o">+</span> <span class="n">half_width</span><span class="p">,</span> <span class="mi">180</span><span class="p">),</span>
+            <span class="nb">max</span><span class="p">(</span><span class="n">center_lat</span> <span class="o">-</span> <span class="n">half_height</span><span class="p">,</span> <span class="o">-</span><span class="mi">90</span><span class="p">),</span>
+            <span class="nb">min</span><span class="p">(</span><span class="n">center_lat</span> <span class="o">+</span> <span class="n">half_height</span><span class="p">,</span> <span class="mi">90</span><span class="p">),</span>
+        <span class="p">)</span>
     <span class="k">if</span> <span class="n">locator_crs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">locator_crs</span> <span class="o">=</span> <span class="n">ccrs</span><span class="o">.</span><span class="n">AlbersEqualArea</span><span class="p">(</span><span class="n">central_longitude</span><span class="o">=-</span><span class="mi">111</span><span class="p">)</span>
+        <span class="n">locator_crs</span> <span class="o">=</span> <span class="n">ccrs</span><span class="o">.</span><span class="n">AlbersEqualArea</span><span class="p">(</span><span class="n">central_longitude</span><span class="o">=</span><span class="n">center_lon</span><span class="p">)</span>
 
     <span class="n">locator_ax</span><span class="p">:</span> <span class="n">GeoAxes</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">inset_axes</span><span class="p">(</span><span class="n">bounds</span><span class="p">,</span> <span class="n">projection</span><span class="o">=</span><span class="n">locator_crs</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="n">zorder</span><span class="p">)</span>
     <span class="n">locator_ax</span><span class="o">.</span><span class="n">set_extent</span><span class="p">(</span><span class="n">locator_extent</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">ccrs</span><span class="o">.</span><span class="n">PlateCarree</span><span class="p">())</span>
@@ -1311,7 +1323,8 @@
 <span class="sd">        The geometry, or a collection of geometries (list, array, GeoSeries),</span>
 <span class="sd">        to clip the data to.</span>
 <span class="sd">    crs : Any, optional</span>
-<span class="sd">        The CRS of the input geometries. Default is 'EPSG:4326'.</span>
+<span class="sd">        The CRS of the input geometries: anything :class:`CRS` takes. Default</span>
+<span class="sd">        is 'EPSG:4326'.</span>
 <span class="sd">    kwargs : Any</span>
 <span class="sd">        None are taken; ``extent=`` raises a ``TypeError`` that names</span>
 <span class="sd">        :func:`extent2bbox`.</span>
@@ -1324,7 +1337,9 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        Unless exactly one of ``bbox`` and ``geom`` is given.</span>
+<span class="sd">        Unless exactly one of ``bbox`` and ``geom`` is given, or if ``bbox``'s</span>
+<span class="sd">        west edge is east of its east edge (a box across the antimeridian:</span>
+<span class="sd">        clip each side, or move the data to 0-360 with :func:`wrap_lons`).</span>
 <span class="sd">    TypeError</span>
 <span class="sd">        If ``extent`` is given (a map's view; use ``bbox``, or convert it with</span>
 <span class="sd">        :func:`extent2bbox`), or if any other keyword argument is given.</span>
@@ -1342,7 +1357,7 @@
 
 <span class="sd">    &gt;&gt;&gt; from lair.geo import clip, generate_regular_grid, write_rio_crs</span>
 <span class="sd">    &gt;&gt;&gt; grid = generate_regular_grid(-112.2, -111.8, 0.1, 40.6, 41.0, 0.1)</span>
-<span class="sd">    &gt;&gt;&gt; grid = write_rio_crs(grid.rio.set_spatial_dims(x_dim="lon", y_dim="lat"), 4326)</span>
+<span class="sd">    &gt;&gt;&gt; grid = write_rio_crs(grid, 4326)</span>
 <span class="sd">    &gt;&gt;&gt; dict(clip(grid, bbox=(-112.1, 40.7, -111.9, 40.9)).sizes)</span>
 <span class="sd">    {'lat': 2, 'lon': 2}</span>
 <span class="sd">    """</span>
@@ -1353,7 +1368,17 @@
         <span class="p">)</span>
     <span class="k">if</span> <span class="p">(</span><span class="n">bbox</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">geom</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Exactly one of bbox or geom must be provided."</span><span class="p">)</span>
+    <span class="c1"># shapely.box swaps the edges, which keeps the other side of the globe</span>
+    <span class="k">if</span> <span class="n">bbox</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">bbox</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">bbox</span><span class="p">[</span><span class="mi">2</span><span class="p">]:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"bbox's west edge (</span><span class="si">{</span><span class="n">bbox</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">) is east of its east edge (</span><span class="si">{</span><span class="n">bbox</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="si">}</span><span class="s2">). "</span>
+            <span class="s2">"For a box across the antimeridian, clip each side separately, or "</span>
+            <span class="s2">"give the data and the box 0-360 longitudes (wrap_lons(lon, base=0))."</span>
+        <span class="p">)</span>
 
+    <span class="c1"># The grid's own x/y names, as write_rio_crs finds them, on a copy that is</span>
+    <span class="c1"># not the caller's</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">deep</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">set_spatial_dims</span><span class="p">(</span><span class="o">*</span><span class="n">_xy_dims</span><span class="p">(</span><span class="n">data</span><span class="p">),</span> <span class="n">inplace</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="c1"># Store the cell size, so a clip one cell wide still has it (#244). A grid</span>
     <span class="c1"># already one cell wide keeps whatever transform it has.</span>
     <span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">suppress</span><span class="p">(</span><span class="n">OneDimensionalRaster</span><span class="p">):</span>
@@ -1418,7 +1443,7 @@
     <span class="n">region</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">union_all</span><span class="p">(</span><span class="n">geoms</span><span class="p">)</span>
 
     <span class="c1"># Into the data's CRS, as rio.clip does</span>
-    <span class="n">crs</span> <span class="o">=</span> <span class="n">pyproj</span><span class="o">.</span><span class="n">CRS</span><span class="o">.</span><span class="n">from_user_input</span><span class="p">(</span><span class="n">crs</span><span class="p">)</span>
+    <span class="n">crs</span> <span class="o">=</span> <span class="n">CRS</span><span class="p">(</span><span class="n">crs</span><span class="p">)</span><span class="o">.</span><span class="n">to_pyproj</span><span class="p">()</span>
     <span class="n">data_crs</span> <span class="o">=</span> <span class="n">pyproj</span><span class="o">.</span><span class="n">CRS</span><span class="o">.</span><span class="n">from_user_input</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">crs</span> <span class="o">!=</span> <span class="n">data_crs</span><span class="p">:</span>
         <span class="c1"># A straight edge is curved in the other CRS: add vertices along it</span>
@@ -1435,7 +1460,13 @@
     <span class="n">y</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">data</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">y_dim</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
     <span class="n">keep</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">intersects_xy</span><span class="p">(</span><span class="n">region</span><span class="p">,</span> <span class="n">x</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">,</span> <span class="p">:],</span> <span class="n">y</span><span class="p">[:,</span> <span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">])</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">keep</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
-        <span class="k">raise</span> <span class="n">NoDataInBounds</span><span class="p">(</span><span class="s2">"No data found in bounds."</span><span class="p">)</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="s2">"No data found in bounds."</span>
+        <span class="k">if</span> <span class="n">data_crs</span><span class="o">.</span><span class="n">is_geographic</span> <span class="ow">and</span> <span class="n">x</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">180</span> <span class="ow">and</span> <span class="n">region</span><span class="o">.</span><span class="n">bounds</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">msg</span> <span class="o">+=</span> <span class="p">(</span>
+                <span class="s2">" The data's longitudes run past 180 and the bounds' are negative:"</span>
+                <span class="s2">" give both the same convention (wrap_lons)."</span>
+            <span class="p">)</span>
+        <span class="k">raise</span> <span class="n">NoDataInBounds</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
 
     <span class="c1"># The window around the kept cells, so that rows and columns of NaN</span>
     <span class="c1"># between kept cells stay and those outside them go</span>
@@ -1856,7 +1887,9 @@
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
 <span class="sd">        If ``method`` is ``'bilinear'`` or ``'patch'`` and ``data`` is one cell</span>
-<span class="sd">        wide along an axis: interpolation needs two cell centers along each.</span>
+<span class="sd">        wide along an axis: interpolation needs two cell centers along each. Or</span>
+<span class="sd">        if ``out_grid`` has 2-D ``lat`` and ``lon`` that are not a lat-lon grid</span>
+<span class="sd">        (a curvilinear grid, such as a Lambert grid's).</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -1892,6 +1925,15 @@
     <span class="c1"># to them, and the result back to the output grid's names</span>
     <span class="n">out_names</span> <span class="o">=</span> <span class="n">_lonlat_names</span><span class="p">(</span><span class="n">out_grid</span><span class="p">)</span>
     <span class="n">out_grid</span> <span class="o">=</span> <span class="n">out_grid</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">out_names</span><span class="p">)</span>
+    <span class="c1"># 2-D lat/lon are made 1-D below: right only for a lat-lon grid written in 2-D</span>
+    <span class="k">if</span> <span class="n">out_grid</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">]</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="n">lat</span><span class="p">,</span> <span class="n">lon</span> <span class="o">=</span> <span class="n">out_grid</span><span class="p">[</span><span class="s2">"lat"</span><span class="p">],</span> <span class="n">out_grid</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">]</span>
+        <span class="n">spread</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">lat</span> <span class="o">-</span> <span class="n">lat</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="nb">abs</span><span class="p">(</span><span class="n">lon</span> <span class="o">-</span> <span class="n">lon</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">y</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+        <span class="k">if</span> <span class="nb">float</span><span class="p">(</span><span class="n">spread</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1e-6</span><span class="p">:</span>  <span class="c1"># degrees</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"out_grid must be a lat-lon grid: its 2-D lat and lon vary along "</span>
+                <span class="s2">"both axes (a curvilinear grid)."</span>
+            <span class="p">)</span>
 
     <span class="c1"># Use cf-xarray to calculate the bounds of the grid cells (Dataset only;</span>
     <span class="c1"># a DataArray is turned back into one at the end)</span>
@@ -2014,7 +2056,7 @@
 <span class="sd">    ...     coords={"lat": [40.65, 40.75], "lon": [-111.95, -111.85]},</span>
 <span class="sd">    ...     dims=("lat", "lon"),</span>
 <span class="sd">    ... )</span>
-<span class="sd">    &gt;&gt;&gt; flux = write_rio_crs(flux.rio.set_spatial_dims(x_dim="lon", y_dim="lat"), 4326)</span>
+<span class="sd">    &gt;&gt;&gt; flux = write_rio_crs(flux, 4326)</span>
 <span class="sd">    &gt;&gt;&gt; resample(flux, 0.05).values</span>
 <span class="sd">    array([[nan, nan, nan, nan],</span>
 <span class="sd">           [nan,  1.,  1., nan],</span>
@@ -2402,7 +2444,6 @@
     <span class="n">grid</span> <span class="o">=</span> <span class="n">Dataset</span><span class="p">(</span><span class="n">coords</span><span class="o">=</span><span class="p">{</span><span class="s2">"lat"</span><span class="p">:</span> <span class="n">lat</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">:</span> <span class="n">lon</span><span class="p">})</span>
     <span class="n">grid</span><span class="o">.</span><span class="n">lat</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"units"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"degrees_north"</span>
     <span class="n">grid</span><span class="o">.</span><span class="n">lon</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"units"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"degrees_east"</span>
-    <span class="n">grid</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">set_spatial_dims</span><span class="p">(</span><span class="n">x_dim</span><span class="o">=</span><span class="s2">"lon"</span><span class="p">,</span> <span class="n">y_dim</span><span class="o">=</span><span class="s2">"lat"</span><span class="p">)</span>
     <span class="n">grid</span> <span class="o">=</span> <span class="n">write_rio_crs</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="s2">"EPSG:4326"</span><span class="p">)</span>
 
     <span class="n">area</span> <span class="o">=</span> <span class="n">gridcell_area</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">R</span><span class="o">=</span><span class="n">R</span><span class="p">)</span>
