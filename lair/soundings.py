@@ -492,13 +492,13 @@ def download_soundings(
     ------
     ValueError
         If the unit siphon reports for a wind is not one :func:`download_sounding`
-        can convert, or Wyoming answers with an error other than "No data
-        available" (a sounding Wyoming does not have is logged and skipped).
+        can convert.
     requests.exceptions.HTTPError
-        For an HTTP error other than Wyoming's "Please try again later". That
-        answer asks for the same sounding again after 2 seconds, then 4, 8 and so
-        on; the error is raised, naming the sounding, if the 10th request is
-        still told to try again later.
+        For an HTTP error other than Wyoming's "No data available" (a 404: the
+        sounding is logged and skipped) or "Please try again later" (a 503).
+        That answer asks for the same sounding again after 2 seconds, then 4, 8
+        and so on; the error is raised, naming the sounding, if the 10th request
+        is still told to try again later.
 
     See Also
     --------
@@ -533,14 +533,21 @@ def download_soundings(
                 download_sounding(station, date, sounding_dir)
             except IndexError as e:
                 logger.warning("Error downloading %s on %s: %s", station, stamp, e)
-            except ValueError as e:
-                logger.warning("Error downloading %s on %s: %s", station, stamp, e)
-                if "No data available" not in str(e):
-                    raise
-            except requests.exceptions.HTTPError as e:
-                logger.warning("Error downloading %s on %s: %s", station, stamp, e)
-                if "Please try again later" not in str(e):
-                    raise
+            except (ValueError, requests.exceptions.HTTPError) as e:
+                # siphon 0.11 raises Wyoming's HTTP error as a ValueError with no
+                # message, chained to the HTTPError; siphon 0.10 raised it as is
+                http_error = (
+                    e.__cause__
+                    if isinstance(e.__cause__, requests.exceptions.HTTPError)
+                    else e
+                )
+                reason = str(http_error)
+                logger.warning("Error downloading %s on %s: %s", station, stamp, reason)
+                # siphon words a status as "Server Error ( 503: ...)"
+                if "No data available" in reason or " 404:" in reason:
+                    break
+                if "Please try again later" not in reason and " 503:" not in reason:
+                    raise http_error from None
                 if attempt == _MAX_ATTEMPTS:
                     raise requests.exceptions.HTTPError(
                         f"Wyoming still answered 'Please try again later' for {station} "
