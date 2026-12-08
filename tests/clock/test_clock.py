@@ -141,6 +141,33 @@ class TestTimezones:
         assert converted[0].hour == 11
         assert str(converted[0].tzinfo) == "Etc/GMT+7"
 
+    @pytest.mark.parametrize(
+        "totz",
+        [
+            "Etc/GMT+7",
+            ZoneInfo("America/Denver"),
+            dt.timezone(dt.timedelta(hours=-7)),
+            "-07:00",
+            "UTC-07:00",
+        ],
+    )
+    def test_every_kind_of_input_reads_totz_as_an_index_does(self, totz):
+        d = dt.datetime(2024, 7, 15, 18)
+        want = clock.convert_timezones(pd.DatetimeIndex([d]), totz, fromtz="UTC")[0]
+        assert clock.convert_timezones(d, totz, fromtz="UTC") == want
+        assert clock.convert_timezones([d], totz, fromtz="UTC")[0] == want
+
+    def test_arrays_and_time_coordinates_convert_as_an_index(self):
+        import numpy as np
+        import xarray as xr
+
+        times = np.array(["2024-07-15T18:00"], dtype="datetime64[ns]")
+        for x in (times, xr.DataArray(times, dims="time")):
+            out = clock.convert_timezones(x, "America/Denver", fromtz="UTC")
+            assert out.tolist() == [
+                pd.Timestamp("2024-07-15 12:00", tz="America/Denver")
+            ]
+
     def test_naive_drops_tzinfo(self):
         converted = clock.convert_timezones(
             [dt.datetime(2024, 1, 1, 18)], "Etc/GMT+7", fromtz="UTC", naive=True
