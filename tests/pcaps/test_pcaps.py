@@ -66,6 +66,17 @@ class TestValleyHeatDeficit:
         assert len(vhd) == 2
         np.testing.assert_allclose(vhd.to_numpy(), expected, rtol=1e-3)
 
+    def test_spacing_comes_from_the_height_levels(self):
+        # Every other level, while interpolation_interval still says 10 m, and
+        # with no attributes at all: the levels set the layer depths
+        times = pd.date_range("2024-01-01", periods=2, freq="12h")
+        ds, z, T, p = _sounding(times)
+        thinned = ds.isel(height=slice(None, None, 2))
+        expected = _reference_vhd(z[::2], T[::2], p[::2])
+        for data in (thinned, thinned.drop_attrs()):
+            vhd = pcaps.valleyheatdeficit(data, integration_height=2200)
+            np.testing.assert_allclose(vhd.to_numpy(), expected, rtol=1e-3)
+
     def test_returns_the_annotated_series(self):
         ds, *_ = _sounding(pd.date_range("2024-01-01", periods=2, freq="12h"))
         vhd = pcaps.valleyheatdeficit(ds, integration_height=2200)
