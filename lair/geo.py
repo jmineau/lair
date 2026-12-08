@@ -815,7 +815,8 @@ def clip(
         The geometry, or a collection of geometries (list, array, GeoSeries),
         to clip the data to.
     crs : Any, optional
-        The CRS of the input geometries. Default is 'EPSG:4326'.
+        The CRS of the input geometries: anything :class:`CRS` takes. Default
+        is 'EPSG:4326'.
     kwargs : Any
         None are taken; ``extent=`` raises a ``TypeError`` that names
         :func:`extent2bbox`.
@@ -848,7 +849,7 @@ def clip(
 
     >>> from lair.geo import clip, generate_regular_grid, write_rio_crs
     >>> grid = generate_regular_grid(-112.2, -111.8, 0.1, 40.6, 41.0, 0.1)
-    >>> grid = write_rio_crs(grid.rio.set_spatial_dims(x_dim="lon", y_dim="lat"), 4326)
+    >>> grid = write_rio_crs(grid, 4326)
     >>> dict(clip(grid, bbox=(-112.1, 40.7, -111.9, 40.9)).sizes)
     {'lat': 2, 'lon': 2}
     """
@@ -867,6 +868,9 @@ def clip(
             "give the data and the box 0-360 longitudes (wrap_lons(lon, base=0))."
         )
 
+    # The grid's own x/y names, as write_rio_crs finds them, on a copy that is
+    # not the caller's
+    data = data.copy(deep=False).rio.set_spatial_dims(*_xy_dims(data), inplace=True)
     # Store the cell size, so a clip one cell wide still has it (#244). A grid
     # already one cell wide keeps whatever transform it has.
     with contextlib.suppress(OneDimensionalRaster):
@@ -930,7 +934,7 @@ def _clip_to_geom(
     region = shapely.union_all(geoms)
 
     # Into the data's CRS, as rio.clip does
-    crs = pyproj.CRS.from_user_input(crs)
+    crs = CRS(crs).to_pyproj()
     data_crs = pyproj.CRS.from_user_input(data.rio.crs)
     if crs != data_crs:
         # A straight edge is curved in the other CRS: add vertices along it
@@ -1529,7 +1533,7 @@ def resample(
     ...     coords={"lat": [40.65, 40.75], "lon": [-111.95, -111.85]},
     ...     dims=("lat", "lon"),
     ... )
-    >>> flux = write_rio_crs(flux.rio.set_spatial_dims(x_dim="lon", y_dim="lat"), 4326)
+    >>> flux = write_rio_crs(flux, 4326)
     >>> resample(flux, 0.05).values
     array([[nan, nan, nan, nan],
            [nan,  1.,  1., nan],
@@ -1899,7 +1903,6 @@ def gridcell_area_from_latlon(
     grid = Dataset(coords={"lat": lat, "lon": lon})
     grid.lat.attrs["units"] = "degrees_north"
     grid.lon.attrs["units"] = "degrees_east"
-    grid = grid.rio.set_spatial_dims(x_dim="lon", y_dim="lat")
     grid = write_rio_crs(grid, crs="EPSG:4326")
 
     area = gridcell_area(grid, R=R)
