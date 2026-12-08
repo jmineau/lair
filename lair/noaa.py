@@ -895,16 +895,17 @@ class GMLData:
     One file of NOAA GML's measurements of one gas at one site: every sample
     (``frequency='event'``) or monthly means (``'month'``).
 
-    Each parameter is also an attribute of the same name.
+    Each parameter is also an attribute of the same name; ``specie`` and
+    ``site`` are lower case.
 
     Parameters
     ----------
     specie : str
-        The greenhouse gas specie, in lower case as in NOAA's file names
-        (``'ch4'``).
+        The greenhouse gas specie (``'ch4'``), in any case: NOAA's file names
+        are lower case, so it is lower-cased.
     site : str
-        The site where the flask samples were collected, its code in lower
-        case (``'uta'``).
+        The site where the flask samples were collected, its code (``'uta'``),
+        in any case, lower-cased the same way.
     platform : str, optional
         The platform where the flask samples were collected, by default 'surface'.
     sample_type : str, optional
@@ -941,9 +942,8 @@ class GMLData:
     Notes
     -----
     The file is read from, and ``download()`` saves it to, one folder per
-    species and sample type in the data root. ``specie`` and ``site`` are
-    names in the file name, so spell them as NOAA does, in lower case
-    (``'ch4'``, ``'uta'``)::
+    species and sample type in the data root, with the lower-case names NOAA
+    uses::
 
         $LAIR_GML_DIR/
           ch4/
@@ -992,8 +992,8 @@ class GMLData:
         gml_dir: str | os.PathLike | None = None,
     ):
         """Initialize a GMLData; the class docstring describes the parameters."""
-        self.specie = specie
-        self.site = site
+        self.specie = specie.lower()
+        self.site = site.lower()
         self.platform = platform
         self.sample_type = sample_type
         self.lab_id = lab_id
@@ -1004,7 +1004,7 @@ class GMLData:
         self.driver = driver
         self.ext = self.driver_ext[driver]
         self.gml_dir = get_data_dir(GML_DIR_ENV, gml_dir)
-        self.directory = self.gml_dir / specie / sample_type
+        self.directory = self.gml_dir / self.specie / sample_type
         self.filename = self.file_template.format(**self.__dict__)
         self.filepath = self.directory / self.filename
 
@@ -1050,12 +1050,6 @@ class GMLData:
         GMLData.apply_qaqc : Keeps the samples with good flags.
         GMLData.download : Fetches the file first.
         """
-        lower = (self.specie.lower(), self.site.lower())
-        if not self.filepath.exists() and (self.specie, self.site) != lower:
-            raise FileNotFoundError(
-                f"{self.filepath} does not exist; NOAA's file names are lower "
-                f"case, so give specie={lower[0]!r} and site={lower[1]!r}"
-            )
         if self.driver == "pandas" and self.frequency == "month":
             data = self._read_monthly()
         elif self.driver == "pandas":
