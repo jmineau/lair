@@ -551,8 +551,8 @@ class CarbonTracker:
         example ``particles.runtraj.endpoints()``); any other columns (e.g.
         ``indx``, ``receptor``) are carried through for downstream grouping. Returns one row
         per input point with ``ct_<specie>_<units>`` and the CT cell/level used.
-        Points whose UTC date has no molefraction file are dropped, with a
-        warning that names the days; the index of the result is ``0..n-1``.
+        A point whose UTC date has no molefraction file gets NaN, and a warning
+        names those days; the index of the result is ``0..n-1``.
 
         Each point takes the time step whose center is nearest: the steps are
         3-hour means labeled by their centers (``ct_time``: 01:30, 04:30, ...
@@ -571,8 +571,9 @@ class CarbonTracker:
         pd.DataFrame
             The points, with ``ct_<specie>_<units>`` (``ct_ch4_ppb``) and the
             cell, time and level it came from (``ct_latitude``,
-            ``ct_longitude``, ``ct_time``, ``ct_level``). A point outside the
-            grid gets NaN.
+            ``ct_longitude``, ``ct_time``, ``ct_level``), for every row of
+            ``points``. A point outside the grid, or on a day with no file,
+            gets NaN.
 
         Raises
         ------
@@ -616,15 +617,24 @@ class CarbonTracker:
         missing = sorted(wanted - by_day.keys())
         if missing:
             logger.warning(
-                "No molefraction file for %d day(s); their points are dropped: %s",
+                "No molefraction file for %d day(s); their points get NaN: %s",
                 len(missing),
                 ", ".join(missing),
             )
-        points = points.loc[days.isin(list(by_day))].reset_index(drop=True)
-        if points.empty:
-            return points
+        has_file = days.isin(list(by_day)).to_numpy()
+        if not has_file.any():
+            return points.assign(
+                **{f"ct_{self.specie}_{self.units}": np.nan},
+                ct_time=np.datetime64("NaT", "ns"),
+                ct_latitude=np.nan,
+                ct_longitude=np.nan,
+                ct_level=np.nan,
+            )
         with _open_mfdataset(files, preprocess=self._preprocess_molefractions) as ds:
-            return self._sample_field(points, ds, self.specie, self.units)
+            sampled = self._sample_field(points[has_file], ds, self.specie, self.units)
+        # The sampled rows keep their places among the points; the others stay NaN
+        new = sampled.drop(columns=points.columns).set_axis(np.flatnonzero(has_file))
+        return points.join(new)
 
     def background(self, points: pd.DataFrame, by: str | None = None) -> pd.DataFrame:
         """
@@ -665,8 +675,7 @@ class CarbonTracker:
         sampled = self.sample(points)
         col = f"ct_{self.specie}_{self.units}"
         if col not in sampled:
-            # sample() returns no rows (and no ct_ columns) when no
-            # molefraction file covers the points
+            # sample() returns no ct_ columns when there are no points
             sampled[col] = pd.Series(dtype=float)
         ppm = sampled[col] / (1000.0 if self.units == "ppb" else 1.0)
         if by is None:

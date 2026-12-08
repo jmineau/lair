@@ -329,8 +329,8 @@ class TestSample:
         empty = pd.DataFrame(columns=["time", "lon", "lat", "zagl"])
         assert ct.sample(empty).empty
 
-    def test_drops_points_without_molefraction_files(self, tmp_path):
-        # molefractions_dir exists but holds no files -> all points dropped.
+    def test_points_without_molefraction_files_get_nan(self, tmp_path):
+        # molefractions_dir exists but holds no files -> a NaN row for each point.
         ct = CarbonTrackerCH4(carbon_tracker_dir=tmp_path)
         ct.molefractions_dir.mkdir(parents=True)
         points = pd.DataFrame(
@@ -341,7 +341,9 @@ class TestSample:
                 "zagl": [10.0],
             }
         )
-        assert ct.sample(points).empty
+        out = ct.sample(points)
+        assert out["lat"].tolist() == [40.0]
+        assert out["ct_ch4_ppb"].isna().all()
 
 
 class TestBackground:
@@ -614,18 +616,26 @@ _POINTS = pd.DataFrame(
 class TestSampleFromFiles:
     def test_ch4_values_times_and_levels(self, ct_ch4):
         out = ct_ch4.sample(_POINTS)
-        # 2020-01-05 has no file -> dropped
-        assert len(out) == 2
-        assert out["receptor"].tolist() == ["a", "a"]
-        assert out["ct_ch4_ppb"].tolist() == [1900.0, 1800.0]
-        assert out["ct_level"].tolist() == [1.0, 2.0]
+        # 2020-01-05 has no file -> a NaN row, in its place
+        assert len(out) == 3
+        assert out["receptor"].tolist() == ["a", "a", "b"]
+        assert out["lat"].tolist() == _POINTS["lat"].tolist()
+        np.testing.assert_array_equal(out["ct_ch4_ppb"], [1900.0, 1800.0, np.nan])
+        np.testing.assert_array_equal(out["ct_level"], [1.0, 2.0, np.nan])
         # Nearest model time/cell, with time rebuilt from time_components
-        assert out["ct_time"].tolist() == [
+        assert out["ct_time"].tolist()[:2] == [
             pd.Timestamp("2020-01-01 12:00"),
             pd.Timestamp("2020-01-02 00:00"),
         ]
-        assert out["ct_latitude"].tolist() == [40.0, 41.0]
-        assert out["ct_longitude"].tolist() == [-112.0, -111.0]
+        assert pd.isna(out["ct_time"].iloc[2])
+        np.testing.assert_array_equal(out["ct_latitude"], [40.0, 41.0, np.nan])
+        np.testing.assert_array_equal(out["ct_longitude"], [-112.0, -111.0, np.nan])
+
+    def test_points_on_days_without_a_file_get_nan(self, ct_ch4):
+        out = ct_ch4.sample(_POINTS.iloc[[2]])
+        assert out["receptor"].tolist() == ["b"]
+        assert out["ct_ch4_ppb"].isna().all()
+        assert {"ct_time", "ct_latitude", "ct_longitude", "ct_level"} <= set(out)
 
     def test_one_point(self, ct_ch4):
         # The files open lazily, and a dask level index fails isel for one point
@@ -673,7 +683,7 @@ class TestSampleFromFiles:
     def test_days_without_a_file_are_named_in_a_warning(self, ct_ch4, caplog):
         with caplog.at_level("WARNING", logger="lair.noaa"):
             out = ct_ch4.sample(_POINTS)  # 2020-01-05 has no file
-        assert len(out) == 2
+        assert len(out) == 3
         assert "2020-01-05" in caplog.text
         assert "2020-01-01" not in caplog.text
 
@@ -749,7 +759,8 @@ class TestSampleFromFiles:
         # receptor a: 1900 and 1800 ppb -> 1.85 ppm; b has no file
         assert out.loc["a", "background_ppm"] == pytest.approx(1.85)
         assert out.loc["a", "n_endpoints"] == 2
-        assert "b" not in out.index
+        assert np.isnan(out.loc["b", "background_ppm"])
+        assert out.loc["b", "n_endpoints"] == 0
 
     def test_co2_reads_only_its_grid(self, ct_co2):
         points = pd.DataFrame(
