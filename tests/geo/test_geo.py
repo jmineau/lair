@@ -1602,3 +1602,23 @@ class TestGridNames:
         )
         with pytest.raises(ValueError, match="2-D lon and lat"):
             geo.regrid(utm, geo.generate_regular_grid(-112, -111, 0.1, 40, 41, 0.1))
+
+    def test_regrid_onto_a_curvilinear_grid_raises(self):
+        # A Lambert grid's 2-D lat/lon: one latitude per row would mislabel cells
+        pytest.importorskip("xesmf")
+        import pyproj
+        import xarray as xr
+
+        lcc = pyproj.CRS.from_proj4(
+            "+proj=lcc +lat_1=33 +lat_2=45 +lat_0=40 +lon_0=-110 +datum=WGS84 +units=m"
+        )
+        x = np.arange(-500e3, 500e3 + 1, 100e3)
+        y = np.arange(-400e3, 400e3 + 1, 100e3)
+        to_lonlat = pyproj.Transformer.from_crs(lcc, 4326, always_xy=True)
+        lon, lat = to_lonlat.transform(*np.meshgrid(x, y))
+        out = xr.Dataset(
+            coords={"x": x, "y": y, "lon": (("y", "x"), lon), "lat": (("y", "x"), lat)}
+        )
+        src = geo.generate_regular_grid(-125, -95, 0.5, 30, 50, 0.5)
+        with pytest.raises(ValueError, match="curvilinear"):
+            geo.regrid(src + src.lat, out)
