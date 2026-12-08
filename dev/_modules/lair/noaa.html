@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=3f7f4ae1"></script>
+    <script src="../../_static/documentation_options.js?v=22e83e3f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev93+gc5e95436e" />
+  <meta name="docsearch:version" content="2026.12.13.dev99+g04f910dcd" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -486,6 +486,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">lair.clock</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_naive_utc</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">_cache_file</span><span class="p">,</span> <span class="n">get_data_dir</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair.parallel</span><span class="w"> </span><span class="kn">import</span> <span class="n">_allowed_cpus</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair.records</span><span class="w"> </span><span class="kn">import</span> <span class="n">Cacher</span><span class="p">,</span> <span class="n">ftp_download</span>
@@ -867,8 +868,10 @@
 <span class="sd">        the times are centers. So when a file has ``time_components`` the</span>
 <span class="sd">        time comes from them (as ``datetime64[ns]``, the resolution xarray</span>
 <span class="sd">        decodes ``time`` to), ``time_bounds`` move with it, and</span>
-<span class="sd">        ``time_components`` are dropped.</span>
+<span class="sd">        ``time_components`` are dropped. ``decimal_date``, which CT2019B's files</span>
+<span class="sd">        add and which repeats the times as fractional years, is dropped too.</span>
 <span class="sd">        """</span>
+        <span class="n">ds</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">drop_vars</span><span class="p">(</span><span class="s2">"decimal_date"</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">)</span>
         <span class="k">if</span> <span class="s2">"time_components"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ds</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">ds</span>
         <span class="n">centers</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
@@ -959,11 +962,7 @@
 <span class="sd">        outside the horizontal grid (e.g. a regional CO2 grid) are NaN.</span>
 <span class="sd">        """</span>
         <span class="n">dim</span> <span class="o">=</span> <span class="s2">"points"</span>
-        <span class="n">t</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">points</span><span class="p">[</span><span class="s2">"time"</span><span class="p">],</span> <span class="n">utc</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
-            <span class="o">.</span><span class="n">tz_convert</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
-            <span class="o">.</span><span class="n">values</span>
-        <span class="p">)</span>
+        <span class="n">t</span> <span class="o">=</span> <span class="n">to_naive_utc</span><span class="p">(</span><span class="n">points</span><span class="p">[</span><span class="s2">"time"</span><span class="p">])</span><span class="o">.</span><span class="n">values</span>
         <span class="n">lat</span> <span class="o">=</span> <span class="n">points</span><span class="p">[</span><span class="s2">"lat"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
         <span class="c1"># CarbonTracker's longitudes run -180 to 180: 248 is 112 degrees west</span>
         <span class="n">lon</span> <span class="o">=</span> <span class="p">(</span><span class="n">points</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span> <span class="o">+</span> <span class="mf">180.0</span><span class="p">)</span> <span class="o">%</span> <span class="mf">360.0</span> <span class="o">-</span> <span class="mf">180.0</span>
@@ -1026,8 +1025,8 @@
 <span class="sd">        example ``particles.runtraj.endpoints()``); any other columns (e.g.</span>
 <span class="sd">        ``indx``, ``receptor``) are carried through for downstream grouping. Returns one row</span>
 <span class="sd">        per input point with ``ct_&lt;specie&gt;_&lt;units&gt;`` and the CT cell/level used.</span>
-<span class="sd">        Points whose UTC date has no molefraction file are dropped, with a</span>
-<span class="sd">        warning that names the days; the index of the result is ``0..n-1``.</span>
+<span class="sd">        A point whose UTC date has no molefraction file gets NaN, and a warning</span>
+<span class="sd">        names those days; the index of the result is ``0..n-1``.</span>
 
 <span class="sd">        Each point takes the time step whose center is nearest: the steps are</span>
 <span class="sd">        3-hour means labeled by their centers (``ct_time``: 01:30, 04:30, ...</span>
@@ -1046,8 +1045,9 @@
 <span class="sd">        pd.DataFrame</span>
 <span class="sd">            The points, with ``ct_&lt;specie&gt;_&lt;units&gt;`` (``ct_ch4_ppb``) and the</span>
 <span class="sd">            cell, time and level it came from (``ct_latitude``,</span>
-<span class="sd">            ``ct_longitude``, ``ct_time``, ``ct_level``). A point outside the</span>
-<span class="sd">            grid gets NaN.</span>
+<span class="sd">            ``ct_longitude``, ``ct_time``, ``ct_level``), for every row of</span>
+<span class="sd">            ``points``. A point outside the grid, or on a day with no file,</span>
+<span class="sd">            gets NaN.</span>
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
@@ -1078,9 +1078,7 @@
         <span class="n">points</span> <span class="o">=</span> <span class="n">points</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">points</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">points</span>
-        <span class="n">days</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">points</span><span class="p">[</span><span class="s2">"time"</span><span class="p">],</span> <span class="n">utc</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span>
-            <span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span>
-        <span class="p">)</span>
+        <span class="n">days</span> <span class="o">=</span> <span class="n">to_naive_utc</span><span class="p">(</span><span class="n">points</span><span class="p">[</span><span class="s2">"time"</span><span class="p">])</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">)</span>
         <span class="c1"># The files of those days, found as molefractions finds its files</span>
         <span class="n">wanted</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">days</span><span class="p">)</span>
         <span class="n">by_day</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
@@ -1093,15 +1091,24 @@
         <span class="n">missing</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">wanted</span> <span class="o">-</span> <span class="n">by_day</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
         <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
-                <span class="s2">"No molefraction file for </span><span class="si">%d</span><span class="s2"> day(s); their points are dropped: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
+                <span class="s2">"No molefraction file for </span><span class="si">%d</span><span class="s2"> day(s); their points get NaN: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
                 <span class="nb">len</span><span class="p">(</span><span class="n">missing</span><span class="p">),</span>
                 <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">missing</span><span class="p">),</span>
             <span class="p">)</span>
-        <span class="n">points</span> <span class="o">=</span> <span class="n">points</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">days</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">by_day</span><span class="p">))]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">points</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">points</span>
+        <span class="n">has_file</span> <span class="o">=</span> <span class="n">days</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">by_day</span><span class="p">))</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">has_file</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+            <span class="k">return</span> <span class="n">points</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+                <span class="o">**</span><span class="p">{</span><span class="sa">f</span><span class="s2">"ct_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">specie</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">units</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">},</span>
+                <span class="n">ct_time</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">datetime64</span><span class="p">(</span><span class="s2">"NaT"</span><span class="p">,</span> <span class="s2">"ns"</span><span class="p">),</span>
+                <span class="n">ct_latitude</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+                <span class="n">ct_longitude</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+                <span class="n">ct_level</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+            <span class="p">)</span>
         <span class="k">with</span> <span class="n">_open_mfdataset</span><span class="p">(</span><span class="n">files</span><span class="p">,</span> <span class="n">preprocess</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_preprocess_molefractions</span><span class="p">)</span> <span class="k">as</span> <span class="n">ds</span><span class="p">:</span>
-            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sample_field</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">ds</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">specie</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">units</span><span class="p">)</span></div>
+            <span class="n">sampled</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sample_field</span><span class="p">(</span><span class="n">points</span><span class="p">[</span><span class="n">has_file</span><span class="p">],</span> <span class="n">ds</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">specie</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">units</span><span class="p">)</span>
+        <span class="c1"># The sampled rows keep their places among the points; the others stay NaN</span>
+        <span class="n">new</span> <span class="o">=</span> <span class="n">sampled</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">points</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span><span class="o">.</span><span class="n">set_axis</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">has_file</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">points</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">new</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="CarbonTracker.background">
@@ -1145,8 +1152,7 @@
         <span class="n">sampled</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">points</span><span class="p">)</span>
         <span class="n">col</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"ct_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">specie</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">units</span><span class="si">}</span><span class="s2">"</span>
         <span class="k">if</span> <span class="n">col</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">sampled</span><span class="p">:</span>
-            <span class="c1"># sample() returns no rows (and no ct_ columns) when no</span>
-            <span class="c1"># molefraction file covers the points</span>
+            <span class="c1"># sample() returns no ct_ columns when there are no points</span>
             <span class="n">sampled</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
         <span class="n">ppm</span> <span class="o">=</span> <span class="n">sampled</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1000.0</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">units</span> <span class="o">==</span> <span class="s2">"ppb"</span> <span class="k">else</span> <span class="mf">1.0</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">by</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -1366,13 +1372,7 @@
 <span class="sd">        --------</span>
 <span class="sd">        CarbonTracker.molefractions : Reads them.</span>
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">directory</span> <span class="o">/</span> <span class="s2">"molefractions"</span> <span class="o">/</span> <span class="s2">"co2_total"</span>
-
-    <span class="nd">@staticmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_preprocess_molefractions</span><span class="p">(</span><span class="n">ds</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
-        <span class="c1"># The times as for CH4; decimal_date repeats them as fractional years</span>
-        <span class="n">ds</span> <span class="o">=</span> <span class="n">CarbonTracker</span><span class="o">.</span><span class="n">_preprocess_molefractions</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">ds</span><span class="o">.</span><span class="n">drop_vars</span><span class="p">(</span><span class="s2">"decimal_date"</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">directory</span> <span class="o">/</span> <span class="s2">"molefractions"</span> <span class="o">/</span> <span class="s2">"co2_total"</span></div>
 
 
 
@@ -1385,16 +1385,17 @@
 <span class="sd">    One file of NOAA GML's measurements of one gas at one site: every sample</span>
 <span class="sd">    (``frequency='event'``) or monthly means (``'month'``).</span>
 
-<span class="sd">    Each parameter is also an attribute of the same name.</span>
+<span class="sd">    Each parameter is also an attribute of the same name; ``specie`` and</span>
+<span class="sd">    ``site`` are lower case.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    specie : str</span>
-<span class="sd">        The greenhouse gas specie, in lower case as in NOAA's file names</span>
-<span class="sd">        (``'ch4'``).</span>
+<span class="sd">        The greenhouse gas specie (``'ch4'``), in any case: NOAA's file names</span>
+<span class="sd">        are lower case, so it is lower-cased.</span>
 <span class="sd">    site : str</span>
-<span class="sd">        The site where the flask samples were collected, its code in lower</span>
-<span class="sd">        case (``'uta'``).</span>
+<span class="sd">        The site where the flask samples were collected, its code (``'uta'``),</span>
+<span class="sd">        in any case, lower-cased the same way.</span>
 <span class="sd">    platform : str, optional</span>
 <span class="sd">        The platform where the flask samples were collected, by default 'surface'.</span>
 <span class="sd">    sample_type : str, optional</span>
@@ -1431,9 +1432,8 @@
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
 <span class="sd">    The file is read from, and ``download()`` saves it to, one folder per</span>
-<span class="sd">    species and sample type in the data root. ``specie`` and ``site`` are</span>
-<span class="sd">    names in the file name, so spell them as NOAA does, in lower case</span>
-<span class="sd">    (``'ch4'``, ``'uta'``)::</span>
+<span class="sd">    species and sample type in the data root, with the lower-case names NOAA</span>
+<span class="sd">    uses::</span>
 
 <span class="sd">        $LAIR_GML_DIR/</span>
 <span class="sd">          ch4/</span>
@@ -1482,8 +1482,8 @@
         <span class="n">gml_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Initialize a GMLData; the class docstring describes the parameters."""</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">specie</span> <span class="o">=</span> <span class="n">specie</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">site</span> <span class="o">=</span> <span class="n">site</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">specie</span> <span class="o">=</span> <span class="n">specie</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">site</span> <span class="o">=</span> <span class="n">site</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">platform</span> <span class="o">=</span> <span class="n">platform</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">sample_type</span> <span class="o">=</span> <span class="n">sample_type</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">lab_id</span> <span class="o">=</span> <span class="n">lab_id</span>
@@ -1494,7 +1494,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">driver</span> <span class="o">=</span> <span class="n">driver</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">ext</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">driver_ext</span><span class="p">[</span><span class="n">driver</span><span class="p">]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">gml_dir</span> <span class="o">=</span> <span class="n">get_data_dir</span><span class="p">(</span><span class="n">GML_DIR_ENV</span><span class="p">,</span> <span class="n">gml_dir</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">directory</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">gml_dir</span> <span class="o">/</span> <span class="n">specie</span> <span class="o">/</span> <span class="n">sample_type</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">directory</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">gml_dir</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">specie</span> <span class="o">/</span> <span class="n">sample_type</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">filename</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">file_template</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">filepath</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">directory</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">filename</span>
 
@@ -1551,9 +1551,7 @@
             <span class="n">data</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">filepath</span><span class="p">,</span> <span class="n">sep</span><span class="o">=</span><span class="s2">" "</span><span class="p">,</span> <span class="n">comment</span><span class="o">=</span><span class="s2">"#"</span><span class="p">,</span> <span class="n">parse_dates</span><span class="o">=</span><span class="p">[</span><span class="s2">"datetime"</span><span class="p">]</span>
             <span class="p">)</span>
-            <span class="c1"># pandas-stubs type `.dt` of an untyped column as the generic accessor</span>
-            <span class="c1"># pyrefly: ignore[missing-attribute]</span>
-            <span class="n">data</span><span class="p">[</span><span class="s2">"datetime"</span><span class="p">]</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">tz_localize</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+            <span class="n">data</span><span class="p">[</span><span class="s2">"datetime"</span><span class="p">]</span> <span class="o">=</span> <span class="n">to_naive_utc</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"datetime"</span><span class="p">])</span>
             <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"datetime"</span><span class="p">])</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"datetime"</span><span class="p">)</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">data</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">open_dataset</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">filepath</span><span class="p">)</span>

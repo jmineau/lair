@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=3f7f4ae1"></script>
+    <script src="../_static/documentation_options.js?v=22e83e3f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev93+gc5e95436e" />
+  <meta name="docsearch:version" content="2026.12.13.dev99+g04f910dcd" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -805,14 +805,15 @@
 <dd><p>NOAA GML Data</p>
 <p>One file of NOAA GML’s measurements of one gas at one site: every sample
 (<code class="docutils literal notranslate"><span class="pre">frequency='event'</span></code>) or monthly means (<code class="docutils literal notranslate"><span class="pre">'month'</span></code>).</p>
-<p>Each parameter is also an attribute of the same name.</p>
+<p>Each parameter is also an attribute of the same name; <code class="docutils literal notranslate"><span class="pre">specie</span></code> and
+<code class="docutils literal notranslate"><span class="pre">site</span></code> are lower case.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>specie</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The greenhouse gas specie, in lower case as in NOAA’s file names
-(<code class="docutils literal notranslate"><span class="pre">'ch4'</span></code>).</p></li>
-<li><p><strong>site</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The site where the flask samples were collected, its code in lower
-case (<code class="docutils literal notranslate"><span class="pre">'uta'</span></code>).</p></li>
+<li><p><strong>specie</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The greenhouse gas specie (<code class="docutils literal notranslate"><span class="pre">'ch4'</span></code>), in any case: NOAA’s file names
+are lower case, so it is lower-cased.</p></li>
+<li><p><strong>site</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The site where the flask samples were collected, its code (<code class="docutils literal notranslate"><span class="pre">'uta'</span></code>),
+in any case, lower-cased the same way.</p></li>
 <li><p><strong>platform</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – The platform where the flask samples were collected, by default ‘surface’.</p></li>
 <li><p><strong>sample_type</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – The sample type, by default ‘flask’. Use ‘pfp’ for Portable Flask
 Package data.</p></li>
@@ -837,9 +838,8 @@ Anything else raises a <code class="docutils literal notranslate"><span class="p
 </dl>
 <p class="rubric">Notes</p>
 <p>The file is read from, and <code class="docutils literal notranslate"><span class="pre">download()</span></code> saves it to, one folder per
-species and sample type in the data root. <code class="docutils literal notranslate"><span class="pre">specie</span></code> and <code class="docutils literal notranslate"><span class="pre">site</span></code> are
-names in the file name, so spell them as NOAA does, in lower case
-(<code class="docutils literal notranslate"><span class="pre">'ch4'</span></code>, <code class="docutils literal notranslate"><span class="pre">'uta'</span></code>):</p>
+species and sample type in the data root, with the lower-case names NOAA
+uses:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$LAIR_GML_DIR/
   ch4/
     flask/

@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=3f7f4ae1"></script>
+    <script src="../../_static/documentation_options.js?v=22e83e3f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev93+gc5e95436e" />
+  <meta name="docsearch:version" content="2026.12.13.dev99+g04f910dcd" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -473,7 +473,8 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair.clock</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_naive_utc</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">lair.meteorology</span><span class="w"> </span><span class="kn">import</span> <span class="n">_cp</span><span class="p">,</span> <span class="n">_Rd</span><span class="p">,</span> <span class="n">hypsometric</span><span class="p">,</span> <span class="n">ideal_gas_law</span><span class="p">,</span> <span class="n">poisson</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lair.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">cp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lair.meteorology</span><span class="w"> </span><span class="kn">import</span> <span class="n">hypsometric</span><span class="p">,</span> <span class="n">ideal_gas_law</span><span class="p">,</span> <span class="n">poisson</span>
 
 
 <div class="viewcode-block" id="valleyheatdeficit">
@@ -576,11 +577,13 @@
     <span class="n">Tv</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">(</span><span class="n">Tv</span><span class="p">,</span> <span class="n">coords</span><span class="o">=</span><span class="n">T</span><span class="o">.</span><span class="n">coords</span><span class="p">,</span> <span class="n">dims</span><span class="o">=</span><span class="n">T</span><span class="o">.</span><span class="n">dims</span><span class="p">)</span>
 
     <span class="c1"># Calculate the density using the ideal gas law</span>
-    <span class="n">rho</span> <span class="o">=</span> <span class="n">ideal_gas_law</span><span class="p">(</span><span class="n">solve_for</span><span class="o">=</span><span class="s2">"rho"</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="n">p</span><span class="p">,</span> <span class="n">T</span><span class="o">=</span><span class="n">Tv</span><span class="p">,</span> <span class="n">R</span><span class="o">=</span><span class="n">_Rd</span><span class="p">)</span>  <span class="c1"># kg/m3</span>
+    <span class="n">rho</span> <span class="o">=</span> <span class="n">ideal_gas_law</span><span class="p">(</span><span class="n">solve_for</span><span class="o">=</span><span class="s2">"rho"</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="n">p</span><span class="p">,</span> <span class="n">T</span><span class="o">=</span><span class="n">Tv</span><span class="p">)</span>  <span class="c1"># kg/m3</span>
 
     <span class="c1"># Integrate each sounding with the trapezoid method over its own levels:</span>
     <span class="c1"># a layer with a missing end (below that sounding's ground) adds nothing</span>
-    <span class="n">integrand</span> <span class="o">=</span> <span class="p">(</span><span class="n">_cp</span> <span class="o">*</span> <span class="n">rho</span> <span class="o">*</span> <span class="p">(</span><span class="n">theta_h</span> <span class="o">-</span> <span class="n">theta</span><span class="p">))</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="s2">"time"</span><span class="p">,</span> <span class="s2">"height"</span><span class="p">)</span>
+    <span class="n">integrand</span> <span class="o">=</span> <span class="p">(</span><span class="n">cp</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">"J / kg / K"</span><span class="p">)</span> <span class="o">*</span> <span class="n">rho</span> <span class="o">*</span> <span class="p">(</span><span class="n">theta_h</span> <span class="o">-</span> <span class="n">theta</span><span class="p">))</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span>
+        <span class="s2">"time"</span><span class="p">,</span> <span class="s2">"height"</span>
+    <span class="p">)</span>
     <span class="n">f</span> <span class="o">=</span> <span class="n">integrand</span><span class="o">.</span><span class="n">values</span>
     <span class="n">layers</span> <span class="o">=</span> <span class="p">(</span><span class="n">f</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">:]</span> <span class="o">+</span> <span class="n">f</span><span class="p">[:,</span> <span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">integrand</span><span class="p">[</span><span class="s2">"height"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
     <span class="n">heat_deficit</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">(</span>

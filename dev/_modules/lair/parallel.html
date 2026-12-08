@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=3f7f4ae1"></script>
+    <script src="../../_static/documentation_options.js?v=22e83e3f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev93+gc5e95436e" />
+  <meta name="docsearch:version" content="2026.12.13.dev99+g04f910dcd" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -469,7 +469,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
@@ -490,7 +490,7 @@
 
 <div class="viewcode-block" id="parallelize">
 <a class="viewcode-back" href="../../_autosummary/lair.parallel.parallelize.html#lair.parallel.parallelize">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">parallelize</span><span class="p">(</span><span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">num_processes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"max"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">parallelize</span><span class="p">(</span><span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Parallelize a function across an iterable.</span>
 
@@ -498,12 +498,13 @@
 <span class="sd">    ----------</span>
 <span class="sd">    func : function</span>
 <span class="sd">        The function to parallelize.</span>
-<span class="sd">    num_processes : int or 'max', optional</span>
-<span class="sd">        The number of processes to use. Uses the minimum of the number of</span>
-<span class="sd">        items in the iterable and the number of CPUs requested, and never</span>
-<span class="sd">        more than the CPUs this process may run on (a Slurm job's CPUs, not</span>
-<span class="sd">        every CPU of the node; macOS and Windows count the machine's CPUs). If</span>
-<span class="sd">        'max', uses all of those CPUs. Default is 1.</span>
+<span class="sd">    workers : int, optional</span>
+<span class="sd">        The number of worker processes. Uses the minimum of the number of</span>
+<span class="sd">        items in the iterable and ``workers``, and never more than the CPUs</span>
+<span class="sd">        this process may run on (a Slurm job's CPUs, not every CPU of the</span>
+<span class="sd">        node; macOS and Windows count the machine's CPUs). ``-1`` uses all of</span>
+<span class="sd">        those CPUs. Default is 1. ``0`` or a number below ``-1`` raises a</span>
+<span class="sd">        ``ValueError``.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -515,7 +516,7 @@
 <span class="sd">    -----</span>
 <span class="sd">    Use the call form only, binding the result to a new name::</span>
 
-<span class="sd">        run = parallelize(func, num_processes=4)</span>
+<span class="sd">        run = parallelize(func, workers=4)</span>
 <span class="sd">        results = run(items)</span>
 
 <span class="sd">    Don't use it as a decorator (``@parallelize``) or rebind the original</span>
@@ -538,14 +539,18 @@
 <span class="sd">    &gt;&gt;&gt; from lair.parallel import parallelize</span>
 <span class="sd">    &gt;&gt;&gt; def add(x, b=0):</span>
 <span class="sd">    ...     return x + b</span>
-<span class="sd">    &gt;&gt;&gt; run = parallelize(add, num_processes=1)</span>
+<span class="sd">    &gt;&gt;&gt; run = parallelize(add, workers=1)</span>
 <span class="sd">    &gt;&gt;&gt; run([1, 2, 3], b=10)</span>
 <span class="sd">    [11, 12, 13]</span>
 
-<span class="sd">    With ``num_processes=4``, a script puts ``func`` at module level and the call</span>
+<span class="sd">    With ``workers=4``, a script puts ``func`` at module level and the call</span>
 <span class="sd">    under ``if __name__ == "__main__":``, so that each worker can import the</span>
 <span class="sd">    script without running the call again.</span>
 <span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">workers</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span> <span class="ow">and</span> <span class="n">workers</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"workers must be at least 1, or -1 for every CPU, got </span><span class="si">{</span><span class="n">workers</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
     <span class="n">func_name</span> <span class="o">=</span> <span class="n">func</span><span class="o">.</span><span class="vm">__name__</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">parallelized</span><span class="p">(</span><span class="n">iterable</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
@@ -569,22 +574,22 @@
 
         <span class="c1"># Determine the number of processes to use</span>
         <span class="n">cpu_count</span> <span class="o">=</span> <span class="n">_allowed_cpus</span><span class="p">()</span>
-        <span class="k">if</span> <span class="n">num_processes</span> <span class="o">==</span> <span class="s2">"max"</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">workers</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
             <span class="n">processes</span> <span class="o">=</span> <span class="n">cpu_count</span>
-        <span class="k">elif</span> <span class="n">num_processes</span> <span class="o">&gt;</span> <span class="n">cpu_count</span><span class="p">:</span>
+        <span class="k">elif</span> <span class="n">workers</span> <span class="o">&gt;</span> <span class="n">cpu_count</span><span class="p">:</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
                 <span class="s2">"</span><span class="si">%s</span><span class="s2"> processes requested, but this process may use only </span><span class="si">%d</span><span class="s2"> CPU(s)."</span><span class="p">,</span>
-                <span class="n">num_processes</span><span class="p">,</span>
+                <span class="n">workers</span><span class="p">,</span>
                 <span class="n">cpu_count</span><span class="p">,</span>
             <span class="p">)</span>
             <span class="n">processes</span> <span class="o">=</span> <span class="n">cpu_count</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">processes</span> <span class="o">=</span> <span class="n">num_processes</span>
+            <span class="n">processes</span> <span class="o">=</span> <span class="n">workers</span>
 
         <span class="k">if</span> <span class="n">processes</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">):</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
                 <span class="s2">"</span><span class="si">%s</span><span class="s2"> processes requested, but there are only </span><span class="si">%d</span><span class="s2"> items in the iterable."</span><span class="p">,</span>
-                <span class="n">num_processes</span><span class="p">,</span>
+                <span class="n">workers</span><span class="p">,</span>
                 <span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">),</span>
             <span class="p">)</span>
             <span class="n">processes</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">)</span>

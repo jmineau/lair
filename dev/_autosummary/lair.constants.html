@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=3f7f4ae1"></script>
+    <script src="../_static/documentation_options.js?v=22e83e3f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev93+gc5e95436e" />
+  <meta name="docsearch:version" content="2026.12.13.dev99+g04f910dcd" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -797,8 +797,9 @@
   <section id="module-lair.constants">
 <span id="lair-constants"></span><h1>lair.constants<a class="headerlink" href="#module-lair.constants" title="Link to this heading">#</a></h1>
 <p>Physical constants, as pint quantities of <a class="reference internal" href="lair.units.html#lair.units" title="lair.units"><code class="xref py py-data docutils literal notranslate"><span class="pre">lair.units</span></code></a>.</p>
-<p><code class="docutils literal notranslate"><span class="pre">lair.meteorology</span></code> uses them as plain SI numbers. pint has no constants of its
-own yet (<a class="github reference external" href="https://github.com/hgrecco/pint/issues/1078">hgrecco/pint#1078</a>), so lair keeps them here.</p>
+<p><code class="docutils literal notranslate"><span class="pre">lair.meteorology</span></code> uses them as plain SI numbers. The physical constants
+(<a class="reference internal" href="lair.constants.Na.html#lair.constants.Na" title="lair.constants.Na"><code class="xref py py-data docutils literal notranslate"><span class="pre">Na</span></code></a>, <a class="reference internal" href="lair.constants.kb.html#lair.constants.kb" title="lair.constants.kb"><code class="xref py py-data docutils literal notranslate"><span class="pre">kb</span></code></a>, <a class="reference internal" href="lair.constants.h.html#lair.constants.h" title="lair.constants.h"><code class="xref py py-data docutils literal notranslate"><span class="pre">h</span></code></a>, <a class="reference internal" href="lair.constants.c.html#lair.constants.c" title="lair.constants.c"><code class="xref py py-data docutils literal notranslate"><span class="pre">c</span></code></a>, <a class="reference internal" href="lair.constants.sigma.html#lair.constants.sigma" title="lair.constants.sigma"><code class="xref py py-data docutils literal notranslate"><span class="pre">sigma</span></code></a>, <a class="reference internal" href="lair.constants.Rstar.html#lair.constants.Rstar" title="lair.constants.Rstar"><code class="xref py py-data docutils literal notranslate"><span class="pre">Rstar</span></code></a>) are
+pint’s, in SI units; the atmospheric ones are lair’s own choices.</p>
 <p>Each constant is a pint quantity: a number with its unit. Multiply it into a
 calculation and the units follow, or take the number in the unit you want with
 <code class="docutils literal notranslate"><span class="pre">m_as</span></code>. The atmospheric constants are rounded textbook values; the SI
@@ -887,7 +888,7 @@ not use pint:</p>
 <td><p>The speed of light in a vacuum, 299792458 m/s.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="lair.constants.sigma.html#lair.constants.sigma" title="lair.constants.sigma"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sigma</span></code></a></p></td>
-<td><p>The Stefan-Boltzmann constant, 5.67e-8 W/(m^2 K^4).</p></td>
+<td><p>The Stefan-Boltzmann constant, 5.670374419e-8 W/(m^2 K^4).</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="lair.constants.Rstar.html#lair.constants.Rstar" title="lair.constants.Rstar"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Rstar</span></code></a></p></td>
 <td><p>The universal gas constant, 8.314462618 J/(mol K).</p></td>

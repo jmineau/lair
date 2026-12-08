@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=3f7f4ae1"></script>
+    <script src="../_static/documentation_options.js?v=22e83e3f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev93+gc5e95436e" />
+  <meta name="docsearch:version" content="2026.12.13.dev99+g04f910dcd" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -492,8 +492,8 @@ Utah campus. Three rules come out of it:</p>
 <ul class="simple">
 <li><p><strong>Winds downloads as it is created.</strong> <a class="reference internal" href="../_autosummary/lair.hrrr.Winds.html#lair.hrrr.Winds" title="lair.hrrr.Winds"><code class="xref py py-class docutils literal notranslate"><span class="pre">Winds</span></code></a> fetches the
 wind analysis at the HRRR grid point nearest to the point you give, several
-hours at once (<code class="docutils literal notranslate"><span class="pre">max_workers</span></code>), from a public archive on AWS. Nothing is saved to disk, and no
-<code class="docutils literal notranslate"><span class="pre">LAIR_*</span></code> variable is needed.</p></li>
+hours at once (<code class="docutils literal notranslate"><span class="pre">workers</span></code>), from a public archive on AWS. Nothing is saved to disk, and
+no <code class="docutils literal notranslate"><span class="pre">LAIR_*</span></code> variable is needed.</p></li>
 <li><p><strong>The point must be inside the HRRR domain</strong> (the contiguous United States
 and nearby areas). A point more than half a grid cell outside it raises a
 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> that names the point, instead of returning the nearest edge

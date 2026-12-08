@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=3f7f4ae1"></script>
+    <script src="../../_static/documentation_options.js?v=22e83e3f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev93+gc5e95436e" />
+  <meta name="docsearch:version" content="2026.12.13.dev99+g04f910dcd" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -488,6 +488,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataArray</span><span class="p">,</span> <span class="n">Dataset</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair._optional</span><span class="w"> </span><span class="kn">import</span> <span class="n">import_optional_dependency</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lair.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">R_earth</span>
 
 <span class="c1">#: An xarray object; functions annotated with it return the type they're given</span>
 <span class="n">_XarrayT</span> <span class="o">=</span> <span class="n">TypeVar</span><span class="p">(</span><span class="s2">"_XarrayT"</span><span class="p">,</span> <span class="n">bound</span><span class="o">=</span><span class="n">DataArray</span> <span class="o">|</span> <span class="n">Dataset</span><span class="p">)</span>
@@ -1487,6 +1488,9 @@
     <span class="k">return</span> <span class="n">data</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">mask</span><span class="p">)</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">window</span><span class="p">)</span>
 
 
+<span class="c1">#: The mean Earth radius [km], the default sphere of :func:`haversine`</span>
+<span class="n">_R_EARTH_KM</span> <span class="o">=</span> <span class="n">R_earth</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">"km"</span><span class="p">)</span>
+
 <span class="c1">#: WGS84 semi-major axis [km] and flattening (NGA TR8350.2, table 3.1)</span>
 <span class="n">_WGS84_A</span> <span class="o">=</span> <span class="mf">6378.137</span>
 <span class="n">_WGS84_F</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="mf">298.257223563</span>
@@ -2380,10 +2384,7 @@
 <span class="sd">    &gt;&gt;&gt; radius.attrs</span>
 <span class="sd">    {'long_name': 'Earth radius', 'units': 'km'}</span>
 <span class="sd">    """</span>
-    <span class="c1"># define oblate spheroid from WGS84</span>
-    <span class="n">a</span> <span class="o">=</span> <span class="mi">6378137</span>
-    <span class="n">b</span> <span class="o">=</span> <span class="mf">6356752.3142</span>
-    <span class="n">e2</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="p">(</span><span class="n">b</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="n">a</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">e2</span> <span class="o">=</span> <span class="n">_WGS84_F</span> <span class="o">*</span> <span class="p">(</span><span class="mi">2</span> <span class="o">-</span> <span class="n">_WGS84_F</span><span class="p">)</span>
 
     <span class="c1"># convert from geodecic to geocentric</span>
     <span class="c1"># see equation 3-110 in WGS84</span>
@@ -2392,9 +2393,8 @@
 
     <span class="c1"># radius equation</span>
     <span class="c1"># see equation 3-107 in WGS84</span>
-    <span class="n">r</span> <span class="o">=</span> <span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">e2</span><span class="p">)</span> <span class="o">**</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="p">(</span><span class="n">e2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">lat_gc</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))</span> <span class="o">**</span> <span class="mf">0.5</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="p">(</span><span class="n">_WGS84_A</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">e2</span><span class="p">)</span> <span class="o">**</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="p">(</span><span class="n">e2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">lat_gc</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))</span> <span class="o">**</span> <span class="mf">0.5</span>
 
-    <span class="n">r</span> <span class="o">/=</span> <span class="mi">1000</span>  <span class="c1"># convert to km</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">DataArray</span><span class="p">):</span>
         <span class="c1"># The ufuncs above kept the latitude's attributes (units: degrees_north,</span>
         <span class="c1"># axis: 'Y', ...) and name: label the radius as what it is (issue #139).</span>
@@ -2453,7 +2453,7 @@
 
 <div class="viewcode-block" id="haversine">
 <a class="viewcode-back" href="../../_autosummary/lair.geo.haversine.html#lair.geo.haversine">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">haversine</span><span class="p">(</span><span class="n">lat1</span><span class="p">,</span> <span class="n">lon1</span><span class="p">,</span> <span class="n">lat2</span><span class="p">,</span> <span class="n">lon2</span><span class="p">,</span> <span class="n">R</span><span class="o">=</span><span class="mi">6371</span><span class="p">,</span> <span class="n">deg</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">haversine</span><span class="p">(</span><span class="n">lat1</span><span class="p">,</span> <span class="n">lon1</span><span class="p">,</span> <span class="n">lat2</span><span class="p">,</span> <span class="n">lon2</span><span class="p">,</span> <span class="n">R</span><span class="o">=</span><span class="n">_R_EARTH_KM</span><span class="p">,</span> <span class="n">deg</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Great-circle distance between two points on a sphere (haversine formula).</span>
 
@@ -2467,7 +2467,7 @@
 <span class="sd">        First point.</span>
 <span class="sd">    lat2, lon2 : float or array-like</span>
 <span class="sd">        Second point.</span>
-<span class="sd">    R : float, default 6371</span>
+<span class="sd">    R : float, default ``lair.constants.R_earth`` in km (6371)</span>
 <span class="sd">        Sphere radius. The result is in the same units (default: mean Earth</span>
 <span class="sd">        radius in km, so the result is in km).</span>
 <span class="sd">    deg : bool, default True</span>

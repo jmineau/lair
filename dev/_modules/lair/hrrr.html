@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=3f7f4ae1"></script>
+    <script src="../../_static/documentation_options.js?v=22e83e3f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev93+gc5e95436e" />
+  <meta name="docsearch:version" content="2026.12.13.dev99+g04f910dcd" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -507,7 +507,7 @@
 <span class="nd">@dataclasses</span><span class="o">.</span><span class="n">dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">_ZarrId</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Class to store information about a HRRR zarr file.</span>
+<span class="sd">    Class to store information about a HRRR analysis zarr file.</span>
 
 <span class="sd">    Each parameter is also an attribute of the same name.</span>
 
@@ -525,13 +525,6 @@
 <span class="sd">        variable level</span>
 <span class="sd">    var_name : str</span>
 <span class="sd">        variable name</span>
-<span class="sd">    model_type : 'anl' | 'fcst'</span>
-<span class="sd">        analysis or forecast</span>
-
-<span class="sd">    Methods</span>
-<span class="sd">    -------</span>
-<span class="sd">    format_chunk_id(chunk_id)</span>
-<span class="sd">        Format chunk_id for zarr url.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -550,17 +543,15 @@
 <span class="sd">    ...     level_type="sfc",</span>
 <span class="sd">    ...     var_level="10m_above_ground",</span>
 <span class="sd">    ...     var_name="UGRD",</span>
-<span class="sd">    ...     model_type="anl",</span>
 <span class="sd">    ... )</span>
 <span class="sd">    &gt;&gt;&gt; _create_s3_group_url(zarr_id)</span>
-<span class="sd">    's3://hrrrzarr/sfc/20240115/20240115_12z_anl.zarr/10m_above_ground/UGRD'</span>
+<span class="sd">    'sfc/20240115/20240115_12z_anl.zarr/10m_above_ground/UGRD'</span>
 <span class="sd">    """</span>
 
     <span class="n">run_hour</span><span class="p">:</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span>
     <span class="n">level_type</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"sfc"</span><span class="p">,</span> <span class="s2">"prs"</span><span class="p">]</span>
     <span class="n">var_level</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">var_name</span><span class="p">:</span> <span class="nb">str</span>
-    <span class="n">model_type</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"anl"</span><span class="p">,</span> <span class="s2">"fcst"</span><span class="p">]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="c1"># The S3 key keeps only the hour, so 13:45 would read the 13z run (#251)</span>
@@ -571,47 +562,6 @@
                 <span class="s2">"per hour; round the time first (for example "</span>
                 <span class="s2">"pd.Timestamp(t).round('h'))"</span>
             <span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">format_chunk_id</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">chunk_id</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Format chunk_id for zarr url.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        chunk_id : str</span>
-<span class="sd">            Chunk id, for example ``"4.5"``.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        str</span>
-<span class="sd">            formatted chunk_id</span>
-
-<span class="sd">        See Also</span>
-<span class="sd">        --------</span>
-<span class="sd">        lair.hrrr._create_s3_chunk_url : Uses it to name a chunk.</span>
-
-<span class="sd">        Examples</span>
-<span class="sd">        --------</span>
-<span class="sd">        A forecast has a leading time index; an analysis does not:</span>
-
-<span class="sd">        &gt;&gt;&gt; import datetime as dt</span>
-<span class="sd">        &gt;&gt;&gt; from lair.hrrr import _ZarrId</span>
-<span class="sd">        &gt;&gt;&gt; kwargs = dict(</span>
-<span class="sd">        ...     run_hour=dt.datetime(2024, 1, 15, 12),</span>
-<span class="sd">        ...     level_type="sfc",</span>
-<span class="sd">        ...     var_level="10m_above_ground",</span>
-<span class="sd">        ...     var_name="UGRD",</span>
-<span class="sd">        ... )</span>
-<span class="sd">        &gt;&gt;&gt; _ZarrId(model_type="anl", **kwargs).format_chunk_id("4.5")</span>
-<span class="sd">        '4.5'</span>
-<span class="sd">        &gt;&gt;&gt; _ZarrId(model_type="fcst", **kwargs).format_chunk_id("4.5")</span>
-<span class="sd">        '0.4.5'</span>
-<span class="sd">        """</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_type</span> <span class="o">==</span> <span class="s2">"fcst"</span><span class="p">:</span>
-            <span class="c1"># Extra id part since forecasts have an additional (time) dimension</span>
-            <span class="k">return</span> <span class="s2">"0."</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">chunk_id</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">chunk_id</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_winds_frame</span><span class="p">(</span><span class="n">u_grid</span><span class="p">,</span> <span class="n">v_grid</span><span class="p">,</span> <span class="n">lon</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">times</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
@@ -686,7 +636,7 @@
 <span class="sd">        analysis, so 05:00 in ``America/Denver`` in January reads the 12 UTC</span>
 <span class="sd">        analysis. Each must fall on a UTC hour; a time such as 13:45 raises a</span>
 <span class="sd">        ``ValueError`` before any wind is downloaded.</span>
-<span class="sd">    max_workers : int, default 16</span>
+<span class="sd">    workers : int, default 16</span>
 <span class="sd">        Number of S3 objects downloaded at once, on threads (also the size of</span>
 <span class="sd">        the client's connection pool). ``1`` downloads them one at a time; a</span>
 <span class="sd">        value below 1 raises a ``ValueError``.</span>
@@ -731,11 +681,11 @@
     <span class="n">lat</span><span class="p">:</span> <span class="nb">float</span>
     <span class="n">lon</span><span class="p">:</span> <span class="nb">float</span>
     <span class="n">times</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">]</span>
-    <span class="n">max_workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">16</span>
+    <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">16</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_workers</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"max_workers must be at least 1, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">max_workers</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">workers</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"workers must be at least 1, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">workers</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
         <span class="c1"># Connect to AWS servers</span>
         <span class="n">fs</span> <span class="o">=</span> <span class="n">s3fs</span><span class="o">.</span><span class="n">S3FileSystem</span><span class="p">(</span><span class="n">anon</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -746,7 +696,7 @@
             <span class="n">service_name</span><span class="o">=</span><span class="s2">"s3"</span><span class="p">,</span>
             <span class="n">region_name</span><span class="o">=</span><span class="s2">"us-west-1"</span><span class="p">,</span>
             <span class="n">config</span><span class="o">=</span><span class="n">Config</span><span class="p">(</span>
-                <span class="n">signature_version</span><span class="o">=</span><span class="n">UNSIGNED</span><span class="p">,</span> <span class="n">max_pool_connections</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">max_workers</span>
+                <span class="n">signature_version</span><span class="o">=</span><span class="n">UNSIGNED</span><span class="p">,</span> <span class="n">max_pool_connections</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">workers</span>
             <span class="p">),</span>
         <span class="p">)</span>
 
@@ -761,12 +711,12 @@
         <span class="c1"># Generate zarr ids</span>
         <span class="n">variables</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"UGRD"</span><span class="p">,</span> <span class="s2">"10m_above_ground"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"VGRD"</span><span class="p">,</span> <span class="s2">"10m_above_ground"</span><span class="p">)]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">zarr_ids</span> <span class="o">=</span> <span class="n">_generate_zarr_ids</span><span class="p">(</span>
-            <span class="n">times</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">times</span><span class="p">,</span> <span class="n">level_type</span><span class="o">=</span><span class="s2">"sfc"</span><span class="p">,</span> <span class="n">variables</span><span class="o">=</span><span class="n">variables</span><span class="p">,</span> <span class="n">model_type</span><span class="o">=</span><span class="s2">"anl"</span>
+            <span class="n">times</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">times</span><span class="p">,</span> <span class="n">level_type</span><span class="o">=</span><span class="s2">"sfc"</span><span class="p">,</span> <span class="n">variables</span><span class="o">=</span><span class="n">variables</span>
         <span class="p">)</span>
 
         <span class="c1"># Download variables on threads; map keeps the order of the ids</span>
         <span class="n">var_data</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">max_workers</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">workers</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
             <span class="k">for</span> <span class="p">(</span><span class="n">var_name</span><span class="p">,</span> <span class="n">_</span><span class="p">),</span> <span class="n">ids</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">zarr_ids</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
                 <span class="n">var_data</span><span class="p">[</span><span class="n">var_name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span>
                     <span class="n">pool</span><span class="o">.</span><span class="n">map</span><span class="p">(</span>
@@ -783,7 +733,7 @@
 
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_create_s3_group_url</span><span class="p">(</span><span class="n">zarr_id</span><span class="p">:</span> <span class="n">_ZarrId</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_create_s3_group_url</span><span class="p">(</span><span class="n">zarr_id</span><span class="p">:</span> <span class="n">_ZarrId</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Create the s3 group url for a zarr id.</span>
 
@@ -797,8 +747,6 @@
 <span class="sd">    ----------</span>
 <span class="sd">    zarr_id : _ZarrId</span>
 <span class="sd">        _ZarrId instance</span>
-<span class="sd">    prefix : bool</span>
-<span class="sd">        include prefix</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -820,21 +768,18 @@
 <span class="sd">    &gt;&gt;&gt; from zoneinfo import ZoneInfo</span>
 <span class="sd">    &gt;&gt;&gt; from lair.hrrr import _ZarrId, _create_s3_group_url</span>
 <span class="sd">    &gt;&gt;&gt; local = dt.datetime(2024, 1, 15, 5, tzinfo=ZoneInfo("America/Denver"))</span>
-<span class="sd">    &gt;&gt;&gt; zarr_id = _ZarrId(local, "sfc", "10m_above_ground", "UGRD", "anl")</span>
-<span class="sd">    &gt;&gt;&gt; _create_s3_group_url(zarr_id, prefix=False)</span>
+<span class="sd">    &gt;&gt;&gt; zarr_id = _ZarrId(local, "sfc", "10m_above_ground", "UGRD")</span>
+<span class="sd">    &gt;&gt;&gt; _create_s3_group_url(zarr_id)</span>
 <span class="sd">    'sfc/20240115/20240115_12z_anl.zarr/10m_above_ground/UGRD'</span>
 <span class="sd">    """</span>
-    <span class="n">url</span> <span class="o">=</span> <span class="s2">"s3://hrrrzarr/"</span> <span class="k">if</span> <span class="n">prefix</span> <span class="k">else</span> <span class="s2">""</span>  <span class="c1"># Skip when using boto3</span>
     <span class="c1"># strftime formats a tz-aware time in its own zone, so convert it first</span>
     <span class="n">run_hour</span> <span class="o">=</span> <span class="n">to_naive_utc</span><span class="p">(</span><span class="n">zarr_id</span><span class="o">.</span><span class="n">run_hour</span><span class="p">)</span>
-    <span class="n">url</span> <span class="o">+=</span> <span class="n">run_hour</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span>
-        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">zarr_id</span><span class="o">.</span><span class="n">level_type</span><span class="si">}</span><span class="s2">/%Y%m%d/%Y%m%d_%Hz_</span><span class="si">{</span><span class="n">zarr_id</span><span class="o">.</span><span class="n">model_type</span><span class="si">}</span><span class="s2">.zarr/"</span>
-    <span class="p">)</span>
+    <span class="n">url</span> <span class="o">=</span> <span class="n">run_hour</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">zarr_id</span><span class="o">.</span><span class="n">level_type</span><span class="si">}</span><span class="s2">/%Y%m%d/%Y%m%d_%Hz_anl.zarr/"</span><span class="p">)</span>
     <span class="n">url</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">zarr_id</span><span class="o">.</span><span class="n">var_level</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">zarr_id</span><span class="o">.</span><span class="n">var_name</span><span class="si">}</span><span class="s2">"</span>
     <span class="k">return</span> <span class="n">url</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_create_s3_subgroup_url</span><span class="p">(</span><span class="n">zarr_id</span><span class="p">:</span> <span class="n">_ZarrId</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_create_s3_subgroup_url</span><span class="p">(</span><span class="n">zarr_id</span><span class="p">:</span> <span class="n">_ZarrId</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Create the s3 subgroup url for a zarr id.</span>
 
@@ -846,8 +791,6 @@
 <span class="sd">    ----------</span>
 <span class="sd">    zarr_id : _ZarrId</span>
 <span class="sd">        _ZarrId instance</span>
-<span class="sd">    prefix : bool</span>
-<span class="sd">        include prefix</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -864,17 +807,17 @@
 <span class="sd">    &gt;&gt;&gt; import datetime as dt</span>
 <span class="sd">    &gt;&gt;&gt; from lair.hrrr import _ZarrId, _create_s3_subgroup_url</span>
 <span class="sd">    &gt;&gt;&gt; zarr_id = _ZarrId(</span>
-<span class="sd">    ...     dt.datetime(2024, 1, 15, 12), "sfc", "10m_above_ground", "UGRD", "anl"</span>
+<span class="sd">    ...     dt.datetime(2024, 1, 15, 12), "sfc", "10m_above_ground", "UGRD"</span>
 <span class="sd">    ... )</span>
-<span class="sd">    &gt;&gt;&gt; _create_s3_subgroup_url(zarr_id, prefix=False)</span>
+<span class="sd">    &gt;&gt;&gt; _create_s3_subgroup_url(zarr_id)</span>
 <span class="sd">    'sfc/20240115/20240115_12z_anl.zarr/10m_above_ground/UGRD/10m_above_ground'</span>
 <span class="sd">    """</span>
-    <span class="n">url</span> <span class="o">=</span> <span class="n">_create_s3_group_url</span><span class="p">(</span><span class="n">zarr_id</span><span class="p">,</span> <span class="n">prefix</span><span class="p">)</span>
+    <span class="n">url</span> <span class="o">=</span> <span class="n">_create_s3_group_url</span><span class="p">(</span><span class="n">zarr_id</span><span class="p">)</span>
     <span class="n">url</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"/</span><span class="si">{</span><span class="n">zarr_id</span><span class="o">.</span><span class="n">var_level</span><span class="si">}</span><span class="s2">"</span>
     <span class="k">return</span> <span class="n">url</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_create_s3_chunk_url</span><span class="p">(</span><span class="n">zarr_id</span><span class="p">:</span> <span class="n">_ZarrId</span><span class="p">,</span> <span class="n">chunk_id</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_create_s3_chunk_url</span><span class="p">(</span><span class="n">zarr_id</span><span class="p">:</span> <span class="n">_ZarrId</span><span class="p">,</span> <span class="n">chunk_id</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Create the s3 chunk url for a zarr id.</span>
 
@@ -887,12 +830,9 @@
 <span class="sd">    zarr_id : _ZarrId</span>
 <span class="sd">        _ZarrId instance</span>
 <span class="sd">    chunk_id : str</span>
-<span class="sd">        Name of the chunk's object in the zarr group, for example ``"4.5"``</span>
-<span class="sd">        (forecasts get a leading time index, see ``_ZarrId.format_chunk_id``).</span>
+<span class="sd">        Name of the chunk's object in the zarr group, for example ``"4.5"``.</span>
 <span class="sd">        It is the ``chunk_id`` of a point in the HRRR chunk index (see</span>
 <span class="sd">        ``_get_nearest_point``).</span>
-<span class="sd">    prefix : bool</span>
-<span class="sd">        include prefix</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -910,13 +850,13 @@
 <span class="sd">    &gt;&gt;&gt; import datetime as dt</span>
 <span class="sd">    &gt;&gt;&gt; from lair.hrrr import _ZarrId, _create_s3_chunk_url</span>
 <span class="sd">    &gt;&gt;&gt; zarr_id = _ZarrId(</span>
-<span class="sd">    ...     dt.datetime(2024, 1, 15, 12), "sfc", "10m_above_ground", "UGRD", "anl"</span>
+<span class="sd">    ...     dt.datetime(2024, 1, 15, 12), "sfc", "10m_above_ground", "UGRD"</span>
 <span class="sd">    ... )</span>
 <span class="sd">    &gt;&gt;&gt; _create_s3_chunk_url(zarr_id, "4.5")</span>
 <span class="sd">    'sfc/20240115/20240115_12z_anl.zarr/10m_above_ground/UGRD/10m_above_ground/UGRD/4.5'</span>
 <span class="sd">    """</span>
-    <span class="n">url</span> <span class="o">=</span> <span class="n">_create_s3_subgroup_url</span><span class="p">(</span><span class="n">zarr_id</span><span class="p">,</span> <span class="n">prefix</span><span class="p">)</span>
-    <span class="n">url</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"/</span><span class="si">{</span><span class="n">zarr_id</span><span class="o">.</span><span class="n">var_name</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">zarr_id</span><span class="o">.</span><span class="n">format_chunk_id</span><span class="p">(</span><span class="n">chunk_id</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+    <span class="n">url</span> <span class="o">=</span> <span class="n">_create_s3_subgroup_url</span><span class="p">(</span><span class="n">zarr_id</span><span class="p">)</span>
+    <span class="n">url</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"/</span><span class="si">{</span><span class="n">zarr_id</span><span class="o">.</span><span class="n">var_name</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">chunk_id</span><span class="si">}</span><span class="s2">"</span>
     <span class="k">return</span> <span class="n">url</span>
 
 
@@ -1020,7 +960,6 @@
     <span class="n">times</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">],</span>
     <span class="n">level_type</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"sfc"</span><span class="p">,</span> <span class="s2">"prs"</span><span class="p">],</span>
     <span class="n">variables</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]],</span>
-    <span class="n">model_type</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"anl"</span><span class="p">,</span> <span class="s2">"fcst"</span><span class="p">],</span>
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Generate _ZarrId instance for multiple times and variables</span>
@@ -1035,8 +974,6 @@
 <span class="sd">        veritical level</span>
 <span class="sd">    variables : [(str, str)]</span>
 <span class="sd">        list of tuples: (var_name, var_level)</span>
-<span class="sd">    model_type : str</span>
-<span class="sd">        'anl' | 'fcst'</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -1056,9 +993,7 @@
 <span class="sd">    &gt;&gt;&gt; import datetime as dt</span>
 <span class="sd">    &gt;&gt;&gt; from lair.hrrr import _generate_zarr_ids</span>
 <span class="sd">    &gt;&gt;&gt; times = [dt.datetime(2024, 1, 15, 12), dt.datetime(2024, 1, 15, 13)]</span>
-<span class="sd">    &gt;&gt;&gt; ids = _generate_zarr_ids(</span>
-<span class="sd">    ...     times, "sfc", [("UGRD", "10m_above_ground")], model_type="anl"</span>
-<span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; ids = _generate_zarr_ids(times, "sfc", [("UGRD", "10m_above_ground")])</span>
 <span class="sd">    &gt;&gt;&gt; list(ids)</span>
 <span class="sd">    [('UGRD', '10m_above_ground')]</span>
 <span class="sd">    &gt;&gt;&gt; [z.run_hour.hour for z in ids[("UGRD", "10m_above_ground")]]</span>
@@ -1074,21 +1009,18 @@
                 <span class="n">level_type</span><span class="o">=</span><span class="n">level_type</span><span class="p">,</span>
                 <span class="n">var_name</span><span class="o">=</span><span class="n">var</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
                 <span class="n">var_level</span><span class="o">=</span><span class="n">var</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
-                <span class="n">model_type</span><span class="o">=</span><span class="n">model_type</span><span class="p">,</span>
             <span class="p">)</span>
             <span class="n">ids</span><span class="p">[</span><span class="n">var</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ID</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">ids</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_decompress_chunk</span><span class="p">(</span><span class="n">zarr_id</span><span class="p">:</span> <span class="n">_ZarrId</span><span class="p">,</span> <span class="n">compressed_data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_decompress_chunk</span><span class="p">(</span><span class="n">compressed_data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Decompress s3 chunk data.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    zarr_id : _ZarrId</span>
-<span class="sd">        _ZarrId instance</span>
 <span class="sd">    compressed_data : bytes</span>
 <span class="sd">        compressed data</span>
 
@@ -1106,35 +1038,17 @@
 <span class="sd">    --------</span>
 <span class="sd">    An analysis chunk is 150 by 150 half-precision numbers; here, a made-up one:</span>
 
-<span class="sd">    &gt;&gt;&gt; import datetime as dt</span>
 <span class="sd">    &gt;&gt;&gt; import numcodecs</span>
 <span class="sd">    &gt;&gt;&gt; import numpy as np</span>
-<span class="sd">    &gt;&gt;&gt; from lair.hrrr import _ZarrId, _decompress_chunk</span>
-<span class="sd">    &gt;&gt;&gt; zarr_id = _ZarrId(</span>
-<span class="sd">    ...     dt.datetime(2024, 1, 15, 12), "sfc", "10m_above_ground", "UGRD", "anl"</span>
-<span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; from lair.hrrr import _decompress_chunk</span>
 <span class="sd">    &gt;&gt;&gt; raw = np.arange(150 * 150, dtype="&lt;f2").tobytes()</span>
-<span class="sd">    &gt;&gt;&gt; chunk = _decompress_chunk(</span>
-<span class="sd">    ...     zarr_id, bytes(numcodecs.blosc.compress(raw, b"zstd", 5))</span>
-<span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; chunk = _decompress_chunk(bytes(numcodecs.blosc.compress(raw, b"zstd", 5)))</span>
 <span class="sd">    &gt;&gt;&gt; chunk.shape, chunk[0, :3]</span>
 <span class="sd">    ((150, 150), array([0., 1., 2.], dtype=float16))</span>
 <span class="sd">    """</span>
     <span class="n">buffer</span> <span class="o">=</span> <span class="n">ncd</span><span class="o">.</span><span class="n">blosc</span><span class="o">.</span><span class="n">decompress</span><span class="p">(</span><span class="n">compressed_data</span><span class="p">)</span>
 
-    <span class="n">dtype</span> <span class="o">=</span> <span class="s2">"&lt;f2"</span>
-    <span class="k">if</span> <span class="n">zarr_id</span><span class="o">.</span><span class="n">var_level</span> <span class="o">==</span> <span class="s2">"surface"</span> <span class="ow">and</span> <span class="n">zarr_id</span><span class="o">.</span><span class="n">var_name</span> <span class="o">==</span> <span class="s2">"PRES"</span><span class="p">:</span>
-        <span class="n">dtype</span> <span class="o">=</span> <span class="s2">"&lt;f4"</span>
-
-    <span class="n">chunk</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">frombuffer</span><span class="p">(</span><span class="n">buffer</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span>
-
-    <span class="k">if</span> <span class="n">zarr_id</span><span class="o">.</span><span class="n">model_type</span> <span class="o">==</span> <span class="s2">"anl"</span><span class="p">:</span>
-        <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">chunk</span><span class="p">,</span> <span class="p">(</span><span class="mi">150</span><span class="p">,</span> <span class="mi">150</span><span class="p">))</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">entry_size</span> <span class="o">=</span> <span class="mi">22500</span>
-        <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">chunk</span><span class="p">,</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span> <span class="o">//</span> <span class="n">entry_size</span><span class="p">,</span> <span class="mi">150</span><span class="p">,</span> <span class="mi">150</span><span class="p">))</span>
-
-    <span class="k">return</span> <span class="n">arr</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">frombuffer</span><span class="p">(</span><span class="n">buffer</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"&lt;f2"</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">150</span><span class="p">,</span> <span class="mi">150</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_get_value</span><span class="p">(</span><span class="n">s3</span><span class="p">,</span> <span class="n">zarr_id</span><span class="p">:</span> <span class="n">_ZarrId</span><span class="p">,</span> <span class="n">chunk_id</span><span class="p">,</span> <span class="n">nearest_point</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">):</span>
@@ -1172,20 +1086,13 @@
 <span class="sd">    &gt;&gt;&gt; import datetime as dt</span>
 <span class="sd">    &gt;&gt;&gt; from lair.hrrr import _ZarrId, _get_value</span>
 <span class="sd">    &gt;&gt;&gt; zarr_id = _ZarrId(</span>
-<span class="sd">    ...     dt.datetime(2024, 1, 15, 12), "sfc", "10m_above_ground", "UGRD", "anl"</span>
+<span class="sd">    ...     dt.datetime(2024, 1, 15, 12), "sfc", "10m_above_ground", "UGRD"</span>
 <span class="sd">    ... )</span>
 <span class="sd">    &gt;&gt;&gt; u = _get_value(s3, zarr_id, point.chunk_id.values, point)  # doctest: +SKIP</span>
 <span class="sd">    """</span>
     <span class="n">compressed_data</span> <span class="o">=</span> <span class="n">_retrieve_object</span><span class="p">(</span><span class="n">s3</span><span class="p">,</span> <span class="n">_create_s3_chunk_url</span><span class="p">(</span><span class="n">zarr_id</span><span class="p">,</span> <span class="n">chunk_id</span><span class="p">))</span>
-    <span class="n">chunk_data</span> <span class="o">=</span> <span class="n">_decompress_chunk</span><span class="p">(</span><span class="n">zarr_id</span><span class="p">,</span> <span class="n">compressed_data</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">zarr_id</span><span class="o">.</span><span class="n">model_type</span> <span class="o">==</span> <span class="s2">"fcst"</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">chunk_data</span><span class="p">[</span>
-            <span class="p">:,</span> <span class="n">nearest_point</span><span class="o">.</span><span class="n">in_chunk_y</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">nearest_point</span><span class="o">.</span><span class="n">in_chunk_x</span><span class="o">.</span><span class="n">values</span>
-        <span class="p">]</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">chunk_data</span><span class="p">[</span>
-            <span class="n">nearest_point</span><span class="o">.</span><span class="n">in_chunk_y</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">nearest_point</span><span class="o">.</span><span class="n">in_chunk_x</span><span class="o">.</span><span class="n">values</span>
-        <span class="p">]</span>
+    <span class="n">chunk_data</span> <span class="o">=</span> <span class="n">_decompress_chunk</span><span class="p">(</span><span class="n">compressed_data</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">chunk_data</span><span class="p">[</span><span class="n">nearest_point</span><span class="o">.</span><span class="n">in_chunk_y</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">nearest_point</span><span class="o">.</span><span class="n">in_chunk_x</span><span class="o">.</span><span class="n">values</span><span class="p">]</span>
 </pre></div>
 
                 </article>

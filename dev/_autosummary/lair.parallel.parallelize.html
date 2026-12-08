@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=3f7f4ae1"></script>
+    <script src="../_static/documentation_options.js?v=22e83e3f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev93+gc5e95436e" />
+  <meta name="docsearch:version" content="2026.12.13.dev99+g04f910dcd" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -801,17 +801,18 @@
 <h1>lair.parallel.parallelize<a class="headerlink" href="#lair-parallel-parallelize" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="lair.parallel.parallelize">
-<span class="sig-prename descclassname"><span class="pre">lair.parallel.</span></span><span class="sig-name descname"><span class="pre">parallelize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">func</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_processes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/parallel.html#parallelize"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.parallel.parallelize" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">lair.parallel.</span></span><span class="sig-name descname"><span class="pre">parallelize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">func</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/parallel.html#parallelize"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.parallel.parallelize" title="Link to this definition">#</a></dt>
 <dd><p>Parallelize a function across an iterable.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>func</strong> (<em>function</em>) – The function to parallelize.</p></li>
-<li><p><strong>num_processes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> or </em><em>'max'</em><em>, </em><em>optional</em>) – The number of processes to use. Uses the minimum of the number of
-items in the iterable and the number of CPUs requested, and never
-more than the CPUs this process may run on (a Slurm job’s CPUs, not
-every CPU of the node; macOS and Windows count the machine’s CPUs). If
-‘max’, uses all of those CPUs. Default is 1.</p></li>
+<li><p><strong>workers</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – The number of worker processes. Uses the minimum of the number of
+items in the iterable and <code class="docutils literal notranslate"><span class="pre">workers</span></code>, and never more than the CPUs
+this process may run on (a Slurm job’s CPUs, not every CPU of the
+node; macOS and Windows count the machine’s CPUs). <code class="docutils literal notranslate"><span class="pre">-1</span></code> uses all of
+those CPUs. Default is 1. <code class="docutils literal notranslate"><span class="pre">0</span></code> or a number below <code class="docutils literal notranslate"><span class="pre">-1</span></code> raises a
+<code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -824,7 +825,7 @@ an iterable.</p>
 </dl>
 <p class="rubric">Notes</p>
 <p>Use the call form only, binding the result to a new name:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">run</span> <span class="o">=</span> <span class="n">parallelize</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">num_processes</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">run</span> <span class="o">=</span> <span class="n">parallelize</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 <span class="n">results</span> <span class="o">=</span> <span class="n">run</span><span class="p">(</span><span class="n">items</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -846,12 +847,12 @@ arguments are passed to the returned function by keyword:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lair.parallel</span><span class="w"> </span><span class="kn">import</span> <span class="n">parallelize</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
 <span class="gp">... </span>    <span class="k">return</span> <span class="n">x</span> <span class="o">+</span> <span class="n">b</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">run</span> <span class="o">=</span> <span class="n">parallelize</span><span class="p">(</span><span class="n">add</span><span class="p">,</span> <span class="n">num_processes</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">run</span> <span class="o">=</span> <span class="n">parallelize</span><span class="p">(</span><span class="n">add</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">run</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="n">b</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
 <span class="go">[11, 12, 13]</span>
 </pre></div>
 </div>
-<p>With <code class="docutils literal notranslate"><span class="pre">num_processes=4</span></code>, a script puts <code class="docutils literal notranslate"><span class="pre">func</span></code> at module level and the call
+<p>With <code class="docutils literal notranslate"><span class="pre">workers=4</span></code>, a script puts <code class="docutils literal notranslate"><span class="pre">func</span></code> at module level and the call
 under <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">__name__</span> <span class="pre">==</span> <span class="pre">&quot;__main__&quot;:</span></code>, so that each worker can import the
 script without running the call again.</p>
 </dd></dl>

@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=3f7f4ae1"></script>
+    <script src="../_static/documentation_options.js?v=22e83e3f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev93+gc5e95436e" />
+  <meta name="docsearch:version" content="2026.12.13.dev99+g04f910dcd" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -811,8 +811,8 @@
 example <code class="docutils literal notranslate"><span class="pre">particles.runtraj.endpoints()</span></code>); any other columns (e.g.
 <code class="docutils literal notranslate"><span class="pre">indx</span></code>, <code class="docutils literal notranslate"><span class="pre">receptor</span></code>) are carried through for downstream grouping. Returns one row
 per input point with <code class="docutils literal notranslate"><span class="pre">ct_&lt;specie&gt;_&lt;units&gt;</span></code> and the CT cell/level used.
-Points whose UTC date has no molefraction file are dropped, with a
-warning that names the days; the index of the result is <code class="docutils literal notranslate"><span class="pre">0..n-1</span></code>.</p>
+A point whose UTC date has no molefraction file gets NaN, and a warning
+names those days; the index of the result is <code class="docutils literal notranslate"><span class="pre">0..n-1</span></code>.</p>
 <p>Each point takes the time step whose center is nearest: the steps are
 3-hour means labeled by their centers (<code class="docutils literal notranslate"><span class="pre">ct_time</span></code>: 01:30, 04:30, …
 UTC), so a point takes the mean of the period it is in, and a point on
@@ -826,8 +826,9 @@ the boundary of two periods (03:00) takes the later one.</p>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><em>pd.DataFrame</em> – The points, with <code class="docutils literal notranslate"><span class="pre">ct_&lt;specie&gt;_&lt;units&gt;</span></code> (<code class="docutils literal notranslate"><span class="pre">ct_ch4_ppb</span></code>) and the
 cell, time and level it came from (<code class="docutils literal notranslate"><span class="pre">ct_latitude</span></code>,
-<code class="docutils literal notranslate"><span class="pre">ct_longitude</span></code>, <code class="docutils literal notranslate"><span class="pre">ct_time</span></code>, <code class="docutils literal notranslate"><span class="pre">ct_level</span></code>). A point outside the
-grid gets NaN.</p>
+<code class="docutils literal notranslate"><span class="pre">ct_longitude</span></code>, <code class="docutils literal notranslate"><span class="pre">ct_time</span></code>, <code class="docutils literal notranslate"><span class="pre">ct_level</span></code>), for every row of
+<code class="docutils literal notranslate"><span class="pre">points</span></code>. A point outside the grid, or on a day with no file,
+gets NaN.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If two files cover one day of the points, as for
