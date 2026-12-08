@@ -257,6 +257,15 @@ class TestQuantityInputs:
         assert isinstance(rho, float)
         assert rho == pytest.approx(85000.0 / (RD * 270.0))
 
+    def test_units_attribute_converts_to_si(self):
+        # A file read with xarray carries its unit as an attribute: 850 hPa, not 850 Pa
+        T = xr.DataArray([275.0], dims="level", attrs={"units": "K"})
+        p = xr.DataArray([850.0], dims="level", attrs={"units": "hPa"})
+        theta = met.poisson(T, p)
+        assert not isinstance(theta.data, pint.Quantity)
+        np.testing.assert_allclose(theta.values, 275.0 * (1e5 / 85000.0) ** (RD / 1005))
+        assert p.attrs["units"] == "hPa"  # the input is left as it was
+
     def test_quantified_dataarray(self):
         p = xr.DataArray([850.0, 800.0], dims="height").pint.quantify("hPa")
         T = xr.DataArray([-3.15, 6.85], dims="height").pint.quantify("degC")

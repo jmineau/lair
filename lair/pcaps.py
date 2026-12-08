@@ -91,9 +91,11 @@ def valleyheatdeficit(data: xr.Dataset, integration_height: float) -> pd.Series:
     # NaN, and the dataset's ``elevation`` is only one sounding's (#242)
     data = data.sel(height=slice(None, integration_height))
 
-    # lair.meteorology works in plain SI: convert the sounding units here
-    T = data.temperature + 273.15  # degC -> K
-    p = data.pressure * 100  # hPa -> Pa
+    # lair.meteorology works in plain SI: convert the sounding units here, and
+    # say the result is SI, because arithmetic keeps a ``units`` attribute
+    # (degC, hPa) that meteorology would convert a second time
+    T = (data.temperature + 273.15).assign_attrs(units="K")  # degC -> K
+    p = (data.pressure * 100).assign_attrs(units="Pa")  # hPa -> Pa
 
     # Calculate potential temperature using poisson's equation
     theta = poisson(T=T, p=p, p0=1e5)  # K
