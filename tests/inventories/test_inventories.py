@@ -1236,7 +1236,7 @@ class TestVulcan:
     def test_env_var_fallback(self, vulcan_dir, monkeypatch):
         monkeypatch.setenv("LAIR_INVENTORY_DIR", str(vulcan_dir))
         v = inventories.Vulcan()
-        assert v.vulcan_dir == str(vulcan_dir / "vulcan")
+        assert v.path.startswith(str(vulcan_dir / "vulcan"))
 
     def test_clip_returns_clipped_copy(self, vulcan_dir):
         v = inventories.Vulcan(inventory_dir=vulcan_dir)
@@ -1511,6 +1511,44 @@ class TestEDGARv8:
             "Fuel_exploitation_OIL",
             "Enteric_fermentation",
         }
+
+    @staticmethod
+    def _variables(tmp_path, description):
+        f = tmp_path / "EDGAR" / "v8" / "CH4" / "ENF"
+        _edgar_v8_file(
+            f / "v8.0_FT2022_GHG_CH4_2020_ENF_flx.nc", description, 2020, False
+        )
+        return set(inventories.EDGARv8("CH4", inventory_dir=tmp_path).data.data_vars)
+
+    @pytest.mark.parametrize(
+        ("description", "variable"),
+        [  # descriptions of EDGAR v8's CH4 files
+            (
+                "Railways, pipelines, off-road transport",
+                "Railways_pipelines_off_road_transport",
+            ),
+            ("Aviation climbing_and_descent", "Aviation_climbing_and_descent"),
+            (
+                "Oil refineries and Transformation industry",
+                "Oil_refineries_and_Transformation_industry",
+            ),
+        ],
+    )
+    def test_description_is_the_variable_name(self, tmp_path, description, variable):
+        assert self._variables(tmp_path, description) == {variable}
+
+    @pytest.mark.parametrize(
+        "code",
+        [  # the descriptions with a bracket or an ampersand
+            code
+            for code, sector in inventories.EDGARv7.sectors.items()
+            if set(sector["description"]) & set("()&")
+        ],
+    )
+    def test_names_a_sector_as_v7_does(self, tmp_path, code):
+        v7 = inventories.EDGARv7.__new__(inventories.EDGARv7)
+        description = v7.sectors[code]["description"]
+        assert self._variables(tmp_path, description) == {v7.get_sector_name(code)}
 
     def test_monthly_keeps_fuel_exploitation(self, tmp_path):
         # Monthly CH4 has only FUEL_EXPLOITATION (no COAL/GAS/OIL split)
