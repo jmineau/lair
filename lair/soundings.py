@@ -706,7 +706,7 @@ def get_soundings(
     # os.listdir's order is the disk's, not the clock's
     soundings.sort(key=lambda sounding: sounding.time)
 
-    if driver in ["xarray", "nc"]:
+    if driver == "xarray":
         # One set of heights for every sounding, from the lowest surface, so
         # the profiles line up and stay evenly spaced
         lowest = min(sounding._surface_height() for sounding in soundings)
@@ -717,7 +717,7 @@ def get_soundings(
             ],
             dim="time",
         )
-    elif driver in ["pandas", "csv"]:
+    elif driver == "pandas":
         data = merge(soundings)
     else:
         raise ValueError(f"Invalid driver: {driver}")
