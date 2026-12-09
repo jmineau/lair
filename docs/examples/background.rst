@@ -24,7 +24,7 @@ against the background the data were made from. Three rules come out of it:
    CCG filter, which lair downloads the first time the module is imported (see
    :ref:`ccg-filter-download`), and ``scipy``, from the ``science`` extra
    (see :ref:`optional-dependencies`). The output below was recorded from one
-   run of this code on 2026-10-29, with lair 2026.12.11.dev9+g55e932b18.
+   run of this code on 2026-12-07, with lair 2026.12.13.dev81+g4b80bf71e.
 
 The methods
 -----------
