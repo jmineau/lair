@@ -87,18 +87,12 @@ These get data from somewhere else:
 Spelling a pollutant
 --------------------
 
-Spell a pollutant the way its folder, its file or its formula is spelled. Only a
-label ignores case. Of the inventories, only EDGAR takes a pollutant: EPA, GFEI
-and WetCHARTs hold methane, and Vulcan carbon dioxide.
+Spell a pollutant any way you like: ``EDGARv8("ch4")`` reads the ``CH4`` folder
+and ``GMLData("CH4", "UTA")`` reads NOAA's lower-case file name. Of the
+inventories, only EDGAR takes a pollutant: EPA, GFEI and WetCHARTs hold methane,
+and Vulcan carbon dioxide. A CarbonTracker version is a folder name as NOAA
+writes it: ``CT-CH4-2025``, not ``ct-ch4-2025``.
 
-* **In a folder or file name, the case must match.** ``EDGARv8("CH4")`` reads
-  ``EDGAR/v8/CH4/``, the folder as EDGAR names it. ``EDGARv8("ch4")`` looks for
-  ``EDGAR/v8/ch4/``, and on Linux, where folder names are case-sensitive, raises
-  ``FileNotFoundError``. ``EDGARv7`` is the same. ``GMLData("ch4", "uta")`` builds
-  the file name NOAA uses, ``ch4_uta_surface-flask_1_ccgg_event.txt``, so
-  ``"CH4"`` or ``"UTA"`` names a file that does not exist. A CarbonTracker
-  version is a folder name too, as NOAA writes it: ``CT-CH4-2025``, not
-  ``ct-ch4-2025``.
 * **A name lair knows ignores case; any other formula needs its capitals.**
   :func:`~lair.inventories.molecular_weight` takes ``"CH4"``, ``"ch4"`` and
   ``"nox"`` (the mass of NO2); a string that is not one of

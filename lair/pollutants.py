@@ -207,8 +207,7 @@ def get_pollutant(name: str) -> Pollutant:
 
     Examples
     --------
-    A label ignores case, unlike a folder or file name
-    (:ref:`pollutant-spelling`):
+    A label ignores case (:ref:`pollutant-spelling`):
 
     >>> from lair.pollutants import get_pollutant
     >>> get_pollutant("nox").name
