@@ -569,6 +569,9 @@ class Inventory:
         The inventory data. If a string or Path, the path to the data. If an xr.Dataset, the data itself.
         Data should have dimensions of time, lat, lon and each variable should be a different emissions sector.
         If the source data is not in the correct format, the `_process` method should be overridden.
+        EDGAR's NaN, a cell with no emission, is read as 0, so in EDGAR NaN marks
+        only the cells outside a :meth:`clip`; EPA and GFEI keep NaN outside
+        their country, where there is no data.
     pollutant : str
         The pollutant, as a chemical formula (``'CH4'``). An all-lowercase name
         is upper-cased (``'ch4'``); a mixed-case one is kept (``'NOx'``).
@@ -624,6 +627,10 @@ class Inventory:
     array([11943., 11976.])
     """
 
+    #: Read a file's NaN as 0 (EDGAR: no sector emits there); EPA and GFEI keep
+    #: NaN outside their country, where there is no data
+    _nan_is_zero = False
+
     def __init__(
         self,
         data: str | Path | Dataset,
@@ -660,6 +667,8 @@ class Inventory:
 
                 # Apply inventory-specific processing
                 ds = self._process(ds)
+                if self._nan_is_zero:
+                    ds = ds.fillna(0)
         elif isinstance(data, Dataset):
             self.path = None
             ds = data
@@ -1605,6 +1614,7 @@ class EDGAR(Inventory):
     """
 
     src_units: str = "kg m-2 s-1"
+    _nan_is_zero = True
 
     #: The first and last year to read, set by the subclasses: None reads from
     #: the first year, or to the last, that the archive has
