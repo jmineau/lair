@@ -891,7 +891,7 @@ class TestOperationsLeaveTheInventory:
         assert flux.src_units == src_units and flux.crs is crs
         assert out.data is not flux.data
 
-    def test_reproject_leaves_the_input(self, vulcan_dir):
+    def test_resample_leaves_a_clipped_vulcan_as_it_was(self, vulcan_dir):
         pytest.importorskip("xesmf")
         clipped = inventories.Vulcan(inventory_dir=vulcan_dir).clip(
             bbox=(-1.5e6, 4e5, -1.5e6 + 9_000, 4e5 + 7_000),
@@ -899,7 +899,7 @@ class TestOperationsLeaveTheInventory:
         )
         before, crs = clipped.data.copy(deep=True), clipped.crs
 
-        out = clipped.reproject(0.02)
+        out = clipped.resample(0.02)
 
         assert out.crs.epsg == 4326 and clipped.crs is crs
         assert crs.epsg != 4326
@@ -939,7 +939,7 @@ def _lcc_inventory(n=20):
 
 
 class TestProjectedInventory:
-    """regrid, resample and reproject of an inventory on a projected grid (#282)."""
+    """regrid and resample of an inventory on a projected grid (#282)."""
 
     @staticmethod
     def _call(inv, name, resolution=0.01, **kwargs):
@@ -961,7 +961,7 @@ class TestProjectedInventory:
             return inv.regrid(out_grid, **kwargs)
         return getattr(inv, name)(resolution, **kwargs)
 
-    @pytest.mark.parametrize("name", ["regrid", "resample", "reproject"])
+    @pytest.mark.parametrize("name", ["regrid", "resample"])
     @pytest.mark.parametrize("inplace", [False, True])
     def test_the_result_is_on_lat_lon(self, name, inplace):
         pytest.importorskip("xesmf")
@@ -970,7 +970,7 @@ class TestProjectedInventory:
         assert (out is inv) == inplace
         assert out.crs.epsg == out.data.rio.crs.to_epsg() == 4326
 
-    @pytest.mark.parametrize("name", ["regrid", "resample", "reproject"])
+    @pytest.mark.parametrize("name", ["regrid", "resample"])
     def test_a_failed_regrid_leaves_the_inventory_as_it_was(self, name, monkeypatch):
         # As on a pip install without ESMF: the regrid raises after the data is
         # prepared (NaN filled, flux times the areal scale)
@@ -991,22 +991,13 @@ class TestProjectedInventory:
         expected = dict(geo.clip(inv.data, bbox=bb).sizes)
         assert dict(inv.clip(bbox=bb).data.sizes) == expected
 
-    @pytest.mark.parametrize("crs", ["OGC:CRS84", "EPSG:4269"])
-    def test_reproject_rejects_any_geographic_crs(self, crs):
-        inv = _lcc_inventory()
-        inv.crs = inventories.CRS(crs)
-        with pytest.raises(ValueError, match="already in lat lon"):
-            inv.reproject(0.01)
-
-    def test_a_resampled_inventory_clips_in_degrees_and_is_not_reprojected(self):
+    def test_a_resampled_inventory_clips_in_degrees(self):
         pytest.importorskip("xesmf")
         out = _lcc_inventory().resample(0.01)
         box = out.clip(bbox=(-111.95, 40.70, -111.85, 40.80))
         assert box.data.sizes["lat"] > 0 and box.data.sizes["lon"] > 0
-        with pytest.raises(ValueError, match="already in lat lon"):
-            out.reproject(0.01)
 
-    @pytest.mark.parametrize("name", ["regrid", "resample", "reproject"])
+    @pytest.mark.parametrize("name", ["regrid", "resample"])
     @pytest.mark.parametrize("resolution", [0.01, 0.0158])
     def test_the_total_is_kept(self, name, resolution):
         # 400 Mg: 400 cells of 1 km2 at 1 Mg km-2 a-1. The ground under a map cell
@@ -1225,7 +1216,6 @@ class TestVulcan:
         bbox = (-1.5e6, 4e5, -1.5e6 + 4_000, 4e5 + 3_000)  # data CRS (meters)
         clipped = v.clip(bbox=bbox, crs=v.crs)
         assert clipped is not v
-        assert clipped._is_clipped and not v._is_clipped
         assert clipped.data.sizes["x"] < v.data.sizes["x"]
         assert v.data.sizes["x"] == 10  # original untouched
 
@@ -1234,13 +1224,8 @@ class TestVulcan:
         same = v.clip(
             bbox=(-1.5e6, 4e5, -1.5e6 + 4_000, 4e5 + 3_000), crs=v.crs, inplace=True
         )
-        assert same is v and v._is_clipped
+        assert same is v
         assert v.data.sizes["x"] < 10
-
-    def test_reproject_requires_clip(self, vulcan_dir):
-        v = inventories.Vulcan(inventory_dir=vulcan_dir)
-        with pytest.raises(ValueError, match="clipped"):
-            v.reproject(0.01)
 
     def test_carbon_converted_to_co2(self, vulcan_dir):
         v = inventories.Vulcan(inventory_dir=vulcan_dir)
@@ -1265,21 +1250,21 @@ class TestVulcan:
                 assert isinstance(var.data, dask_array.Array)
         assert isinstance(clipped.integrate().data, dask_array.Array)
 
-    def test_reproject_returns_latlon(self, vulcan_dir):
+    def test_resample_returns_latlon(self, vulcan_dir):
         pytest.importorskip("xesmf")
         v = inventories.Vulcan(inventory_dir=vulcan_dir)
         out = v.clip(
             bbox=(-1.5e6, 4e5, -1.5e6 + 9_000, 4e5 + 7_000), crs=v.crs
-        ).reproject(0.02)
+        ).resample(0.02)
         assert out.crs.epsg == 4326
         assert {"lat", "lon"} <= set(out.data.dims)
 
-    def test_reproject_conserves_point_sources(self, vulcan_dir):
+    def test_resample_conserves_point_sources(self, vulcan_dir):
         # NaN "no emission" cells must not wipe out neighboring point sources
         pytest.importorskip("xesmf")
         v = inventories.Vulcan(inventory_dir=vulcan_dir)
         clipped = v.clip(bbox=(-1.5e6, 4e5, -1.5e6 + 9_000, 4e5 + 7_000), crs=v.crs)
-        out = clipped.reproject(0.02)
+        out = clipped.resample(0.02)
 
         def elec_total(inv, dims):
             absolute = inv.absolute_emissions["elec_prod"].pint.quantify()

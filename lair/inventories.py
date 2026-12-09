@@ -1154,7 +1154,7 @@ class Inventory:
 
         Notes
         -----
-        ``clip``, ``regrid``, ``resample`` and ``reproject`` do not call this:
+        ``clip``, ``regrid`` and ``resample`` do not call this:
         they make a shallow copy and give it new data, so the data is not copied
         twice.
         """
@@ -1340,7 +1340,7 @@ class Inventory:
         See Also
         --------
         Inventory.regrid : To a grid you give; its Notes say what happens to the
-            total on a projected grid, as in ``reproject``.
+            total on a projected grid.
         lair.geo.resample : The same for any field, bilinear by default.
 
         Examples
@@ -1350,53 +1350,6 @@ class Inventory:
 
             fine = inv.resample(0.01)
         """
-        data = geo.resample(self._prepared_data(), resolution=resolution, method=method)
-        return self._with_latlon_data(data, inplace)
-
-    def reproject(
-        self,
-        resolution: float | tuple[float, float],
-        method: _Regrid_Methods = "conservative",
-        inplace: bool = False,
-    ) -> Self:
-        """
-        Reproject the data to a lat lon rectilinear grid.
-
-        A cell with NaN counts as no emissions (0), so an inventory clipped to
-        a polygon (``clip(geom=)``) keeps its total.
-
-        Parameters
-        ----------
-        resolution : float | tuple[x_res, y_res]
-            The new resolution in degrees. If a single value is provided, the resolution
-            is assumed to be the same in both dimensions.
-        method : str, optional
-            The regridding method, by default 'conservative'.
-        inplace : bool, optional
-            Whether to modify the data in place, by default False.
-
-        Returns
-        -------
-        Inventory
-            The reprojected inventory, on EPSG:4326 lat/lon. If `inplace=True`
-            returns `self`, otherwise returns a new Inventory copy.
-
-        Raises
-        ------
-        ValueError
-            If the data is already on a geographic (lat/lon) CRS.
-
-        See Also
-        --------
-        Inventory.regrid : Its Notes say what happens to the total on a projected
-            grid.
-        Vulcan.reproject : The one inventory not on lat/lon (it is on a Lambert
-            conformal grid).
-        """
-        # Any geographic CRS (EPSG:4326, OGC:CRS84, NAD83, ...) is already lat/lon
-        if self.crs.to_pyproj().is_geographic:
-            raise ValueError("Data is already in lat lon")
-
         data = geo.resample(self._prepared_data(), resolution=resolution, method=method)
         return self._with_latlon_data(data, inplace)
 
@@ -2893,19 +2846,19 @@ class Vulcan(Inventory):
 
     See Also
     --------
-    Vulcan.clip : Clip in the native Lambert conformal coordinates first.
-    Vulcan.reproject : Then put it on a lat/lon grid.
+    Inventory.clip : Clip first; ``crs=vulcan.crs`` takes bounds in Lambert meters.
+    Inventory.resample : Then put it on a lat/lon grid.
 
     Examples
     --------
-    The data is on Vulcan's 1 km Lambert conformal grid: clip it, then reproject
-    it to lat/lon. It reads ``$LAIR_INVENTORY_DIR``, so these lines are not run
-    when the docs build:
+    The data is on Vulcan's 1 km Lambert conformal grid, and the full grid is
+    very large: clip it first, then resample it to lat/lon. It reads
+    ``$LAIR_INVENTORY_DIR``, so these lines are not run when the docs build:
 
     >>> from lair.inventories import Vulcan
     >>> vulcan = Vulcan()  # doctest: +SKIP
     >>> box = vulcan.clip(bbox=(-112.3, 40.4, -111.7, 41.0))  # doctest: +SKIP
-    >>> latlon = box.reproject(0.01)  # doctest: +SKIP
+    >>> latlon = box.resample(0.01)  # doctest: +SKIP
     """
 
     # hourly data is 1.6 Tb !!!
@@ -2954,7 +2907,6 @@ class Vulcan(Inventory):
             crs=self.native_crs,
             version=self.version,
         )
-        self._is_clipped = False
 
     def get_files(self, uncertainty="central") -> list[Path]:
         """
@@ -3007,98 +2959,6 @@ class Vulcan(Inventory):
             raise ValueError("Uncertainties are only available for annual data")
         with xr.set_options(keep_attrs=True):
             return self._process(self._open(self.get_files(uncertainty)))
-
-    def clip(
-        self,
-        bbox: tuple[float, float, float, float] | None = None,
-        geom: Polygon | None = None,
-        crs: Any = "EPSG:4326",
-        inplace: bool = False,
-        **kwargs: Any,
-    ) -> Self:
-        """
-        Clip the data to the given bounds.
-
-        .. note::
-            A cell is kept when its center is inside the bounds or on them, with
-            a ``bbox`` or a ``geom``. A lon/lat box is curved on Vulcan's grid,
-            so the cells outside it are NaN; see :func:`lair.geo.clip`.
-
-        Parameters
-        ----------
-        bbox : tuple[minx, miny, maxx, maxy]
-            The bounding box to clip the data to.
-        geom : shapely.Polygon
-            The geometry to clip the data to.
-        crs : Any, optional
-            The CRS of the bounds. Default is 'EPSG:4326' (longitude and
-            latitude); pass ``self.crs`` for bounds in Vulcan's Lambert
-            conformal meters.
-        inplace : bool, optional
-            Whether to modify the data in place. Default is False (returns a
-            new, clipped inventory).
-        kwargs : Any
-            None are taken; ``extent=`` raises a ``TypeError`` that names
-            :func:`lair.geo.extent2bbox` (see :func:`lair.geo.clip`).
-
-        Returns
-        -------
-        Vulcan
-            The clipped inventory.
-
-        See Also
-        --------
-        Vulcan.reproject : Needs the data clipped first.
-        """
-        clipped = super().clip(bbox, geom, crs, inplace=inplace, **kwargs)
-        clipped._is_clipped = True
-        return clipped
-
-    def reproject(
-        self,
-        resolution: float | tuple[float, float] = 0.01,
-        method: _Regrid_Methods = "conservative",
-        inplace: bool = False,
-        force: bool = False,
-    ) -> Self:
-        """
-        Reproject the data to a lat lon rectilinear grid.
-
-        .. tip::
-            This method is memory intensive and may require a lot of RAM.
-            It is highly recommended to clip the data first.
-
-        Parameters
-        ----------
-        resolution : float | tuple[x_res, y_res]
-            The new resolution in degrees. If a single value is provided, the resolution
-            is assumed to be the same in both dimensions.
-        method : str, optional
-            The regridding method, by default 'conservative'.
-        inplace : bool, optional
-            Whether to modify the object in place. Default is False.
-        force : bool
-            Whether to override the clipping requirement
-
-        Returns
-        -------
-        Vulcan
-            The reprojected inventory (on EPSG:4326 lat/lon).
-
-        Raises
-        ------
-        ValueError
-            If the data was not clipped first and ``force`` is False.
-
-        See Also
-        --------
-        Vulcan.clip : Clip first.
-        """
-        if not self._is_clipped and not force:
-            raise ValueError(
-                "Data must be clipped before reprojecting! Set force=True to override"
-            )
-        return super().reproject(resolution, method, inplace=inplace)
 
     def _preprocess(self, ds: Dataset) -> Dataset:
         # Rename variables
