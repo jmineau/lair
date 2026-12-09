@@ -14,7 +14,10 @@ Three calls cover most uses:
 
 Query keywords are passed straight to the API, so anything the Synoptic docs list
 works (https://docs.synopticdata.com/services/). The token comes from ``token=``
-or the ``SYNOPTIC_TOKEN`` environment variable, read at call time. Requires the
+or the ``SYNOPTIC_TOKEN`` environment variable, read at call time. It is sent
+as a query parameter, which urllib3 writes into its ``DEBUG`` log lines
+(``logging.basicConfig(level=logging.DEBUG)`` turns them on): do not log at
+that level where the log is shared. Requires the
 ``requests`` extra. Long periods should be requested in chunks (e.g. a month at
 a time); the API caps the size of one response.
 """

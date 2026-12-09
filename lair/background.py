@@ -280,13 +280,9 @@ def thoning(
         the result. Default is the index of ``data``, so rows where ``data`` is
         NaN get the curve's value.
     **kwargs
-        Additional keyword arguments to pass to the ccgFilter class (see
-        :func:`thoning_filter`). ``sampleinterval`` is the step, in days, of
-        the even grid the filter interpolates the data onto. The default (0)
-        lets the filter estimate it from the steps of about a day or more;
-        when the data has none, as hourly data without a gap of a day does,
-        lair uses the median step (1/24 for hourly data). Hourly data with
-        such gaps needs ``sampleinterval=1/24``.
+        Additional keyword arguments to pass to the ccgFilter class. They are
+        :func:`thoning_filter`'s, which says what ``sampleinterval`` does (hourly
+        data with gaps of a day needs ``sampleinterval=1/24``).
 
     Returns
     -------
