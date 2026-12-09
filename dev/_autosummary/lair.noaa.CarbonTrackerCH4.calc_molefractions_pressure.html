@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=b113f43e"></script>
+    <script src="../_static/documentation_options.js?v=cc5a4566"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev115+g5db3f7de1" />
+  <meta name="docsearch:version" content="2026.12.13.dev116+g74e81600f" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -803,16 +803,20 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="lair.noaa.CarbonTrackerCH4.calc_molefractions_pressure">
 <span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">CarbonTrackerCH4.</span></span><span class="sig-name descname"><span class="pre">calc_molefractions_pressure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">molefractions</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/noaa.html#CarbonTrackerCH4.calc_molefractions_pressure"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.noaa.CarbonTrackerCH4.calc_molefractions_pressure" title="Link to this definition">#</a></dt>
-<dd><p>Calculate the pressure at each level in the molefractions Dataset.</p>
+<dd><p>Calculate the pressure at each layer boundary in the molefractions Dataset.</p>
+<p>CarbonTracker’s hybrid coefficients <code class="docutils literal notranslate"><span class="pre">at</span></code> and <code class="docutils literal notranslate"><span class="pre">bt</span></code> are given on the
+<code class="docutils literal notranslate"><span class="pre">boundary</span></code> dimension, one more value than there are levels, so <code class="docutils literal notranslate"><span class="pre">P</span></code>
+has one value per layer boundary, not per level. For the pressure of a
+level, average the two boundaries around it (see the example).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>molefractions</strong> (<em>xr.Dataset</em>) – The molefractions Dataset.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><em>xr.Dataset</em> – The molefractions Dataset with the pressure calculated: a variable
-<code class="docutils literal notranslate"><span class="pre">P</span></code>, in hPa, from the hybrid coefficients <code class="docutils literal notranslate"><span class="pre">at</span></code> and <code class="docutils literal notranslate"><span class="pre">bt</span></code> and the
-surface pressure (<code class="docutils literal notranslate"><span class="pre">at</span> <span class="pre">+</span> <span class="pre">bt</span> <span class="pre">*</span> <span class="pre">surf_pressure</span></code>). The Dataset passed is
-changed too.</p>
+<code class="docutils literal notranslate"><span class="pre">P</span></code>, in hPa, on the <code class="docutils literal notranslate"><span class="pre">boundary</span></code> dimension, from the hybrid
+coefficients <code class="docutils literal notranslate"><span class="pre">at</span></code> and <code class="docutils literal notranslate"><span class="pre">bt</span></code> and the surface pressure (<code class="docutils literal notranslate"><span class="pre">at</span> <span class="pre">+</span> <span class="pre">bt</span> <span class="pre">*</span>
+<span class="pre">surf_pressure</span></code>). The Dataset passed is changed too.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset" title="(in xarray v2026.12.0)"><em>Dataset</em></a></p>
@@ -826,18 +830,25 @@ changed too.</p>
 </dl>
 </div>
 <p class="rubric">Examples</p>
-<p>Two levels over one cell, with a surface pressure of 850 hPa:</p>
+<p>Two levels (two layers) over one cell have three boundaries, so <code class="docutils literal notranslate"><span class="pre">P</span></code>
+has three values; the surface pressure is 850 hPa:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lair.noaa</span><span class="w"> </span><span class="kn">import</span> <span class="n">CarbonTrackerCH4</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">mf</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">(</span>
 <span class="gp">... </span>    <span class="p">{</span>
-<span class="gp">... </span>        <span class="s2">"at"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"boundary"</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">5000.0</span><span class="p">]),</span>
-<span class="gp">... </span>        <span class="s2">"bt"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"boundary"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]),</span>
+<span class="gp">... </span>        <span class="s2">"at"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"boundary"</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">5000.0</span><span class="p">,</span> <span class="mf">10000.0</span><span class="p">]),</span>
+<span class="gp">... </span>        <span class="s2">"bt"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"boundary"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]),</span>
 <span class="gp">... </span>        <span class="s2">"surf_pressure"</span><span class="p">:</span> <span class="mf">85000.0</span><span class="p">,</span>
 <span class="gp">... </span>    <span class="p">}</span>
 <span class="gp">... </span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">CarbonTrackerCH4</span><span class="o">.</span><span class="n">calc_molefractions_pressure</span><span class="p">(</span><span class="n">mf</span><span class="p">)[</span><span class="s2">"P"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
-<span class="go">array([850., 475.])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">P</span> <span class="o">=</span> <span class="n">CarbonTrackerCH4</span><span class="o">.</span><span class="n">calc_molefractions_pressure</span><span class="p">(</span><span class="n">mf</span><span class="p">)[</span><span class="s2">"P"</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">P</span><span class="o">.</span><span class="n">values</span>
+<span class="go">array([850., 475., 100.])</span>
+</pre></div>
+</div>
+<p>The mean of each layer’s two boundaries is the pressure at its level:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">P</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="n">boundary</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="s2">"boundary"</span><span class="p">)</span><span class="o">.</span><span class="n">values</span>
+<span class="go">array([662.5, 287.5])</span>
 </pre></div>
 </div>
 </dd></dl>
