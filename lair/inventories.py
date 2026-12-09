@@ -117,6 +117,9 @@ def _keep_attrs(func: Callable[_P, _R]) -> Callable[_P, _R]:
 
 #: The pint unit of one time step. A flux per this unit integrates over exactly
 #: one step (quarterly has no pint unit and always goes through seconds).
+#: The time steps lair knows how to measure (``_seconds_per_step``).
+_TIME_STEPS = ("annual", "monthly", "quarterly", "biweekly", "daily", "hourly")
+
 _STEP_UNITS = {
     "annual": "year",
     "monthly": "month",
@@ -213,8 +216,10 @@ def convert_units(data: _XarrayT, pollutant: str, dst_units: Any) -> _XarrayT:
     TypeError
         If ``data`` is not an xarray DataArray or Dataset.
     ValueError
-        If plain data has no ``units`` attribute, or the conversion between an
-        amount and a mass is of an aerosol, which has no molecular weight.
+        If plain data has no ``units`` attribute, or the conversion is of an
+        aerosol, which has no molecular weight, and is not between two masses
+        or two amounts (the message gives the units' mismatch and the missing
+        formula).
 
     See Also
     --------
@@ -259,8 +264,18 @@ def convert_units(data: _XarrayT, pollutant: str, dst_units: Any) -> _XarrayT:
     # a custom pint context), so an aerosol converts between masses.
     try:
         data = data.pint.to(dst_units)
-    except (pint.errors.PintError, ValueError):
-        with units.context("mass_flux", mw=molecular_weight(pollutant)):
+    except (pint.errors.PintError, ValueError) as first:
+        try:
+            mw = molecular_weight(pollutant)
+        except ValueError as no_mw:
+            # Say why the first conversion failed: the units may differ in more
+            # than mass and amount, whatever the pollutant is
+            why = first.exceptions[0] if isinstance(first, ExceptionGroup) else first
+            raise ValueError(
+                f"Cannot convert to {dst_units!r}: {why}. {no_mw} Only a "
+                "conversion between two masses or two amounts works for it."
+            ) from first
+        with units.context("mass_flux", mw=mw):
             data = data.pint.to(dst_units)
     if plain:
         data = data.pint.dequantify()
@@ -389,9 +404,11 @@ def sum_sectors(data: Dataset, exclude: list[str] | None = None) -> DataArray:
     Raises
     ------
     ValueError
-        If ``exclude`` names a sector that is not in ``data``, or if the sectors
-        that are summed are in different units (the numbers cannot be added as
-        they are; convert them to one unit first).
+        If ``exclude`` names a sector that is not in ``data``, if a sector has
+        no ``units`` attribute (data with pint units, from
+        :meth:`Inventory.quantify`, has none), or if the sectors that are summed
+        are in different units (the numbers cannot be added as they are;
+        convert them to one unit first).
 
     See Also
     --------
@@ -425,6 +442,12 @@ def sum_sectors(data: Dataset, exclude: list[str] | None = None) -> DataArray:
                 f"Sectors: {sorted(map(str, data.data_vars))}"
             )
         data = data.drop_vars(exclude)
+    no_units = [str(var) for var in data.data_vars if "units" not in data[var].attrs]
+    if no_units:
+        raise ValueError(
+            f"No units attribute on {no_units}. Pass plain data, such as "
+            "Inventory.data, not data with pint units (Inventory.quantify())."
+        )
     _require_same_units(
         {str(var): data[var].attrs.get("units") for var in data.data_vars}
     )
@@ -468,6 +491,12 @@ def _seconds_per_step(data: Dataset, time_step: str) -> DataArray:
     follows the calendar rather than any product's own convention; EDGAR
     (v7 ``cell_method``, v8 ``global_total``) uses the calendar too.
     """
+    if "time" not in data.dims:
+        raise ValueError(
+            "The data has no time dimension, so a flux per second cannot be "
+            "multiplied by the length of a time step. Give it one, or use units "
+            f"per {time_step} step."
+        )
     time = data.time
     if time_step == "annual":
         seconds_per_step = (
@@ -596,7 +625,8 @@ class Inventory:
     FileNotFoundError
         If ``data`` is a path with no files.
     ValueError
-        If ``data`` is neither a path nor a Dataset, or a variable has no units.
+        If ``data`` is neither a path nor a Dataset, a variable has no units, or
+        ``time_step`` is not one of the six.
 
     See Also
     --------
@@ -646,6 +676,7 @@ class Inventory:
         self.pollutant: str = (
             pollutant if any(c.isupper() for c in pollutant) else pollutant.upper()
         )
+        _check_time_step(time_step, _TIME_STEPS)
         self.time_step: str = time_step
         self.crs = CRS(crs)
         self.version: str | None = version
@@ -1349,6 +1380,7 @@ class Inventory:
         with xr.set_options(keep_attrs=True):
             data = self.data.fillna(0)
             if not self.crs.to_pyproj().is_geographic:
+                geo._lonlat_names(data)  # a clear error if lon/lat are not 2-D
                 factors = pyproj.Proj(self.crs.to_pyproj()).get_factors(
                     data.lon.values, data.lat.values
                 )
@@ -2287,7 +2319,7 @@ class EPAv1(EPA):
     ----------
     time_step : str, optional
         The time step of the data, by default 'annual': ``'annual'``,
-        ``'monthly'`` or ``'daily'``, in any case.
+        ``'monthly'`` or ``'daily'``.
     inventory_dir : str or os.PathLike, optional
         Root of the inventory archive, by default ``$LAIR_INVENTORY_DIR``.
 
@@ -2305,7 +2337,7 @@ class EPAv1(EPA):
     One file per time step, in ``EPA/v1/`` below the inventory root
     (``inventory_dir``, default ``$LAIR_INVENTORY_DIR``). Each holds the year
     2012, and the time step in the name starts with a capital letter (the
-    ``time_step`` argument itself ignores case)::
+    ``time_step`` argument is in lower case)::
 
         EPA/v1/
           GEPA_Annual.nc
@@ -2334,7 +2366,7 @@ class EPAv1(EPA):
         inventory_dir: str | os.PathLike | None = None,
     ) -> None:
         """Initialize the inventory; the class docstring describes the parameters."""
-        self.time_step = time_step.lower()
+        self.time_step = time_step
         _check_time_step(self.time_step, ["annual", "monthly", "daily"])
         self.epa_dir = os.path.join(
             get_data_dir(INVENTORY_DIR_ENV, inventory_dir), "EPA"

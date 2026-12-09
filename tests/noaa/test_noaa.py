@@ -470,6 +470,11 @@ class TestApplyQAQC:
             {"value": [1, 2, 3, 4], "qcflag": ["...", ".X.", "...", "A.."]}
         )
 
+    def test_monthly_data_has_no_flags(self):
+        monthly = pd.DataFrame({"value": [1.0, 2.0]})
+        with pytest.raises(ValueError, match="no qcflag"):
+            GMLData.apply_qaqc(monthly)
+
     def test_keeps_only_good_by_default(self, data):
         assert GMLData.apply_qaqc(data)["value"].tolist() == [1, 3]
 

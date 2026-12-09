@@ -1102,7 +1102,8 @@ class GMLData:
         Parameters
         ----------
         data : pd.DataFrame | xr.Dataset
-            The data, as ``GMLData.data`` gives it for either driver.
+            The data, as ``GMLData.data`` gives it for event files with either
+            driver. Monthly data has no ``qcflag``.
         flags : None | str | list of str, optional
             The allowed QA/QC flags. If None, only keep good data (qcflag == '...').
             By default None.
@@ -1111,6 +1112,12 @@ class GMLData:
         -------
         pd.DataFrame | xr.Dataset
             The filtered data.
+
+        Raises
+        ------
+        ValueError
+            If ``data`` has no ``qcflag``, as monthly data has none (NOAA
+            filters it).
 
         See Also
         --------
@@ -1131,6 +1138,11 @@ class GMLData:
         >>> GMLData.apply_qaqc(samples, flags="..P")["value"].tolist()
         [1900.0, 2400.0]
         """
+        if "qcflag" not in data:
+            raise ValueError(
+                "The data has no qcflag: monthly files have no QA/QC flags "
+                "(NOAA filters them), so there is nothing to apply."
+            )
         allowed_flags = ["..."]
         if flags is not None:
             if isinstance(flags, str):

@@ -32,11 +32,21 @@ follow :ref:`the UTC rule <utc-rule>`). The builder skips samples without a time
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 import numpy as np
 import pandas as pd
 
 from lair._optional import import_optional_dependency
 from lair.clock import to_naive_utc
+
+
+def _check_choice(option: str, value: str, choices: Iterable[str]) -> None:
+    """Raise a ``ValueError`` naming the choices unless ``value`` is one."""
+    choices = list(choices)
+    if value not in choices:
+        raise ValueError(f"{option} must be one of {choices}, not {value!r}")
+
 
 __all__ = [
     "enhancement",
@@ -234,6 +244,11 @@ def magnitude(
         The magnitude per point. Points sampled by fewer than ``min_transits``
         transits are NaN; so are points with no detection at all.
 
+    Raises
+    ------
+    ValueError
+        If ``stat`` is not ``"median"`` or ``"mean"``.
+
     See Also
     --------
     detection_frequency : How often each point is enhanced.
@@ -252,6 +267,7 @@ def magnitude(
     n = np.isfinite(enh).sum(axis=0)
     if threshold is not None:
         enh = np.where(enh > threshold, enh, np.nan)
+    _check_choice("stat", stat, ["median", "mean"])
     func = {"median": np.nanmedian, "mean": np.nanmean}[stat]
     with np.errstate(invalid="ignore"):
         import warnings
@@ -344,6 +360,11 @@ def profile(
         ``mag[bin, point]`` from :func:`detection_frequency` and :func:`magnitude`
         (median) on the transits of each bin.
 
+    Raises
+    ------
+    ValueError
+        If ``by`` is not ``"hour"``, ``"weekday"`` or ``"month"``.
+
     See Also
     --------
     transit_times : Gives ``times``.
@@ -377,6 +398,7 @@ def profile(
     >>> bins[freq_local[:, 0] == 1].tolist()
     [0, 1, 2, 3, 4, 17, 18, 19, 20, 21, 22, 23]
     """
+    _check_choice("by", by, ["hour", "weekday", "month"])
     key = {"hour": times.hour, "weekday": times.day_of_week, "month": times.month}[by]
     bins = {"hour": np.arange(24), "weekday": np.arange(7), "month": np.arange(1, 13)}[
         by
