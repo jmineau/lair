@@ -1264,10 +1264,11 @@ class TestGetSoundingsPandas:
         assert np.isnan(pw[dt.datetime(2024, 1, 1, 12)])
         assert (df["station"] == "SLC").all()
 
-    def test_invalid_driver_raises(self, tmp_path):
+    @pytest.mark.parametrize("driver", ["zarr", "nc", "csv"])
+    def test_invalid_driver_raises(self, tmp_path, driver):
         _write_sounding(tmp_path, "SLC", pd.Timestamp("2024-01-01"))
         with pytest.raises(ValueError, match="Invalid driver"):
-            soundings.get_soundings("SLC", sounding_dir=str(tmp_path), driver="zarr")
+            soundings.get_soundings("SLC", sounding_dir=str(tmp_path), driver=driver)
 
     def test_unreadable_file_is_skipped(self, tmp_path, caplog):
         _write_sounding(tmp_path, "SLC", pd.Timestamp("2024-01-01 00:00"))
