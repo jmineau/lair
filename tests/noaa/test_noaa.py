@@ -175,14 +175,15 @@ class TestCalcMolefractionsPressure:
     def test_hybrid_sigma_pressure(self):
         mf = xr.Dataset(
             {
-                "at": ("level", np.array([0.0, 100.0])),
-                "bt": ("level", np.array([1.0, 0.5])),
+                "at": ("boundary", np.array([0.0, 100.0])),
+                "bt": ("boundary", np.array([1.0, 0.5])),
                 "surf_pressure": ((), 100000.0),
             }
         )
         out = CarbonTrackerCH4.calc_molefractions_pressure(mf)
         # P = (at + bt * surf_pressure) / 100  (Pa -> hPa)
         assert out["P"].values.tolist() == pytest.approx([1000.0, 501.0])
+        assert out["P"].dims == ("boundary",)
         assert out["P"].attrs["units"] == "hPa"
 
 
