@@ -437,8 +437,8 @@ class CarbonTracker:
         See Also
         --------
         CarbonTracker.sample : Reads only the days of the points.
-        CarbonTrackerCH4.calc_molefractions_pressure : Adds the pressure of
-            each level (CH4).
+        CarbonTrackerCH4.calc_molefractions_pressure : Adds the pressure at
+            each layer boundary (CH4).
 
         Notes
         -----
@@ -725,7 +725,8 @@ class CarbonTrackerCH4(CarbonTracker):
     Methods
     -------
     calc_molefractions_pressure(molefractions)
-        Calculate the pressure at each level in the molefractions Dataset.
+        Calculate the pressure at each layer boundary in the molefractions
+        Dataset.
 
     See Also
     --------
@@ -759,7 +760,12 @@ class CarbonTrackerCH4(CarbonTracker):
     @staticmethod
     def calc_molefractions_pressure(molefractions) -> xr.Dataset:
         """
-        Calculate the pressure at each level in the molefractions Dataset.
+        Calculate the pressure at each layer boundary in the molefractions Dataset.
+
+        CarbonTracker's hybrid coefficients ``at`` and ``bt`` are given on the
+        ``boundary`` dimension, one more value than there are levels, so ``P``
+        has one value per layer boundary, not per level. For the pressure of a
+        level, average the two boundaries around it (see the example).
 
         Parameters
         ----------
@@ -770,9 +776,9 @@ class CarbonTrackerCH4(CarbonTracker):
         -------
         xr.Dataset
             The molefractions Dataset with the pressure calculated: a variable
-            ``P``, in hPa, from the hybrid coefficients ``at`` and ``bt`` and the
-            surface pressure (``at + bt * surf_pressure``). The Dataset passed is
-            changed too.
+            ``P``, in hPa, on the ``boundary`` dimension, from the hybrid
+            coefficients ``at`` and ``bt`` and the surface pressure (``at + bt *
+            surf_pressure``). The Dataset passed is changed too.
 
         See Also
         --------
@@ -780,19 +786,26 @@ class CarbonTrackerCH4(CarbonTracker):
 
         Examples
         --------
-        Two levels over one cell, with a surface pressure of 850 hPa:
+        Two levels (two layers) over one cell have three boundaries, so ``P``
+        has three values; the surface pressure is 850 hPa:
 
         >>> import xarray as xr
         >>> from lair.noaa import CarbonTrackerCH4
         >>> mf = xr.Dataset(
         ...     {
-        ...         "at": ("boundary", [0.0, 5000.0]),
-        ...         "bt": ("boundary", [1.0, 0.5]),
+        ...         "at": ("boundary", [0.0, 5000.0, 10000.0]),
+        ...         "bt": ("boundary", [1.0, 0.5, 0.0]),
         ...         "surf_pressure": 85000.0,
         ...     }
         ... )
-        >>> CarbonTrackerCH4.calc_molefractions_pressure(mf)["P"].values
-        array([850., 475.])
+        >>> P = CarbonTrackerCH4.calc_molefractions_pressure(mf)["P"]
+        >>> P.values
+        array([850., 475., 100.])
+
+        The mean of each layer's two boundaries is the pressure at its level:
+
+        >>> P.rolling(boundary=2).mean().dropna("boundary").values
+        array([662.5, 287.5])
         """
         molefractions["P"] = (
             molefractions.at + molefractions.bt * molefractions.surf_pressure
