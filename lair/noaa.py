@@ -27,10 +27,10 @@ import dask
 import numpy as np
 import pandas as pd
 import xarray as xr
+from dask.system import CPU_COUNT
 
 from lair.clock import to_naive_utc
 from lair.config import _cache_file, get_data_dir
-from lair.parallel import _allowed_cpus
 from lair.records import Cacher, ftp_download
 
 logger = logging.getLogger(__name__)
@@ -86,7 +86,8 @@ def _open_mfdataset(files, preprocess=None, parallel: bool = False) -> xr.Datase
 
         # The lock xarray's netCDF4 backend uses for local files
         lock = combine_locks([NETCDFC_LOCK, HDF5_LOCK])
-        workers = max(1, min(len(files), _allowed_cpus()))
+        # dask's count honors a Slurm job's or taskset's CPU limit
+        workers = max(1, min(len(files), CPU_COUNT))
         # Takes effect as it is made; the `with` below restores the old config
         scheduler = dask.config.set(scheduler="processes", num_workers=workers)
     else:
