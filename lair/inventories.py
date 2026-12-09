@@ -1511,6 +1511,16 @@ class MultiModelInventory(Inventory):
         to match an integer coordinate), ``'mean'`` or ``'median'`` for the
         ensemble mean or median. If None, the mean of all models is used.
 
+    Attributes
+    ----------
+    multimodel_data : xr.Dataset
+        The whole ensemble, along ``model``, as it was read: on the file's grid
+        and in its units. :meth:`clip`, :meth:`convert_units` and the regrids
+        change :attr:`data` and leave it alone, so a spread taken from it covers
+        the whole grid. To take it over a region, write the CRS to it and clip it:
+        ``geo.clip(geo.write_rio_crs(inv.multimodel_data, inv.crs), bbox=bbox)``
+        (:func:`lair.geo.clip`, :func:`lair.geo.write_rio_crs`).
+
     See Also
     --------
     WetCHARTs : The multi-model inventory lair reads.

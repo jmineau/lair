@@ -2346,6 +2346,30 @@ class TestMultiModelDataset:
         assert (inv.data["wetlands"].pint.dequantify() == 2.0).all()
         assert inv.multimodel_data.sizes["model"] == 2
 
+    def test_multimodel_data_stays_as_read_and_clips_with_geo(self):
+        from lair import geo
+
+        # The docstring says so: clip and convert_units change data only
+        inv = inventories.MultiModelInventory(self._ensemble(), "CH4", model="b")
+        bbox = (-112.0, 40.0, -111.9, 40.1)
+        clipped = inv.clip(bbox=bbox).convert_units("kg km-2 yr-1")
+        assert clipped.data.sizes["lat"] == 1
+        assert clipped.multimodel_data is inv.multimodel_data
+        assert clipped.multimodel_data.sizes == {
+            "model": 2,
+            "time": 1,
+            "lat": 2,
+            "lon": 2,
+        }
+        # and the documented way to clip it
+        ensemble = geo.write_rio_crs(inv.multimodel_data, inv.crs)
+        assert geo.clip(ensemble, bbox=bbox).sizes == {
+            "model": 2,
+            "time": 1,
+            "lat": 1,
+            "lon": 1,
+        }
+
     def test_model_zero_is_a_member_not_the_mean(self):
         ds = self._ensemble().assign_coords(model=[0, 1])
         inv = inventories.MultiModelInventory(ds, "CH4", model=0)
