@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=1c42538e"></script>
+    <script src="../../_static/documentation_options.js?v=4dfb98a4"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev101+g5bb4ecf43" />
+  <meta name="docsearch:version" content="2026.12.13.dev113+g6e9d6be70" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -749,13 +749,9 @@
 <span class="sd">        the result. Default is the index of ``data``, so rows where ``data`` is</span>
 <span class="sd">        NaN get the curve's value.</span>
 <span class="sd">    **kwargs</span>
-<span class="sd">        Additional keyword arguments to pass to the ccgFilter class (see</span>
-<span class="sd">        :func:`thoning_filter`). ``sampleinterval`` is the step, in days, of</span>
-<span class="sd">        the even grid the filter interpolates the data onto. The default (0)</span>
-<span class="sd">        lets the filter estimate it from the steps of about a day or more;</span>
-<span class="sd">        when the data has none, as hourly data without a gap of a day does,</span>
-<span class="sd">        lair uses the median step (1/24 for hourly data). Hourly data with</span>
-<span class="sd">        such gaps needs ``sampleinterval=1/24``.</span>
+<span class="sd">        Additional keyword arguments to pass to the ccgFilter class. They are</span>
+<span class="sd">        :func:`thoning_filter`'s, which says what ``sampleinterval`` does (hourly</span>
+<span class="sd">        data with gaps of a day needs ``sampleinterval=1/24``).</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>

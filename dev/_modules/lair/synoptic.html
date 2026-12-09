@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=1c42538e"></script>
+    <script src="../../_static/documentation_options.js?v=4dfb98a4"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev101+g5bb4ecf43" />
+  <meta name="docsearch:version" content="2026.12.13.dev113+g6e9d6be70" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -472,7 +472,10 @@
 
 <span class="sd">Query keywords are passed straight to the API, so anything the Synoptic docs list</span>
 <span class="sd">works (https://docs.synopticdata.com/services/). The token comes from ``token=``</span>
-<span class="sd">or the ``SYNOPTIC_TOKEN`` environment variable, read at call time. Requires the</span>
+<span class="sd">or the ``SYNOPTIC_TOKEN`` environment variable, read at call time. It is sent</span>
+<span class="sd">as a query parameter, which urllib3 writes into its ``DEBUG`` log lines</span>
+<span class="sd">(``logging.basicConfig(level=logging.DEBUG)`` turns them on): do not log at</span>
+<span class="sd">that level where the log is shared. Requires the</span>
 <span class="sd">``requests`` extra. Long periods should be requested in chunks (e.g. a month at</span>
 <span class="sd">a time); the API caps the size of one response.</span>
 <span class="sd">"""</span>

@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=1c42538e"></script>
+    <script src="_static/documentation_options.js?v=4dfb98a4"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev101+g5bb4ecf43" />
+  <meta name="docsearch:version" content="2026.12.13.dev113+g6e9d6be70" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -558,18 +558,12 @@ from NOAA’s FTP server into them.</p></li>
 </section>
 <section id="spelling-a-pollutant">
 <span id="pollutant-spelling"></span><h2>Spelling a pollutant<a class="headerlink" href="#spelling-a-pollutant" title="Link to this heading">#</a></h2>
-<p>Spell a pollutant the way its folder, its file or its formula is spelled. Only a
-label ignores case. Of the inventories, only EDGAR takes a pollutant: EPA, GFEI
-and WetCHARTs hold methane, and Vulcan carbon dioxide.</p>
+<p>Spell a pollutant any way you like: <code class="docutils literal notranslate"><span class="pre">EDGARv8(&quot;ch4&quot;)</span></code> reads the <code class="docutils literal notranslate"><span class="pre">CH4</span></code> folder
+and <code class="docutils literal notranslate"><span class="pre">GMLData(&quot;CH4&quot;,</span> <span class="pre">&quot;UTA&quot;)</span></code> reads NOAA’s lower-case file name. Of the
+inventories, only EDGAR takes a pollutant: EPA, GFEI and WetCHARTs hold methane,
+and Vulcan carbon dioxide. A CarbonTracker version is a folder name as NOAA
+writes it: <code class="docutils literal notranslate"><span class="pre">CT-CH4-2025</span></code>, not <code class="docutils literal notranslate"><span class="pre">ct-ch4-2025</span></code>.</p>
 <ul class="simple">
-<li><p><strong>In a folder or file name, the case must match.</strong> <code class="docutils literal notranslate"><span class="pre">EDGARv8(&quot;CH4&quot;)</span></code> reads
-<code class="docutils literal notranslate"><span class="pre">EDGAR/v8/CH4/</span></code>, the folder as EDGAR names it. <code class="docutils literal notranslate"><span class="pre">EDGARv8(&quot;ch4&quot;)</span></code> looks for
-<code class="docutils literal notranslate"><span class="pre">EDGAR/v8/ch4/</span></code>, and on Linux, where folder names are case-sensitive, raises
-<code class="docutils literal notranslate"><span class="pre">FileNotFoundError</span></code>. <code class="docutils literal notranslate"><span class="pre">EDGARv7</span></code> is the same. <code class="docutils literal notranslate"><span class="pre">GMLData(&quot;ch4&quot;,</span> <span class="pre">&quot;uta&quot;)</span></code> builds
-the file name NOAA uses, <code class="docutils literal notranslate"><span class="pre">ch4_uta_surface-flask_1_ccgg_event.txt</span></code>, so
-<code class="docutils literal notranslate"><span class="pre">&quot;CH4&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;UTA&quot;</span></code> names a file that does not exist. A CarbonTracker
-version is a folder name too, as NOAA writes it: <code class="docutils literal notranslate"><span class="pre">CT-CH4-2025</span></code>, not
-<code class="docutils literal notranslate"><span class="pre">ct-ch4-2025</span></code>.</p></li>
 <li><p><strong>A name lair knows ignores case; any other formula needs its capitals.</strong>
 <a class="reference internal" href="_autosummary/lair.inventories.molecular_weight.html#lair.inventories.molecular_weight" title="lair.inventories.molecular_weight"><code class="xref py py-func docutils literal notranslate"><span class="pre">molecular_weight()</span></code></a> takes <code class="docutils literal notranslate"><span class="pre">&quot;CH4&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;ch4&quot;</span></code> and
 <code class="docutils literal notranslate"><span class="pre">&quot;nox&quot;</span></code> (the mass of NO2); a string that is not one of
@@ -586,8 +580,8 @@ is looked up as <code class="docutils literal notranslate"><span class="pre">&qu
 <span id="data-cache"></span><h2>What lair caches<a class="headerlink" href="#what-lair-caches" title="Link to this heading">#</a></h2>
 <p>Two things. The <code class="docutils literal notranslate"><span class="pre">molefractions</span></code> attribute of <a class="reference internal" href="_autosummary/lair.noaa.CarbonTrackerCH4.html#lair.noaa.CarbonTrackerCH4" title="lair.noaa.CarbonTrackerCH4"><code class="xref py py-class docutils literal notranslate"><span class="pre">CarbonTrackerCH4</span></code></a>
 and <a class="reference internal" href="_autosummary/lair.noaa.CarbonTrackerCO2.html#lair.noaa.CarbonTrackerCO2" title="lair.noaa.CarbonTrackerCO2"><code class="xref py py-class docutils literal notranslate"><span class="pre">CarbonTrackerCO2</span></code></a>, which opens every file of a version at
-once, is saved as a file in <code class="docutils literal notranslate"><span class="pre">LAIR_CACHE_DIR</span></code>, with a hidden index file beside
-it. <code class="docutils literal notranslate"><span class="pre">sample()</span></code> and <code class="docutils literal notranslate"><span class="pre">background()</span></code> save nothing. The other is NOAA’s CCG
+once, is saved in <code class="docutils literal notranslate"><span class="pre">LAIR_CACHE_DIR</span></code> as one <code class="docutils literal notranslate"><span class="pre">.pkl</span></code> file for each list of
+files. <code class="docutils literal notranslate"><span class="pre">sample()</span></code> and <code class="docutils literal notranslate"><span class="pre">background()</span></code> save nothing. The other is NOAA’s CCG
 filter, which <code class="docutils literal notranslate"><span class="pre">lair.background</span></code> needs (<a class="reference internal" href="install.html#ccg-filter-download"><span class="std std-ref">lair.background downloads a file</span></a>). Nothing
 else in lair writes to the cache folder:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>$LAIR_CACHE_DIR/

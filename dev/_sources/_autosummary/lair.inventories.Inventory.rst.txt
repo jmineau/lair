@@ -34,13 +34,11 @@ lair.inventories.Inventory
    ~Inventory.convert_units
    ~Inventory.copy
    ~Inventory.get_files
-   ~Inventory.get_standard_name
    ~Inventory.get_units
    ~Inventory.integrate
    ~Inventory.plot
    ~Inventory.quantify
    ~Inventory.regrid
-   ~Inventory.reproject
    ~Inventory.resample
 
 

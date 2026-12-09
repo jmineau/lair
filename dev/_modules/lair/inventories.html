@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=1c42538e"></script>
+    <script src="../../_static/documentation_options.js?v=4dfb98a4"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev101+g5bb4ecf43" />
+  <meta name="docsearch:version" content="2026.12.13.dev113+g6e9d6be70" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -520,13 +520,10 @@
     <span class="s2">"sum_sectors"</span><span class="p">,</span>
     <span class="s2">"Inventory"</span><span class="p">,</span>
     <span class="s2">"MultiModelInventory"</span><span class="p">,</span>
-    <span class="s2">"EDGAR"</span><span class="p">,</span>
     <span class="s2">"EDGARv7"</span><span class="p">,</span>
     <span class="s2">"EDGARv8"</span><span class="p">,</span>
-    <span class="s2">"EPA"</span><span class="p">,</span>
     <span class="s2">"EPAv1"</span><span class="p">,</span>
     <span class="s2">"EPAv2"</span><span class="p">,</span>
-    <span class="s2">"GFEI"</span><span class="p">,</span>
     <span class="s2">"GFEIv1"</span><span class="p">,</span>
     <span class="s2">"GFEIv2"</span><span class="p">,</span>
     <span class="s2">"Vulcan"</span><span class="p">,</span>
@@ -575,6 +572,9 @@
 
 <span class="c1">#: The pint unit of one time step. A flux per this unit integrates over exactly</span>
 <span class="c1">#: one step (quarterly has no pint unit and always goes through seconds).</span>
+<span class="c1">#: The time steps lair knows how to measure (``_seconds_per_step``).</span>
+<span class="n">_TIME_STEPS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"annual"</span><span class="p">,</span> <span class="s2">"monthly"</span><span class="p">,</span> <span class="s2">"quarterly"</span><span class="p">,</span> <span class="s2">"biweekly"</span><span class="p">,</span> <span class="s2">"daily"</span><span class="p">,</span> <span class="s2">"hourly"</span><span class="p">)</span>
+
 <span class="n">_STEP_UNITS</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"annual"</span><span class="p">:</span> <span class="s2">"year"</span><span class="p">,</span>
     <span class="s2">"monthly"</span><span class="p">:</span> <span class="s2">"month"</span><span class="p">,</span>
@@ -676,8 +676,10 @@
 <span class="sd">    TypeError</span>
 <span class="sd">        If ``data`` is not an xarray DataArray or Dataset.</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If plain data has no ``units`` attribute, or the conversion between an</span>
-<span class="sd">        amount and a mass is of an aerosol, which has no molecular weight.</span>
+<span class="sd">        If plain data has no ``units`` attribute, or the conversion is of an</span>
+<span class="sd">        aerosol, which has no molecular weight, and is not between two masses</span>
+<span class="sd">        or two amounts (the message gives the units' mismatch and the missing</span>
+<span class="sd">        formula).</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -722,8 +724,18 @@
     <span class="c1"># a custom pint context), so an aerosol converts between masses.</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">dst_units</span><span class="p">)</span>
-    <span class="k">except</span> <span class="p">(</span><span class="n">pint</span><span class="o">.</span><span class="n">errors</span><span class="o">.</span><span class="n">PintError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>
-        <span class="k">with</span> <span class="n">units</span><span class="o">.</span><span class="n">context</span><span class="p">(</span><span class="s2">"mass_flux"</span><span class="p">,</span> <span class="n">mw</span><span class="o">=</span><span class="n">molecular_weight</span><span class="p">(</span><span class="n">pollutant</span><span class="p">)):</span>
+    <span class="k">except</span> <span class="p">(</span><span class="n">pint</span><span class="o">.</span><span class="n">errors</span><span class="o">.</span><span class="n">PintError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">)</span> <span class="k">as</span> <span class="n">first</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">mw</span> <span class="o">=</span> <span class="n">molecular_weight</span><span class="p">(</span><span class="n">pollutant</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">no_mw</span><span class="p">:</span>
+            <span class="c1"># Say why the first conversion failed: the units may differ in more</span>
+            <span class="c1"># than mass and amount, whatever the pollutant is</span>
+            <span class="n">why</span> <span class="o">=</span> <span class="n">first</span><span class="o">.</span><span class="n">exceptions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="n">ExceptionGroup</span><span class="p">)</span> <span class="k">else</span> <span class="n">first</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Cannot convert to </span><span class="si">{</span><span class="n">dst_units</span><span class="si">!r}</span><span class="s2">: </span><span class="si">{</span><span class="n">why</span><span class="si">}</span><span class="s2">. </span><span class="si">{</span><span class="n">no_mw</span><span class="si">}</span><span class="s2"> Only a "</span>
+                <span class="s2">"conversion between two masses or two amounts works for it."</span>
+            <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">first</span>
+        <span class="k">with</span> <span class="n">units</span><span class="o">.</span><span class="n">context</span><span class="p">(</span><span class="s2">"mass_flux"</span><span class="p">,</span> <span class="n">mw</span><span class="o">=</span><span class="n">mw</span><span class="p">):</span>
             <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">dst_units</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">plain</span><span class="p">:</span>
         <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">dequantify</span><span class="p">()</span>
@@ -855,9 +867,11 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If ``exclude`` names a sector that is not in ``data``, or if the sectors</span>
-<span class="sd">        that are summed are in different units (the numbers cannot be added as</span>
-<span class="sd">        they are; convert them to one unit first).</span>
+<span class="sd">        If ``exclude`` names a sector that is not in ``data``, if a sector has</span>
+<span class="sd">        no ``units`` attribute (data with pint units, from</span>
+<span class="sd">        :meth:`Inventory.quantify`, has none), or if the sectors that are summed</span>
+<span class="sd">        are in different units (the numbers cannot be added as they are;</span>
+<span class="sd">        convert them to one unit first).</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -891,6 +905,12 @@
                 <span class="sa">f</span><span class="s2">"Sectors: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="o">.</span><span class="n">data_vars</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
         <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">drop_vars</span><span class="p">(</span><span class="n">exclude</span><span class="p">)</span>
+    <span class="n">no_units</span> <span class="o">=</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">var</span><span class="p">)</span> <span class="k">for</span> <span class="n">var</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">data_vars</span> <span class="k">if</span> <span class="s2">"units"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">data</span><span class="p">[</span><span class="n">var</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">no_units</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"No units attribute on </span><span class="si">{</span><span class="n">no_units</span><span class="si">}</span><span class="s2">. Pass plain data, such as "</span>
+            <span class="s2">"Inventory.data, not data with pint units (Inventory.quantify())."</span>
+        <span class="p">)</span>
     <span class="n">_require_same_units</span><span class="p">(</span>
         <span class="p">{</span><span class="nb">str</span><span class="p">(</span><span class="n">var</span><span class="p">):</span> <span class="n">data</span><span class="p">[</span><span class="n">var</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"units"</span><span class="p">)</span> <span class="k">for</span> <span class="n">var</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">data_vars</span><span class="p">}</span>
     <span class="p">)</span>
@@ -919,12 +939,37 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    xr.Dataset</span>
-<span class="sd">        The data with ``time`` set to the lower bound of each step.</span>
+<span class="sd">        The data with ``time`` set to the lower bound of each step, without the</span>
+<span class="sd">        bounds variable and ``crs``, which the loaders do not need.</span>
 <span class="sd">    """</span>
     <span class="n">start</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">bounds</span><span class="p">][:,</span> <span class="mi">0</span><span class="p">]</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">issubdtype</span><span class="p">(</span><span class="n">start</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">datetime64</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">bounds</span><span class="si">!r}</span><span class="s2"> was not decoded to datetimes (</span><span class="si">{</span><span class="n">start</span><span class="o">.</span><span class="n">dtype</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">data</span><span class="o">.</span><span class="n">assign_coords</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="n">start</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">data</span><span class="o">.</span><span class="n">assign_coords</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="n">start</span><span class="o">.</span><span class="n">values</span><span class="p">)</span><span class="o">.</span><span class="n">drop_vars</span><span class="p">([</span><span class="n">bounds</span><span class="p">,</span> <span class="s2">"crs"</span><span class="p">])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_product_dir</span><span class="p">(</span><span class="n">inventory_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="n">parts</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Join ``parts`` to the inventory root, ``inventory_dir`` or ``$LAIR_INVENTORY_DIR``."""</span>
+    <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">get_data_dir</span><span class="p">(</span><span class="n">INVENTORY_DIR_ENV</span><span class="p">,</span> <span class="n">inventory_dir</span><span class="p">),</span> <span class="o">*</span><span class="n">parts</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_pollutant_dir</span><span class="p">(</span><span class="n">parent</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">pollutant</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Join ``pollutant`` to ``parent``, as the one folder there that spells it in any case."""</span>
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">parent</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parent</span><span class="p">,</span> <span class="n">pollutant</span><span class="p">)):</span>
+        <span class="n">same</span> <span class="o">=</span> <span class="p">[</span><span class="n">d</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">listdir</span><span class="p">(</span><span class="n">parent</span><span class="p">)</span> <span class="k">if</span> <span class="n">d</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="n">pollutant</span><span class="o">.</span><span class="n">lower</span><span class="p">()]</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">same</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">pollutant</span> <span class="o">=</span> <span class="n">same</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parent</span><span class="p">,</span> <span class="n">pollutant</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_at_year_start</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">Dataset</span><span class="p">,</span> <span class="n">year</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dataset</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Give an annual file the ``time`` coordinate of January 1 of ``year``."""</span>
+    <span class="k">return</span> <span class="n">data</span><span class="o">.</span><span class="n">expand_dims</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="p">[</span><span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">year</span><span class="p">),</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_sector_variable</span><span class="p">(</span><span class="n">description</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Turn a sector's description into a variable name: spaces and ``(&amp;-`` to ``_``."""</span>
+    <span class="k">return</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[\s\(\&amp;\-]"</span><span class="p">,</span> <span class="s2">"_"</span><span class="p">,</span> <span class="n">description</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">")"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">","</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_seconds_per_step</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">Dataset</span><span class="p">,</span> <span class="n">time_step</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DataArray</span><span class="p">:</span>
@@ -935,6 +980,12 @@
 <span class="sd">    follows the calendar rather than any product's own convention; EDGAR</span>
 <span class="sd">    (v7 ``cell_method``, v8 ``global_total``) uses the calendar too.</span>
 <span class="sd">    """</span>
+    <span class="k">if</span> <span class="s2">"time"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">dims</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"The data has no time dimension, so a flux per second cannot be "</span>
+            <span class="s2">"multiplied by the length of a time step. Give it one, or use units "</span>
+            <span class="sa">f</span><span class="s2">"per </span><span class="si">{</span><span class="n">time_step</span><span class="si">}</span><span class="s2"> step."</span>
+        <span class="p">)</span>
     <span class="n">time</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">time</span>
     <span class="k">if</span> <span class="n">time_step</span> <span class="o">==</span> <span class="s2">"annual"</span><span class="p">:</span>
         <span class="n">seconds_per_step</span> <span class="o">=</span> <span class="p">(</span>
@@ -1030,14 +1081,22 @@
 <span class="sd">    daily and the top of the hour for hourly. So ``sel(time="2020-01-01")``</span>
 <span class="sd">    selects January 2020 in every monthly inventory.</span>
 
-<span class="sd">    Each parameter but ``data`` is also an attribute of the same name.</span>
+<span class="sd">    Each parameter but ``data`` and ``src_units`` is also an attribute of the</span>
+<span class="sd">    same name; the units are in each variable's ``units`` attribute</span>
+<span class="sd">    (:meth:`get_units`).</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    data : str | Path | xr.Dataset</span>
 <span class="sd">        The inventory data. If a string or Path, the path to the data. If an xr.Dataset, the data itself.</span>
-<span class="sd">        Data should have dimensions of time, lat, lon and each variable should be a different emissions sector.</span>
-<span class="sd">        If the source data is not in the correct format, the `_process` method should be overridden.</span>
+<span class="sd">        Each variable should be a different emissions sector, on a time dimension</span>
+<span class="sd">        and the grid's two axes: ``lat`` and ``lon``, or the grid's own x and y</span>
+<span class="sd">        names (``x``/``y``, ``longitude``/``latitude``), with 2-D ``lon`` and</span>
+<span class="sd">        ``lat`` coordinates when the grid is projected (``crs``). A Dataset is</span>
+<span class="sd">        used as given; the subclasses read and process a product's files.</span>
+<span class="sd">        EDGAR's NaN, a cell with no emission, is read as 0, so in EDGAR NaN marks</span>
+<span class="sd">        only the cells outside a :meth:`clip`; EPA and GFEI keep NaN outside</span>
+<span class="sd">        their country, where there is no data.</span>
 <span class="sd">    pollutant : str</span>
 <span class="sd">        The pollutant, as a chemical formula (``'CH4'``). An all-lowercase name</span>
 <span class="sd">        is upper-cased (``'ch4'``); a mixed-case one is kept (``'NOx'``).</span>
@@ -1062,7 +1121,8 @@
 <span class="sd">    FileNotFoundError</span>
 <span class="sd">        If ``data`` is a path with no files.</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If ``data`` is neither a path nor a Dataset, or a variable has no units.</span>
+<span class="sd">        If ``data`` is neither a path nor a Dataset, a variable has no units, or</span>
+<span class="sd">        ``time_step`` is not one of the six.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -1093,6 +1153,10 @@
 <span class="sd">    array([11943., 11976.])</span>
 <span class="sd">    """</span>
 
+    <span class="c1">#: Read a file's NaN as 0 (EDGAR: no sector emits there); EPA and GFEI keep</span>
+    <span class="c1">#: NaN outside their country, where there is no data</span>
+    <span class="n">_nan_is_zero</span> <span class="o">=</span> <span class="kc">False</span>
+
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">data</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="n">Dataset</span><span class="p">,</span>
@@ -1108,6 +1172,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">pollutant</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="p">(</span>
             <span class="n">pollutant</span> <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">isupper</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">pollutant</span><span class="p">)</span> <span class="k">else</span> <span class="n">pollutant</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span>
         <span class="p">)</span>
+        <span class="n">_check_time_step</span><span class="p">(</span><span class="n">time_step</span><span class="p">,</span> <span class="n">_TIME_STEPS</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">time_step</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">time_step</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">crs</span> <span class="o">=</span> <span class="n">CRS</span><span class="p">(</span><span class="n">crs</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">version</span>
@@ -1129,6 +1194,8 @@
 
                 <span class="c1"># Apply inventory-specific processing</span>
                 <span class="n">ds</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_process</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_nan_is_zero</span><span class="p">:</span>
+                    <span class="n">ds</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
         <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">Dataset</span><span class="p">):</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">path</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="n">ds</span> <span class="o">=</span> <span class="n">data</span>
@@ -1143,12 +1210,8 @@
                     <span class="s2">"Units must be provided in the data attributes or as an "</span>
                     <span class="sa">f</span><span class="s2">"argument (no units attribute on </span><span class="si">{</span><span class="n">missing</span><span class="si">}</span><span class="s2">)"</span>
                 <span class="p">)</span>
-            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">var_units</span><span class="o">.</span><span class="n">values</span><span class="p">()))</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-                <span class="n">src_units</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">var_units</span><span class="o">.</span><span class="n">values</span><span class="p">()))</span>
 
-        <span class="c1"># src_units is None only when the variables carry different units</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">src_units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pint</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">Unit</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">src_units</span>
-        <span class="n">ds</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_quantify</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>
+        <span class="n">ds</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_quantify</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">src_units</span><span class="p">)</span>
 
         <span class="c1"># Set the rioxarray CRS on the grid's own x/y dimensions. Projected</span>
         <span class="c1"># inventories (e.g. Vulcan) are on x/y with 2D lat/lon coords.</span>
@@ -1158,25 +1221,10 @@
         <span class="c1"># object, so an edit to it stays. `quantify` makes the pint view.</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">:</span> <span class="n">Dataset</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">dequantify</span><span class="p">(</span><span class="n">_DEFAULT_PINT_FMT</span><span class="p">)</span>
 
-<div class="viewcode-block" id="Inventory.get_standard_name">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.get_standard_name.html#lair.inventories.Inventory.get_standard_name">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">get_standard_name</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Get the standard name of the inventory.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        str</span>
-<span class="sd">            The standard name: ``&lt;time_step&gt;_&lt;pollutant&gt;_emissions``, such as</span>
-<span class="sd">            ``annual_CH4_emissions``. The loaders give it to each variable as</span>
-<span class="sd">            its ``standard_name`` attribute.</span>
-
-<span class="sd">        See Also</span>
-<span class="sd">        --------</span>
-<span class="sd">        Inventory.data : The variables that carry it.</span>
-<span class="sd">        """</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">time_step</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">pollutant</span><span class="si">}</span><span class="s2">_emissions"</span></div>
-
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_sector_attrs</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Return the ``long_name`` the loaders give a sector."""</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"long_name"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_Emissions"</span><span class="p">}</span>
 
 <div class="viewcode-block" id="Inventory.get_files">
 <a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.get_files.html#lair.inventories.Inventory.get_files">[docs]</a>
@@ -1193,7 +1241,7 @@
 
 <span class="sd">        See Also</span>
 <span class="sd">        --------</span>
-<span class="sd">        EDGAR.get_files : EDGAR's files, chosen by year.</span>
+<span class="sd">        EDGARv8.get_files : EDGAR's files, chosen by year.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">path</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
@@ -1316,25 +1364,21 @@
 <span class="sd">        Inventory.total_emissions : The flux in each cell, every sector added.</span>
 <span class="sd">        """</span>
         <span class="c1"># Extract current unit information</span>
-        <span class="n">_</span><span class="p">,</span> <span class="n">area_unit</span><span class="p">,</span> <span class="n">time_unit</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_units</span><span class="p">(</span><span class="n">pint</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">quantity_unit</span><span class="p">,</span> <span class="n">area_unit</span><span class="p">,</span> <span class="n">time_unit</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_units</span><span class="p">(</span><span class="n">pint</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
         <span class="c1"># Multiply by the gridcell area to get mass|substance per time per time step</span>
         <span class="n">data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">quantify</span><span class="p">()</span>
         <span class="n">absolute</span> <span class="o">=</span> <span class="n">data</span> <span class="o">*</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gridcell_area</span> <span class="o">*</span> <span class="n">units</span><span class="p">(</span><span class="s2">"km**2"</span><span class="p">))</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">area_unit</span><span class="p">)</span>
 
         <span class="c1"># A rate per time step covers exactly one step: cancel the time unit</span>
-        <span class="n">step_unit</span> <span class="o">=</span> <span class="n">_STEP_UNITS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">time_step</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">step_unit</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">units</span><span class="o">.</span><span class="n">Unit</span><span class="p">(</span><span class="n">time_unit</span><span class="p">)</span> <span class="o">==</span> <span class="n">units</span><span class="o">.</span><span class="n">Unit</span><span class="p">(</span><span class="n">step_unit</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">_is_per_step</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">quantity_unit</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">area_unit</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">time_unit</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">time_step</span><span class="p">):</span>
             <span class="n">absolute</span> <span class="o">=</span> <span class="n">absolute</span> <span class="o">*</span> <span class="n">units</span><span class="p">(</span><span class="n">time_unit</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">seconds_per_step</span> <span class="o">=</span> <span class="n">_seconds_per_step</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">time_step</span><span class="p">)</span>
             <span class="c1"># Multiply by the time in the time step to get mass|substance per gridcell</span>
             <span class="n">absolute</span> <span class="o">=</span> <span class="n">absolute</span> <span class="o">*</span> <span class="p">(</span><span class="n">seconds_per_step</span> <span class="o">*</span> <span class="n">units</span><span class="p">(</span><span class="s2">"s"</span><span class="p">))</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">time_unit</span><span class="p">)</span>
 
-        <span class="n">absolute</span><span class="o">.</span><span class="n">attrs</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">"long_name"</span><span class="p">:</span> <span class="s2">"Absolute Emissions"</span><span class="p">,</span>
-            <span class="s2">"standard_name"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">time_step</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="si">}</span><span class="s2">_emissions_per_gridcell"</span><span class="p">,</span>
-        <span class="p">}</span>
+        <span class="n">absolute</span><span class="o">.</span><span class="n">attrs</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"long_name"</span><span class="p">:</span> <span class="s2">"Absolute Emissions"</span><span class="p">}</span>
         <span class="k">return</span> <span class="n">absolute</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">dequantify</span><span class="p">(</span><span class="n">_DEFAULT_PINT_FMT</span><span class="p">)</span>
 
     <span class="nd">@property</span>
@@ -1499,12 +1543,10 @@
         <span class="p">)</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">dequantify</span><span class="p">(</span><span class="n">_DEFAULT_PINT_FMT</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">inplace</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_data</span> <span class="o">=</span> <span class="n">data</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">src_units</span> <span class="o">=</span> <span class="n">dst_units</span>
             <span class="k">return</span> <span class="bp">self</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">new</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
             <span class="n">new</span><span class="o">.</span><span class="n">_data</span> <span class="o">=</span> <span class="n">data</span>
-            <span class="n">new</span><span class="o">.</span><span class="n">src_units</span> <span class="o">=</span> <span class="n">dst_units</span>
             <span class="k">return</span> <span class="n">new</span></div>
 
 
@@ -1569,7 +1611,7 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        ``clip``, ``regrid``, ``resample`` and ``reproject`` do not call this:</span>
+<span class="sd">        ``clip``, ``regrid`` and ``resample`` do not call this:</span>
 <span class="sd">        they make a shallow copy and give it new data, so the data is not copied</span>
 <span class="sd">        twice.</span>
 <span class="sd">        """</span>
@@ -1641,7 +1683,8 @@
 <span class="sd">            Whether to modify the data in place. Default is False (returns a</span>
 <span class="sd">            new copy with the clipped data).</span>
 <span class="sd">        kwargs : Any</span>
-<span class="sd">            None are taken; see :func:`lair.geo.clip`.</span>
+<span class="sd">            None are taken; ``extent=`` raises a ``TypeError`` that names</span>
+<span class="sd">            :func:`lair.geo.extent2bbox` (see :func:`lair.geo.clip`).</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1677,7 +1720,9 @@
 <span class="sd">        a polygon (``clip(geom=)``) keeps its total.</span>
 
 <span class="sd">        .. note::</span>
-<span class="sd">            At present, `xesmf` only supports regridding lat-lon grids. self.data must be on a lat-lon grid.</span>
+<span class="sd">            ``out_grid`` must be a lat-lon grid. The data may be on a lat-lon</span>
+<span class="sd">            grid or on a projected one with 2-D ``lon`` and ``lat`` coordinates</span>
+<span class="sd">            (Vulcan's).</span>
 <span class="sd">            Possibly could use `xesmf.frontend.BaseRegridder` to regrid to a generic grid.</span>
 
 <span class="sd">        .. warning::</span>
@@ -1686,14 +1731,13 @@
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        out_grid : xr.DataArray</span>
-<span class="sd">            The new grid to resample to. Must be a lat-lon grid.</span>
-<span class="sd">        method : str, optional</span>
-<span class="sd">            The regridding method, by default 'conservative'.</span>
-
-<span class="sd">            .. note::</span>
-<span class="sd">                Other `xesmf` regrid methods can be passed,</span>
-<span class="sd">                but it is **highly** encouraged to use a conservative method for fluxes.</span>
+<span class="sd">        out_grid : xr.Dataset</span>
+<span class="sd">            The grid to regrid to, with lat-lon coordinates (see</span>
+<span class="sd">            :func:`lair.geo.generate_regular_grid`).</span>
+<span class="sd">        method : {'conservative', 'conservative_normed'}, optional</span>
+<span class="sd">            The regridding method, by default 'conservative'. An interpolating</span>
+<span class="sd">            method (:func:`lair.geo.regrid` takes them) does not keep the total</span>
+<span class="sd">            of a flux.</span>
 <span class="sd">        inplace : bool, optional</span>
 <span class="sd">            Whether to modify the data in place, by default False.</span>
 
@@ -1720,9 +1764,8 @@
 <span class="sd">        kilometer of ground is that much different from the native one (about</span>
 <span class="sd">        1% near Salt Lake City, 5% at 25 N).</span>
 <span class="sd">        """</span>
-        <span class="n">grid</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_prepare_regrid</span><span class="p">(</span><span class="n">inplace</span><span class="p">)</span>
-        <span class="n">data</span> <span class="o">=</span> <span class="n">geo</span><span class="o">.</span><span class="n">regrid</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">out_grid</span><span class="o">=</span><span class="n">out_grid</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">grid</span><span class="o">.</span><span class="n">_with_latlon_data</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></div>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">geo</span><span class="o">.</span><span class="n">regrid</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_prepared_data</span><span class="p">(),</span> <span class="n">out_grid</span><span class="o">=</span><span class="n">out_grid</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_with_latlon_data</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">inplace</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Inventory.resample">
@@ -1763,7 +1806,7 @@
 <span class="sd">        See Also</span>
 <span class="sd">        --------</span>
 <span class="sd">        Inventory.regrid : To a grid you give; its Notes say what happens to the</span>
-<span class="sd">            total on a projected grid, as in ``reproject``.</span>
+<span class="sd">            total on a projected grid.</span>
 <span class="sd">        lair.geo.resample : The same for any field, bilinear by default.</span>
 
 <span class="sd">        Examples</span>
@@ -1773,65 +1816,13 @@
 
 <span class="sd">            fine = inv.resample(0.01)</span>
 <span class="sd">        """</span>
-        <span class="n">grid</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_prepare_regrid</span><span class="p">(</span><span class="n">inplace</span><span class="p">)</span>
-        <span class="n">data</span> <span class="o">=</span> <span class="n">geo</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">resolution</span><span class="o">=</span><span class="n">resolution</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">grid</span><span class="o">.</span><span class="n">_with_latlon_data</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></div>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">geo</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_prepared_data</span><span class="p">(),</span> <span class="n">resolution</span><span class="o">=</span><span class="n">resolution</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_with_latlon_data</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">inplace</span><span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="Inventory.reproject">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.reproject.html#lair.inventories.Inventory.reproject">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">reproject</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">resolution</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
-        <span class="n">method</span><span class="p">:</span> <span class="n">_Regrid_Methods</span> <span class="o">=</span> <span class="s2">"conservative"</span><span class="p">,</span>
-        <span class="n">inplace</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_prepared_data</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dataset</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Reproject the data to a lat lon rectilinear grid.</span>
-
-<span class="sd">        A cell with NaN counts as no emissions (0), so an inventory clipped to</span>
-<span class="sd">        a polygon (``clip(geom=)``) keeps its total.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        resolution : float | tuple[x_res, y_res]</span>
-<span class="sd">            The new resolution in degrees. If a single value is provided, the resolution</span>
-<span class="sd">            is assumed to be the same in both dimensions.</span>
-<span class="sd">        method : str, optional</span>
-<span class="sd">            The regridding method, by default 'conservative'.</span>
-<span class="sd">        inplace : bool, optional</span>
-<span class="sd">            Whether to modify the data in place, by default False.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        Inventory</span>
-<span class="sd">            The reprojected inventory, on EPSG:4326 lat/lon. If `inplace=True`</span>
-<span class="sd">            returns `self`, otherwise returns a new Inventory copy.</span>
-
-<span class="sd">        Raises</span>
-<span class="sd">        ------</span>
-<span class="sd">        ValueError</span>
-<span class="sd">            If the data is already on a geographic (lat/lon) CRS.</span>
-
-<span class="sd">        See Also</span>
-<span class="sd">        --------</span>
-<span class="sd">        Inventory.regrid : Its Notes say what happens to the total on a projected</span>
-<span class="sd">            grid.</span>
-<span class="sd">        Vulcan.reproject : The one inventory not on lat/lon (it is on a Lambert</span>
-<span class="sd">            conformal grid).</span>
-<span class="sd">        """</span>
-        <span class="c1"># Any geographic CRS (EPSG:4326, OGC:CRS84, NAD83, ...) is already lat/lon</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">crs</span><span class="o">.</span><span class="n">to_pyproj</span><span class="p">()</span><span class="o">.</span><span class="n">is_geographic</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Data is already in lat lon"</span><span class="p">)</span>
-
-        <span class="n">grid</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_prepare_regrid</span><span class="p">(</span><span class="n">inplace</span><span class="p">)</span>
-        <span class="n">data</span> <span class="o">=</span> <span class="n">geo</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">resolution</span><span class="o">=</span><span class="n">resolution</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">grid</span><span class="o">.</span><span class="n">_with_latlon_data</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></div>
-
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_prepare_regrid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">inplace</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Return self (or a copy) with the data ready for a regrid to lat/lon.</span>
+<span class="sd">        Return the data ready for a regrid to lat/lon, leaving ``self`` as it is.</span>
 
 <span class="sd">        A NaN cell has no emissions here, as after ``clip(geom=)``; xesmf's</span>
 <span class="sd">        conservative regrid would turn every target cell touching one into NaN</span>
@@ -1842,22 +1833,22 @@
 <span class="sd">        projection's areal scale (map area over true area) makes it per true</span>
 <span class="sd">        area, so ``integrate()`` gives the same mass before and after.</span>
 <span class="sd">        """</span>
-        <span class="n">grid</span> <span class="o">=</span> <span class="bp">self</span> <span class="k">if</span> <span class="n">inplace</span> <span class="k">else</span> <span class="n">copy</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
         <span class="k">with</span> <span class="n">xr</span><span class="o">.</span><span class="n">set_options</span><span class="p">(</span><span class="n">keep_attrs</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-            <span class="n">data</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="n">grid</span><span class="o">.</span><span class="n">crs</span><span class="o">.</span><span class="n">to_pyproj</span><span class="p">()</span><span class="o">.</span><span class="n">is_geographic</span><span class="p">:</span>
-                <span class="n">factors</span> <span class="o">=</span> <span class="n">pyproj</span><span class="o">.</span><span class="n">Proj</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">crs</span><span class="o">.</span><span class="n">to_pyproj</span><span class="p">())</span><span class="o">.</span><span class="n">get_factors</span><span class="p">(</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">crs</span><span class="o">.</span><span class="n">to_pyproj</span><span class="p">()</span><span class="o">.</span><span class="n">is_geographic</span><span class="p">:</span>
+                <span class="n">geo</span><span class="o">.</span><span class="n">_lonlat_names</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>  <span class="c1"># a clear error if lon/lat are not 2-D</span>
+                <span class="n">factors</span> <span class="o">=</span> <span class="n">pyproj</span><span class="o">.</span><span class="n">Proj</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">crs</span><span class="o">.</span><span class="n">to_pyproj</span><span class="p">())</span><span class="o">.</span><span class="n">get_factors</span><span class="p">(</span>
                     <span class="n">data</span><span class="o">.</span><span class="n">lon</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">lat</span><span class="o">.</span><span class="n">values</span>
                 <span class="p">)</span>
                 <span class="n">data</span> <span class="o">=</span> <span class="n">data</span> <span class="o">*</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">(</span><span class="n">factors</span><span class="o">.</span><span class="n">areal_scale</span><span class="p">,</span> <span class="n">dims</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">lat</span><span class="o">.</span><span class="n">dims</span><span class="p">)</span>
-            <span class="n">grid</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">data</span>
-        <span class="k">return</span> <span class="n">grid</span>
+        <span class="k">return</span> <span class="n">data</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_with_latlon_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Dataset</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Give this inventory the regridded data, on EPSG:4326."""</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">crs</span> <span class="o">=</span> <span class="n">CRS</span><span class="p">(</span><span class="s2">"EPSG:4326"</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">write_rio_crs</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
-        <span class="k">return</span> <span class="bp">self</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_with_latlon_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Dataset</span><span class="p">,</span> <span class="n">inplace</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Give this inventory (or a copy) the regridded data, on EPSG:4326."""</span>
+        <span class="n">grid</span> <span class="o">=</span> <span class="bp">self</span> <span class="k">if</span> <span class="n">inplace</span> <span class="k">else</span> <span class="n">copy</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        <span class="n">grid</span><span class="o">.</span><span class="n">crs</span> <span class="o">=</span> <span class="n">CRS</span><span class="p">(</span><span class="s2">"EPSG:4326"</span><span class="p">)</span>
+        <span class="n">grid</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">write_rio_crs</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">grid</span>
 
 <div class="viewcode-block" id="Inventory.plot">
 <a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.plot.html#lair.inventories.Inventory.plot">[docs]</a>
@@ -1937,12 +1928,13 @@
         <span class="c1"># Resulting ds hould have coords of time, lat, lon and all variables should be emissions</span>
         <span class="k">return</span> <span class="n">data</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_quantify</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Dataset</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dataset</span><span class="p">:</span>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_quantify</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">Dataset</span><span class="p">,</span> <span class="n">src_units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dataset</span><span class="p">:</span>
         <span class="c1"># Quantify the entire dataset at once to keep coord indexes consistent.</span>
         <span class="c1"># Without src_units, pint-xarray reads each variable's units attribute.</span>
         <span class="n">units_map</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">src_units</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">units_map</span> <span class="o">=</span> <span class="p">{</span><span class="n">var</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">src_units</span> <span class="k">for</span> <span class="n">var</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">data_vars</span><span class="p">}</span>
+        <span class="k">if</span> <span class="n">src_units</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">units_map</span> <span class="o">=</span> <span class="p">{</span><span class="n">var</span><span class="p">:</span> <span class="n">src_units</span> <span class="k">for</span> <span class="n">var</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">data_vars</span><span class="p">}</span>
         <span class="k">return</span> <span class="n">_quantify_data_only</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">units_map</span><span class="p">)</span></div>
 
 
@@ -1976,6 +1968,16 @@
 <span class="sd">        Either a value of the ``model`` coordinate (a numeric string is cast</span>
 <span class="sd">        to match an integer coordinate), ``'mean'`` or ``'median'`` for the</span>
 <span class="sd">        ensemble mean or median. If None, the mean of all models is used.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    multimodel_data : xr.Dataset</span>
+<span class="sd">        The whole ensemble, along ``model``, as it was read: on the file's grid</span>
+<span class="sd">        and in its units. :meth:`clip`, :meth:`convert_units` and the regrids</span>
+<span class="sd">        change :attr:`data` and leave it alone, so a spread taken from it covers</span>
+<span class="sd">        the whole grid. To take it over a region, write the CRS to it and clip it:</span>
+<span class="sd">        ``geo.clip(geo.write_rio_crs(inv.multimodel_data, inv.crs), bbox=bbox)``</span>
+<span class="sd">        (:func:`lair.geo.clip`, :func:`lair.geo.write_rio_crs`).</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -2059,9 +2061,7 @@
     <span class="k">return</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">spans</span><span class="p">)</span>
 
 
-<div class="viewcode-block" id="EDGAR">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.EDGAR.html#lair.inventories.EDGAR">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">EDGAR</span><span class="p">(</span><span class="n">Inventory</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">_EDGAR</span><span class="p">(</span><span class="n">Inventory</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    EDGAR - Emissions Database for Global Atmospheric Research</span>
 
@@ -2115,7 +2115,8 @@
 <span class="sd">    EDGARv7 : The version before it.</span>
 <span class="sd">    """</span>
 
-    <span class="n">src_units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"kg m-2 s-1"</span>
+    <span class="n">_src_units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"kg m-2 s-1"</span>
+    <span class="n">_nan_is_zero</span> <span class="o">=</span> <span class="kc">True</span>
 
     <span class="c1">#: The first and last year to read, set by the subclasses: None reads from</span>
     <span class="c1">#: the first year, or to the last, that the archive has</span>
@@ -2288,8 +2289,6 @@
                 <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_start</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_end</span> <span class="o">=</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span>
 
-<div class="viewcode-block" id="EDGAR.get_files">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.EDGAR.get_files.html#lair.inventories.EDGAR.get_files">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_files</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Recursively get the inventory files for each sector.</span>
@@ -2360,11 +2359,8 @@
                 <span class="n">_year_spans</span><span class="p">(</span><span class="n">missing</span><span class="p">),</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="p">,</span>
             <span class="p">)</span>
-        <span class="k">return</span> <span class="n">chosen</span></div>
+        <span class="k">return</span> <span class="n">chosen</span>
 
-
-<div class="viewcode-block" id="EDGAR.get_sector_name">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.EDGAR.get_sector_name.html#lair.inventories.EDGAR.get_sector_name">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_sector_name</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sector</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Generate a formatted name from the sector description.</span>
@@ -2393,17 +2389,12 @@
         <span class="k">if</span> <span class="n">sector</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">sectors</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">sector</span>
         <span class="c1"># Retrieve the description from the sectors dictionary</span>
-        <span class="n">description</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sectors</span><span class="p">[</span><span class="n">sector</span><span class="p">][</span><span class="s2">"description"</span><span class="p">]</span>
-        <span class="c1"># Substitute unwanted characters in the 'description' key to create 'name'</span>
-        <span class="n">name</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[\s\(\&amp;\-]"</span><span class="p">,</span> <span class="s2">"_"</span><span class="p">,</span> <span class="n">description</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">")"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">","</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">name</span></div>
-</div>
-
+        <span class="k">return</span> <span class="n">_sector_variable</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sectors</span><span class="p">[</span><span class="n">sector</span><span class="p">][</span><span class="s2">"description"</span><span class="p">])</span>
 
 
 <div class="viewcode-block" id="EDGARv7">
 <a class="viewcode-back" href="../../_autosummary/lair.inventories.EDGARv7.html#lair.inventories.EDGARv7">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">EDGARv7</span><span class="p">(</span><span class="n">EDGAR</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">EDGARv7</span><span class="p">(</span><span class="n">_EDGAR</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    EDGAR v7 - Global Greenhouse Gas Emissions</span>
 
@@ -2418,15 +2409,16 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    pollutant : str</span>
-<span class="sd">        The pollutant, as the name of its folder (``'CH4'``).</span>
+<span class="sd">        The pollutant, as the name of its folder (``'CH4'``), in any case.</span>
 <span class="sd">    inventory_dir : str or os.PathLike, optional</span>
 <span class="sd">        Root of the inventory archive, by default ``$LAIR_INVENTORY_DIR``.</span>
 <span class="sd">    start : int, optional</span>
 <span class="sd">        The first year to read, by default the first year the archive has.</span>
 <span class="sd">    end : int, optional</span>
 <span class="sd">        The last year to read (included), by default the last year the archive</span>
-<span class="sd">        has. Only the files of the years from ``start`` to ``end`` are opened,</span>
-<span class="sd">        as :class:`EDGAR` says.</span>
+<span class="sd">        has. Each file holds one year, named in its name, so only the files of</span>
+<span class="sd">        the years from ``start`` to ``end`` are opened. A year in the range with</span>
+<span class="sd">        no files is logged as a warning.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -2480,12 +2472,11 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Initialize the EDGAR inventory; the class docstring describes the parameters."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_set_years</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">edgar_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
-            <span class="n">get_data_dir</span><span class="p">(</span><span class="n">INVENTORY_DIR_ENV</span><span class="p">,</span> <span class="n">inventory_dir</span><span class="p">),</span> <span class="s2">"EDGAR"</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">_pollutant_dir</span><span class="p">(</span>
+            <span class="n">_product_dir</span><span class="p">(</span><span class="n">inventory_dir</span><span class="p">,</span> <span class="s2">"EDGAR"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">),</span> <span class="n">pollutant</span>
         <span class="p">)</span>
-        <span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">edgar_dir</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">,</span> <span class="n">pollutant</span><span class="p">)</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
-            <span class="n">path</span><span class="p">,</span> <span class="n">pollutant</span><span class="p">,</span> <span class="n">src_units</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">src_units</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">version</span>
+            <span class="n">path</span><span class="p">,</span> <span class="n">pollutant</span><span class="p">,</span> <span class="n">src_units</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_src_units</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">version</span>
         <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_preprocess</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ds</span><span class="p">:</span> <span class="n">Dataset</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dataset</span><span class="p">:</span>
@@ -2502,18 +2493,13 @@
         <span class="n">var</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_sector_name</span><span class="p">(</span><span class="n">sector_code</span><span class="p">)</span>
 
         <span class="n">ds</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">rename</span><span class="p">({</span><span class="sa">f</span><span class="s2">"emi_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">pollutant</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="n">var</span><span class="p">})</span>
-        <span class="n">ds</span><span class="p">[</span><span class="n">var</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"long_name"</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">var</span><span class="si">}</span><span class="s2">_Emissions"</span>
-        <span class="n">ds</span><span class="p">[</span><span class="n">var</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"standard_name"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_standard_name</span><span class="p">()</span>
-
-        <span class="c1"># Add time coordinate</span>
-        <span class="n">ds</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">expand_dims</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="p">[</span><span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">year</span><span class="p">),</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)])</span>
-        <span class="k">return</span> <span class="n">ds</span>
+        <span class="n">ds</span><span class="p">[</span><span class="n">var</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sector_attrs</span><span class="p">(</span><span class="n">var</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">_at_year_start</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">year</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_process</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Dataset</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dataset</span><span class="p">:</span>
         <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">assign_coords</span><span class="p">(</span><span class="n">lon</span><span class="o">=</span><span class="n">wrap_lons</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">lon</span><span class="p">))</span><span class="o">.</span><span class="n">sortby</span><span class="p">(</span><span class="s2">"lon"</span><span class="p">)</span>
 
-        <span class="c1"># Round grid to nearest 0.1 degrees</span>
-        <span class="c1"># - cell coordinates are center-of-cell, so we actually need to round to nearest 0.05</span>
+        <span class="c1"># Round the cell centers to 0.01 degrees to remove float noise</span>
         <span class="n">data</span> <span class="o">=</span> <span class="n">round_latlon</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">data</span></div>
 
@@ -2521,7 +2507,7 @@
 
 <div class="viewcode-block" id="EDGARv8">
 <a class="viewcode-back" href="../../_autosummary/lair.inventories.EDGARv8.html#lair.inventories.EDGARv8">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">EDGARv8</span><span class="p">(</span><span class="n">EDGAR</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">EDGARv8</span><span class="p">(</span><span class="n">_EDGAR</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    EDGAR v8 - Global Greenhouse Gas Emissions</span>
 
@@ -2542,7 +2528,7 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    pollutant : str</span>
-<span class="sd">        The pollutant, as the name of its folder (``'CH4'``).</span>
+<span class="sd">        The pollutant, as the name of its folder (``'CH4'``), in any case.</span>
 <span class="sd">    time_step : Literal['annual', 'monthly'], optional</span>
 <span class="sd">        The time step of the data, by default 'annual'.</span>
 <span class="sd">    inventory_dir : str or os.PathLike, optional</span>
@@ -2551,8 +2537,9 @@
 <span class="sd">        The first year to read, by default the first year the archive has.</span>
 <span class="sd">    end : int, optional</span>
 <span class="sd">        The last year to read (included), by default the last year the archive</span>
-<span class="sd">        has. Only the files of the years from ``start`` to ``end`` are opened,</span>
-<span class="sd">        as :class:`EDGAR` says.</span>
+<span class="sd">        has. Each file holds one year, named in its name, so only the files of</span>
+<span class="sd">        the years from ``start`` to ``end`` are opened. A year in the range with</span>
+<span class="sd">        no files is logged as a warning.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
@@ -2613,19 +2600,19 @@
 <span class="w">        </span><span class="sd">"""Initialize the EDGAR inventory; the class docstring describes the parameters."""</span>
         <span class="n">_check_time_step</span><span class="p">(</span><span class="n">time_step</span><span class="p">,</span> <span class="p">[</span><span class="s2">"annual"</span><span class="p">,</span> <span class="s2">"monthly"</span><span class="p">])</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_set_years</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">edgar_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
-            <span class="n">get_data_dir</span><span class="p">(</span><span class="n">INVENTORY_DIR_ENV</span><span class="p">,</span> <span class="n">inventory_dir</span><span class="p">),</span> <span class="s2">"EDGAR"</span>
-        <span class="p">)</span>
-        <span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">edgar_dir</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">,</span>
-            <span class="s2">""</span> <span class="k">if</span> <span class="n">time_step</span> <span class="o">==</span> <span class="s2">"annual"</span> <span class="k">else</span> <span class="n">time_step</span><span class="p">,</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">_pollutant_dir</span><span class="p">(</span>
+            <span class="n">_product_dir</span><span class="p">(</span>
+                <span class="n">inventory_dir</span><span class="p">,</span>
+                <span class="s2">"EDGAR"</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">,</span>
+                <span class="s2">""</span> <span class="k">if</span> <span class="n">time_step</span> <span class="o">==</span> <span class="s2">"annual"</span> <span class="k">else</span> <span class="n">time_step</span><span class="p">,</span>
+            <span class="p">),</span>
             <span class="n">pollutant</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">path</span><span class="p">,</span>
             <span class="n">pollutant</span><span class="p">,</span>
-            <span class="n">src_units</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">src_units</span><span class="p">,</span>
+            <span class="n">src_units</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_src_units</span><span class="p">,</span>
             <span class="n">time_step</span><span class="o">=</span><span class="n">time_step</span><span class="p">,</span>
             <span class="n">version</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">,</span>
         <span class="p">)</span>
@@ -2633,21 +2620,13 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">_preprocess</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ds</span><span class="p">:</span> <span class="n">Dataset</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dataset</span><span class="p">:</span>
         <span class="c1"># Rename var and add attributes</span>
         <span class="n">old_var</span> <span class="o">=</span> <span class="s2">"fluxes"</span>
-        <span class="n">var</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">ds</span><span class="p">[</span><span class="n">old_var</span><span class="p">]</span>
-            <span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"long_name"</span><span class="p">]</span>
-            <span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">" "</span><span class="p">,</span> <span class="s2">"_"</span><span class="p">)</span>
-            <span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">","</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
-            <span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"-"</span><span class="p">,</span> <span class="s2">"_"</span><span class="p">)</span>
-        <span class="p">)</span>
+        <span class="n">var</span> <span class="o">=</span> <span class="n">_sector_variable</span><span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="n">old_var</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"long_name"</span><span class="p">])</span>
         <span class="n">ds</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">rename</span><span class="p">({</span><span class="n">old_var</span><span class="p">:</span> <span class="n">var</span><span class="p">})</span>
         <span class="n">attrs</span> <span class="o">=</span> <span class="n">ds</span><span class="p">[</span><span class="n">var</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span>
-        <span class="n">attrs</span><span class="p">[</span><span class="s2">"long_name"</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">var</span><span class="si">}</span><span class="s2">_Emissions"</span>
-        <span class="n">attrs</span><span class="p">[</span><span class="s2">"standard_name"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_standard_name</span><span class="p">()</span>
+        <span class="n">attrs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sector_attrs</span><span class="p">(</span><span class="n">var</span><span class="p">))</span>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">time_step</span> <span class="o">==</span> <span class="s2">"annual"</span><span class="p">:</span>
-            <span class="c1"># Add time coordinate to annual data</span>
-            <span class="n">ds</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">expand_dims</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="p">[</span><span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"year"</span><span class="p">]),</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)])</span>
+            <span class="n">ds</span> <span class="o">=</span> <span class="n">_at_year_start</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">attrs</span><span class="p">[</span><span class="s2">"year"</span><span class="p">])</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="c1"># Monthly files label each month by its 15th and have no time</span>
             <span class="c1"># bounds: label by the 1st instead</span>
@@ -2668,9 +2647,7 @@
 
 
 
-<div class="viewcode-block" id="EPA">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.EPA.html#lair.inventories.EPA">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">EPA</span><span class="p">(</span><span class="n">Inventory</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">_EPA</span><span class="p">(</span><span class="n">Inventory</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    United States Environmental Protection Agency (EPA) Gridded Methane Emissions</span>
 
@@ -2689,14 +2666,6 @@
 <span class="sd">    ``Combustion_Mobile``). One that does not follow that form, such as a total,</span>
 <span class="sd">    is left out with a warning that names it, so it cannot enter</span>
 <span class="sd">    ``total_emissions`` twice.</span>
-
-<span class="sd">    lair's totals differ a little from EPA's own. EPA's files give each cell's</span>
-<span class="sd">    area on a sphere of 6371 km (their ``grid_cell_area``, which lair drops);</span>
-<span class="sd">    lair uses the area on the WGS84 ellipsoid, as for every inventory</span>
-<span class="sd">    (:func:`lair.geo.gridcell_area`). A 0.1 degree cell in the Salt Lake Valley</span>
-<span class="sd">    (40.75 N) is 93.783 km2 on the ellipsoid and 93.668 km2 on the sphere, so</span>
-<span class="sd">    lair's totals there are about 0.12% above EPA's. The difference changes</span>
-<span class="sd">    with latitude: about 0.2% below at 25 N and 0.3% above at 49 N.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -2721,12 +2690,10 @@
 <span class="sd">    """</span>
 
     <span class="n">pollutant</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"CH4"</span>
-    <span class="n">src_units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"molec cm-2 s-1"</span>
+    <span class="n">_src_units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"molec cm-2 s-1"</span>
 
     <span class="n">_emissions_prefix</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">_variable_pattern</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="sa">r</span><span class="s2">"</span><span class="si">{}</span><span class="s2">(?:_Supp)?_([1-9][A-Z]?[1-9]?[a-z]*)_([A-Za-z_]*)"</span>
-    <span class="n">_lat_deci</span> <span class="o">=</span> <span class="mi">2</span>
-    <span class="n">_lon_deci</span> <span class="o">=</span> <span class="mi">2</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_extract_ipcc_code_and_short_name</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">var_name</span><span class="p">,</span> <span class="n">prefix</span><span class="p">):</span>
         <span class="n">pattern</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_variable_pattern</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">prefix</span><span class="p">)</span>
@@ -2755,8 +2722,7 @@
                     <span class="n">unmatched</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">var</span><span class="p">)</span>
                     <span class="k">continue</span>
                 <span class="n">attrs</span><span class="p">[</span><span class="s2">"IPCC_Code"</span><span class="p">]</span> <span class="o">=</span> <span class="n">ipcc_code</span>
-                <span class="n">attrs</span><span class="p">[</span><span class="s2">"long_name"</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">short_name</span><span class="si">}</span><span class="s2">_Emissions"</span>
-                <span class="n">attrs</span><span class="p">[</span><span class="s2">"standard_name"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_standard_name</span><span class="p">()</span>
+                <span class="n">attrs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sector_attrs</span><span class="p">(</span><span class="n">short_name</span><span class="p">))</span>
                 <span class="n">attrs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span>
                     <span class="s2">"source_category"</span><span class="p">,</span> <span class="kc">None</span>
                 <span class="p">)</span>  <span class="c1"># remove source_category attribute for v2 (same as IPCC code)</span>
@@ -2773,16 +2739,14 @@
             <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">drop_vars</span><span class="p">(</span><span class="n">unmatched</span><span class="p">)</span>
         <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">name_dict</span><span class="p">)</span>
 
-        <span class="c1"># Round grid to nearest 0.1 degrees</span>
-        <span class="c1"># - cell coordinates are center-of-cell, so we actually need to round to nearest 0.05</span>
-        <span class="n">data</span> <span class="o">=</span> <span class="n">round_latlon</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lat_deci</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lon_deci</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">data</span></div>
-
+        <span class="c1"># Round the cell centers to 0.01 degrees to remove float noise</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">round_latlon</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">data</span>
 
 
 <div class="viewcode-block" id="EPAv1">
 <a class="viewcode-back" href="../../_autosummary/lair.inventories.EPAv1.html#lair.inventories.EPAv1">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">EPAv1</span><span class="p">(</span><span class="n">EPA</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">EPAv1</span><span class="p">(</span><span class="n">_EPA</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    EPA Gridded 2012 Methane Emissions</span>
 
@@ -2810,7 +2774,7 @@
 <span class="sd">    ----------</span>
 <span class="sd">    time_step : str, optional</span>
 <span class="sd">        The time step of the data, by default 'annual': ``'annual'``,</span>
-<span class="sd">        ``'monthly'`` or ``'daily'``, in any case.</span>
+<span class="sd">        ``'monthly'`` or ``'daily'``.</span>
 <span class="sd">    inventory_dir : str or os.PathLike, optional</span>
 <span class="sd">        Root of the inventory archive, by default ``$LAIR_INVENTORY_DIR``.</span>
 
@@ -2821,14 +2785,15 @@
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
-<span class="sd">    EPAv2 : The gridded GHGI of the years after.</span>
+<span class="sd">    EPAv2 : The gridded GHGI of the years after; its description says why lair's</span>
+<span class="sd">        totals differ a little from EPA's own.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
 <span class="sd">    One file per time step, in ``EPA/v1/`` below the inventory root</span>
 <span class="sd">    (``inventory_dir``, default ``$LAIR_INVENTORY_DIR``). Each holds the year</span>
 <span class="sd">    2012, and the time step in the name starts with a capital letter (the</span>
-<span class="sd">    ``time_step`` argument itself ignores case)::</span>
+<span class="sd">    ``time_step`` argument is in lower case)::</span>
 
 <span class="sd">        EPA/v1/</span>
 <span class="sd">          GEPA_Annual.nc</span>
@@ -2857,18 +2822,18 @@
         <span class="n">inventory_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Initialize the inventory; the class docstring describes the parameters."""</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">time_step</span> <span class="o">=</span> <span class="n">time_step</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">time_step</span> <span class="o">=</span> <span class="n">time_step</span>
         <span class="n">_check_time_step</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">time_step</span><span class="p">,</span> <span class="p">[</span><span class="s2">"annual"</span><span class="p">,</span> <span class="s2">"monthly"</span><span class="p">,</span> <span class="s2">"daily"</span><span class="p">])</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">epa_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
-            <span class="n">get_data_dir</span><span class="p">(</span><span class="n">INVENTORY_DIR_ENV</span><span class="p">,</span> <span class="n">inventory_dir</span><span class="p">),</span> <span class="s2">"EPA"</span>
-        <span class="p">)</span>
-        <span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">epa_dir</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"GEPA_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">time_step</span><span class="o">.</span><span class="n">capitalize</span><span class="p">()</span><span class="si">}</span><span class="s2">.nc"</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">_product_dir</span><span class="p">(</span>
+            <span class="n">inventory_dir</span><span class="p">,</span>
+            <span class="s2">"EPA"</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">,</span>
+            <span class="sa">f</span><span class="s2">"GEPA_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">time_step</span><span class="o">.</span><span class="n">capitalize</span><span class="p">()</span><span class="si">}</span><span class="s2">.nc"</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">path</span><span class="p">,</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">pollutant</span><span class="p">,</span>
-            <span class="n">src_units</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">src_units</span><span class="p">,</span>
+            <span class="n">src_units</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_src_units</span><span class="p">,</span>
             <span class="n">time_step</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">time_step</span><span class="p">,</span>
             <span class="n">version</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">,</span>
         <span class="p">)</span>
@@ -2878,7 +2843,7 @@
 
         <span class="c1"># Format time coordinates</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">time_step</span> <span class="o">==</span> <span class="s2">"annual"</span><span class="p">:</span>
-            <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">expand_dims</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="p">[</span><span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">year</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)])</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">_at_year_start</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">year</span><span class="p">)</span>
         <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">time_step</span> <span class="o">==</span> <span class="s2">"monthly"</span><span class="p">:</span>
             <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">assign_coords</span><span class="p">(</span>
                 <span class="n">time</span><span class="o">=</span><span class="p">[</span><span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">year</span><span class="p">,</span> <span class="n">month</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">month</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">13</span><span class="p">)]</span>
@@ -2896,7 +2861,7 @@
 
 <div class="viewcode-block" id="EPAv2">
 <a class="viewcode-back" href="../../_autosummary/lair.inventories.EPAv2.html#lair.inventories.EPAv2">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">EPAv2</span><span class="p">(</span><span class="n">EPA</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">EPAv2</span><span class="p">(</span><span class="n">_EPA</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    EPA U.S. Anthropogenic Methane Greenhouse Gas Inventory</span>
 
@@ -2921,6 +2886,14 @@
 <span class="sd">    ``scale_by_month=True`` keeps every sector, holding those without monthly scale</span>
 <span class="sd">    factors at their annual rate, so its total covers the same sectors.</span>
 
+<span class="sd">    lair's totals differ a little from EPA's own. EPA's files give each cell's</span>
+<span class="sd">    area on a sphere of 6371 km (their ``grid_cell_area``, which lair drops);</span>
+<span class="sd">    lair uses the area on the WGS84 ellipsoid, as for every inventory</span>
+<span class="sd">    (:func:`lair.geo.gridcell_area`). A 0.1 degree cell in the Salt Lake Valley</span>
+<span class="sd">    (40.75 N) is 93.783 km2 on the ellipsoid and 93.668 km2 on the sphere, so</span>
+<span class="sd">    lair's totals there are about 0.12% above EPA's. The difference changes</span>
+<span class="sd">    with latitude: about 0.2% below at 25 N and 0.3% above at 49 N.</span>
+
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    express : bool, optional</span>
@@ -2931,10 +2904,6 @@
 <span class="sd">        (:meth:`get_monthly_scale_factors`).</span>
 <span class="sd">    inventory_dir : str or os.PathLike, optional</span>
 <span class="sd">        Root of the inventory archive, by default ``$LAIR_INVENTORY_DIR``.</span>
-
-<span class="sd">    See Also</span>
-<span class="sd">    --------</span>
-<span class="sd">    EPA : Why lair's totals differ a little from EPA's own.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -2984,19 +2953,16 @@
         <span class="n">inventory_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Initialize the inventory; the class docstring describes the parameters."""</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">epa_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
-            <span class="n">get_data_dir</span><span class="p">(</span><span class="n">INVENTORY_DIR_ENV</span><span class="p">,</span> <span class="n">inventory_dir</span><span class="p">),</span> <span class="s2">"EPA"</span>
-        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">epa_dir</span> <span class="o">=</span> <span class="n">_product_dir</span><span class="p">(</span><span class="n">inventory_dir</span><span class="p">,</span> <span class="s2">"EPA"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">express</span> <span class="o">=</span> <span class="n">express</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">scale_by_month</span> <span class="o">=</span> <span class="n">scale_by_month</span>
 
         <span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">epa_dir</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">,</span> <span class="s2">"express"</span> <span class="k">if</span> <span class="n">express</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
-        <span class="c1"># _process names the variables after time_step (get_standard_name), and</span>
-        <span class="c1"># it runs inside super().__init__, so the time step is set here</span>
+        <span class="c1"># The time step is set here: it runs inside super().__init__</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">path</span><span class="p">,</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">pollutant</span><span class="p">,</span>
-            <span class="n">src_units</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">src_units</span><span class="p">,</span>
+            <span class="n">src_units</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_src_units</span><span class="p">,</span>
             <span class="n">time_step</span><span class="o">=</span><span class="s2">"monthly"</span> <span class="k">if</span> <span class="n">scale_by_month</span> <span class="k">else</span> <span class="s2">"annual"</span><span class="p">,</span>
             <span class="n">version</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">,</span>
         <span class="p">)</span>
@@ -3043,7 +3009,7 @@
         <span class="n">sf</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_monthly_scale_factors</span><span class="p">()</span>
 
         <span class="c1"># Round grid coordinates due to floating point errors</span>
-        <span class="n">sf</span> <span class="o">=</span> <span class="n">round_latlon</span><span class="p">(</span><span class="n">sf</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lat_deci</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lon_deci</span><span class="p">)</span>
+        <span class="n">sf</span> <span class="o">=</span> <span class="n">round_latlon</span><span class="p">(</span><span class="n">sf</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 
         <span class="n">monthly</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply_monthly_scale_factors</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">sf</span><span class="p">)</span>
 
@@ -3081,9 +3047,7 @@
 
 
 
-<div class="viewcode-block" id="GFEI">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.GFEI.html#lair.inventories.GFEI">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">GFEI</span><span class="p">(</span><span class="n">Inventory</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">_GFEI</span><span class="p">(</span><span class="n">Inventory</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Global Fuel Exploitation Inventory (GFEI)</span>
 
@@ -3106,21 +3070,17 @@
 <span class="sd">    """</span>
 
     <span class="n">pollutant</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"CH4"</span>
-    <span class="n">src_units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Mg km-2 a-1"</span>
+    <span class="n">_src_units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Mg km-2 a-1"</span>
 
     <span class="n">_file_prefix</span><span class="p">:</span> <span class="nb">str</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">inventory_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Initialize the inventory; the class docstring describes the parameters."""</span>
-        <span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
-            <span class="n">get_data_dir</span><span class="p">(</span><span class="n">INVENTORY_DIR_ENV</span><span class="p">,</span> <span class="n">inventory_dir</span><span class="p">),</span> <span class="s2">"GFEI"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">)</span>
-        <span class="p">)</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">_product_dir</span><span class="p">(</span><span class="n">inventory_dir</span><span class="p">,</span> <span class="s2">"GFEI"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">))</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
-            <span class="n">path</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">pollutant</span><span class="p">,</span> <span class="n">src_units</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">src_units</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">version</span>
+            <span class="n">path</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">pollutant</span><span class="p">,</span> <span class="n">src_units</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_src_units</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">version</span>
         <span class="p">)</span>
 
-<div class="viewcode-block" id="GFEI.get_files">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.GFEI.get_files.html#lair.inventories.GFEI.get_files">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_files</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Return the sector files, without the ``All``, ``gsd`` and ``rsd`` ones.</span>
@@ -3134,8 +3094,7 @@
             <span class="n">f</span>
             <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"*.nc"</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">stem</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"_"</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"All"</span><span class="p">,</span> <span class="s2">"gsd"</span><span class="p">,</span> <span class="s2">"rsd"</span><span class="p">]</span>
-        <span class="p">]</span></div>
-
+        <span class="p">]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_strip_var_names</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ds</span><span class="p">:</span> <span class="n">Dataset</span><span class="p">,</span> <span class="n">suffix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">):</span>
         <span class="n">filename</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">encoding</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]</span>
@@ -3147,14 +3106,8 @@
         <span class="c1"># Rename the variable to the filename suffix</span>
         <span class="n">var</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_strip_var_names</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>
         <span class="n">ds</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">rename_vars</span><span class="p">({</span><span class="s2">"emis_ch4"</span><span class="p">:</span> <span class="n">var</span><span class="p">})</span>
-        <span class="n">ds</span><span class="p">[</span><span class="n">var</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">"long_name"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">var</span><span class="si">}</span><span class="s2">_Emissions"</span><span class="p">,</span>
-            <span class="s2">"standard_name"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_standard_name</span><span class="p">(),</span>
-        <span class="p">}</span>
-
-        <span class="c1"># Add time coordinate</span>
-        <span class="n">ds</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">expand_dims</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="p">[</span><span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">year</span><span class="p">),</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)])</span>
-        <span class="k">return</span> <span class="n">ds</span>
+        <span class="n">ds</span><span class="p">[</span><span class="n">var</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sector_attrs</span><span class="p">(</span><span class="n">var</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">_at_year_start</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">ds</span><span class="o">.</span><span class="n">year</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_process</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Dataset</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dataset</span><span class="p">:</span>
         <span class="c1"># Drop the 'Total_Fuel_Exploitation' variable (can be calculated)</span>
@@ -3166,16 +3119,14 @@
         <span class="n">data</span><span class="o">.</span><span class="n">lon</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"units"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"degrees_east"</span>
         <span class="n">data</span><span class="o">.</span><span class="n">lat</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"units"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"degrees_north"</span>
 
-        <span class="c1"># Round grid to nearest 0.1 degrees</span>
-        <span class="c1"># - cell coordinates are center-of-cell, so we actually need to round to nearest 0.05</span>
+        <span class="c1"># Round the cell centers to 0.01 degrees to remove float noise</span>
         <span class="n">data</span> <span class="o">=</span> <span class="n">round_latlon</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">data</span></div>
-
+        <span class="k">return</span> <span class="n">data</span>
 
 
 <div class="viewcode-block" id="GFEIv1">
 <a class="viewcode-back" href="../../_autosummary/lair.inventories.GFEIv1.html#lair.inventories.GFEIv1">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">GFEIv1</span><span class="p">(</span><span class="n">GFEI</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">GFEIv1</span><span class="p">(</span><span class="n">_GFEI</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Global Fuel Exploitation Inventory v1</span>
 
@@ -3262,11 +3213,8 @@
             <span class="c1"># Rename based on filename</span>
             <span class="n">var</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_strip_var_names</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">suffix</span><span class="o">=</span><span class="sa">f</span><span class="s2">"_</span><span class="si">{</span><span class="n">short</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
             <span class="n">ds</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">rename_vars</span><span class="p">({</span><span class="n">short</span><span class="p">:</span> <span class="n">var</span><span class="p">})</span>
-            <span class="n">ds</span><span class="p">[</span><span class="n">var</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"standard_name"</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">_standard_deviation"</span>
 
-            <span class="c1"># Add time coordinate</span>
-            <span class="n">ds</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">expand_dims</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="p">[</span><span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">year</span><span class="p">),</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)])</span>
-            <span class="k">return</span> <span class="n">ds</span>
+            <span class="k">return</span> <span class="n">_at_year_start</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">ds</span><span class="o">.</span><span class="n">year</span><span class="p">)</span>
 
         <span class="n">p</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_file_root</span><span class="p">()</span>
         <span class="n">files</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="sa">f</span><span class="s2">"*</span><span class="si">{</span><span class="n">short</span><span class="si">}</span><span class="s2">.nc"</span><span class="p">)</span> <span class="k">if</span> <span class="s2">"All"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">f</span><span class="o">.</span><span class="n">stem</span><span class="p">]</span>
@@ -3278,7 +3226,7 @@
 
 <div class="viewcode-block" id="GFEIv2">
 <a class="viewcode-back" href="../../_autosummary/lair.inventories.GFEIv2.html#lair.inventories.GFEIv2">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">GFEIv2</span><span class="p">(</span><span class="n">GFEI</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">GFEIv2</span><span class="p">(</span><span class="n">_GFEI</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Global Fuel Exploitation Inventory v2</span>
 
@@ -3396,19 +3344,19 @@
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
-<span class="sd">    Vulcan.clip : Clip in the native Lambert conformal coordinates first.</span>
-<span class="sd">    Vulcan.reproject : Then put it on a lat/lon grid.</span>
+<span class="sd">    Inventory.clip : Clip first; ``crs=vulcan.crs`` takes bounds in Lambert meters.</span>
+<span class="sd">    Inventory.resample : Then put it on a lat/lon grid.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    The data is on Vulcan's 1 km Lambert conformal grid: clip it, then reproject</span>
-<span class="sd">    it to lat/lon. It reads ``$LAIR_INVENTORY_DIR``, so these lines are not run</span>
-<span class="sd">    when the docs build:</span>
+<span class="sd">    The data is on Vulcan's 1 km Lambert conformal grid, and the full grid is</span>
+<span class="sd">    very large: clip it first, then resample it to lat/lon. It reads</span>
+<span class="sd">    ``$LAIR_INVENTORY_DIR``, so these lines are not run when the docs build:</span>
 
 <span class="sd">    &gt;&gt;&gt; from lair.inventories import Vulcan</span>
 <span class="sd">    &gt;&gt;&gt; vulcan = Vulcan()  # doctest: +SKIP</span>
 <span class="sd">    &gt;&gt;&gt; box = vulcan.clip(bbox=(-112.3, 40.4, -111.7, 41.0))  # doctest: +SKIP</span>
-<span class="sd">    &gt;&gt;&gt; latlon = box.reproject(0.01)  # doctest: +SKIP</span>
+<span class="sd">    &gt;&gt;&gt; latlon = box.resample(0.01)  # doctest: +SKIP</span>
 <span class="sd">    """</span>
 
     <span class="c1"># hourly data is 1.6 Tb !!!</span>
@@ -3440,16 +3388,15 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Initialize the inventory; the class docstring describes the parameters."""</span>
         <span class="n">_check_time_step</span><span class="p">(</span><span class="n">time_step</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_time_step_dict</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">vulcan_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
-            <span class="n">get_data_dir</span><span class="p">(</span><span class="n">INVENTORY_DIR_ENV</span><span class="p">,</span> <span class="n">inventory_dir</span><span class="p">),</span> <span class="s2">"vulcan"</span>
-        <span class="p">)</span>
         <span class="n">src_units</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_time_step_dict</span><span class="p">[</span><span class="n">time_step</span><span class="p">][</span><span class="s2">"src_units"</span><span class="p">]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_glob_pattern</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_time_step_dict</span><span class="p">[</span><span class="n">time_step</span><span class="p">][</span><span class="s2">"glob_pattern"</span><span class="p">]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_sep</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_time_step_dict</span><span class="p">[</span><span class="n">time_step</span><span class="p">][</span><span class="s2">"sep"</span><span class="p">]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">region</span> <span class="o">=</span> <span class="n">region</span>
         <span class="k">if</span> <span class="n">region</span> <span class="o">==</span> <span class="s2">"AK"</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Alaska region not supported - issues with 180th meridian"</span><span class="p">)</span>
-        <span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">vulcan_dir</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">,</span> <span class="s2">"data/native"</span><span class="p">,</span> <span class="n">time_step</span><span class="p">)</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">_product_dir</span><span class="p">(</span>
+            <span class="n">inventory_dir</span><span class="p">,</span> <span class="s2">"vulcan"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">,</span> <span class="s2">"data/native"</span><span class="p">,</span> <span class="n">time_step</span>
+        <span class="p">)</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">path</span><span class="p">,</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">pollutant</span><span class="p">,</span>
@@ -3458,7 +3405,6 @@
             <span class="n">crs</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">native_crs</span><span class="p">,</span>
             <span class="n">version</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_is_clipped</span> <span class="o">=</span> <span class="kc">False</span>
 
 <div class="viewcode-block" id="Vulcan.get_files">
 <a class="viewcode-back" href="../../_autosummary/lair.inventories.Vulcan.get_files.html#lair.inventories.Vulcan.get_files">[docs]</a>
@@ -3518,103 +3464,6 @@
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_process</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_open</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_files</span><span class="p">(</span><span class="n">uncertainty</span><span class="p">)))</span></div>
 
 
-<div class="viewcode-block" id="Vulcan.clip">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.Vulcan.clip.html#lair.inventories.Vulcan.clip">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">clip</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">bbox</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">geom</span><span class="p">:</span> <span class="n">Polygon</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">crs</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="s2">"EPSG:4326"</span><span class="p">,</span>
-        <span class="n">inplace</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-        <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Clip the data to the given bounds.</span>
-
-<span class="sd">        .. note::</span>
-<span class="sd">            A cell is kept when its center is inside the bounds or on them, with</span>
-<span class="sd">            a ``bbox`` or a ``geom``. A lon/lat box is curved on Vulcan's grid,</span>
-<span class="sd">            so the cells outside it are NaN; see :func:`lair.geo.clip`.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        bbox : tuple[minx, miny, maxx, maxy]</span>
-<span class="sd">            The bounding box to clip the data to.</span>
-<span class="sd">        geom : shapely.Polygon</span>
-<span class="sd">            The geometry to clip the data to.</span>
-<span class="sd">        crs : Any, optional</span>
-<span class="sd">            The CRS of the bounds. Default is 'EPSG:4326' (longitude and</span>
-<span class="sd">            latitude); pass ``self.crs`` for bounds in Vulcan's Lambert</span>
-<span class="sd">            conformal meters.</span>
-<span class="sd">        inplace : bool, optional</span>
-<span class="sd">            Whether to modify the data in place. Default is False (returns a</span>
-<span class="sd">            new, clipped inventory).</span>
-<span class="sd">        kwargs : Any</span>
-<span class="sd">            None are taken; see :func:`lair.geo.clip`.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        Vulcan</span>
-<span class="sd">            The clipped inventory.</span>
-
-<span class="sd">        See Also</span>
-<span class="sd">        --------</span>
-<span class="sd">        Vulcan.reproject : Needs the data clipped first.</span>
-<span class="sd">        """</span>
-        <span class="n">clipped</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">bbox</span><span class="p">,</span> <span class="n">geom</span><span class="p">,</span> <span class="n">crs</span><span class="p">,</span> <span class="n">inplace</span><span class="o">=</span><span class="n">inplace</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-        <span class="n">clipped</span><span class="o">.</span><span class="n">_is_clipped</span> <span class="o">=</span> <span class="kc">True</span>
-        <span class="k">return</span> <span class="n">clipped</span></div>
-
-
-<div class="viewcode-block" id="Vulcan.reproject">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.Vulcan.reproject.html#lair.inventories.Vulcan.reproject">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">reproject</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">resolution</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.01</span><span class="p">,</span>
-        <span class="n">method</span><span class="p">:</span> <span class="n">_Regrid_Methods</span> <span class="o">=</span> <span class="s2">"conservative"</span><span class="p">,</span>
-        <span class="n">inplace</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-        <span class="n">force</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Reproject the data to a lat lon rectilinear grid.</span>
-
-<span class="sd">        .. tip::</span>
-<span class="sd">            This method is memory intensive and may require a lot of RAM.</span>
-<span class="sd">            It is highly recommended to clip the data first.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        resolution : float | tuple[x_res, y_res]</span>
-<span class="sd">            The new resolution in degrees. If a single value is provided, the resolution</span>
-<span class="sd">            is assumed to be the same in both dimensions.</span>
-<span class="sd">        method : str, optional</span>
-<span class="sd">            The regridding method, by default 'conservative'.</span>
-<span class="sd">        inplace : bool, optional</span>
-<span class="sd">            Whether to modify the object in place. Default is False.</span>
-<span class="sd">        force : bool</span>
-<span class="sd">            Whether to override the clipping requirement</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        Vulcan</span>
-<span class="sd">            The reprojected inventory (on EPSG:4326 lat/lon).</span>
-
-<span class="sd">        Raises</span>
-<span class="sd">        ------</span>
-<span class="sd">        ValueError</span>
-<span class="sd">            If the data was not clipped first and ``force`` is False.</span>
-
-<span class="sd">        See Also</span>
-<span class="sd">        --------</span>
-<span class="sd">        Vulcan.clip : Clip first.</span>
-<span class="sd">        """</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_clipped</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">force</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="s2">"Data must be clipped before reprojecting! Set force=True to override"</span>
-            <span class="p">)</span>
-        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">reproject</span><span class="p">(</span><span class="n">resolution</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="n">inplace</span><span class="o">=</span><span class="n">inplace</span><span class="p">)</span></div>
-
-
     <span class="k">def</span><span class="w"> </span><span class="nf">_preprocess</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ds</span><span class="p">:</span> <span class="n">Dataset</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dataset</span><span class="p">:</span>
         <span class="c1"># Rename variables</span>
         <span class="c1"># Annual: Vulcan_v3_US_annual_1km_elec_prod_mn.nc4</span>
@@ -3627,10 +3476,7 @@
         <span class="n">sector</span> <span class="o">=</span> <span class="s2">"_"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="mi">5</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sep</span> <span class="o">==</span> <span class="s2">"_"</span> <span class="k">else</span> <span class="n">parts</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span>
         <span class="n">ds</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">rename</span><span class="p">({</span><span class="s2">"carbon_emissions"</span><span class="p">:</span> <span class="n">sector</span><span class="p">})</span>
         <span class="c1"># Times are mid-year / mid-hour: label by the start of each step</span>
-        <span class="n">ds</span> <span class="o">=</span> <span class="n">_label_period_starts</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>
-        <span class="c1"># Drop unnecessary variables and dims</span>
-        <span class="n">ds</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">drop_vars</span><span class="p">([</span><span class="s2">"time_bnds"</span><span class="p">,</span> <span class="s2">"crs"</span><span class="p">])</span>
-        <span class="k">return</span> <span class="n">ds</span>
+        <span class="k">return</span> <span class="n">_label_period_starts</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_process</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Dataset</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dataset</span><span class="p">:</span>
         <span class="c1"># Vulcan marks cells without emissions as NaN (most cells of the point</span>
@@ -3709,7 +3555,7 @@
 
     <span class="n">version</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"v1.3.1"</span>
     <span class="n">pollutant</span> <span class="o">=</span> <span class="s2">"CH4"</span>
-    <span class="n">src_units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mg m-2 d-1"</span>
+    <span class="n">_src_units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mg m-2 d-1"</span>
     <span class="n">time_step</span> <span class="o">=</span> <span class="s2">"monthly"</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
@@ -3719,14 +3565,11 @@
         <span class="n">inventory_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Initialize the inventory; the class docstring describes the parameters."""</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">wetcharts_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
-            <span class="n">get_data_dir</span><span class="p">(</span><span class="n">INVENTORY_DIR_ENV</span><span class="p">,</span> <span class="n">inventory_dir</span><span class="p">),</span> <span class="s2">"WetCHARTs"</span>
-        <span class="p">)</span>
-        <span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">wetcharts_dir</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">)</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">_product_dir</span><span class="p">(</span><span class="n">inventory_dir</span><span class="p">,</span> <span class="s2">"WetCHARTs"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">)</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">path</span><span class="p">,</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">pollutant</span><span class="p">,</span>
-            <span class="n">src_units</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">src_units</span><span class="p">,</span>
+            <span class="n">src_units</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_src_units</span><span class="p">,</span>
             <span class="n">time_step</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">time_step</span><span class="p">,</span>
             <span class="n">version</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">,</span>
             <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>
@@ -3736,13 +3579,9 @@
         <span class="c1"># Times are mid-month: label by the first of the month</span>
         <span class="n">data</span> <span class="o">=</span> <span class="n">_label_period_starts</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
 
-        <span class="c1"># Drop unnecessary variables and dims</span>
-        <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">drop_vars</span><span class="p">([</span><span class="s2">"time_bnds"</span><span class="p">,</span> <span class="s2">"crs"</span><span class="p">])</span>
-
         <span class="c1"># Rename variables</span>
         <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">rename</span><span class="p">({</span><span class="s2">"wetland_CH4_emissions"</span><span class="p">:</span> <span class="s2">"wetlands"</span><span class="p">})</span>
-        <span class="n">data</span><span class="o">.</span><span class="n">wetlands</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"long_name"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Wetland_CH4_Emissions"</span>
-        <span class="n">data</span><span class="o">.</span><span class="n">wetlands</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"standard_name"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_standard_name</span><span class="p">()</span>
+        <span class="n">data</span><span class="o">.</span><span class="n">wetlands</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sector_attrs</span><span class="p">(</span><span class="s2">"Wetland_CH4"</span><span class="p">))</span>
 
         <span class="c1"># Cells outside wetlands are NaN (most of the grid). Treat them as zero,</span>
         <span class="c1"># as for Vulcan: otherwise conservative regridding turns every coarse</span>

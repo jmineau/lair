@@ -22,7 +22,7 @@ come out of it:
    too large for the docs build, and, for ``resample`` and ``regrid``, ESMF,
    which the conda route of :ref:`installation` installs (``integrate()`` works
    without it). The output below was recorded from one run of this code, with
-   ESMF, on 2026-10-29, with lair 2026.12.11.dev9+g55e932b18.
+   ESMF, on 2026-12-07, with lair 2026.12.13.dev81+g4b80bf71e.
 
 .. _inventory-data:
 
@@ -211,11 +211,11 @@ km2) times the seconds in the year:
    by hand:            8,582,388 kg
    absolute_emissions: 8,582,388 kg
 
-EDGAR leaves a sector's cell empty (NaN) where that sector emits nothing.
+EDGAR leaves a sector's cell empty (NaN) where that sector emits nothing; lair
+reads it as 0, so a NaN in EDGAR means only a cell outside a clip. EPA and GFEI
+keep NaN outside their country, where there is no data.
 :func:`~lair.inventories.sum_sectors`, which ``total_emissions`` and
-``integrate()`` use, skips those, as xarray's ``sum`` does, and keeps NaN in a
-cell where every sector is empty; adding the sectors with Python's ``+`` or
-``sum`` gives NaN.
+``integrate()`` use, keeps NaN in a cell where every sector is NaN.
 
 Summed over the cells, each sector gives its own total over the region. Added
 together, they are ``integrate()``'s total:
@@ -319,9 +319,12 @@ outermost cell centers, came out NaN: bilinear interpolation does not reach them
 
 So send a flux through the inventory's own ``regrid`` or ``resample``, or pass
 the method yourself: ``method="conservative"`` to ``lair.geo.regrid`` or
-``lair.geo.resample``. The two defaults
-differ on purpose: ``lair.geo`` handles any field, and not every field is
-conserved, while an inventory always holds fluxes.
+``lair.geo.resample``. That keeps the total only where the flux has no NaN: a
+coarse cell touching a NaN, such as a cell outside a ``clip(geom=)`` or outside
+the country of an EPA or GFEI grid, comes out NaN, while the inventory's own
+methods read NaN as 0. The two defaults differ on purpose: ``lair.geo`` handles
+any field, and not every field is conserved, while an inventory always holds
+fluxes.
 
 Next
 ----

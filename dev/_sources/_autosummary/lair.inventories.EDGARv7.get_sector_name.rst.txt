@@ -1,0 +1,5 @@
+lair.inventories.EDGARv7.get\_sector\_name
+==========================================
+
+.. currentmodule:: lair.inventories
+.. automethod:: EDGARv7.get_sector_name

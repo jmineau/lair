@@ -33,13 +33,10 @@
    :toctree:
    :nosignatures:
 
-   EDGAR
    EDGARv7
    EDGARv8
-   EPA
    EPAv1
    EPAv2
-   GFEI
    GFEIv1
    GFEIv2
    Inventory

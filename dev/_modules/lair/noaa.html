@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=1c42538e"></script>
+    <script src="../../_static/documentation_options.js?v=4dfb98a4"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev101+g5bb4ecf43" />
+  <meta name="docsearch:version" content="2026.12.13.dev113+g6e9d6be70" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1600,7 +1600,8 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        data : pd.DataFrame | xr.Dataset</span>
-<span class="sd">            The data, as ``GMLData.data`` gives it for either driver.</span>
+<span class="sd">            The data, as ``GMLData.data`` gives it for event files with either</span>
+<span class="sd">            driver. Monthly data has no ``qcflag``.</span>
 <span class="sd">        flags : None | str | list of str, optional</span>
 <span class="sd">            The allowed QA/QC flags. If None, only keep good data (qcflag == '...').</span>
 <span class="sd">            By default None.</span>
@@ -1609,6 +1610,12 @@
 <span class="sd">        -------</span>
 <span class="sd">        pd.DataFrame | xr.Dataset</span>
 <span class="sd">            The filtered data.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If ``data`` has no ``qcflag``, as monthly data has none (NOAA</span>
+<span class="sd">            filters it).</span>
 
 <span class="sd">        See Also</span>
 <span class="sd">        --------</span>
@@ -1629,6 +1636,11 @@
 <span class="sd">        &gt;&gt;&gt; GMLData.apply_qaqc(samples, flags="..P")["value"].tolist()</span>
 <span class="sd">        [1900.0, 2400.0]</span>
 <span class="sd">        """</span>
+        <span class="k">if</span> <span class="s2">"qcflag"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"The data has no qcflag: monthly files have no QA/QC flags "</span>
+                <span class="s2">"(NOAA filters them), so there is nothing to apply."</span>
+            <span class="p">)</span>
         <span class="n">allowed_flags</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"..."</span><span class="p">]</span>
         <span class="k">if</span> <span class="n">flags</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">flags</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
