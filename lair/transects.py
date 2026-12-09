@@ -297,6 +297,11 @@ def transit_times(time: np.ndarray, stat: str = "median") -> pd.DatetimeIndex:
     pd.DatetimeIndex
         One naive (UTC) time per transit; transits with no data get NaT.
 
+    Raises
+    ------
+    ValueError
+        If ``stat`` is not ``"median"``, ``"min"`` or ``"max"``.
+
     See Also
     --------
     profile : Bins the metrics by these times.
@@ -315,6 +320,7 @@ def transit_times(time: np.ndarray, stat: str = "median") -> pd.DatetimeIndex:
     >>> list(transit_times(time, "max").strftime("%H:%M:%S"))
     ['00:02:00', '01:01:00']
     """
+    _check_choice("stat", stat, ["median", "min", "max"])
     t = _time_seconds(np.ravel(time)).reshape(np.shape(time))
     func = {"median": np.nanmedian, "min": np.nanmin, "max": np.nanmax}[stat]
     import warnings

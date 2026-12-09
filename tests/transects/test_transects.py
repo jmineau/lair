@@ -484,6 +484,11 @@ def test_missing_extra_names_it(package, extra, call, monkeypatch):
             id="magnitude",
         ),
         pytest.param(
+            lambda: transects.transit_times(np.ones((3, 2)), stat="mean"),
+            "stat",
+            id="transit_times",
+        ),
+        pytest.param(
             lambda: transects.profile(
                 np.ones((3, 2)), pd.date_range("2024-01-01", periods=3), by="day"
             ),
