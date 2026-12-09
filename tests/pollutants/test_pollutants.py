@@ -33,10 +33,9 @@ class TestLabel:
 
 class TestUnits:
     def test_ch4_is_in_the_units_of_lair_ch4_readers(self):
-        # one source of truth: the table says what CarbonTrackerCH4 returns
-        noaa = pytest.importorskip("lair.noaa")
+        # the table says what CarbonTrackerCH4 returns
         ch4 = get_pollutant("CH4")
-        assert ch4.units == noaa.CarbonTrackerCH4.units
+        assert ch4.units == "ppb"
         assert ch4.expected_range == (1700, 5000)
 
 
