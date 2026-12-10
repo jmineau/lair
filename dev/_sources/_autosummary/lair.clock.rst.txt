@@ -13,6 +13,7 @@
 
    AFTERNOON
    SEASONS
+   SEASON_COLORS
 
 
 
@@ -26,9 +27,11 @@
    datetime_accessor
    decimalDate2dt
    diurnal
+   diurnalPlot
    dt2decimalDate
    regular_times_to_intervals
    seasonal
+   seasonalPlot
    to_naive_utc
 
 

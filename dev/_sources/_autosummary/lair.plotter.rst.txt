@@ -5,14 +5,6 @@
    :no-members:
 
 
-.. rubric:: Attributes
-
-.. autosummary::
-   :toctree:
-   :nosignatures:
-
-   SEASON_COLORS
-
 
 
 .. rubric:: Functions
@@ -22,16 +14,9 @@
    :nosignatures:
 
    NCL_cmap
-   create_polar_ax
-   diurnalPlot
-   format_radial_axis
    log10formatter
-   polarFreq
-   polarPlot
-   seasonalPlot
    terrain_cmap
    truncate_colormap
-   windvectorPlot
 
 
 

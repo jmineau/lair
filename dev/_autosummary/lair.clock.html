@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=daad1541"></script>
+    <script src="../_static/documentation_options.js?v=78d98cf2"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,12 +57,12 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="lair.clock.AFTERNOON" href="lair.clock.AFTERNOON.html" />
-    <link rel="prev" title="lair.plotter.windvectorPlot" href="lair.plotter.windvectorPlot.html" />
+    <link rel="prev" title="lair.plotter.truncate_colormap" href="lair.plotter.truncate_colormap.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev119+g8ada54096" />
+  <meta name="docsearch:version" content="2026.12.13.dev121+ge529fab76" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -428,9 +428,14 @@
 <li class="toctree-l2"><a class="reference internal" href="lair.air.WIND_SECTORS.html">lair.air.WIND_SECTORS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.air.bin_polar.html">lair.air.bin_polar</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.air.circularize_radial_data.html">lair.air.circularize_radial_data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.air.create_polar_ax.html">lair.air.create_polar_ax</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.air.format_radial_axis.html">lair.air.format_radial_axis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.air.polarFreq.html">lair.air.polarFreq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.air.polarPlot.html">lair.air.polarPlot</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.air.sector_radians.html">lair.air.sector_radians</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.air.wind_components.html">lair.air.wind_components</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.air.wind_direction.html">lair.air.wind_direction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.air.windvectorPlot.html">lair.air.windvectorPlot</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="lair.background.html">lair.background</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -644,18 +649,10 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="lair.plotter.html">lair.plotter</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="lair.plotter.SEASON_COLORS.html">lair.plotter.SEASON_COLORS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.plotter.NCL_cmap.html">lair.plotter.NCL_cmap</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.plotter.create_polar_ax.html">lair.plotter.create_polar_ax</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.plotter.diurnalPlot.html">lair.plotter.diurnalPlot</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.plotter.format_radial_axis.html">lair.plotter.format_radial_axis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.plotter.log10formatter.html">lair.plotter.log10formatter</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.plotter.polarFreq.html">lair.plotter.polarFreq</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.plotter.polarPlot.html">lair.plotter.polarPlot</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.plotter.seasonalPlot.html">lair.plotter.seasonalPlot</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.plotter.terrain_cmap.html">lair.plotter.terrain_cmap</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.plotter.truncate_colormap.html">lair.plotter.truncate_colormap</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.plotter.windvectorPlot.html">lair.plotter.windvectorPlot</a></li>
 </ul>
 </details></li>
 </ul>
@@ -663,13 +660,16 @@
 <li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">lair.clock</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.AFTERNOON.html">lair.clock.AFTERNOON</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.SEASONS.html">lair.clock.SEASONS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.clock.SEASON_COLORS.html">lair.clock.SEASON_COLORS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.convert_timezones.html">lair.clock.convert_timezones</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.datetime_accessor.html">lair.clock.datetime_accessor</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.decimalDate2dt.html">lair.clock.decimalDate2dt</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.diurnal.html">lair.clock.diurnal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.clock.diurnalPlot.html">lair.clock.diurnalPlot</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.dt2decimalDate.html">lair.clock.dt2decimalDate</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.regular_times_to_intervals.html">lair.clock.regular_times_to_intervals</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.seasonal.html">lair.clock.seasonal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.clock.seasonalPlot.html">lair.clock.seasonalPlot</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.to_naive_utc.html">lair.clock.to_naive_utc</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="lair.clock.Timer.html">lair.clock.Timer</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="lair.clock.Timer.reset_timers.html">lair.clock.Timer.reset_timers</a></li>
@@ -798,7 +798,8 @@
 needs <code class="docutils literal notranslate"><span class="pre">fromtz</span></code>).
 <a class="reference internal" href="lair.clock.to_naive_utc.html#lair.clock.to_naive_utc" title="lair.clock.to_naive_utc"><code class="xref py py-func docutils literal notranslate"><span class="pre">to_naive_utc()</span></code></a> puts times in lair’s form: naive UTC.
 The remaining functions turn times into decimal years (<a class="reference internal" href="lair.clock.dt2decimalDate.html#lair.clock.dt2decimalDate" title="lair.clock.dt2decimalDate"><code class="xref py py-func docutils literal notranslate"><span class="pre">dt2decimalDate()</span></code></a>),
-intervals, and diurnal and seasonal aggregates.
+intervals, and diurnal and seasonal aggregates, which <a class="reference internal" href="lair.clock.diurnalPlot.html#lair.clock.diurnalPlot" title="lair.clock.diurnalPlot"><code class="xref py py-func docutils literal notranslate"><span class="pre">diurnalPlot()</span></code></a> and
+<a class="reference internal" href="lair.clock.seasonalPlot.html#lair.clock.seasonalPlot" title="lair.clock.seasonalPlot"><code class="xref py py-func docutils literal notranslate"><span class="pre">seasonalPlot()</span></code></a> draw.
 <a class="reference internal" href="../examples/clock.html"><span class="doc">Average a time series by local hour and by season</span></a> shows the time-zone rules and the afternoon mean.</p>
 <p class="rubric">Attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -808,6 +809,9 @@ intervals, and diurnal and seasonal aggregates.
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="lair.clock.SEASONS.html#lair.clock.SEASONS" title="lair.clock.SEASONS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SEASONS</span></code></a></p></td>
 <td><p>The meteorological season of each month (1 to 12), as <code class="docutils literal notranslate"><span class="pre">'DJF'</span></code>, <code class="docutils literal notranslate"><span class="pre">'MAM'</span></code>, <code class="docutils literal notranslate"><span class="pre">'JJA'</span></code> or <code class="docutils literal notranslate"><span class="pre">'SON'</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="lair.clock.SEASON_COLORS.html#lair.clock.SEASON_COLORS" title="lair.clock.SEASON_COLORS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SEASON_COLORS</span></code></a></p></td>
+<td><p>Season colors (ColorBrewer Dark2) used for all season-keyed plots, such as <a class="reference internal" href="lair.clock.seasonalPlot.html#lair.clock.seasonalPlot" title="lair.clock.seasonalPlot"><code class="xref py py-func docutils literal notranslate"><span class="pre">seasonalPlot()</span></code></a>: a color for each of <code class="docutils literal notranslate"><span class="pre">&quot;DJF&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;MAM&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;JJA&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;SON&quot;</span></code>.</p></td>
 </tr>
 </tbody>
 </table>
@@ -827,14 +831,20 @@ intervals, and diurnal and seasonal aggregates.
 <tr class="row-even"><td><p><a class="reference internal" href="lair.clock.diurnal.html#lair.clock.diurnal" title="lair.clock.diurnal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">diurnal</span></code></a></p></td>
 <td><p>Aggregate the data to the specified frequency and compute the statistic for each group.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lair.clock.dt2decimalDate.html#lair.clock.dt2decimalDate" title="lair.clock.dt2decimalDate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dt2decimalDate</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lair.clock.diurnalPlot.html#lair.clock.diurnalPlot" title="lair.clock.diurnalPlot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">diurnalPlot</span></code></a></p></td>
+<td><p>Plot the diurnal cycle of data.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="lair.clock.dt2decimalDate.html#lair.clock.dt2decimalDate" title="lair.clock.dt2decimalDate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dt2decimalDate</span></code></a></p></td>
 <td><p>Convert a datetime object to a decimal date.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lair.clock.regular_times_to_intervals.html#lair.clock.regular_times_to_intervals" title="lair.clock.regular_times_to_intervals"><code class="xref py py-obj docutils literal notranslate"><span class="pre">regular_times_to_intervals</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lair.clock.regular_times_to_intervals.html#lair.clock.regular_times_to_intervals" title="lair.clock.regular_times_to_intervals"><code class="xref py py-obj docutils literal notranslate"><span class="pre">regular_times_to_intervals</span></code></a></p></td>
 <td><p>Convert an array of regular times to intervals of the specified length.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lair.clock.seasonal.html#lair.clock.seasonal" title="lair.clock.seasonal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">seasonal</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="lair.clock.seasonal.html#lair.clock.seasonal" title="lair.clock.seasonal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">seasonal</span></code></a></p></td>
 <td><p>Aggregate data by season and year.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="lair.clock.seasonalPlot.html#lair.clock.seasonalPlot" title="lair.clock.seasonalPlot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">seasonalPlot</span></code></a></p></td>
+<td><p>Plot the seasonal cycle of data by year.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="lair.clock.to_naive_utc.html#lair.clock.to_naive_utc" title="lair.clock.to_naive_utc"><code class="xref py py-obj docutils literal notranslate"><span class="pre">to_naive_utc</span></code></a></p></td>
 <td><p>Convert times to naive UTC, lair's form of a time.</p></td>
@@ -864,12 +874,12 @@ intervals, and diurnal and seasonal aggregates.
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="lair.plotter.windvectorPlot.html"
+       href="lair.plotter.truncate_colormap.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">lair.plotter.windvectorPlot</p>
+        <p class="prev-next-title">lair.plotter.truncate_colormap</p>
       </div>
     </a>
     <a class="right-next"

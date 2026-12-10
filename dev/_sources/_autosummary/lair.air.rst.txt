@@ -23,9 +23,14 @@
 
    bin_polar
    circularize_radial_data
+   create_polar_ax
+   format_radial_axis
+   polarFreq
+   polarPlot
    sector_radians
    wind_components
    wind_direction
+   windvectorPlot
 
 
 

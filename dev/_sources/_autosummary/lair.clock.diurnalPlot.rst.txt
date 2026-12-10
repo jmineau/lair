@@ -1,0 +1,6 @@
+lair.clock.diurnalPlot
+======================
+
+.. currentmodule:: lair.clock
+
+.. autofunction:: diurnalPlot
