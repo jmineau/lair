@@ -112,7 +112,7 @@ Extra          Packages                               Used by
 ``requests``   boto3, requests, s3fs, siphon          ``hrrr``, ``soundings``, ``synoptic``
 ``formats``    zarr, numcodecs, fastkml, lxml         ``hrrr``, ``records.read_kml``
 ``geo``        cartopy, networkx, pyproj, rasterio,   ``geo``, ``hrrr``, ``inventories``,
-               rioxarray, shapely                     ``transects``
+               rioxarray, shapely                     ``plotter`` (maps), ``transects``
 ``science``    molmass, scipy                         ``background``, ``inventories``,
                                                       ``pollutants``, ``transects``
 ``regridding`` xesmf                                  ``geo`` (regrid, resample),

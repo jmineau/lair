@@ -4,10 +4,15 @@ Plotting helpers.
 Diurnal and seasonal cycles (:func:`diurnalPlot`, :func:`seasonalPlot`, with
 :data:`SEASON_COLORS`), polar plots of a value by wind direction and speed
 (:func:`polarPlot`, :func:`polarFreq`, :func:`windvectorPlot`), and colormaps
-and tick formats. Maps are in :mod:`lair.geo`.
+and tick formats. On a cartopy map, :func:`add_latlon_ticks` (or
+:func:`add_lat_ticks`, :func:`add_lon_ticks`) labels the ticks in degrees and
+:func:`add_locator_map` adds a small map of where it is; they need the ``geo``
+extra (:doc:`/examples/maps`).
 """
 
-from typing import Any, cast
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, cast
 
 import matplotlib.colors as mcolors
 import matplotlib.pyplot as plt
@@ -15,6 +20,12 @@ import numpy as np
 import pandas as pd
 from matplotlib.figure import Figure
 from matplotlib.projections.polar import PolarAxes
+
+from lair._optional import import_optional_dependency
+
+if TYPE_CHECKING:
+    import cartopy.crs as ccrs
+    from cartopy.mpl.geoaxes import GeoAxes
 
 #: Season colors (ColorBrewer Dark2) used for all season-keyed plots, such as
 #: :func:`seasonalPlot`: a color for each of ``"DJF"``, ``"MAM"``, ``"JJA"``
@@ -812,3 +823,303 @@ def windvectorPlot(
     cast(Figure, ax.get_figure()).autofmt_xdate()
 
     return ax
+
+
+# ----- MAPS ----- #
+
+
+def add_lat_ticks(
+    ax: plt.Axes, ylims: list[float], labelsize: int | None = None, more_ticks: int = 0
+) -> None:
+    """
+    Add latitude ticks to the map.
+
+    Parameters
+    ----------
+    ax : plt.Axes
+        Axes object
+    ylims : list[float]
+        Latitude limits
+    labelsize : int, optional
+        Font size of the labels, by default None
+    more_ticks : int, optional
+        Number of additional ticks, by default 0
+
+    Returns
+    -------
+    None
+
+    See Also
+    --------
+    add_latlon_ticks : Both axes at once.
+    """
+    ccrs = import_optional_dependency("cartopy.crs")
+    ticker = import_optional_dependency("cartopy.mpl.ticker")
+    fig = cast(Figure, ax.figure)
+    # One tick per inch of axis height (independent of dpi)
+    bins = int(fig.get_size_inches()[1]) + 1
+
+    y_ticks = ticker.LatitudeLocator(nbins=bins + more_ticks, prune="both").tick_values(
+        ylims[0], ylims[1]
+    )
+
+    ax.set_yticks(y_ticks, crs=ccrs.PlateCarree())
+    ax.yaxis.tick_left()
+    ax.yaxis.set_major_formatter(ticker.LatitudeFormatter())
+
+    if labelsize is not None:
+        ax.tick_params(axis="y", labelsize=labelsize)
+
+    return None
+
+
+def add_lon_ticks(
+    ax: plt.Axes,
+    xlims: list[float],
+    rotation: int = 0,
+    labelsize: int | None = None,
+    more_ticks: int = 0,
+) -> None:
+    """
+    Add longitude ticks to the map.
+
+    Parameters
+    ----------
+    ax : plt.Axes
+        Axes object
+    xlims : list[float]
+        Longitude limits
+    rotation : int, optional
+        Rotation of the labels, by default 0
+    labelsize : int, optional
+        Font size of the labels, by default None
+    more_ticks : int, optional
+        Number of additional ticks, by default 0
+
+    Returns
+    -------
+    None
+
+    See Also
+    --------
+    add_latlon_ticks : Both axes at once.
+    """
+    ccrs = import_optional_dependency("cartopy.crs")
+    ticker = import_optional_dependency("cartopy.mpl.ticker")
+    fig = cast(Figure, ax.figure)
+    # One tick per inch of axis width (independent of dpi)
+    bins = int(fig.get_size_inches()[0]) + 1
+
+    x_ticks = ticker.LongitudeLocator(
+        nbins=bins + more_ticks, prune="both"
+    ).tick_values(xlims[0], xlims[1])
+
+    ax.set_xticks(x_ticks, crs=ccrs.PlateCarree())
+    ax.xaxis.tick_bottom()
+    ax.xaxis.set_major_formatter(ticker.LongitudeFormatter())
+
+    if rotation != 0:
+        ax.set_xticklabels(
+            ax.get_xticklabels(), rotation=rotation, ha="right", rotation_mode="anchor"
+        )
+
+    if labelsize is not None:
+        ax.tick_params(axis="x", labelsize=labelsize)
+
+    return None
+
+
+def add_latlon_ticks(
+    ax: plt.Axes,
+    extent: list[float],
+    x_rotation: int = 0,
+    labelsize: int | None = None,
+    more_lon_ticks: int = 0,
+    more_lat_ticks: int = 0,
+) -> None:
+    """
+    Add latitude and longitude ticks to the map.
+
+    Parameters
+    ----------
+    ax : plt.Axes
+        Axes object
+    extent : list[float]
+        Extent of the map. [minx, maxx, miny, maxy]
+    x_rotation : int, optional
+        Rotation of the longitude labels, by default 0
+    labelsize : int, optional
+        Font size of the labels, by default None
+    more_lon_ticks : int, optional
+        Number of additional longitude ticks, by default 0
+    more_lat_ticks : int, optional
+        Number of additional latitude ticks, by default 0
+
+    Returns
+    -------
+    None
+
+    See Also
+    --------
+    add_lat_ticks : The latitude ticks alone.
+    add_lon_ticks : The longitude ticks alone.
+
+    Examples
+    --------
+    Ticks about one per inch, on a map of the Salt Lake Valley
+    (:doc:`/examples/maps` draws one)::
+
+        extent = [-112.3, -111.7, 40.4, 41.0]
+        ax.set_extent(extent, crs=ccrs.PlateCarree())
+        add_latlon_ticks(ax, extent, x_rotation=45)
+    """
+    xlims, ylims = extent[:2], extent[2:]
+
+    add_lat_ticks(ax, ylims, labelsize=labelsize, more_ticks=more_lat_ticks)
+
+    add_lon_ticks(
+        ax, xlims, rotation=x_rotation, labelsize=labelsize, more_ticks=more_lon_ticks
+    )
+
+    return None
+
+
+def add_locator_map(
+    ax: GeoAxes,
+    main_extent: list[float] | tuple[float, float, float, float],
+    main_extent_crs: ccrs.CRS,
+    locator_extent: list[float] | tuple[float, float, float, float] | None = None,
+    bounds: tuple[float, float, float, float] = (0.7, 0.7, 0.29, 0.29),
+    locator_crs: ccrs.Projection | None = None,
+    color: str = "red",
+    linewidth: float = 2,
+    zorder: int = 8,
+    scale: str = "50m",
+    fill: bool = False,
+) -> GeoAxes:
+    """
+    Add a small locator map inside a map that shows where the main map is.
+
+    The locator map is an inset of ``ax``, placed by ``bounds`` as a fraction of
+    the main axes. It shows land, ocean and state boundaries (Natural Earth,
+    1:50 million by default) and the extent of the main map as an outline, or
+    filled with ``fill=True``. By default it shows the area around the main
+    map, centered on it, in the upper right corner.
+
+    Parameters
+    ----------
+    ax : cartopy.mpl.geoaxes.GeoAxes
+        The main map's axes, to add the locator map to
+    main_extent : list[float]
+        Extent of the main map, ``[minx, maxx, miny, maxy]``, in
+        ``main_extent_crs``
+    main_extent_crs : ccrs.CRS
+        CRS of the main extent
+    locator_extent : list[float], optional
+        Extent of the locator map, ``[west, east, south, north]`` in degrees
+        of longitude and latitude, by default the main extent's center with
+        five times its width and height, clipped to the globe
+    bounds : tuple[left, bottom, width, height], optional
+        Position of the locator map as fractions (0 to 1) of ``ax``, as for
+        ``Axes.inset_axes``, by default the upper right corner,
+        ``(0.7, 0.7, 0.29, 0.29)``
+    locator_crs : ccrs.Projection, optional
+        Projection of the locator map, by default an Albers equal-area
+        projection centered on the longitude of the main extent's center
+    color : str, optional
+        Color of the main-extent box drawn on the locator map (its outline, and
+        its fill when ``fill=True``), by default ``"red"``
+    linewidth : float, optional
+        Line width of the main-extent outline, by default 2
+    zorder : int, optional
+        Zorder of the locator map, by default 8, above the main map's layers
+    scale : str, optional
+        Natural Earth scale of the ocean, land and state features: ``"10m"``,
+        ``"50m"`` or ``"110m"`` (1:10, 1:50 and 1:110 million), by default
+        ``"50m"``. A coarser scale is smaller to download and faster to draw.
+    fill : bool, optional
+        Fill the main-extent box with ``color``, by default False (outline
+        only)
+
+    Returns
+    -------
+    cartopy.mpl.geoaxes.GeoAxes
+        Axes object of the locator map
+
+    See Also
+    --------
+    lair.geo.plot_grid : Draws a grid's cells on the main map.
+    add_latlon_ticks : Labels the main map's ticks in degrees.
+
+    Notes
+    -----
+    Cartopy downloads the Natural Earth features the first time it draws them
+    (the internet is needed), and caches them.
+
+    Examples
+    --------
+    A locator map of the area around the main map in the upper right corner of
+    ``ax``, with the main map's extent outlined in red (:doc:`/examples/maps`
+    draws one)::
+
+        main_extent = [-112.2, -111.5, 40.4, 41.0]
+        add_locator_map(ax, main_extent, ccrs.PlateCarree())
+
+    A locator map of Utah and its neighbors in the upper left corner::
+
+        add_locator_map(
+            ax,
+            main_extent,
+            ccrs.PlateCarree(),
+            locator_extent=[-117, -106, 35, 43],
+            bounds=(0.02, 0.7, 0.29, 0.29),
+            locator_crs=ccrs.PlateCarree(),
+        )
+
+    The main map's extent as a filled red box, on the coarser 110 million
+    scale::
+
+        add_locator_map(ax, main_extent, ccrs.PlateCarree(), fill=True, scale="110m")
+    """
+    ccrs = import_optional_dependency("cartopy.crs")
+    cfeature = import_optional_dependency("cartopy.feature")
+    box = import_optional_dependency("shapely").box
+
+    minx, maxx, miny, maxy = main_extent
+    corners = ccrs.PlateCarree().transform_points(
+        main_extent_crs,
+        np.array([minx, maxx, minx, maxx]),
+        np.array([miny, miny, maxy, maxy]),
+    )[:, :2]
+    (west, south), (east, north) = corners.min(axis=0), corners.max(axis=0)
+    # shortcut: a main extent across the antimeridian gets a world-wide locator
+    center_lon, center_lat = (west + east) / 2, (south + north) / 2
+    if locator_extent is None:
+        half_width, half_height = 2.5 * (east - west), 2.5 * (north - south)
+        locator_extent = (
+            max(center_lon - half_width, -180),
+            min(center_lon + half_width, 180),
+            max(center_lat - half_height, -90),
+            min(center_lat + half_height, 90),
+        )
+    if locator_crs is None:
+        locator_crs = ccrs.AlbersEqualArea(central_longitude=center_lon)
+
+    locator_ax: GeoAxes = ax.inset_axes(bounds, projection=locator_crs, zorder=zorder)
+    locator_ax.set_extent(locator_extent, crs=ccrs.PlateCarree())
+
+    locator_ax.add_feature(cfeature.OCEAN.with_scale(scale))
+    locator_ax.add_feature(cfeature.LAND.with_scale(scale))
+    locator_ax.add_feature(cfeature.STATES.with_scale(scale), linewidth=0.8)
+
+    main_poly = box(minx, miny, maxx, maxy)
+
+    locator_ax.add_geometries(
+        [main_poly],
+        crs=main_extent_crs,
+        facecolor=color if fill else "none",
+        edgecolor=color,
+        linewidth=linewidth,
+    )
+
+    return locator_ax
