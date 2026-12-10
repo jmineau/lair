@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>lair.geo.add_lat_ticks &#8212; lair dev</title>
+    <title>lair.ticks.add_lat_ticks &#8212; lair dev</title>
   
   
   
@@ -40,12 +40,12 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=78d98cf2"></script>
+    <script src="../_static/documentation_options.js?v=7be9b48e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = '_autosummary/lair.geo.add_lat_ticks';</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_autosummary/lair.ticks.add_lat_ticks';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/lair/switcher.json';
@@ -56,13 +56,13 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="lair.geo.add_latlon_ticks" href="lair.geo.add_latlon_ticks.html" />
-    <link rel="prev" title="lair.geo.PC" href="lair.geo.PC.html" />
+    <link rel="next" title="lair.ticks.add_latlon_ticks" href="lair.ticks.add_latlon_ticks.html" />
+    <link rel="prev" title="lair.ticks" href="lair.ticks.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev121+ge529fab76" />
+  <meta name="docsearch:version" content="2026.12.13.dev122+ga7f53f332" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -71,7 +71,7 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LAIR">
-  <meta property="og:title" content="lair.geo.add_lat_ticks">
+  <meta property="og:title" content="lair.ticks.add_lat_ticks">
   <meta property="og:description" content="Python package for land-air interactions research.">
 
   </head>
@@ -612,12 +612,16 @@
 </details></li>
 </ul>
 <ul class="current nav bd-sidenav">
-<li class="toctree-l1 current active has-children"><a class="reference internal" href="lair.geo.html">lair.geo</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l1 has-children"><a class="reference internal" href="lair.colors.html">lair.colors</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="lair.colors.SEASON_COLORS.html">lair.colors.SEASON_COLORS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.colors.NCL_cmap.html">lair.colors.NCL_cmap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.colors.terrain_cmap.html">lair.colors.terrain_cmap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.colors.truncate_colormap.html">lair.colors.truncate_colormap</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="lair.geo.html">lair.geo</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.PC.html">lair.geo.PC</a></li>
-<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">lair.geo.add_lat_ticks</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.geo.add_latlon_ticks.html">lair.geo.add_latlon_ticks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.add_locator_map.html">lair.geo.add_locator_map</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.geo.add_lon_ticks.html">lair.geo.add_lon_ticks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.bbox2extent.html">lair.geo.bbox2extent</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.bearing.html">lair.geo.bearing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.clip.html">lair.geo.clip</a></li>
@@ -648,11 +652,11 @@
 </details></li>
 </ul>
 </details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="lair.plotter.html">lair.plotter</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="lair.plotter.NCL_cmap.html">lair.plotter.NCL_cmap</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.plotter.log10formatter.html">lair.plotter.log10formatter</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.plotter.terrain_cmap.html">lair.plotter.terrain_cmap</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.plotter.truncate_colormap.html">lair.plotter.truncate_colormap</a></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="lair.ticks.html">lair.ticks</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">lair.ticks.add_lat_ticks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.ticks.add_latlon_ticks.html">lair.ticks.add_latlon_ticks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.ticks.add_lon_ticks.html">lair.ticks.add_lon_ticks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.ticks.log10formatter.html">lair.ticks.log10formatter</a></li>
 </ul>
 </details></li>
 </ul>
@@ -660,7 +664,6 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="lair.clock.html">lair.clock</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.AFTERNOON.html">lair.clock.AFTERNOON</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.SEASONS.html">lair.clock.SEASONS</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.clock.SEASON_COLORS.html">lair.clock.SEASON_COLORS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.convert_timezones.html">lair.clock.convert_timezones</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.datetime_accessor.html">lair.clock.datetime_accessor</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.decimalDate2dt.html">lair.clock.decimalDate2dt</a></li>
@@ -775,9 +778,9 @@
     <li class="breadcrumb-item"><a href="../api.html" class="nav-link">API Reference</a></li>
     
     
-    <li class="breadcrumb-item"><a href="lair.geo.html" class="nav-link">lair.geo</a></li>
+    <li class="breadcrumb-item"><a href="lair.ticks.html" class="nav-link">lair.ticks</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">lair.geo.add_lat_ticks</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">lair.ticks.add_lat_ticks</span></li>
   </ul>
 </nav>
 </div>
@@ -794,11 +797,11 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="lair-geo-add-lat-ticks">
-<h1>lair.geo.add_lat_ticks<a class="headerlink" href="#lair-geo-add-lat-ticks" title="Link to this heading">#</a></h1>
+  <section id="lair-ticks-add-lat-ticks">
+<h1>lair.ticks.add_lat_ticks<a class="headerlink" href="#lair-ticks-add-lat-ticks" title="Link to this heading">#</a></h1>
 <dl class="py function">
-<dt class="sig sig-object py" id="lair.geo.add_lat_ticks">
-<span class="sig-prename descclassname"><span class="pre">lair.geo.</span></span><span class="sig-name descname"><span class="pre">add_lat_ticks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ylims</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">labelsize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">more_ticks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/geo.html#add_lat_ticks"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.geo.add_lat_ticks" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="lair.ticks.add_lat_ticks">
+<span class="sig-prename descclassname"><span class="pre">lair.ticks.</span></span><span class="sig-name descname"><span class="pre">add_lat_ticks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ylims</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">labelsize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">more_ticks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/ticks.html#add_lat_ticks"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.ticks.add_lat_ticks" title="Link to this definition">#</a></dt>
 <dd><p>Add latitude ticks to the map.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -819,7 +822,7 @@
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <dl class="simple">
-<dt><a class="reference internal" href="lair.geo.add_latlon_ticks.html#lair.geo.add_latlon_ticks" title="lair.geo.add_latlon_ticks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_latlon_ticks</span></code></a></dt><dd><p>Both axes at once.</p>
+<dt><a class="reference internal" href="lair.ticks.add_latlon_ticks.html#lair.ticks.add_latlon_ticks" title="lair.ticks.add_latlon_ticks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_latlon_ticks</span></code></a></dt><dd><p>Both axes at once.</p>
 </dd>
 </dl>
 </div>
@@ -838,20 +841,20 @@
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="lair.geo.PC.html"
+       href="lair.ticks.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">lair.geo.PC</p>
+        <p class="prev-next-title">lair.ticks</p>
       </div>
     </a>
     <a class="right-next"
-       href="lair.geo.add_latlon_ticks.html"
+       href="lair.ticks.add_latlon_ticks.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">lair.geo.add_latlon_ticks</p>
+        <p class="prev-next-title">lair.ticks.add_latlon_ticks</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -874,14 +877,14 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lair.geo.add_lat_ticks"><code class="docutils literal notranslate"><span class="pre">add_lat_ticks()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lair.ticks.add_lat_ticks"><code class="docutils literal notranslate"><span class="pre">add_lat_ticks()</span></code></a></li>
 </ul>
   </nav></div>
 
   <div class="sidebar-secondary-item">
 
   <div class="tocsection sourcelink">
-    <a href="../_sources/_autosummary/lair.geo.add_lat_ticks.rst.txt">
+    <a href="../_sources/_autosummary/lair.ticks.add_lat_ticks.rst.txt">
       <i class="fa-solid fa-file-lines"></i> Show Source
     </a>
   </div>

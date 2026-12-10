@@ -61,9 +61,9 @@ What needs which data
 ---------------------
 
 You can use lair with no data folder at all. These modules work on what you pass
-in, so they need no ``LAIR_*`` variable: ``air``, ``clock``, ``constants``,
-``meteorology``, ``pcaps``, ``plotter``, ``pollutants``, ``records``,
-``transects``, ``parallel`` and ``utils``, and ``lair.units`` (the pint unit
+in, so they need no ``LAIR_*`` variable: ``air``, ``clock``, ``colors``,
+``constants``, ``meteorology``, ``pcaps``, ``pollutants``, ``records``,
+``ticks``, ``transects``, ``parallel`` and ``utils``, and ``lair.units`` (the pint unit
 registry). So does ``background``, which also needs the CCG filter and ``scipy``
 (see :ref:`ccg-filter-download`). Some of their functions need an extra.
 

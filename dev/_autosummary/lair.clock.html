@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=78d98cf2"></script>
+    <script src="../_static/documentation_options.js?v=7be9b48e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,12 +57,12 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="lair.clock.AFTERNOON" href="lair.clock.AFTERNOON.html" />
-    <link rel="prev" title="lair.plotter.truncate_colormap" href="lair.plotter.truncate_colormap.html" />
+    <link rel="prev" title="lair.ticks.log10formatter" href="lair.ticks.log10formatter.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev121+ge529fab76" />
+  <meta name="docsearch:version" content="2026.12.13.dev122+ga7f53f332" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -612,12 +612,16 @@
 </details></li>
 </ul>
 <ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="lair.colors.html">lair.colors</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="lair.colors.SEASON_COLORS.html">lair.colors.SEASON_COLORS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.colors.NCL_cmap.html">lair.colors.NCL_cmap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.colors.terrain_cmap.html">lair.colors.terrain_cmap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.colors.truncate_colormap.html">lair.colors.truncate_colormap</a></li>
+</ul>
+</details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="lair.geo.html">lair.geo</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.PC.html">lair.geo.PC</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.geo.add_lat_ticks.html">lair.geo.add_lat_ticks</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.geo.add_latlon_ticks.html">lair.geo.add_latlon_ticks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.add_locator_map.html">lair.geo.add_locator_map</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.geo.add_lon_ticks.html">lair.geo.add_lon_ticks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.bbox2extent.html">lair.geo.bbox2extent</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.bearing.html">lair.geo.bearing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.clip.html">lair.geo.clip</a></li>
@@ -648,11 +652,11 @@
 </details></li>
 </ul>
 </details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="lair.plotter.html">lair.plotter</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="lair.plotter.NCL_cmap.html">lair.plotter.NCL_cmap</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.plotter.log10formatter.html">lair.plotter.log10formatter</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.plotter.terrain_cmap.html">lair.plotter.terrain_cmap</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.plotter.truncate_colormap.html">lair.plotter.truncate_colormap</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="lair.ticks.html">lair.ticks</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="lair.ticks.add_lat_ticks.html">lair.ticks.add_lat_ticks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.ticks.add_latlon_ticks.html">lair.ticks.add_latlon_ticks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.ticks.add_lon_ticks.html">lair.ticks.add_lon_ticks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.ticks.log10formatter.html">lair.ticks.log10formatter</a></li>
 </ul>
 </details></li>
 </ul>
@@ -660,7 +664,6 @@
 <li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">lair.clock</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.AFTERNOON.html">lair.clock.AFTERNOON</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.SEASONS.html">lair.clock.SEASONS</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.clock.SEASON_COLORS.html">lair.clock.SEASON_COLORS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.convert_timezones.html">lair.clock.convert_timezones</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.datetime_accessor.html">lair.clock.datetime_accessor</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.decimalDate2dt.html">lair.clock.decimalDate2dt</a></li>
@@ -810,9 +813,6 @@ intervals, and diurnal and seasonal aggregates, which <a class="reference intern
 <tr class="row-even"><td><p><a class="reference internal" href="lair.clock.SEASONS.html#lair.clock.SEASONS" title="lair.clock.SEASONS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SEASONS</span></code></a></p></td>
 <td><p>The meteorological season of each month (1 to 12), as <code class="docutils literal notranslate"><span class="pre">'DJF'</span></code>, <code class="docutils literal notranslate"><span class="pre">'MAM'</span></code>, <code class="docutils literal notranslate"><span class="pre">'JJA'</span></code> or <code class="docutils literal notranslate"><span class="pre">'SON'</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lair.clock.SEASON_COLORS.html#lair.clock.SEASON_COLORS" title="lair.clock.SEASON_COLORS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SEASON_COLORS</span></code></a></p></td>
-<td><p>Season colors (ColorBrewer Dark2) used for all season-keyed plots, such as <a class="reference internal" href="lair.clock.seasonalPlot.html#lair.clock.seasonalPlot" title="lair.clock.seasonalPlot"><code class="xref py py-func docutils literal notranslate"><span class="pre">seasonalPlot()</span></code></a>: a color for each of <code class="docutils literal notranslate"><span class="pre">&quot;DJF&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;MAM&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;JJA&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;SON&quot;</span></code>.</p></td>
-</tr>
 </tbody>
 </table>
 </div>
@@ -874,12 +874,12 @@ intervals, and diurnal and seasonal aggregates, which <a class="reference intern
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="lair.plotter.truncate_colormap.html"
+       href="lair.ticks.log10formatter.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">lair.plotter.truncate_colormap</p>
+        <p class="prev-next-title">lair.ticks.log10formatter</p>
       </div>
     </a>
     <a class="right-next"

@@ -11,7 +11,7 @@ inventory. Three rules come out of it:
   `Plot one year`_).
 * **lair draws the field, and you add the map.** ``plot`` returns a cartopy
   axes with only the field on it. State lines and coastlines are cartopy
-  features, and :func:`~lair.geo.add_latlon_ticks` writes the tick labels in
+  features, and :func:`~lair.ticks.add_latlon_ticks` writes the tick labels in
   degrees (see `State lines and tick labels`_).
 * **The map helpers take an extent**, ``[west, east, south, north]``. ``clip``
   takes a bbox, ``(west, south, east, north)`` (:ref:`the inventory example
@@ -79,7 +79,7 @@ holds 60 by 60 cells of 0.1 degrees:
 
    In [3]: import cartopy.feature as cfeature
       ...:
-      ...: from lair import geo
+      ...: from lair import geo, ticks
       ...:
       ...: bbox = (-114.5, 36.5, -108.5, 42.5)  # west, south, east, north
       ...: utah = inv.clip(bbox=bbox)
@@ -91,14 +91,14 @@ and ``robust=True`` sets the color range from the 2nd to the 98th percentile of
 the values, so the few largest sources do not set it. xarray titles the plot
 with the scalar coordinates it finds (``time = 2022-01-01, spatial_ref = 0``),
 so set a title of your own. ``plot`` returns the axes, and ``add_feature`` and
-:func:`~lair.geo.add_latlon_ticks` draw on it:
+:func:`~lair.ticks.add_latlon_ticks` draw on it:
 
 .. code-block:: ipython
 
    In [4]: ax = utah.plot(time="2022-01-01", robust=True, cmap="YlOrRd")
       ...: ax.set_title("EDGAR v8 methane, 2022")
       ...: ax.add_feature(cfeature.STATES, edgecolor="black", facecolor="none")
-      ...: geo.add_latlon_ticks(ax, geo.bbox2extent(bbox))
+      ...: ticks.add_latlon_ticks(ax, geo.bbox2extent(bbox))
       ...: ax.figure.savefig("maps_inventory.png", dpi=100, bbox_inches="tight")
 
 .. image:: maps_inventory.png
@@ -147,7 +147,7 @@ labels:
       ...: ax = slv.plot(time="2022-01-01", robust=True, cmap="YlOrRd")
       ...: ax.set_title("EDGAR v8 methane, 2022")
       ...: geo.plot_grid(slv.data, ax=ax, add_colorbar=False)
-      ...: geo.add_latlon_ticks(ax, geo.bbox2extent(slv_bbox), x_rotation=45)
+      ...: ticks.add_latlon_ticks(ax, geo.bbox2extent(slv_bbox), x_rotation=45)
       ...: ax.figure.savefig("maps_grid.png", dpi=100, bbox_inches="tight")
 
 .. image:: maps_grid.png
@@ -204,7 +204,7 @@ quicker to draw):
       ...: footprint.plot(ax=ax, x="lon", y="lat", transform=ccrs.PlateCarree(), norm=LogNorm(vmin=1e-8, vmax=1e-3))
       ...: ax.set_title("A made-up footprint")
       ...: main_extent = [-112.2, -111.5, 40.4, 41.0]
-      ...: geo.add_latlon_ticks(ax, main_extent)
+      ...: ticks.add_latlon_ticks(ax, main_extent)
       ...: geo.add_locator_map(ax, main_extent, ccrs.PlateCarree(), locator_extent=[-125, -105, 30, 50])
       ...: fig.savefig("maps_footprint.png", dpi=100, bbox_inches="tight")
 
@@ -214,5 +214,5 @@ quicker to draw):
 Next
 ----
 
-:mod:`lair.geo` also has :func:`~lair.geo.add_lat_ticks` and
-:func:`~lair.geo.add_lon_ticks`, for a map that needs only one axis labeled.
+:mod:`lair.ticks` also has :func:`~lair.ticks.add_lat_ticks` and
+:func:`~lair.ticks.add_lon_ticks`, for a map that needs only one axis labeled.

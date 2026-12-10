@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>lair.plotter &#8212; lair dev</title>
+    <title>lair.ticks.add_lon_ticks &#8212; lair dev</title>
   
   
   
@@ -40,12 +40,12 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=78d98cf2"></script>
+    <script src="../_static/documentation_options.js?v=7be9b48e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = '_autosummary/lair.plotter';</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_autosummary/lair.ticks.add_lon_ticks';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/lair/switcher.json';
@@ -56,13 +56,13 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="lair.plotter.NCL_cmap" href="lair.plotter.NCL_cmap.html" />
-    <link rel="prev" title="lair.geo.CRS.to_rasterio" href="lair.geo.CRS.to_rasterio.html" />
+    <link rel="next" title="lair.ticks.log10formatter" href="lair.ticks.log10formatter.html" />
+    <link rel="prev" title="lair.ticks.add_latlon_ticks" href="lair.ticks.add_latlon_ticks.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev121+ge529fab76" />
+  <meta name="docsearch:version" content="2026.12.13.dev122+ga7f53f332" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -71,7 +71,7 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LAIR">
-  <meta property="og:title" content="lair.plotter">
+  <meta property="og:title" content="lair.ticks.add_lon_ticks">
   <meta property="og:description" content="Python package for land-air interactions research.">
 
   </head>
@@ -612,12 +612,16 @@
 </details></li>
 </ul>
 <ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="lair.colors.html">lair.colors</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="lair.colors.SEASON_COLORS.html">lair.colors.SEASON_COLORS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.colors.NCL_cmap.html">lair.colors.NCL_cmap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.colors.terrain_cmap.html">lair.colors.terrain_cmap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.colors.truncate_colormap.html">lair.colors.truncate_colormap</a></li>
+</ul>
+</details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="lair.geo.html">lair.geo</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.PC.html">lair.geo.PC</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.geo.add_lat_ticks.html">lair.geo.add_lat_ticks</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.geo.add_latlon_ticks.html">lair.geo.add_latlon_ticks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.add_locator_map.html">lair.geo.add_locator_map</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.geo.add_lon_ticks.html">lair.geo.add_lon_ticks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.bbox2extent.html">lair.geo.bbox2extent</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.bearing.html">lair.geo.bearing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.clip.html">lair.geo.clip</a></li>
@@ -648,11 +652,11 @@
 </details></li>
 </ul>
 </details></li>
-<li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">lair.plotter</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="lair.plotter.NCL_cmap.html">lair.plotter.NCL_cmap</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.plotter.log10formatter.html">lair.plotter.log10formatter</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.plotter.terrain_cmap.html">lair.plotter.terrain_cmap</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.plotter.truncate_colormap.html">lair.plotter.truncate_colormap</a></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="lair.ticks.html">lair.ticks</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="lair.ticks.add_lat_ticks.html">lair.ticks.add_lat_ticks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.ticks.add_latlon_ticks.html">lair.ticks.add_latlon_ticks</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">lair.ticks.add_lon_ticks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.ticks.log10formatter.html">lair.ticks.log10formatter</a></li>
 </ul>
 </details></li>
 </ul>
@@ -660,7 +664,6 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="lair.clock.html">lair.clock</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.AFTERNOON.html">lair.clock.AFTERNOON</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.SEASONS.html">lair.clock.SEASONS</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.clock.SEASON_COLORS.html">lair.clock.SEASON_COLORS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.convert_timezones.html">lair.clock.convert_timezones</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.datetime_accessor.html">lair.clock.datetime_accessor</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.decimalDate2dt.html">lair.clock.decimalDate2dt</a></li>
@@ -774,7 +777,10 @@
     
     <li class="breadcrumb-item"><a href="../api.html" class="nav-link">API Reference</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">lair.plotter</span></li>
+    
+    <li class="breadcrumb-item"><a href="lair.ticks.html" class="nav-link">lair.ticks</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">lair.ticks.add_lon_ticks</span></li>
   </ul>
 </nav>
 </div>
@@ -791,29 +797,38 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="module-lair.plotter">
-<span id="lair-plotter"></span><h1>lair.plotter<a class="headerlink" href="#module-lair.plotter" title="Link to this heading">#</a></h1>
-<p>Plotting helpers.</p>
-<p>Colormaps and tick formats. Maps are in <a class="reference internal" href="lair.geo.html#module-lair.geo" title="lair.geo"><code class="xref py py-mod docutils literal notranslate"><span class="pre">lair.geo</span></code></a>, diurnal and seasonal
-cycles in <a class="reference internal" href="lair.clock.html#module-lair.clock" title="lair.clock"><code class="xref py py-mod docutils literal notranslate"><span class="pre">lair.clock</span></code></a>, polar and wind plots in <a class="reference internal" href="lair.air.html#module-lair.air" title="lair.air"><code class="xref py py-mod docutils literal notranslate"><span class="pre">lair.air</span></code></a>.</p>
-<p class="rubric">Functions</p>
-<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="lair.plotter.NCL_cmap.html#lair.plotter.NCL_cmap" title="lair.plotter.NCL_cmap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NCL_cmap</span></code></a></p></td>
-<td><p>Generate matplotlib colormap from NCL color table.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lair.plotter.log10formatter.html#lair.plotter.log10formatter" title="lair.plotter.log10formatter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">log10formatter</span></code></a></p></td>
-<td><p>Format ticks to log 10 format with deci number of decimals.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lair.plotter.terrain_cmap.html#lair.plotter.terrain_cmap" title="lair.plotter.terrain_cmap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">terrain_cmap</span></code></a></p></td>
-<td><p>Matplotlib terrain cmap.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lair.plotter.truncate_colormap.html#lair.plotter.truncate_colormap" title="lair.plotter.truncate_colormap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">truncate_colormap</span></code></a></p></td>
-<td><p>Truncate a matplotlib colormap to a range of its values.</p></td>
-</tr>
-</tbody>
-</table>
+  <section id="lair-ticks-add-lon-ticks">
+<h1>lair.ticks.add_lon_ticks<a class="headerlink" href="#lair-ticks-add-lon-ticks" title="Link to this heading">#</a></h1>
+<dl class="py function">
+<dt class="sig sig-object py" id="lair.ticks.add_lon_ticks">
+<span class="sig-prename descclassname"><span class="pre">lair.ticks.</span></span><span class="sig-name descname"><span class="pre">add_lon_ticks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xlims</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rotation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">labelsize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">more_ticks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/ticks.html#add_lon_ticks"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.ticks.add_lon_ticks" title="Link to this definition">#</a></dt>
+<dd><p>Add longitude ticks to the map.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ax</strong> (<em>plt.Axes</em>) – Axes object</p></li>
+<li><p><strong>xlims</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>]</em>) – Longitude limits</p></li>
+<li><p><strong>rotation</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Rotation of the labels, by default 0</p></li>
+<li><p><strong>labelsize</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Font size of the labels, by default None</p></li>
+<li><p><strong>more_ticks</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Number of additional ticks, by default 0</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>None</em></p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="lair.ticks.add_latlon_ticks.html#lair.ticks.add_latlon_ticks" title="lair.ticks.add_latlon_ticks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_latlon_ticks</span></code></a></dt><dd><p>Both axes at once.</p>
+</dd>
+</dl>
 </div>
+</dd></dl>
+
 </section>
 
 
@@ -827,20 +842,20 @@ cycles in <a class="reference internal" href="lair.clock.html#module-lair.clock"
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="lair.geo.CRS.to_rasterio.html"
+       href="lair.ticks.add_latlon_ticks.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">lair.geo.CRS.to_rasterio</p>
+        <p class="prev-next-title">lair.ticks.add_latlon_ticks</p>
       </div>
     </a>
     <a class="right-next"
-       href="lair.plotter.NCL_cmap.html"
+       href="lair.ticks.log10formatter.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">lair.plotter.NCL_cmap</p>
+        <p class="prev-next-title">lair.ticks.log10formatter</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -856,9 +871,21 @@ cycles in <a class="reference internal" href="lair.clock.html#module-lair.clock"
 
 
   <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lair.ticks.add_lon_ticks"><code class="docutils literal notranslate"><span class="pre">add_lon_ticks()</span></code></a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
 
   <div class="tocsection sourcelink">
-    <a href="../_sources/_autosummary/lair.plotter.rst.txt">
+    <a href="../_sources/_autosummary/lair.ticks.add_lon_ticks.rst.txt">
       <i class="fa-solid fa-file-lines"></i> Show Source
     </a>
   </div>

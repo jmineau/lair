@@ -1,0 +1,6 @@
+lair.colors.terrain\_cmap
+=========================
+
+.. currentmodule:: lair.colors
+
+.. autofunction:: terrain_cmap

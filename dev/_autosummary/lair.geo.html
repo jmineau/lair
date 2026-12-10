@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=78d98cf2"></script>
+    <script src="../_static/documentation_options.js?v=7be9b48e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,12 +57,12 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="lair.geo.PC" href="lair.geo.PC.html" />
-    <link rel="prev" title="lair.transects.transit_times" href="lair.transects.transit_times.html" />
+    <link rel="prev" title="lair.colors.truncate_colormap" href="lair.colors.truncate_colormap.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev121+ge529fab76" />
+  <meta name="docsearch:version" content="2026.12.13.dev122+ga7f53f332" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -612,12 +612,16 @@
 </details></li>
 </ul>
 <ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="lair.colors.html">lair.colors</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="lair.colors.SEASON_COLORS.html">lair.colors.SEASON_COLORS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.colors.NCL_cmap.html">lair.colors.NCL_cmap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.colors.terrain_cmap.html">lair.colors.terrain_cmap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.colors.truncate_colormap.html">lair.colors.truncate_colormap</a></li>
+</ul>
+</details></li>
 <li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">lair.geo</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.PC.html">lair.geo.PC</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.geo.add_lat_ticks.html">lair.geo.add_lat_ticks</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.geo.add_latlon_ticks.html">lair.geo.add_latlon_ticks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.add_locator_map.html">lair.geo.add_locator_map</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.geo.add_lon_ticks.html">lair.geo.add_lon_ticks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.bbox2extent.html">lair.geo.bbox2extent</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.bearing.html">lair.geo.bearing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.geo.clip.html">lair.geo.clip</a></li>
@@ -648,11 +652,11 @@
 </details></li>
 </ul>
 </details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="lair.plotter.html">lair.plotter</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="lair.plotter.NCL_cmap.html">lair.plotter.NCL_cmap</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.plotter.log10formatter.html">lair.plotter.log10formatter</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.plotter.terrain_cmap.html">lair.plotter.terrain_cmap</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.plotter.truncate_colormap.html">lair.plotter.truncate_colormap</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="lair.ticks.html">lair.ticks</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="lair.ticks.add_lat_ticks.html">lair.ticks.add_lat_ticks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.ticks.add_latlon_ticks.html">lair.ticks.add_latlon_ticks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.ticks.add_lon_ticks.html">lair.ticks.add_lon_ticks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lair.ticks.log10formatter.html">lair.ticks.log10formatter</a></li>
 </ul>
 </details></li>
 </ul>
@@ -660,7 +664,6 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="lair.clock.html">lair.clock</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.AFTERNOON.html">lair.clock.AFTERNOON</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.SEASONS.html">lair.clock.SEASONS</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.clock.SEASON_COLORS.html">lair.clock.SEASON_COLORS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.convert_timezones.html">lair.clock.convert_timezones</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.datetime_accessor.html">lair.clock.datetime_accessor</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.clock.decimalDate2dt.html">lair.clock.decimalDate2dt</a></li>
@@ -798,8 +801,8 @@
 clip to a region (<a class="reference internal" href="lair.geo.clip.html#lair.geo.clip" title="lair.geo.clip"><code class="xref py py-func docutils literal notranslate"><span class="pre">clip()</span></code></a>), grid-cell areas on the WGS84 ellipsoid
 (<a class="reference internal" href="lair.geo.gridcell_area.html#lair.geo.gridcell_area" title="lair.geo.gridcell_area"><code class="xref py py-func docutils literal notranslate"><span class="pre">gridcell_area()</span></code></a>), and regridding with xESMF (<a class="reference internal" href="lair.geo.regrid.html#lair.geo.regrid" title="lair.geo.regrid"><code class="xref py py-func docutils literal notranslate"><span class="pre">regrid()</span></code></a>,
 <a class="reference internal" href="lair.geo.resample.html#lair.geo.resample" title="lair.geo.resample"><code class="xref py py-func docutils literal notranslate"><span class="pre">resample()</span></code></a>; <a class="reference internal" href="../examples/inventory.html"><span class="doc">Total an inventory over a region</span></a> says which method a flux needs).
-<a class="reference internal" href="lair.geo.plot_grid.html#lair.geo.plot_grid" title="lair.geo.plot_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">plot_grid()</span></code></a> and the tick and inset-map helpers draw maps with cartopy
-(<a class="reference internal" href="../examples/maps.html"><span class="doc">Draw a map of an inventory</span></a>), and <a class="reference internal" href="lair.geo.haversine.html#lair.geo.haversine" title="lair.geo.haversine"><code class="xref py py-func docutils literal notranslate"><span class="pre">haversine()</span></code></a> and <a class="reference internal" href="lair.geo.bearing.html#lair.geo.bearing" title="lair.geo.bearing"><code class="xref py py-func docutils literal notranslate"><span class="pre">bearing()</span></code></a> measure on
+<a class="reference internal" href="lair.geo.plot_grid.html#lair.geo.plot_grid" title="lair.geo.plot_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">plot_grid()</span></code></a> and <a class="reference internal" href="lair.geo.add_locator_map.html#lair.geo.add_locator_map" title="lair.geo.add_locator_map"><code class="xref py py-func docutils literal notranslate"><span class="pre">add_locator_map()</span></code></a> draw maps with cartopy
+(<a class="reference internal" href="../examples/maps.html"><span class="doc">Draw a map of an inventory</span></a>; <a class="reference internal" href="lair.ticks.html#module-lair.ticks" title="lair.ticks"><code class="xref py py-mod docutils literal notranslate"><span class="pre">lair.ticks</span></code></a> labels their ticks in degrees), and <a class="reference internal" href="lair.geo.haversine.html#lair.geo.haversine" title="lair.geo.haversine"><code class="xref py py-func docutils literal notranslate"><span class="pre">haversine()</span></code></a> and <a class="reference internal" href="lair.geo.bearing.html#lair.geo.bearing" title="lair.geo.bearing"><code class="xref py py-func docutils literal notranslate"><span class="pre">bearing()</span></code></a> measure on
 the sphere. Importing the module needs the <code class="docutils literal notranslate"><span class="pre">geo</span></code> extra, and regridding needs
 ESMF as well (see <a class="reference internal" href="../install.html#optional-dependencies"><span class="std std-ref">Optional dependencies</span></a>).</p>
 <p class="rubric">Attributes</p>
@@ -814,70 +817,61 @@ ESMF as well (see <a class="reference internal" href="../install.html#optional-d
 <p class="rubric">Functions</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="lair.geo.add_lat_ticks.html#lair.geo.add_lat_ticks" title="lair.geo.add_lat_ticks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_lat_ticks</span></code></a></p></td>
-<td><p>Add latitude ticks to the map.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lair.geo.add_latlon_ticks.html#lair.geo.add_latlon_ticks" title="lair.geo.add_latlon_ticks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_latlon_ticks</span></code></a></p></td>
-<td><p>Add latitude and longitude ticks to the map.</p></td>
-</tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="lair.geo.add_locator_map.html#lair.geo.add_locator_map" title="lair.geo.add_locator_map"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_locator_map</span></code></a></p></td>
 <td><p>Add a small locator map inside a map that shows where the main map is.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lair.geo.add_lon_ticks.html#lair.geo.add_lon_ticks" title="lair.geo.add_lon_ticks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_lon_ticks</span></code></a></p></td>
-<td><p>Add longitude ticks to the map.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lair.geo.bbox2extent.html#lair.geo.bbox2extent" title="lair.geo.bbox2extent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bbox2extent</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="lair.geo.bbox2extent.html#lair.geo.bbox2extent" title="lair.geo.bbox2extent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bbox2extent</span></code></a></p></td>
 <td><p>Bounding box to extent.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lair.geo.bearing.html#lair.geo.bearing" title="lair.geo.bearing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bearing</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lair.geo.bearing.html#lair.geo.bearing" title="lair.geo.bearing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bearing</span></code></a></p></td>
 <td><p>Great-circle bearing from point 1 to point 2 on a sphere.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lair.geo.clip.html#lair.geo.clip" title="lair.geo.clip"><code class="xref py py-obj docutils literal notranslate"><span class="pre">clip</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="lair.geo.clip.html#lair.geo.clip" title="lair.geo.clip"><code class="xref py py-obj docutils literal notranslate"><span class="pre">clip</span></code></a></p></td>
 <td><p>Clip the data to the given bounds.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lair.geo.cosine_weights.html#lair.geo.cosine_weights" title="lair.geo.cosine_weights"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cosine_weights</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lair.geo.cosine_weights.html#lair.geo.cosine_weights" title="lair.geo.cosine_weights"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cosine_weights</span></code></a></p></td>
 <td><p>Calculate cosine weights from latitude.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lair.geo.dms2dd.html#lair.geo.dms2dd" title="lair.geo.dms2dd"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dms2dd</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="lair.geo.dms2dd.html#lair.geo.dms2dd" title="lair.geo.dms2dd"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dms2dd</span></code></a></p></td>
 <td><p>Degree-minute-second to decimal degree</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lair.geo.earth_radius.html#lair.geo.earth_radius" title="lair.geo.earth_radius"><code class="xref py py-obj docutils literal notranslate"><span class="pre">earth_radius</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lair.geo.earth_radius.html#lair.geo.earth_radius" title="lair.geo.earth_radius"><code class="xref py py-obj docutils literal notranslate"><span class="pre">earth_radius</span></code></a></p></td>
 <td><p>Calculate radius of Earth assuming oblate spheroid defined by WGS84</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lair.geo.extent2bbox.html#lair.geo.extent2bbox" title="lair.geo.extent2bbox"><code class="xref py py-obj docutils literal notranslate"><span class="pre">extent2bbox</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="lair.geo.extent2bbox.html#lair.geo.extent2bbox" title="lair.geo.extent2bbox"><code class="xref py py-obj docutils literal notranslate"><span class="pre">extent2bbox</span></code></a></p></td>
 <td><p>Extent to bounding box.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lair.geo.generate_regular_grid.html#lair.geo.generate_regular_grid" title="lair.geo.generate_regular_grid"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_regular_grid</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lair.geo.generate_regular_grid.html#lair.geo.generate_regular_grid" title="lair.geo.generate_regular_grid"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_regular_grid</span></code></a></p></td>
 <td><p>Generate a regular grid.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lair.geo.gridcell_area.html#lair.geo.gridcell_area" title="lair.geo.gridcell_area"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gridcell_area</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="lair.geo.gridcell_area.html#lair.geo.gridcell_area" title="lair.geo.gridcell_area"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gridcell_area</span></code></a></p></td>
 <td><p>Calculate the area of each grid cell in a grid.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lair.geo.gridcell_area_from_latlon.html#lair.geo.gridcell_area_from_latlon" title="lair.geo.gridcell_area_from_latlon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gridcell_area_from_latlon</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lair.geo.gridcell_area_from_latlon.html#lair.geo.gridcell_area_from_latlon" title="lair.geo.gridcell_area_from_latlon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gridcell_area_from_latlon</span></code></a></p></td>
 <td><p>Calculate the area of each grid cell in a lat-lon grid.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lair.geo.haversine.html#lair.geo.haversine" title="lair.geo.haversine"><code class="xref py py-obj docutils literal notranslate"><span class="pre">haversine</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="lair.geo.haversine.html#lair.geo.haversine" title="lair.geo.haversine"><code class="xref py py-obj docutils literal notranslate"><span class="pre">haversine</span></code></a></p></td>
 <td><p>Great-circle distance between two points on a sphere (haversine formula).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lair.geo.plot_grid.html#lair.geo.plot_grid" title="lair.geo.plot_grid"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_grid</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lair.geo.plot_grid.html#lair.geo.plot_grid" title="lair.geo.plot_grid"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_grid</span></code></a></p></td>
 <td><p>Plot a grid.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lair.geo.points_along_line.html#lair.geo.points_along_line" title="lair.geo.points_along_line"><code class="xref py py-obj docutils literal notranslate"><span class="pre">points_along_line</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="lair.geo.points_along_line.html#lair.geo.points_along_line" title="lair.geo.points_along_line"><code class="xref py py-obj docutils literal notranslate"><span class="pre">points_along_line</span></code></a></p></td>
 <td><p>Generate points spaced along a line or a network of lines.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lair.geo.regrid.html#lair.geo.regrid" title="lair.geo.regrid"><code class="xref py py-obj docutils literal notranslate"><span class="pre">regrid</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lair.geo.regrid.html#lair.geo.regrid" title="lair.geo.regrid"><code class="xref py py-obj docutils literal notranslate"><span class="pre">regrid</span></code></a></p></td>
 <td><p>Regrid data to a new grid.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lair.geo.resample.html#lair.geo.resample" title="lair.geo.resample"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resample</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="lair.geo.resample.html#lair.geo.resample" title="lair.geo.resample"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resample</span></code></a></p></td>
 <td><p>Resample the data to a new resolution.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lair.geo.round_latlon.html#lair.geo.round_latlon" title="lair.geo.round_latlon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">round_latlon</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lair.geo.round_latlon.html#lair.geo.round_latlon" title="lair.geo.round_latlon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">round_latlon</span></code></a></p></td>
 <td><p>Round latitude and longitude values to a specified number of decimal places.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lair.geo.wrap_lons.html#lair.geo.wrap_lons" title="lair.geo.wrap_lons"><code class="xref py py-obj docutils literal notranslate"><span class="pre">wrap_lons</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="lair.geo.wrap_lons.html#lair.geo.wrap_lons" title="lair.geo.wrap_lons"><code class="xref py py-obj docutils literal notranslate"><span class="pre">wrap_lons</span></code></a></p></td>
 <td><p>Transform the longitude values into the half-open interval [base, base + period).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lair.geo.write_rio_crs.html#lair.geo.write_rio_crs" title="lair.geo.write_rio_crs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_rio_crs</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lair.geo.write_rio_crs.html#lair.geo.write_rio_crs" title="lair.geo.write_rio_crs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_rio_crs</span></code></a></p></td>
 <td><p>Write the CRS and coordinate system to the rioxarray accessor.</p></td>
 </tr>
 </tbody>
@@ -905,12 +899,12 @@ ESMF as well (see <a class="reference internal" href="../install.html#optional-d
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="lair.transects.transit_times.html"
+       href="lair.colors.truncate_colormap.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">lair.transects.transit_times</p>
+        <p class="prev-next-title">lair.colors.truncate_colormap</p>
       </div>
     </a>
     <a class="right-next"

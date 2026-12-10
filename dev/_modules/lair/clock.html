@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=78d98cf2"></script>
+    <script src="../../_static/documentation_options.js?v=7be9b48e"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev121+ge529fab76" />
+  <meta name="docsearch:version" content="2026.12.13.dev122+ga7f53f332" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -491,7 +491,6 @@
     <span class="s2">"regular_times_to_intervals"</span><span class="p">,</span>
     <span class="s2">"diurnal"</span><span class="p">,</span>
     <span class="s2">"seasonal"</span><span class="p">,</span>
-    <span class="s2">"SEASON_COLORS"</span><span class="p">,</span>
     <span class="s2">"diurnalPlot"</span><span class="p">,</span>
     <span class="s2">"seasonalPlot"</span><span class="p">,</span>
     <span class="s2">"dt2decimalDate"</span><span class="p">,</span>
@@ -943,11 +942,6 @@
 
 <span class="c1"># ----- Plots ----- #</span>
 
-<span class="c1">#: Season colors (ColorBrewer Dark2) used for all season-keyed plots, such as</span>
-<span class="c1">#: :func:`seasonalPlot`: a color for each of ``"DJF"``, ``"MAM"``, ``"JJA"``</span>
-<span class="c1">#: and ``"SON"``.</span>
-<span class="n">SEASON_COLORS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"DJF"</span><span class="p">:</span> <span class="s2">"#e7298a"</span><span class="p">,</span> <span class="s2">"MAM"</span><span class="p">:</span> <span class="s2">"#1b9e77"</span><span class="p">,</span> <span class="s2">"JJA"</span><span class="p">:</span> <span class="s2">"#d95f02"</span><span class="p">,</span> <span class="s2">"SON"</span><span class="p">:</span> <span class="s2">"#7570b3"</span><span class="p">}</span>
-
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_with_units</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return ``name [units]``, or ``name`` when ``units`` is None."""</span>
@@ -1162,6 +1156,8 @@
 <span class="sd">    """</span>
     <span class="c1"># TODO need to add a year or int x formatter</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+    <span class="kn">from</span><span class="w"> </span><span class="nn">lair.colors</span><span class="w"> </span><span class="kn">import</span> <span class="n">SEASON_COLORS</span>
 
     <span class="n">colors</span> <span class="o">=</span> <span class="n">SEASON_COLORS</span>
 

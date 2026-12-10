@@ -56,8 +56,9 @@ Geospatial & Plotting
    :toctree: _autosummary
    :nosignatures:
 
+   lair.colors
    lair.geo
-   lair.plotter
+   lair.ticks
 
 Utilities
 ---------

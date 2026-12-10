@@ -1,0 +1,6 @@
+lair.ticks.log10formatter
+=========================
+
+.. currentmodule:: lair.ticks
+
+.. autofunction:: log10formatter

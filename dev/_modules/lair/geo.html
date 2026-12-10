@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=78d98cf2"></script>
+    <script src="../../_static/documentation_options.js?v=7be9b48e"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev121+ge529fab76" />
+  <meta name="docsearch:version" content="2026.12.13.dev122+ga7f53f332" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -463,8 +463,8 @@
 <span class="sd">clip to a region (:func:`clip`), grid-cell areas on the WGS84 ellipsoid</span>
 <span class="sd">(:func:`gridcell_area`), and regridding with xESMF (:func:`regrid`,</span>
 <span class="sd">:func:`resample`; :doc:`/examples/inventory` says which method a flux needs).</span>
-<span class="sd">:func:`plot_grid` and the tick and inset-map helpers draw maps with cartopy</span>
-<span class="sd">(:doc:`/examples/maps`), and :func:`haversine` and :func:`bearing` measure on</span>
+<span class="sd">:func:`plot_grid` and :func:`add_locator_map` draw maps with cartopy</span>
+<span class="sd">(:doc:`/examples/maps`; :mod:`lair.ticks` labels their ticks in degrees), and :func:`haversine` and :func:`bearing` measure on</span>
 <span class="sd">the sphere. Importing the module needs the ``geo`` extra, and regridding needs</span>
 <span class="sd">ESMF as well (see :ref:`optional-dependencies`).</span>
 <span class="sd">"""</span>
@@ -483,7 +483,6 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.figure</span><span class="w"> </span><span class="kn">import</span> <span class="n">Figure</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ArrayLike</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataArray</span><span class="p">,</span> <span class="n">Dataset</span>
 
@@ -503,12 +502,6 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">rasterio.crs</span>  <span class="c1"># noqa: E402 F811</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">rioxarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rxr</span>  <span class="c1"># noqa: E402 F401</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cartopy.mpl.geoaxes</span><span class="w"> </span><span class="kn">import</span> <span class="n">GeoAxes</span>  <span class="c1"># noqa: E402</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">cartopy.mpl.ticker</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>  <span class="c1"># noqa: E402</span>
-    <span class="n">LatitudeFormatter</span><span class="p">,</span>
-    <span class="n">LatitudeLocator</span><span class="p">,</span>
-    <span class="n">LongitudeFormatter</span><span class="p">,</span>
-    <span class="n">LongitudeLocator</span><span class="p">,</span>
-<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">rasterio.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">Affine</span>  <span class="c1"># noqa: E402</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">rioxarray.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>  <span class="c1"># noqa: E402</span>
     <span class="n">MissingCRS</span><span class="p">,</span>
@@ -525,9 +518,6 @@
     <span class="s2">"CRS"</span><span class="p">,</span>
     <span class="s2">"dms2dd"</span><span class="p">,</span>
     <span class="s2">"wrap_lons"</span><span class="p">,</span>
-    <span class="s2">"add_lat_ticks"</span><span class="p">,</span>
-    <span class="s2">"add_lon_ticks"</span><span class="p">,</span>
-    <span class="s2">"add_latlon_ticks"</span><span class="p">,</span>
     <span class="s2">"add_locator_map"</span><span class="p">,</span>
     <span class="s2">"clip"</span><span class="p">,</span>
     <span class="s2">"gridcell_area"</span><span class="p">,</span>
@@ -909,167 +899,6 @@
 <span class="c1"># ----- PLOTTING UTILITIES ----- #</span>
 
 
-<div class="viewcode-block" id="add_lat_ticks">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.add_lat_ticks.html#lair.geo.add_lat_ticks">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">add_lat_ticks</span><span class="p">(</span>
-    <span class="n">ax</span><span class="p">:</span> <span class="n">plt</span><span class="o">.</span><span class="n">Axes</span><span class="p">,</span> <span class="n">ylims</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">labelsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">more_ticks</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Add latitude ticks to the map.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    ax : plt.Axes</span>
-<span class="sd">        Axes object</span>
-<span class="sd">    ylims : list[float]</span>
-<span class="sd">        Latitude limits</span>
-<span class="sd">    labelsize : int, optional</span>
-<span class="sd">        Font size of the labels, by default None</span>
-<span class="sd">    more_ticks : int, optional</span>
-<span class="sd">        Number of additional ticks, by default 0</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    None</span>
-
-<span class="sd">    See Also</span>
-<span class="sd">    --------</span>
-<span class="sd">    add_latlon_ticks : Both axes at once.</span>
-<span class="sd">    """</span>
-    <span class="n">fig</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">Figure</span><span class="p">,</span> <span class="n">ax</span><span class="o">.</span><span class="n">figure</span><span class="p">)</span>
-    <span class="c1"># One tick per inch of axis height (independent of dpi)</span>
-    <span class="n">bins</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">fig</span><span class="o">.</span><span class="n">get_size_inches</span><span class="p">()[</span><span class="mi">1</span><span class="p">])</span> <span class="o">+</span> <span class="mi">1</span>
-
-    <span class="n">y_ticks</span> <span class="o">=</span> <span class="n">LatitudeLocator</span><span class="p">(</span><span class="n">nbins</span><span class="o">=</span><span class="n">bins</span> <span class="o">+</span> <span class="n">more_ticks</span><span class="p">,</span> <span class="n">prune</span><span class="o">=</span><span class="s2">"both"</span><span class="p">)</span><span class="o">.</span><span class="n">tick_values</span><span class="p">(</span>
-        <span class="n">ylims</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">ylims</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-    <span class="p">)</span>
-
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">(</span><span class="n">y_ticks</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">ccrs</span><span class="o">.</span><span class="n">PlateCarree</span><span class="p">())</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">yaxis</span><span class="o">.</span><span class="n">tick_left</span><span class="p">()</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">yaxis</span><span class="o">.</span><span class="n">set_major_formatter</span><span class="p">(</span><span class="n">LatitudeFormatter</span><span class="p">())</span>
-
-    <span class="k">if</span> <span class="n">labelsize</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"y"</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="n">labelsize</span><span class="p">)</span>
-
-    <span class="k">return</span> <span class="kc">None</span></div>
-
-
-
-<div class="viewcode-block" id="add_lon_ticks">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.add_lon_ticks.html#lair.geo.add_lon_ticks">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">add_lon_ticks</span><span class="p">(</span>
-    <span class="n">ax</span><span class="p">:</span> <span class="n">plt</span><span class="o">.</span><span class="n">Axes</span><span class="p">,</span>
-    <span class="n">xlims</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span>
-    <span class="n">rotation</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-    <span class="n">labelsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">more_ticks</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Add longitude ticks to the map.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    ax : plt.Axes</span>
-<span class="sd">        Axes object</span>
-<span class="sd">    xlims : list[float]</span>
-<span class="sd">        Longitude limits</span>
-<span class="sd">    rotation : int, optional</span>
-<span class="sd">        Rotation of the labels, by default 0</span>
-<span class="sd">    labelsize : int, optional</span>
-<span class="sd">        Font size of the labels, by default None</span>
-<span class="sd">    more_ticks : int, optional</span>
-<span class="sd">        Number of additional ticks, by default 0</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    None</span>
-
-<span class="sd">    See Also</span>
-<span class="sd">    --------</span>
-<span class="sd">    add_latlon_ticks : Both axes at once.</span>
-<span class="sd">    """</span>
-    <span class="n">fig</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">Figure</span><span class="p">,</span> <span class="n">ax</span><span class="o">.</span><span class="n">figure</span><span class="p">)</span>
-    <span class="c1"># One tick per inch of axis width (independent of dpi)</span>
-    <span class="n">bins</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">fig</span><span class="o">.</span><span class="n">get_size_inches</span><span class="p">()[</span><span class="mi">0</span><span class="p">])</span> <span class="o">+</span> <span class="mi">1</span>
-
-    <span class="n">x_ticks</span> <span class="o">=</span> <span class="n">LongitudeLocator</span><span class="p">(</span><span class="n">nbins</span><span class="o">=</span><span class="n">bins</span> <span class="o">+</span> <span class="n">more_ticks</span><span class="p">,</span> <span class="n">prune</span><span class="o">=</span><span class="s2">"both"</span><span class="p">)</span><span class="o">.</span><span class="n">tick_values</span><span class="p">(</span>
-        <span class="n">xlims</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">xlims</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-    <span class="p">)</span>
-
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="n">x_ticks</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">ccrs</span><span class="o">.</span><span class="n">PlateCarree</span><span class="p">())</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">tick_bottom</span><span class="p">()</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_major_formatter</span><span class="p">(</span><span class="n">LongitudeFormatter</span><span class="p">())</span>
-
-    <span class="k">if</span> <span class="n">rotation</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="n">ax</span><span class="o">.</span><span class="n">set_xticklabels</span><span class="p">(</span>
-            <span class="n">ax</span><span class="o">.</span><span class="n">get_xticklabels</span><span class="p">(),</span> <span class="n">rotation</span><span class="o">=</span><span class="n">rotation</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s2">"right"</span><span class="p">,</span> <span class="n">rotation_mode</span><span class="o">=</span><span class="s2">"anchor"</span>
-        <span class="p">)</span>
-
-    <span class="k">if</span> <span class="n">labelsize</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="n">labelsize</span><span class="p">)</span>
-
-    <span class="k">return</span> <span class="kc">None</span></div>
-
-
-
-<div class="viewcode-block" id="add_latlon_ticks">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.add_latlon_ticks.html#lair.geo.add_latlon_ticks">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">add_latlon_ticks</span><span class="p">(</span>
-    <span class="n">ax</span><span class="p">:</span> <span class="n">plt</span><span class="o">.</span><span class="n">Axes</span><span class="p">,</span>
-    <span class="n">extent</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span>
-    <span class="n">x_rotation</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-    <span class="n">labelsize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">more_lon_ticks</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-    <span class="n">more_lat_ticks</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Add latitude and longitude ticks to the map.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    ax : plt.Axes</span>
-<span class="sd">        Axes object</span>
-<span class="sd">    extent : list[float]</span>
-<span class="sd">        Extent of the map. [minx, maxx, miny, maxy]</span>
-<span class="sd">    x_rotation : int, optional</span>
-<span class="sd">        Rotation of the longitude labels, by default 0</span>
-<span class="sd">    labelsize : int, optional</span>
-<span class="sd">        Font size of the labels, by default None</span>
-<span class="sd">    more_lon_ticks : int, optional</span>
-<span class="sd">        Number of additional longitude ticks, by default 0</span>
-<span class="sd">    more_lat_ticks : int, optional</span>
-<span class="sd">        Number of additional latitude ticks, by default 0</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    None</span>
-
-<span class="sd">    See Also</span>
-<span class="sd">    --------</span>
-<span class="sd">    add_lat_ticks : The latitude ticks alone.</span>
-<span class="sd">    add_lon_ticks : The longitude ticks alone.</span>
-
-<span class="sd">    Examples</span>
-<span class="sd">    --------</span>
-<span class="sd">    Ticks about one per inch, on a map of the Salt Lake Valley</span>
-<span class="sd">    (:doc:`/examples/maps` draws one)::</span>
-
-<span class="sd">        extent = [-112.3, -111.7, 40.4, 41.0]</span>
-<span class="sd">        ax.set_extent(extent, crs=PC)</span>
-<span class="sd">        add_latlon_ticks(ax, extent, x_rotation=45)</span>
-<span class="sd">    """</span>
-    <span class="n">xlims</span><span class="p">,</span> <span class="n">ylims</span> <span class="o">=</span> <span class="n">extent</span><span class="p">[:</span><span class="mi">2</span><span class="p">],</span> <span class="n">extent</span><span class="p">[</span><span class="mi">2</span><span class="p">:]</span>
-
-    <span class="n">add_lat_ticks</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">ylims</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="n">labelsize</span><span class="p">,</span> <span class="n">more_ticks</span><span class="o">=</span><span class="n">more_lat_ticks</span><span class="p">)</span>
-
-    <span class="n">add_lon_ticks</span><span class="p">(</span>
-        <span class="n">ax</span><span class="p">,</span> <span class="n">xlims</span><span class="p">,</span> <span class="n">rotation</span><span class="o">=</span><span class="n">x_rotation</span><span class="p">,</span> <span class="n">labelsize</span><span class="o">=</span><span class="n">labelsize</span><span class="p">,</span> <span class="n">more_ticks</span><span class="o">=</span><span class="n">more_lon_ticks</span>
-    <span class="p">)</span>
-
-    <span class="k">return</span> <span class="kc">None</span></div>
-
-
-
 <div class="viewcode-block" id="add_locator_map">
 <a class="viewcode-back" href="../../_autosummary/lair.geo.add_locator_map.html#lair.geo.add_locator_map">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">add_locator_map</span><span class="p">(</span>
@@ -1137,7 +966,7 @@
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
 <span class="sd">    plot_grid : Draws a grid's cells on the main map.</span>
-<span class="sd">    add_latlon_ticks : Labels the main map's ticks in degrees.</span>
+<span class="sd">    lair.ticks.add_latlon_ticks : Labels the main map's ticks in degrees.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -1688,7 +1517,7 @@
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
-<span class="sd">    add_latlon_ticks : Tick labels in degrees for the same map.</span>
+<span class="sd">    lair.ticks.add_latlon_ticks : Tick labels in degrees for the same map.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>

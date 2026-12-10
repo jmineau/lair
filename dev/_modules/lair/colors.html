@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>lair.plotter &#8212; lair dev</title>
+    <title>lair.colors &#8212; lair dev</title>
   
   
   
@@ -39,12 +39,12 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=78d98cf2"></script>
+    <script src="../../_static/documentation_options.js?v=7be9b48e"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../_static/copybutton.js?v=f281be69"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/lair/plotter';</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/lair/colors';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/lair/switcher.json';
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev121+ge529fab76" />
+  <meta name="docsearch:version" content="2026.12.13.dev122+ga7f53f332" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -68,7 +68,7 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LAIR">
-  <meta property="og:title" content="lair.plotter">
+  <meta property="og:title" content="lair.colors">
   <meta property="og:description" content="Python package for land-air interactions research.">
 
   </head>
@@ -438,7 +438,7 @@
     
     <li class="breadcrumb-item"><a href="../lair.html" class="nav-link">lair</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">lair.plotter</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">lair.colors</span></li>
   </ul>
 </nav>
 </div>
@@ -455,12 +455,15 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <h1>Source code for lair.plotter</h1><div class="highlight"><pre>
+  <h1>Source code for lair.colors</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""</span>
-<span class="sd">Plotting helpers.</span>
+<span class="sd">Colormaps and season colors.</span>
 
-<span class="sd">Colormaps and tick formats. Maps are in :mod:`lair.geo`, diurnal and seasonal</span>
-<span class="sd">cycles in :mod:`lair.clock`, polar and wind plots in :mod:`lair.air`.</span>
+<span class="sd">Colormaps cut from matplotlib's (:func:`truncate_colormap`, :func:`terrain_cmap`)</span>
+<span class="sd">or read from NCL's tables (:func:`NCL_cmap`), and the colors of the four seasons</span>
+<span class="sd">(:data:`SEASON_COLORS`). Tick labels are in :mod:`lair.ticks`, maps in</span>
+<span class="sd">:mod:`lair.geo`, diurnal and seasonal cycles in :mod:`lair.clock`, polar and</span>
+<span class="sd">wind plots in :mod:`lair.air`.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.colors</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mcolors</span>
@@ -468,55 +471,14 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
-
-<div class="viewcode-block" id="log10formatter">
-<a class="viewcode-back" href="../../_autosummary/lair.plotter.log10formatter.html#lair.plotter.log10formatter">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">log10formatter</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">pos</span><span class="p">,</span> <span class="n">deci</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Format ticks to log 10 format with deci number of decimals.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    x : float</span>
-<span class="sd">        Tick value.</span>
-<span class="sd">    pos : int</span>
-<span class="sd">        Tick position. Matplotlib passes it to a formatter; it is not used.</span>
-<span class="sd">    deci : int, optional</span>
-<span class="sd">        Number of decimals to display. Defaults to 0.</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    str</span>
-<span class="sd">        Formatted tick label.</span>
-
-<span class="sd">    See Also</span>
-<span class="sd">    --------</span>
-<span class="sd">    matplotlib.ticker.FuncFormatter : Wraps a function as a tick formatter.</span>
-
-<span class="sd">    Examples</span>
-<span class="sd">    --------</span>
-<span class="sd">    .. plot::</span>
-
-<span class="sd">       &gt;&gt;&gt; from functools import partial</span>
-<span class="sd">       &gt;&gt;&gt; import numpy as np</span>
-<span class="sd">       &gt;&gt;&gt; import xarray as xr</span>
-<span class="sd">       &gt;&gt;&gt; from lair.plotter import log10formatter</span>
-<span class="sd">       &gt;&gt;&gt; x = np.linspace(-3, 3, 40)</span>
-<span class="sd">       &gt;&gt;&gt; data = xr.DataArray(</span>
-<span class="sd">       ...     10 ** (np.add.outer(x, x) / 2),</span>
-<span class="sd">       ...     coords={"lat": x, "lon": x},</span>
-<span class="sd">       ...     dims=("lat", "lon"),</span>
-<span class="sd">       ... )</span>
-<span class="sd">       &gt;&gt;&gt; mesh = np.log10(data).plot(</span>
-<span class="sd">       ...     cbar_kwargs={"format": partial(log10formatter, deci=1)}</span>
-<span class="sd">       ... )</span>
-<span class="sd">    """</span>
-    <span class="k">return</span> <span class="sa">f</span><span class="s2">"$10^</span><span class="se">{{</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">.</span><span class="si">{</span><span class="n">deci</span><span class="si">}</span><span class="s2">f</span><span class="se">}}</span><span class="si">}</span><span class="s2">$"</span></div>
-
+<span class="c1">#: Season colors (ColorBrewer Dark2) used for all season-keyed plots, such as</span>
+<span class="c1">#: :func:`lair.clock.seasonalPlot`: a color for each of ``"DJF"``, ``"MAM"``,</span>
+<span class="c1">#: ``"JJA"`` and ``"SON"``.</span>
+<span class="n">SEASON_COLORS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"DJF"</span><span class="p">:</span> <span class="s2">"#e7298a"</span><span class="p">,</span> <span class="s2">"MAM"</span><span class="p">:</span> <span class="s2">"#1b9e77"</span><span class="p">,</span> <span class="s2">"JJA"</span><span class="p">:</span> <span class="s2">"#d95f02"</span><span class="p">,</span> <span class="s2">"SON"</span><span class="p">:</span> <span class="s2">"#7570b3"</span><span class="p">}</span>
 
 
 <div class="viewcode-block" id="truncate_colormap">
-<a class="viewcode-back" href="../../_autosummary/lair.plotter.truncate_colormap.html#lair.plotter.truncate_colormap">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/lair.colors.truncate_colormap.html#lair.colors.truncate_colormap">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">truncate_colormap</span><span class="p">(</span>
     <span class="n">cmap</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">mcolors</span><span class="o">.</span><span class="n">Colormap</span><span class="p">,</span> <span class="n">minval</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">maxval</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">mcolors</span><span class="o">.</span><span class="n">LinearSegmentedColormap</span><span class="p">:</span>
@@ -553,7 +515,7 @@
 
 <span class="sd">       &gt;&gt;&gt; import matplotlib.pyplot as plt</span>
 <span class="sd">       &gt;&gt;&gt; import numpy as np</span>
-<span class="sd">       &gt;&gt;&gt; from lair.plotter import truncate_colormap</span>
+<span class="sd">       &gt;&gt;&gt; from lair.colors import truncate_colormap</span>
 <span class="sd">       &gt;&gt;&gt; gradient = np.linspace(0, 1, 256).reshape(1, -1)</span>
 <span class="sd">       &gt;&gt;&gt; fig, axes = plt.subplots(2, 1, figsize=(6, 1.2))</span>
 <span class="sd">       &gt;&gt;&gt; for ax, cmap in zip(</span>
@@ -575,7 +537,7 @@
 
 
 <div class="viewcode-block" id="NCL_cmap">
-<a class="viewcode-back" href="../../_autosummary/lair.plotter.NCL_cmap.html#lair.plotter.NCL_cmap">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/lair.colors.NCL_cmap.html#lair.colors.NCL_cmap">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">NCL_cmap</span><span class="p">(</span><span class="n">table_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">mcolors</span><span class="o">.</span><span class="n">LinearSegmentedColormap</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Generate matplotlib colormap from NCL color table.</span>
@@ -600,7 +562,7 @@
 <span class="sd">    --------</span>
 <span class="sd">    Needs the internet:</span>
 
-<span class="sd">    &gt;&gt;&gt; from lair.plotter import NCL_cmap</span>
+<span class="sd">    &gt;&gt;&gt; from lair.colors import NCL_cmap</span>
 <span class="sd">    &gt;&gt;&gt; cmap = NCL_cmap("WhiteBlueGreenYellowRed")  # doctest: +SKIP</span>
 <span class="sd">    """</span>
     <span class="c1"># Get NCL table link</span>
@@ -622,7 +584,7 @@
 
 
 <div class="viewcode-block" id="terrain_cmap">
-<a class="viewcode-back" href="../../_autosummary/lair.plotter.terrain_cmap.html#lair.plotter.terrain_cmap">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/lair.colors.terrain_cmap.html#lair.colors.terrain_cmap">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">terrain_cmap</span><span class="p">(</span>
     <span class="n">minval</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.42</span><span class="p">,</span> <span class="n">maxval</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">256</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">mcolors</span><span class="o">.</span><span class="n">LinearSegmentedColormap</span><span class="p">:</span>
@@ -653,7 +615,7 @@
 
 <span class="sd">       &gt;&gt;&gt; import matplotlib.pyplot as plt</span>
 <span class="sd">       &gt;&gt;&gt; import numpy as np</span>
-<span class="sd">       &gt;&gt;&gt; from lair.plotter import terrain_cmap</span>
+<span class="sd">       &gt;&gt;&gt; from lair.colors import terrain_cmap</span>
 <span class="sd">       &gt;&gt;&gt; gradient = np.linspace(0, 1, 256).reshape(1, -1)</span>
 <span class="sd">       &gt;&gt;&gt; fig, ax = plt.subplots(figsize=(6, 0.6))</span>
 <span class="sd">       &gt;&gt;&gt; mesh = ax.imshow(gradient, aspect="auto", cmap=terrain_cmap())</span>

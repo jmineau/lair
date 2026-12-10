@@ -1,0 +1,6 @@
+lair.colors.SEASON\_COLORS
+==========================
+
+.. currentmodule:: lair.colors
+
+.. autodata:: SEASON_COLORS

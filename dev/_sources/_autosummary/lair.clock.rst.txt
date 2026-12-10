@@ -13,7 +13,6 @@
 
    AFTERNOON
    SEASONS
-   SEASON_COLORS
 
 
 

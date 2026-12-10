@@ -1,9 +1,17 @@
-﻿lair.plotter
-============
+﻿lair.colors
+===========
 
-.. automodule:: lair.plotter
+.. automodule:: lair.colors
    :no-members:
 
+
+.. rubric:: Attributes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   SEASON_COLORS
 
 
 
@@ -14,7 +22,6 @@
    :nosignatures:
 
    NCL_cmap
-   log10formatter
    terrain_cmap
    truncate_colormap
 
