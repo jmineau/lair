@@ -5,8 +5,8 @@ The grid functions work on gridded xarray data:
 clip to a region (:func:`clip`), grid-cell areas on the WGS84 ellipsoid
 (:func:`gridcell_area`), and regridding with xESMF (:func:`regrid`,
 :func:`resample`; :doc:`/examples/inventory` says which method a flux needs).
-:func:`plot_grid` and the tick and inset-map helpers draw maps with cartopy
-(:doc:`/examples/maps`), and :func:`haversine` and :func:`bearing` measure on
+:func:`plot_grid` and :func:`add_locator_map` draw maps with cartopy
+(:doc:`/examples/maps`; :mod:`lair.ticks` labels their ticks in degrees), and :func:`haversine` and :func:`bearing` measure on
 the sphere. Importing the module needs the ``geo`` extra, and regridding needs
 ESMF as well (see :ref:`optional-dependencies`).
 """
@@ -25,7 +25,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import numpy.typing as npt
 import xarray as xr
-from matplotlib.figure import Figure
 from numpy.typing import ArrayLike
 from xarray import DataArray, Dataset
 
@@ -45,12 +44,6 @@ import cartopy.crs as ccrs  # noqa: E402
 import rasterio.crs  # noqa: E402 F811
 import rioxarray as rxr  # noqa: E402 F401
 from cartopy.mpl.geoaxes import GeoAxes  # noqa: E402
-from cartopy.mpl.ticker import (  # noqa: E402
-    LatitudeFormatter,
-    LatitudeLocator,
-    LongitudeFormatter,
-    LongitudeLocator,
-)
 from rasterio.transform import Affine  # noqa: E402
 from rioxarray.exceptions import (  # noqa: E402
     MissingCRS,
@@ -67,9 +60,6 @@ __all__ = [
     "CRS",
     "dms2dd",
     "wrap_lons",
-    "add_lat_ticks",
-    "add_lon_ticks",
-    "add_latlon_ticks",
     "add_locator_map",
     "clip",
     "gridcell_area",
@@ -427,158 +417,6 @@ def wrap_lons(
 # ----- PLOTTING UTILITIES ----- #
 
 
-def add_lat_ticks(
-    ax: plt.Axes, ylims: list[float], labelsize: int | None = None, more_ticks: int = 0
-) -> None:
-    """
-    Add latitude ticks to the map.
-
-    Parameters
-    ----------
-    ax : plt.Axes
-        Axes object
-    ylims : list[float]
-        Latitude limits
-    labelsize : int, optional
-        Font size of the labels, by default None
-    more_ticks : int, optional
-        Number of additional ticks, by default 0
-
-    Returns
-    -------
-    None
-
-    See Also
-    --------
-    add_latlon_ticks : Both axes at once.
-    """
-    fig = cast(Figure, ax.figure)
-    # One tick per inch of axis height (independent of dpi)
-    bins = int(fig.get_size_inches()[1]) + 1
-
-    y_ticks = LatitudeLocator(nbins=bins + more_ticks, prune="both").tick_values(
-        ylims[0], ylims[1]
-    )
-
-    ax.set_yticks(y_ticks, crs=ccrs.PlateCarree())
-    ax.yaxis.tick_left()
-    ax.yaxis.set_major_formatter(LatitudeFormatter())
-
-    if labelsize is not None:
-        ax.tick_params(axis="y", labelsize=labelsize)
-
-    return None
-
-
-def add_lon_ticks(
-    ax: plt.Axes,
-    xlims: list[float],
-    rotation: int = 0,
-    labelsize: int | None = None,
-    more_ticks: int = 0,
-) -> None:
-    """
-    Add longitude ticks to the map.
-
-    Parameters
-    ----------
-    ax : plt.Axes
-        Axes object
-    xlims : list[float]
-        Longitude limits
-    rotation : int, optional
-        Rotation of the labels, by default 0
-    labelsize : int, optional
-        Font size of the labels, by default None
-    more_ticks : int, optional
-        Number of additional ticks, by default 0
-
-    Returns
-    -------
-    None
-
-    See Also
-    --------
-    add_latlon_ticks : Both axes at once.
-    """
-    fig = cast(Figure, ax.figure)
-    # One tick per inch of axis width (independent of dpi)
-    bins = int(fig.get_size_inches()[0]) + 1
-
-    x_ticks = LongitudeLocator(nbins=bins + more_ticks, prune="both").tick_values(
-        xlims[0], xlims[1]
-    )
-
-    ax.set_xticks(x_ticks, crs=ccrs.PlateCarree())
-    ax.xaxis.tick_bottom()
-    ax.xaxis.set_major_formatter(LongitudeFormatter())
-
-    if rotation != 0:
-        ax.set_xticklabels(
-            ax.get_xticklabels(), rotation=rotation, ha="right", rotation_mode="anchor"
-        )
-
-    if labelsize is not None:
-        ax.tick_params(axis="x", labelsize=labelsize)
-
-    return None
-
-
-def add_latlon_ticks(
-    ax: plt.Axes,
-    extent: list[float],
-    x_rotation: int = 0,
-    labelsize: int | None = None,
-    more_lon_ticks: int = 0,
-    more_lat_ticks: int = 0,
-) -> None:
-    """
-    Add latitude and longitude ticks to the map.
-
-    Parameters
-    ----------
-    ax : plt.Axes
-        Axes object
-    extent : list[float]
-        Extent of the map. [minx, maxx, miny, maxy]
-    x_rotation : int, optional
-        Rotation of the longitude labels, by default 0
-    labelsize : int, optional
-        Font size of the labels, by default None
-    more_lon_ticks : int, optional
-        Number of additional longitude ticks, by default 0
-    more_lat_ticks : int, optional
-        Number of additional latitude ticks, by default 0
-
-    Returns
-    -------
-    None
-
-    See Also
-    --------
-    add_lat_ticks : The latitude ticks alone.
-    add_lon_ticks : The longitude ticks alone.
-
-    Examples
-    --------
-    Ticks about one per inch, on a map of the Salt Lake Valley
-    (:doc:`/examples/maps` draws one)::
-
-        extent = [-112.3, -111.7, 40.4, 41.0]
-        ax.set_extent(extent, crs=PC)
-        add_latlon_ticks(ax, extent, x_rotation=45)
-    """
-    xlims, ylims = extent[:2], extent[2:]
-
-    add_lat_ticks(ax, ylims, labelsize=labelsize, more_ticks=more_lat_ticks)
-
-    add_lon_ticks(
-        ax, xlims, rotation=x_rotation, labelsize=labelsize, more_ticks=more_lon_ticks
-    )
-
-    return None
-
-
 def add_locator_map(
     ax: GeoAxes,
     main_extent: list[float] | tuple[float, float, float, float],
@@ -644,7 +482,7 @@ def add_locator_map(
     See Also
     --------
     plot_grid : Draws a grid's cells on the main map.
-    add_latlon_ticks : Labels the main map's ticks in degrees.
+    lair.ticks.add_latlon_ticks : Labels the main map's ticks in degrees.
 
     Notes
     -----
@@ -1186,7 +1024,7 @@ def plot_grid(
 
     See Also
     --------
-    add_latlon_ticks : Tick labels in degrees for the same map.
+    lair.ticks.add_latlon_ticks : Tick labels in degrees for the same map.
 
     Examples
     --------
