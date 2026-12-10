@@ -5,7 +5,8 @@ Times and time zones.
 needs ``fromtz``).
 :func:`to_naive_utc` puts times in lair's form: naive UTC.
 The remaining functions turn times into decimal years (:func:`dt2decimalDate`),
-intervals, and diurnal and seasonal aggregates.
+intervals, and diurnal and seasonal aggregates, which :func:`diurnalPlot` and
+:func:`seasonalPlot` draw.
 :doc:`/examples/clock` shows the time-zone rules and the afternoon mean.
 """
 
@@ -14,12 +15,15 @@ import time
 from collections.abc import Callable, Sequence
 from contextlib import ContextDecorator
 from dataclasses import dataclass, field
-from typing import Any, ClassVar, Literal
+from typing import TYPE_CHECKING, Any, ClassVar, Literal, cast
 
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
 import xarray as xr
+
+if TYPE_CHECKING:
+    import matplotlib.pyplot as plt
 
 __all__ = [
     "AFTERNOON",
@@ -29,6 +33,9 @@ __all__ = [
     "regular_times_to_intervals",
     "diurnal",
     "seasonal",
+    "SEASON_COLORS",
+    "diurnalPlot",
+    "seasonalPlot",
     "dt2decimalDate",
     "decimalDate2dt",
     "convert_timezones",
@@ -370,6 +377,7 @@ def diurnal(
     See Also
     --------
     seasonal : Aggregates by season and year.
+    diurnalPlot : Plots the cycle.
 
     Examples
     --------
@@ -420,6 +428,7 @@ def seasonal(data: pd.DataFrame, statistic: str | list[str] = "mean") -> pd.Data
     --------
     SEASONS : The season of each month.
     diurnal : Aggregates by the time of day.
+    seasonalPlot : Plots the seasons by year.
 
     Examples
     --------
@@ -445,6 +454,249 @@ def seasonal(data: pd.DataFrame, statistic: str | list[str] = "mean") -> pd.Data
     return df.set_axis(
         pd.MultiIndex.from_arrays([season, year], names=["season", "year"])
     )
+
+
+# ----- Plots ----- #
+
+#: Season colors (ColorBrewer Dark2) used for all season-keyed plots, such as
+#: :func:`seasonalPlot`: a color for each of ``"DJF"``, ``"MAM"``, ``"JJA"``
+#: and ``"SON"``.
+SEASON_COLORS = {"DJF": "#e7298a", "MAM": "#1b9e77", "JJA": "#d95f02", "SON": "#7570b3"}
+
+
+def _with_units(name: str, units: str | None) -> str:
+    """Return ``name [units]``, or ``name`` when ``units`` is None."""
+    return name if units is None else f"{name} [{units}]"
+
+
+def diurnalPlot(
+    data: pd.DataFrame,
+    param: str,
+    stats: str | list[str] | None = None,
+    units: str | None = None,
+    tz: str | None = None,
+    freq: str = "1h",
+    ax: "plt.Axes | None" = None,
+    colors: str | dict[str, str] | None = None,
+    min_count: int = 0,
+) -> "plt.Axes":
+    """
+    Plot the diurnal cycle of data.
+
+    Parameters
+    ----------
+    data : pd.DataFrame
+        Data to plot.
+    param : str
+        Parameter to plot.
+    stats : str | list[str], optional
+        Statistics to plot. Defaults to ['std', 'median', 'mean'].
+    units : str | None, optional
+        Units of the parameter for the ylabel. Defaults to None.
+    tz : str, optional
+        The zone named in the x-axis label, a label only: the hours are those
+        of the index (:func:`diurnal`), which this does not convert.
+        By default None: the index's own zone (a naive index is UTC).
+
+    freq : str, optional
+        Frequency of the data. Defaults to '1h'.
+    ax : plt.Axes | None, optional
+        Axis to plot on. Defaults to None.
+    colors : str | dict[str, str], optional
+        Colors of the statistics, or a single color for all of them.
+        Defaults to {'mean': 'black', 'median': 'blue', 'std': 'gray'}.
+    min_count : int, optional
+        Minimum count to plot. Defaults to 0.
+
+    Returns
+    -------
+    plt.Axes
+        Axis with the plot
+
+    See Also
+    --------
+    seasonalPlot : The cycle over the year.
+    diurnal : The cycle it plots, as numbers.
+
+    Examples
+    --------
+    .. plot::
+
+       >>> import numpy as np
+       >>> import pandas as pd
+       >>> from lair.clock import diurnalPlot
+       >>> rng = np.random.default_rng(0)
+       >>> time = pd.date_range("2024-01-01", periods=24 * 90, freq="1h")
+       >>> cycle = 0.15 * np.cos(2 * np.pi * (time.hour.to_numpy() - 15) / 24)
+       >>> data = pd.DataFrame(
+       ...     {"CH4": 2.0 + cycle + rng.normal(0, 0.05, len(time))}, index=time
+       ... )
+       >>> ax = diurnalPlot(data, "CH4", units="ppm")
+    """
+    import matplotlib.dates as mdates
+    import matplotlib.pyplot as plt
+
+    # Copy so appending 'count' below never touches the caller's list
+    if stats is None:
+        stats = ["std", "median", "mean"]
+    elif isinstance(stats, str):
+        stats = [stats]
+    else:
+        stats = list(stats)
+
+    if colors is None:
+        colors = {"mean": "black", "median": "blue", "std": "gray"}
+    elif isinstance(colors, str):
+        colors = {stat: colors for stat in stats}
+
+    # Check for count in stats
+    if "count" in stats:
+        plot_count = True
+    else:
+        plot_count = False
+        stats.append("count")
+
+    # Calculate diurnal cycle
+    agg = diurnal(data, freq, stats)[param]
+
+    # Assign dummy date so locator isn't confused
+    agg.index = agg.index.map(lambda t: dt.datetime.combine(dt.date.today(), t))
+
+    # Filter by count
+    if min_count > 0:
+        agg.loc[agg["count"] < min_count] = np.nan
+
+    # Plot data
+    if ax is None:
+        fig, ax = plt.subplots()
+
+    legend_elements: dict[str, Any] = {}
+
+    for stat in stats:
+        if stat == "std" and "mean" in stats:
+            # Plot standard deviation as fill_between only if 'mean' is also plotted
+            handle = ax.fill_between(
+                agg.index,
+                agg["mean"] - agg["std"],
+                agg["mean"] + agg["std"],
+                color=colors.get(stat, "gray"),
+                alpha=0.2,
+                edgecolor="none",
+            )
+        else:
+            if stat == "count" and not plot_count:
+                continue
+            # Plot other statistics as lines
+            (handle,) = ax.plot(agg.index, agg[stat], c=colors.get(stat, "black"), lw=3)
+        legend_elements[stat] = handle
+
+    # Format x axis
+    locator = mdates.HourLocator(byhour=range(3, 24, 3))
+    formatter = mdates.DateFormatter("%H:%M")
+    ax.xaxis.set_major_locator(locator)
+    ax.xaxis.set_major_formatter(formatter)
+
+    ax.set_xlim(
+        float(mdates.date2num(agg.index[0])) - 0.03,
+        float(mdates.date2num(agg.index[-1])) + 0.03,
+    )
+
+    # Build legend
+    if "std" in stats and "mean" in stats:
+        std = legend_elements.pop("std")
+        mean = legend_elements.pop("mean")
+        legend_elements[r"mean $\pm$1$\sigma$"] = (std, mean)
+    handles = [value for value in legend_elements.values()]
+    labels = [key for key in legend_elements]
+    ax.legend(handles, labels)
+
+    if tz is None:
+        tz = str(getattr(data.index, "tz", None) or "UTC")
+    ax.set(xlabel=f"Time [{tz}]", ylabel=_with_units(param, units))
+
+    return ax
+
+
+def seasonalPlot(
+    data: pd.DataFrame,
+    param: str,
+    units: str | None = None,
+    ax: "plt.Axes | None" = None,
+) -> "plt.Axes":
+    """
+    Plot the seasonal cycle of data by year.
+
+    Each season is one line, with a +/- 1 std band, plotted against its
+    season-year from :func:`seasonal`. DJF is labeled (and placed
+    on the x axis) by its January/February year, so DJF 2024 (Dec 2023 -
+    Feb 2024) sits at x = 2024. Partial seasons at the edges of the data are
+    plotted.
+
+    Parameters
+    ----------
+    data : pd.DataFrame
+        Data to plot.
+    param : str
+        Parameter to plot.
+    units : str | None, optional
+        Units of the parameter for the ylabel. Defaults to None (no units in
+        the label).
+    ax : plt.Axes | None, optional
+        Axis to plot on. Defaults to None.
+
+    Returns
+    -------
+    plt.Axes
+        Axis with the plot
+
+    See Also
+    --------
+    diurnalPlot : The cycle over the day.
+    seasonal : The seasons it plots, as numbers.
+
+    Examples
+    --------
+    .. plot::
+
+       >>> import numpy as np
+       >>> import pandas as pd
+       >>> from lair.clock import seasonalPlot
+       >>> rng = np.random.default_rng(0)
+       >>> time = pd.date_range("2021-01-01", "2023-12-31", freq="1D")
+       >>> trend = 1900 + 0.04 * np.arange(len(time))
+       >>> annual = 60 * np.cos(2 * np.pi * (time.day_of_year.to_numpy() - 20) / 365.25)
+       >>> data = pd.DataFrame(
+       ...     {"CH4": trend + annual + rng.normal(0, 20, len(time))}, index=time
+       ... )
+       >>> ax = seasonalPlot(data, "CH4", units="ppb")
+    """
+    # TODO need to add a year or int x formatter
+    import matplotlib.pyplot as plt
+
+    colors = SEASON_COLORS
+
+    # Calculate seasonal cycle
+    agg = seasonal(data, ["mean", "std"])[param].unstack(level=0)
+
+    # Plot data
+    if ax is None:
+        fig, ax = plt.subplots()
+
+    agg["mean"].plot(ax=ax, style=colors, lw=4)
+
+    for season in cast(pd.MultiIndex, agg.columns).levels[1]:
+        ax.fill_between(
+            agg.index,
+            agg["mean", season] - agg["std", season],
+            agg["mean", season] + agg["std", season],
+            color=colors[season],
+            alpha=0.2,
+            edgecolor="none",
+        )
+
+    ax.set(xlabel="Year", ylabel=_with_units(param, units))
+
+    return ax
 
 
 # ----- Decimal Time ----- #
