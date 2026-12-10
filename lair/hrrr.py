@@ -15,14 +15,14 @@ https://mesowest.utah.edu/html/hrrr/zarr_documentation/html/python_data_loading.
 import dataclasses
 import datetime as dt
 from concurrent.futures import ThreadPoolExecutor
-from typing import Literal
+from typing import Any, Literal
 
 import numpy as np
 import pandas as pd
 import xarray as xr
 
 from lair._optional import import_optional_dependency
-from lair.air import rotate_winds, wind_direction
+from lair.air import wind_direction
 from lair.clock import to_naive_utc
 
 # Optional dependencies
@@ -106,6 +106,36 @@ class _ZarrId:
             )
 
 
+def _rotate_winds(u, v, lon) -> tuple[Any, Any]:
+    """
+    Rotate HRRR winds from grid-relative to earth-relative components.
+
+    On :data:`PROJECTION`'s Lambert conformal grid, grid north turns from true
+    north by sin(standard parallel) times the longitude's offset from the
+    central meridian. Based on https://rapidrefresh.noaa.gov/faq/HRRR.faq.html
+    and https://gist.github.com/fischcheng/411d0bafe7762e6b5d7b1233b625a2bb.
+
+    Parameters
+    ----------
+    u, v : array-like
+        Grid-relative u and v components.
+    lon : float | array-like
+        Longitude of the point, in -180..180 or 0..360.
+
+    Returns
+    -------
+    tuple[array-like, array-like]
+        Earth-relative u and v components.
+    """
+    params = PROJECTION.proj4_params
+    # The offset from the central meridian in -180..180, whichever convention
+    # lon uses (248 or -112)
+    dlon = (lon - params["lon_0"] + 180) % 360 - 180
+    angle = np.sin(np.deg2rad(params["lat_1"])) * np.deg2rad(dlon)
+    sin, cos = np.sin(angle), np.cos(angle)
+    return cos * u + sin * v, -sin * u + cos * v
+
+
 def _winds_frame(u_grid, v_grid, lon: float, times) -> pd.DataFrame:
     """
     Earth-relative 10 m winds at a point from HRRR grid-relative components.
@@ -128,7 +158,7 @@ def _winds_frame(u_grid, v_grid, lon: float, times) -> pd.DataFrame:
     See Also
     --------
     Winds : Downloads the components and calls this.
-    lair.air.rotate_winds : Turns grid-relative components to earth-relative.
+    _rotate_winds : Turns grid-relative components to earth-relative.
     lair.air.wind_direction : The direction of a u and v.
 
     Examples
@@ -146,7 +176,7 @@ def _winds_frame(u_grid, v_grid, lon: float, times) -> pd.DataFrame:
     2024-01-15 12:00:00  0.0 -4.0  4.0    0.0
     2024-01-15 13:00:00  3.0  0.0  3.0  270.0
     """
-    u, v = rotate_winds(
+    u, v = _rotate_winds(
         np.asarray(u_grid, dtype=float), np.asarray(v_grid, dtype=float), lon
     )
     return pd.DataFrame(
@@ -204,7 +234,6 @@ class Winds:
 
     See Also
     --------
-    lair.air.rotate_winds : Turns the grid-relative components earth-relative.
     lair.clock.convert_timezones : Moves the index to local time.
 
     Examples

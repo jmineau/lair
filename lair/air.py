@@ -3,8 +3,8 @@ Winds and polar binning.
 
 :func:`wind_components` and :func:`wind_direction` convert between a wind's
 speed and direction (the direction it blows from, in degrees clockwise from
-north) and its u and v components; :func:`rotate_winds` turns HRRR's
-grid-relative components to earth-relative ones. :func:`bin_polar` and its
+north) and its u and v components (:class:`lair.hrrr.Winds` turns HRRR's
+grid-relative components earth-relative). :func:`bin_polar` and its
 helpers bin data by wind direction into the 16 compass sectors of
 :data:`WIND_SECTORS`, for the polar plots of :mod:`lair.plotter`.
 """
@@ -289,48 +289,3 @@ def wind_direction(u, v):
     calm = (np.asarray(u) == 0) & (np.asarray(v) == 0)
     # multiply rather than index, so pandas/xarray inputs keep their labels
     return direction * np.where(calm, np.nan, 1.0)
-
-
-def rotate_winds(u, v, lon) -> tuple[Any, Any]:
-    """
-    Rotate HRRR winds from grid to earth coordinates.
-
-    .. note::
-        Based on https://rapidrefresh.noaa.gov/faq/HRRR.faq.html
-        Modified from https://gist.github.com/fischcheng/411d0bafe7762e6b5d7b1233b625a2bb
-
-    Parameters
-    ----------
-    u : np.array
-        u component of wind
-    v : np.array
-        v component of wind
-    lon : float | np.array
-        longitude of point, in -180..180 or 0..360
-
-    Returns
-    -------
-    tuple[np.array, np.array]
-        u and v components of wind in earth coordinates
-
-    See Also
-    --------
-    lair.hrrr.Winds : HRRR winds at a point, rotated with this.
-    """
-    # Parameters
-    rotcon_p = 0.622515
-    lon_xx_p = -97.5
-    # lat_tan_p  =  25.0 (np.sin(lat_tan_p/180*np.pi)) to get rotcon_p
-
-    # Calc right grid_angle. The offset from the reference longitude must be
-    # in -180..180, whichever convention lon uses (e.g. 248 vs -112).
-    dlon = (lon - lon_xx_p + 180) % 360 - 180
-    angle2 = rotcon_p * dlon * 0.017453  # convert to radian
-    sinx2 = np.sin(angle2)
-    cosx2 = np.cos(angle2)
-
-    # Wind rotation
-    u_out = cosx2 * u + sinx2 * v
-    v_out = -sinx2 * u + cosx2 * v
-
-    return u_out, v_out

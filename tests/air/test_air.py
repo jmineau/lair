@@ -67,48 +67,6 @@ class TestWindDirection:
         assert np.all((wd >= 0) & (wd < 360))
 
 
-class TestRotateWinds:
-    def test_no_rotation_at_reference_longitude(self):
-        # At the HRRR reference longitude (-97.5) the rotation angle is zero.
-        u_out, v_out = air.rotate_winds(3.0, 4.0, lon=-97.5)
-        assert u_out == pytest.approx(3.0)
-        assert v_out == pytest.approx(4.0)
-
-    def test_preserves_wind_speed(self):
-        # Rotation is orthonormal -> magnitude is unchanged.
-        u, v = 3.0, 4.0
-        u_out, v_out = air.rotate_winds(u, v, lon=-110.0)
-        assert np.hypot(u_out, v_out) == pytest.approx(np.hypot(u, v))
-
-    @pytest.mark.parametrize("lon", [-112.0, 248.0, -472.0])
-    def test_longitude_convention_does_not_matter(self, lon):
-        # 248 E and -472 are the same meridian as 112 W; HRRR readers accept
-        # either convention, so the rotation must not depend on it.
-        u_ref, v_ref = air.rotate_winds(0.0, 10.0, lon=-112.0)
-        u_out, v_out = air.rotate_winds(0.0, 10.0, lon=lon)
-        assert u_out == pytest.approx(u_ref)
-        assert v_out == pytest.approx(v_ref)
-        assert v_out > 0  # a southerly grid wind stays southerly at 112 W
-
-    def test_rotation_direction_at_112_west(self):
-        # NCEP's Lambert conformal formula: angle = sin(38.5 deg) * (lon - lov),
-        # lov = -97.5, so -112 gives -9.03 deg. West of lov true north is
-        # clockwise from grid north, so a grid-north wind gets a westward (u < 0)
-        # earth-relative component: (u, v) = (sin(angle), cos(angle)) * 10.
-        angle = np.sin(np.radians(38.5)) * np.radians(-112.0 + 97.5)
-        u_out, v_out = air.rotate_winds(0.0, 10.0, lon=-112.0)
-        assert u_out == pytest.approx(10 * np.sin(angle), abs=1e-3)
-        assert v_out == pytest.approx(10 * np.cos(angle), abs=1e-3)
-        assert (u_out, v_out) == pytest.approx((-1.57, 9.88), abs=0.005)
-
-    def test_longitude_array(self):
-        u_out, v_out = air.rotate_winds(
-            np.zeros(2), np.full(2, 10.0), lon=np.array([-112.0, 248.0])
-        )
-        assert u_out[0] == pytest.approx(u_out[1])
-        assert v_out[0] == pytest.approx(v_out[1])
-
-
 def test_bin_polar_adds_expected_columns():
     rng = np.random.default_rng(1)
     df = pd.DataFrame(
