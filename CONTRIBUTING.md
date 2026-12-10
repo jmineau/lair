@@ -96,8 +96,8 @@ synoptic.py      Synoptic Data API (MesoWest's successor); token= or $SYNOPTIC_T
 transects.py     mobile transect matrices: metrics and the builder
 ```
 
-and `air`, `background`, `clock`, `dev`, `geo`, `parallel`, `pcaps`,
-`plotter`, `pollutants` and `utils`, each named for what it holds.
+and `air`, `background`, `clock`, `colors`, `dev`, `geo`, `parallel`, `pcaps`,
+`pollutants`, `ticks` and `utils`, each named for what it holds.
 
 ## Notes on the code
 

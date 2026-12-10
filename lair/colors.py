@@ -1,8 +1,11 @@
 """
-Plotting helpers.
+Colormaps and season colors.
 
-Colormaps and tick formats. Maps are in :mod:`lair.geo`, diurnal and seasonal
-cycles in :mod:`lair.clock`, polar and wind plots in :mod:`lair.air`.
+Colormaps cut from matplotlib's (:func:`truncate_colormap`, :func:`terrain_cmap`)
+or read from NCL's tables (:func:`NCL_cmap`), and the colors of the four seasons
+(:data:`SEASON_COLORS`). Tick labels are in :mod:`lair.ticks`, maps in
+:mod:`lair.geo`, diurnal and seasonal cycles in :mod:`lair.clock`, polar and
+wind plots in :mod:`lair.air`.
 """
 
 import matplotlib.colors as mcolors
@@ -10,48 +13,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-
-def log10formatter(x, pos, deci=0) -> str:
-    """
-    Format ticks to log 10 format with deci number of decimals.
-
-    Parameters
-    ----------
-    x : float
-        Tick value.
-    pos : int
-        Tick position. Matplotlib passes it to a formatter; it is not used.
-    deci : int, optional
-        Number of decimals to display. Defaults to 0.
-
-    Returns
-    -------
-    str
-        Formatted tick label.
-
-    See Also
-    --------
-    matplotlib.ticker.FuncFormatter : Wraps a function as a tick formatter.
-
-    Examples
-    --------
-    .. plot::
-
-       >>> from functools import partial
-       >>> import numpy as np
-       >>> import xarray as xr
-       >>> from lair.plotter import log10formatter
-       >>> x = np.linspace(-3, 3, 40)
-       >>> data = xr.DataArray(
-       ...     10 ** (np.add.outer(x, x) / 2),
-       ...     coords={"lat": x, "lon": x},
-       ...     dims=("lat", "lon"),
-       ... )
-       >>> mesh = np.log10(data).plot(
-       ...     cbar_kwargs={"format": partial(log10formatter, deci=1)}
-       ... )
-    """
-    return f"$10^{{{x:.{deci}f}}}$"
+#: Season colors (ColorBrewer Dark2) used for all season-keyed plots, such as
+#: :func:`lair.clock.seasonalPlot`: a color for each of ``"DJF"``, ``"MAM"``,
+#: ``"JJA"`` and ``"SON"``.
+SEASON_COLORS = {"DJF": "#e7298a", "MAM": "#1b9e77", "JJA": "#d95f02", "SON": "#7570b3"}
 
 
 def truncate_colormap(
@@ -90,7 +55,7 @@ def truncate_colormap(
 
        >>> import matplotlib.pyplot as plt
        >>> import numpy as np
-       >>> from lair.plotter import truncate_colormap
+       >>> from lair.colors import truncate_colormap
        >>> gradient = np.linspace(0, 1, 256).reshape(1, -1)
        >>> fig, axes = plt.subplots(2, 1, figsize=(6, 1.2))
        >>> for ax, cmap in zip(
@@ -134,7 +99,7 @@ def NCL_cmap(table_name: str) -> mcolors.LinearSegmentedColormap:
     --------
     Needs the internet:
 
-    >>> from lair.plotter import NCL_cmap
+    >>> from lair.colors import NCL_cmap
     >>> cmap = NCL_cmap("WhiteBlueGreenYellowRed")  # doctest: +SKIP
     """
     # Get NCL table link
@@ -184,7 +149,7 @@ def terrain_cmap(
 
        >>> import matplotlib.pyplot as plt
        >>> import numpy as np
-       >>> from lair.plotter import terrain_cmap
+       >>> from lair.colors import terrain_cmap
        >>> gradient = np.linspace(0, 1, 256).reshape(1, -1)
        >>> fig, ax = plt.subplots(figsize=(6, 0.6))
        >>> mesh = ax.imshow(gradient, aspect="auto", cmap=terrain_cmap())
