@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=81205ac0"></script>
+    <script src="../../_static/documentation_options.js?v=daad1541"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev118+g458d04cb4" />
+  <meta name="docsearch:version" content="2026.12.13.dev119+g8ada54096" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -473,14 +473,14 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">dataclasses</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ThreadPoolExecutor</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair._optional</span><span class="w"> </span><span class="kn">import</span> <span class="n">import_optional_dependency</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">lair.air</span><span class="w"> </span><span class="kn">import</span> <span class="n">rotate_winds</span><span class="p">,</span> <span class="n">wind_direction</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lair.air</span><span class="w"> </span><span class="kn">import</span> <span class="n">wind_direction</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair.clock</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_naive_utc</span>
 
 <span class="c1"># Optional dependencies</span>
@@ -564,6 +564,36 @@
             <span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_rotate_winds</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">lon</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Rotate HRRR winds from grid-relative to earth-relative components.</span>
+
+<span class="sd">    On :data:`PROJECTION`'s Lambert conformal grid, grid north turns from true</span>
+<span class="sd">    north by sin(standard parallel) times the longitude's offset from the</span>
+<span class="sd">    central meridian. Based on https://rapidrefresh.noaa.gov/faq/HRRR.faq.html</span>
+<span class="sd">    and https://gist.github.com/fischcheng/411d0bafe7762e6b5d7b1233b625a2bb.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    u, v : array-like</span>
+<span class="sd">        Grid-relative u and v components.</span>
+<span class="sd">    lon : float | array-like</span>
+<span class="sd">        Longitude of the point, in -180..180 or 0..360.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    tuple[array-like, array-like]</span>
+<span class="sd">        Earth-relative u and v components.</span>
+<span class="sd">    """</span>
+    <span class="n">params</span> <span class="o">=</span> <span class="n">PROJECTION</span><span class="o">.</span><span class="n">proj4_params</span>
+    <span class="c1"># The offset from the central meridian in -180..180, whichever convention</span>
+    <span class="c1"># lon uses (248 or -112)</span>
+    <span class="n">dlon</span> <span class="o">=</span> <span class="p">(</span><span class="n">lon</span> <span class="o">-</span> <span class="n">params</span><span class="p">[</span><span class="s2">"lon_0"</span><span class="p">]</span> <span class="o">+</span> <span class="mi">180</span><span class="p">)</span> <span class="o">%</span> <span class="mi">360</span> <span class="o">-</span> <span class="mi">180</span>
+    <span class="n">angle</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="n">params</span><span class="p">[</span><span class="s2">"lat_1"</span><span class="p">]))</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="n">dlon</span><span class="p">)</span>
+    <span class="n">sin</span><span class="p">,</span> <span class="n">cos</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angle</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">cos</span> <span class="o">*</span> <span class="n">u</span> <span class="o">+</span> <span class="n">sin</span> <span class="o">*</span> <span class="n">v</span><span class="p">,</span> <span class="o">-</span><span class="n">sin</span> <span class="o">*</span> <span class="n">u</span> <span class="o">+</span> <span class="n">cos</span> <span class="o">*</span> <span class="n">v</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_winds_frame</span><span class="p">(</span><span class="n">u_grid</span><span class="p">,</span> <span class="n">v_grid</span><span class="p">,</span> <span class="n">lon</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">times</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Earth-relative 10 m winds at a point from HRRR grid-relative components.</span>
@@ -586,7 +616,7 @@
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
 <span class="sd">    Winds : Downloads the components and calls this.</span>
-<span class="sd">    lair.air.rotate_winds : Turns grid-relative components to earth-relative.</span>
+<span class="sd">    _rotate_winds : Turns grid-relative components to earth-relative.</span>
 <span class="sd">    lair.air.wind_direction : The direction of a u and v.</span>
 
 <span class="sd">    Examples</span>
@@ -604,7 +634,7 @@
 <span class="sd">    2024-01-15 12:00:00  0.0 -4.0  4.0    0.0</span>
 <span class="sd">    2024-01-15 13:00:00  3.0  0.0  3.0  270.0</span>
 <span class="sd">    """</span>
-    <span class="n">u</span><span class="p">,</span> <span class="n">v</span> <span class="o">=</span> <span class="n">rotate_winds</span><span class="p">(</span>
+    <span class="n">u</span><span class="p">,</span> <span class="n">v</span> <span class="o">=</span> <span class="n">_rotate_winds</span><span class="p">(</span>
         <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">u_grid</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">v_grid</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="n">lon</span>
     <span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
@@ -664,7 +694,6 @@
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
-<span class="sd">    lair.air.rotate_winds : Turns the grid-relative components earth-relative.</span>
 <span class="sd">    lair.clock.convert_timezones : Moves the index to local time.</span>
 
 <span class="sd">    Examples</span>

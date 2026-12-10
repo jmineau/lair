@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=81205ac0"></script>
+    <script src="../../_static/documentation_options.js?v=daad1541"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev118+g458d04cb4" />
+  <meta name="docsearch:version" content="2026.12.13.dev119+g8ada54096" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -461,8 +461,8 @@
 
 <span class="sd">:func:`wind_components` and :func:`wind_direction` convert between a wind's</span>
 <span class="sd">speed and direction (the direction it blows from, in degrees clockwise from</span>
-<span class="sd">north) and its u and v components; :func:`rotate_winds` turns HRRR's</span>
-<span class="sd">grid-relative components to earth-relative ones. :func:`bin_polar` and its</span>
+<span class="sd">north) and its u and v components (:class:`lair.hrrr.Winds` turns HRRR's</span>
+<span class="sd">grid-relative components earth-relative). :func:`bin_polar` and its</span>
 <span class="sd">helpers bin data by wind direction into the 16 compass sectors of</span>
 <span class="sd">:data:`WIND_SECTORS`, for the polar plots of :mod:`lair.plotter`.</span>
 <span class="sd">"""</span>
@@ -761,54 +761,6 @@
     <span class="n">calm</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">u</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span>
     <span class="c1"># multiply rather than index, so pandas/xarray inputs keep their labels</span>
     <span class="k">return</span> <span class="n">direction</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">calm</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span></div>
-
-
-
-<div class="viewcode-block" id="rotate_winds">
-<a class="viewcode-back" href="../../_autosummary/lair.air.rotate_winds.html#lair.air.rotate_winds">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">rotate_winds</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">lon</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Rotate HRRR winds from grid to earth coordinates.</span>
-
-<span class="sd">    .. note::</span>
-<span class="sd">        Based on https://rapidrefresh.noaa.gov/faq/HRRR.faq.html</span>
-<span class="sd">        Modified from https://gist.github.com/fischcheng/411d0bafe7762e6b5d7b1233b625a2bb</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    u : np.array</span>
-<span class="sd">        u component of wind</span>
-<span class="sd">    v : np.array</span>
-<span class="sd">        v component of wind</span>
-<span class="sd">    lon : float | np.array</span>
-<span class="sd">        longitude of point, in -180..180 or 0..360</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    tuple[np.array, np.array]</span>
-<span class="sd">        u and v components of wind in earth coordinates</span>
-
-<span class="sd">    See Also</span>
-<span class="sd">    --------</span>
-<span class="sd">    lair.hrrr.Winds : HRRR winds at a point, rotated with this.</span>
-<span class="sd">    """</span>
-    <span class="c1"># Parameters</span>
-    <span class="n">rotcon_p</span> <span class="o">=</span> <span class="mf">0.622515</span>
-    <span class="n">lon_xx_p</span> <span class="o">=</span> <span class="o">-</span><span class="mf">97.5</span>
-    <span class="c1"># lat_tan_p  =  25.0 (np.sin(lat_tan_p/180*np.pi)) to get rotcon_p</span>
-
-    <span class="c1"># Calc right grid_angle. The offset from the reference longitude must be</span>
-    <span class="c1"># in -180..180, whichever convention lon uses (e.g. 248 vs -112).</span>
-    <span class="n">dlon</span> <span class="o">=</span> <span class="p">(</span><span class="n">lon</span> <span class="o">-</span> <span class="n">lon_xx_p</span> <span class="o">+</span> <span class="mi">180</span><span class="p">)</span> <span class="o">%</span> <span class="mi">360</span> <span class="o">-</span> <span class="mi">180</span>
-    <span class="n">angle2</span> <span class="o">=</span> <span class="n">rotcon_p</span> <span class="o">*</span> <span class="n">dlon</span> <span class="o">*</span> <span class="mf">0.017453</span>  <span class="c1"># convert to radian</span>
-    <span class="n">sinx2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angle2</span><span class="p">)</span>
-    <span class="n">cosx2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angle2</span><span class="p">)</span>
-
-    <span class="c1"># Wind rotation</span>
-    <span class="n">u_out</span> <span class="o">=</span> <span class="n">cosx2</span> <span class="o">*</span> <span class="n">u</span> <span class="o">+</span> <span class="n">sinx2</span> <span class="o">*</span> <span class="n">v</span>
-    <span class="n">v_out</span> <span class="o">=</span> <span class="o">-</span><span class="n">sinx2</span> <span class="o">*</span> <span class="n">u</span> <span class="o">+</span> <span class="n">cosx2</span> <span class="o">*</span> <span class="n">v</span>
-
-    <span class="k">return</span> <span class="n">u_out</span><span class="p">,</span> <span class="n">v_out</span></div>
 
 </pre></div>
 

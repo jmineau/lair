@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=81205ac0"></script>
+    <script src="../_static/documentation_options.js?v=daad1541"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev118+g458d04cb4" />
+  <meta name="docsearch:version" content="2026.12.13.dev119+g8ada54096" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -428,7 +428,6 @@
 <li class="toctree-l2"><a class="reference internal" href="lair.air.WIND_SECTORS.html">lair.air.WIND_SECTORS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.air.bin_polar.html">lair.air.bin_polar</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.air.circularize_radial_data.html">lair.air.circularize_radial_data</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lair.air.rotate_winds.html">lair.air.rotate_winds</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.air.sector_radians.html">lair.air.sector_radians</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.air.wind_components.html">lair.air.wind_components</a></li>
 <li class="toctree-l2"><a class="reference internal" href="lair.air.wind_direction.html">lair.air.wind_direction</a></li>
@@ -797,8 +796,8 @@
 <p>Winds and polar binning.</p>
 <p><a class="reference internal" href="lair.air.wind_components.html#lair.air.wind_components" title="lair.air.wind_components"><code class="xref py py-func docutils literal notranslate"><span class="pre">wind_components()</span></code></a> and <a class="reference internal" href="lair.air.wind_direction.html#lair.air.wind_direction" title="lair.air.wind_direction"><code class="xref py py-func docutils literal notranslate"><span class="pre">wind_direction()</span></code></a> convert between a wind’s
 speed and direction (the direction it blows from, in degrees clockwise from
-north) and its u and v components; <a class="reference internal" href="lair.air.rotate_winds.html#lair.air.rotate_winds" title="lair.air.rotate_winds"><code class="xref py py-func docutils literal notranslate"><span class="pre">rotate_winds()</span></code></a> turns HRRR’s
-grid-relative components to earth-relative ones. <a class="reference internal" href="lair.air.bin_polar.html#lair.air.bin_polar" title="lair.air.bin_polar"><code class="xref py py-func docutils literal notranslate"><span class="pre">bin_polar()</span></code></a> and its
+north) and its u and v components (<a class="reference internal" href="lair.hrrr.Winds.html#lair.hrrr.Winds" title="lair.hrrr.Winds"><code class="xref py py-class docutils literal notranslate"><span class="pre">lair.hrrr.Winds</span></code></a> turns HRRR’s
+grid-relative components earth-relative). <a class="reference internal" href="lair.air.bin_polar.html#lair.air.bin_polar" title="lair.air.bin_polar"><code class="xref py py-func docutils literal notranslate"><span class="pre">bin_polar()</span></code></a> and its
 helpers bin data by wind direction into the 16 compass sectors of
 <a class="reference internal" href="lair.air.WIND_SECTORS.html#lair.air.WIND_SECTORS" title="lair.air.WIND_SECTORS"><code class="xref py py-data docutils literal notranslate"><span class="pre">WIND_SECTORS</span></code></a>, for the polar plots of <a class="reference internal" href="lair.plotter.html#module-lair.plotter" title="lair.plotter"><code class="xref py py-mod docutils literal notranslate"><span class="pre">lair.plotter</span></code></a>.</p>
 <p class="rubric">Attributes</p>
@@ -819,16 +818,13 @@ helpers bin data by wind direction into the 16 compass sectors of
 <tr class="row-even"><td><p><a class="reference internal" href="lair.air.circularize_radial_data.html#lair.air.circularize_radial_data" title="lair.air.circularize_radial_data"><code class="xref py py-obj docutils literal notranslate"><span class="pre">circularize_radial_data</span></code></a></p></td>
 <td><p>Circularize radial data for polar plots.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lair.air.rotate_winds.html#lair.air.rotate_winds" title="lair.air.rotate_winds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rotate_winds</span></code></a></p></td>
-<td><p>Rotate HRRR winds from grid to earth coordinates.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lair.air.sector_radians.html#lair.air.sector_radians" title="lair.air.sector_radians"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sector_radians</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lair.air.sector_radians.html#lair.air.sector_radians" title="lair.air.sector_radians"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sector_radians</span></code></a></p></td>
 <td><p>Radian values of the 16 direction sectors (<code class="docutils literal notranslate"><span class="pre">radian_bin</span></code> of <a class="reference internal" href="lair.air.bin_polar.html#lair.air.bin_polar" title="lair.air.bin_polar"><code class="xref py py-func docutils literal notranslate"><span class="pre">bin_polar()</span></code></a>).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lair.air.wind_components.html#lair.air.wind_components" title="lair.air.wind_components"><code class="xref py py-obj docutils literal notranslate"><span class="pre">wind_components</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="lair.air.wind_components.html#lair.air.wind_components" title="lair.air.wind_components"><code class="xref py py-obj docutils literal notranslate"><span class="pre">wind_components</span></code></a></p></td>
 <td><p>Calculate the u and v components of the wind.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lair.air.wind_direction.html#lair.air.wind_direction" title="lair.air.wind_direction"><code class="xref py py-obj docutils literal notranslate"><span class="pre">wind_direction</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lair.air.wind_direction.html#lair.air.wind_direction" title="lair.air.wind_direction"><code class="xref py py-obj docutils literal notranslate"><span class="pre">wind_direction</span></code></a></p></td>
 <td><p>Convert u and v components to wind direction.</p></td>
 </tr>
 </tbody>
