@@ -25,7 +25,7 @@ Each page says whether it runs when the docs build.
   enhanced.
 
 The API pages hold the examples for the rest: :class:`~lair.noaa.GMLData`,
-:mod:`lair.synoptic`, :mod:`lair.pcaps`, :mod:`lair.plotter`,
+:mod:`lair.synoptic`, :mod:`lair.pcaps`, :mod:`lair.air` (the polar plots),
 :class:`~lair.records.Cacher` and :mod:`lair.parallel`.
 
 .. toctree::
