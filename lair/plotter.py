@@ -1,13 +1,13 @@
 """
-A colorbar formatter and NCL colormaps.
+Plotting helpers.
 
-:func:`log10formatter` labels a colorbar of log10 values as powers of ten, and
-:func:`NCL_cmap` builds a colormap from one of NCL's color tables. Maps are in
-:mod:`lair.geo`, diurnal and seasonal cycles in :mod:`lair.clock`, polar and
-wind plots in :mod:`lair.air`.
+Colormaps and tick formats. Maps are in :mod:`lair.geo`, diurnal and seasonal
+cycles in :mod:`lair.clock`, polar and wind plots in :mod:`lair.air`.
 """
 
 import matplotlib.colors as mcolors
+import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 
 
@@ -54,6 +54,62 @@ def log10formatter(x, pos, deci=0) -> str:
     return f"$10^{{{x:.{deci}f}}}$"
 
 
+def truncate_colormap(
+    cmap: str | mcolors.Colormap, minval: float = 0.0, maxval: float = 1.0, n: int = 100
+) -> mcolors.LinearSegmentedColormap:
+    """
+    Truncate a matplotlib colormap to a range of its values.
+
+    The min and max values (from 0 to 1) bound the range, and a new colormap
+    is built linearly from it.
+
+    Parameters
+    ----------
+    cmap : str | matplotlib.colors.Colormap
+        Colormap to be truncated.
+    minval : float, optional
+        Minimum value to truncate the colormap. Defaults to 0.0.
+    maxval : float, optional
+        Maximum value to truncate the colormap. Defaults to 1.0.
+    n : int, optional
+        Number of colors in the new colormap. Defaults to 100.
+
+    Returns
+    -------
+    matplotlib.colors.LinearSegmentedColormap
+        Truncated colormap.
+
+    See Also
+    --------
+    terrain_cmap : The terrain colormap, truncated.
+    NCL_cmap : A colormap from NCL's tables.
+
+    Examples
+    --------
+    .. plot::
+
+       >>> import matplotlib.pyplot as plt
+       >>> import numpy as np
+       >>> from lair.plotter import truncate_colormap
+       >>> gradient = np.linspace(0, 1, 256).reshape(1, -1)
+       >>> fig, axes = plt.subplots(2, 1, figsize=(6, 1.2))
+       >>> for ax, cmap in zip(
+       ...     axes, ["viridis", truncate_colormap("viridis", 0.3, 0.9)]
+       ... ):
+       ...     mesh = ax.imshow(gradient, aspect="auto", cmap=cmap)
+       ...     ax.set_axis_off()
+    """
+    if isinstance(cmap, str):
+        cmap = plt.get_cmap(cmap)
+
+    new_cmap = mcolors.LinearSegmentedColormap.from_list(
+        f"trunc({cmap.name},{minval:.2f},{maxval:.2f})",
+        cmap(np.linspace(minval, maxval, n)),
+    )
+
+    return new_cmap
+
+
 def NCL_cmap(table_name: str) -> mcolors.LinearSegmentedColormap:
     """
     Generate matplotlib colormap from NCL color table.
@@ -71,7 +127,8 @@ def NCL_cmap(table_name: str) -> mcolors.LinearSegmentedColormap:
 
     See Also
     --------
-    matplotlib.colors.LinearSegmentedColormap.from_list : Builds the colormap.
+    truncate_colormap : Keeps part of a colormap.
+    terrain_cmap : A colormap that needs no download.
 
     Examples
     --------
@@ -95,3 +152,42 @@ def NCL_cmap(table_name: str) -> mcolors.LinearSegmentedColormap:
         table_name, colortab.values / 255, N=100
     )
     return cmap
+
+
+def terrain_cmap(
+    minval: float = 0.42, maxval: float = 1.0, n: int = 256
+) -> mcolors.LinearSegmentedColormap:
+    """
+    Matplotlib terrain cmap.
+
+    Parameters
+    ----------
+    minval : float, optional
+        Minimum value to truncate the colormap. Defaults to 0.42.
+    maxval : float, optional
+        Maximum value to truncate the colormap. Defaults to 1.0.
+    n : int, optional
+        Number of colors in the new colormap. Defaults to 256.
+
+    Returns
+    -------
+    matplotlib.colors.LinearSegmentedColormap
+        Matplotlib terrain colormap.
+
+    See Also
+    --------
+    truncate_colormap : What it calls, for any colormap.
+
+    Examples
+    --------
+    .. plot::
+
+       >>> import matplotlib.pyplot as plt
+       >>> import numpy as np
+       >>> from lair.plotter import terrain_cmap
+       >>> gradient = np.linspace(0, 1, 256).reshape(1, -1)
+       >>> fig, ax = plt.subplots(figsize=(6, 0.6))
+       >>> mesh = ax.imshow(gradient, aspect="auto", cmap=terrain_cmap())
+       >>> ax.set_axis_off()
+    """
+    return truncate_colormap("terrain", minval=minval, maxval=maxval, n=n)
