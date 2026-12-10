@@ -57,6 +57,7 @@ Geospatial & Plotting
    :nosignatures:
 
    lair.geo
+   lair.plotter
 
 Utilities
 ---------
