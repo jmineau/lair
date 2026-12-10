@@ -1,14 +1,22 @@
 """
-Plotting helpers.
+Colormaps, season colors and a colorbar tick formatter.
 
-Colormaps and tick formats. Maps are in :mod:`lair.geo`, diurnal and seasonal
-cycles in :mod:`lair.clock`, polar and wind plots in :mod:`lair.air`.
+Colormaps cut from matplotlib's (:func:`truncate_colormap`, :func:`terrain_cmap`)
+or read from NCL's tables (:func:`NCL_cmap`), the colors of the four seasons
+(:data:`SEASON_COLORS`), and powers-of-ten tick labels (:func:`log10formatter`).
+Maps are in :mod:`lair.geo`, diurnal and seasonal cycles in :mod:`lair.clock`,
+polar and wind plots in :mod:`lair.air`.
 """
 
 import matplotlib.colors as mcolors
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+
+#: Season colors (ColorBrewer Dark2) used for all season-keyed plots, such as
+#: :func:`lair.clock.seasonalPlot`: a color for each of ``"DJF"``, ``"MAM"``,
+#: ``"JJA"`` and ``"SON"``.
+SEASON_COLORS = {"DJF": "#e7298a", "MAM": "#1b9e77", "JJA": "#d95f02", "SON": "#7570b3"}
 
 
 def log10formatter(x, pos, deci=0) -> str:
@@ -40,7 +48,7 @@ def log10formatter(x, pos, deci=0) -> str:
        >>> from functools import partial
        >>> import numpy as np
        >>> import xarray as xr
-       >>> from lair.plotter import log10formatter
+       >>> from lair.colors import log10formatter
        >>> x = np.linspace(-3, 3, 40)
        >>> data = xr.DataArray(
        ...     10 ** (np.add.outer(x, x) / 2),
@@ -90,7 +98,7 @@ def truncate_colormap(
 
        >>> import matplotlib.pyplot as plt
        >>> import numpy as np
-       >>> from lair.plotter import truncate_colormap
+       >>> from lair.colors import truncate_colormap
        >>> gradient = np.linspace(0, 1, 256).reshape(1, -1)
        >>> fig, axes = plt.subplots(2, 1, figsize=(6, 1.2))
        >>> for ax, cmap in zip(
@@ -134,7 +142,7 @@ def NCL_cmap(table_name: str) -> mcolors.LinearSegmentedColormap:
     --------
     Needs the internet:
 
-    >>> from lair.plotter import NCL_cmap
+    >>> from lair.colors import NCL_cmap
     >>> cmap = NCL_cmap("WhiteBlueGreenYellowRed")  # doctest: +SKIP
     """
     # Get NCL table link
@@ -184,7 +192,7 @@ def terrain_cmap(
 
        >>> import matplotlib.pyplot as plt
        >>> import numpy as np
-       >>> from lair.plotter import terrain_cmap
+       >>> from lair.colors import terrain_cmap
        >>> gradient = np.linspace(0, 1, 256).reshape(1, -1)
        >>> fig, ax = plt.subplots(figsize=(6, 0.6))
        >>> mesh = ax.imshow(gradient, aspect="auto", cmap=terrain_cmap())

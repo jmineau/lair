@@ -33,7 +33,6 @@ __all__ = [
     "regular_times_to_intervals",
     "diurnal",
     "seasonal",
-    "SEASON_COLORS",
     "diurnalPlot",
     "seasonalPlot",
     "dt2decimalDate",
@@ -458,11 +457,6 @@ def seasonal(data: pd.DataFrame, statistic: str | list[str] = "mean") -> pd.Data
 
 # ----- Plots ----- #
 
-#: Season colors (ColorBrewer Dark2) used for all season-keyed plots, such as
-#: :func:`seasonalPlot`: a color for each of ``"DJF"``, ``"MAM"``, ``"JJA"``
-#: and ``"SON"``.
-SEASON_COLORS = {"DJF": "#e7298a", "MAM": "#1b9e77", "JJA": "#d95f02", "SON": "#7570b3"}
-
 
 def _with_units(name: str, units: str | None) -> str:
     """Return ``name [units]``, or ``name`` when ``units`` is None."""
@@ -672,6 +666,8 @@ def seasonalPlot(
     """
     # TODO need to add a year or int x formatter
     import matplotlib.pyplot as plt
+
+    from lair.colors import SEASON_COLORS
 
     colors = SEASON_COLORS
 
