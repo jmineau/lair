@@ -1,10 +1,8 @@
 """
 Tests for lair.colors.
 
-Plotting functions run on a headless (Agg) backend against synthetic data;
-tests check what is drawn (line data, fill bounds, labels, legend entries,
-arrow components). NCL_cmap runs with pandas.read_csv stubbed to a local
-table, so no network is needed.
+NCL_cmap runs with pandas.read_csv stubbed to a local table, so no network is
+needed.
 """
 
 import matplotlib
@@ -30,11 +28,7 @@ def rng():
     return np.random.default_rng(0)
 
 
-class TestColormapsAndFormatters:
-    def test_log10formatter(self):
-        assert colors.log10formatter(2, None) == r"$10^{2}$"
-        assert colors.log10formatter(2.5, None, deci=1) == r"$10^{2.5}$"
-
+class TestColormaps:
     def test_truncate_colormap_from_name(self):
         cmap = colors.truncate_colormap("viridis", 0.2, 0.8)
         assert isinstance(cmap, matplotlib.colors.LinearSegmentedColormap)

@@ -97,7 +97,7 @@ transects.py     mobile transect matrices: metrics and the builder
 ```
 
 and `air`, `background`, `clock`, `colors`, `dev`, `geo`, `parallel`, `pcaps`,
-`pollutants` and `utils`, each named for what it holds.
+`pollutants`, `ticks` and `utils`, each named for what it holds.
 
 ## Notes on the code
 

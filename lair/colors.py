@@ -1,11 +1,11 @@
 """
-Colormaps, season colors and a colorbar tick formatter.
+Colormaps and season colors.
 
 Colormaps cut from matplotlib's (:func:`truncate_colormap`, :func:`terrain_cmap`)
-or read from NCL's tables (:func:`NCL_cmap`), the colors of the four seasons
-(:data:`SEASON_COLORS`), and powers-of-ten tick labels (:func:`log10formatter`).
-Maps are in :mod:`lair.geo`, diurnal and seasonal cycles in :mod:`lair.clock`,
-polar and wind plots in :mod:`lair.air`.
+or read from NCL's tables (:func:`NCL_cmap`), and the colors of the four seasons
+(:data:`SEASON_COLORS`). Tick labels are in :mod:`lair.ticks`, maps in
+:mod:`lair.geo`, diurnal and seasonal cycles in :mod:`lair.clock`, polar and
+wind plots in :mod:`lair.air`.
 """
 
 import matplotlib.colors as mcolors
@@ -17,49 +17,6 @@ import pandas as pd
 #: :func:`lair.clock.seasonalPlot`: a color for each of ``"DJF"``, ``"MAM"``,
 #: ``"JJA"`` and ``"SON"``.
 SEASON_COLORS = {"DJF": "#e7298a", "MAM": "#1b9e77", "JJA": "#d95f02", "SON": "#7570b3"}
-
-
-def log10formatter(x, pos, deci=0) -> str:
-    """
-    Format ticks to log 10 format with deci number of decimals.
-
-    Parameters
-    ----------
-    x : float
-        Tick value.
-    pos : int
-        Tick position. Matplotlib passes it to a formatter; it is not used.
-    deci : int, optional
-        Number of decimals to display. Defaults to 0.
-
-    Returns
-    -------
-    str
-        Formatted tick label.
-
-    See Also
-    --------
-    matplotlib.ticker.FuncFormatter : Wraps a function as a tick formatter.
-
-    Examples
-    --------
-    .. plot::
-
-       >>> from functools import partial
-       >>> import numpy as np
-       >>> import xarray as xr
-       >>> from lair.colors import log10formatter
-       >>> x = np.linspace(-3, 3, 40)
-       >>> data = xr.DataArray(
-       ...     10 ** (np.add.outer(x, x) / 2),
-       ...     coords={"lat": x, "lon": x},
-       ...     dims=("lat", "lon"),
-       ... )
-       >>> mesh = np.log10(data).plot(
-       ...     cbar_kwargs={"format": partial(log10formatter, deci=1)}
-       ... )
-    """
-    return f"$10^{{{x:.{deci}f}}}$"
 
 
 def truncate_colormap(

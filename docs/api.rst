@@ -58,6 +58,7 @@ Geospatial & Plotting
 
    lair.colors
    lair.geo
+   lair.ticks
 
 Utilities
 ---------
