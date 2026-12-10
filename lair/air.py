@@ -6,14 +6,20 @@ speed and direction (the direction it blows from, in degrees clockwise from
 north) and its u and v components (:class:`lair.hrrr.Winds` turns HRRR's
 grid-relative components earth-relative). :func:`bin_polar` and its
 helpers bin data by wind direction into the 16 compass sectors of
-:data:`WIND_SECTORS`, for the polar plots of :mod:`lair.plotter`.
+:data:`WIND_SECTORS`, for the polar plots :func:`polarPlot` and
+:func:`polarFreq`. :func:`windvectorPlot` draws wind vectors over time.
 """
 
-from typing import Any
+from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
 import pandas as pd
 from numpy.typing import ArrayLike
+
+if TYPE_CHECKING:
+    import matplotlib.pyplot as plt
+    from matplotlib.figure import Figure
+    from matplotlib.projections.polar import PolarAxes
 
 # %% Polar
 
@@ -80,7 +86,7 @@ def bin_polar(
     WIND_SECTORS : The sectors.
     sector_radians : The sectors in radians, the ``radian_bin`` values.
     circularize_radial_data : Closes the circle of the aggregated bins for a plot.
-    lair.plotter.polarPlot : Draws the binned data.
+    polarPlot : Draws the binned data.
 
     Examples
     --------
@@ -182,7 +188,7 @@ def circularize_radial_data(agg: pd.DataFrame):
     --------
     bin_polar : Bins the data the aggregate comes from.
     sector_radians : The theta values of the 16 sectors.
-    lair.plotter.polarPlot : Does this for a contour plot.
+    polarPlot : Does this for a contour plot.
 
     Examples
     --------
@@ -212,6 +218,309 @@ def circularize_radial_data(agg: pd.DataFrame):
     c = np.concatenate((c, c[0:1, :]), axis=0)
 
     return theta, r, c
+
+
+def _with_units(name: str, units: str | None) -> str:
+    """Return ``name [units]``, or ``name`` when ``units`` is None."""
+    return name if units is None else f"{name} [{units}]"
+
+
+def create_polar_ax() -> "PolarAxes":
+    """
+    Create a polar axis with North at the top.
+
+    Returns
+    -------
+    plt.Axes
+        Polar axis.
+
+    See Also
+    --------
+    polarPlot : Draws a contour plot on it.
+    format_radial_axis : Labels its radial axis.
+
+    Examples
+    --------
+    North is at the top and angles run clockwise:
+
+    .. plot::
+
+       >>> from lair.air import create_polar_ax
+       >>> ax = create_polar_ax()
+       >>> ax.set_rlim(0, 10)
+       (0.0, 10.0)
+    """
+    import matplotlib.pyplot as plt
+
+    fig, ax = plt.subplots(subplot_kw={"projection": "polar"})
+    ax = cast("PolarAxes", ax)
+    _north_up(ax)
+
+    return ax
+
+
+def _north_up(ax: "PolarAxes") -> None:
+    """Put North at the top of ``ax``, angles running clockwise."""
+    ax.set_theta_direction(-1)
+    ax.set_theta_zero_location("N")
+    ax.set_xticks([0, np.pi / 2, np.pi, 3 * np.pi / 2], ["N", "E", "S", "W"])
+
+
+def format_radial_axis(ax: "PolarAxes", x: str, scale_angle: float | None) -> None:
+    """
+    Format radial axis of polar plot.
+
+    Parameters
+    ----------
+    ax : PolarAxes
+        Axis to format.
+    x : str
+        Label of the radial axis.
+    scale_angle : float | None
+        Angle to position the label.
+
+    Returns
+    -------
+    None
+
+    See Also
+    --------
+    create_polar_ax : The axis it formats.
+    polarPlot : Calls it.
+
+    Examples
+    --------
+    .. plot::
+
+       >>> from lair.air import create_polar_ax, format_radial_axis
+       >>> ax = create_polar_ax()
+       >>> ax.set_rlim(0, 10)
+       (0.0, 10.0)
+       >>> format_radial_axis(ax, "wind speed [m/s]", scale_angle=45)
+    """
+    if scale_angle is not None:
+        ax.set_rlabel_position(scale_angle)
+    ha = "right" if ax.get_rlabel_position() > 180 else "left"
+    ax.text(np.deg2rad(ax.get_rlabel_position()), max(ax.get_yticks()), x, ha=ha)
+    # TODO
+    # auto.text
+    # when xbins is a list, x label is not positioned well
+    return None
+
+
+def polarPlot(
+    data: pd.DataFrame,
+    param: str,
+    x: str = "ws",
+    wd: str = "wd",
+    statistic: str = "mean",
+    units: str | None = None,
+    min_bin: int = 1,
+    xbins: int = 30,
+    scale_angle: float | None = None,
+    ax: "PolarAxes | None" = None,
+) -> "plt.Axes":
+    """
+    Plot polar contour of data.
+
+    Parameters
+    ----------
+    data : pd.DataFrame
+        Data to plot.
+    param : str
+        Parameter to plot.
+    x : str, optional
+        Variable to bin in the radial axis. Defaults to 'ws'.
+    wd : str, optional
+        Variable to bin in the angular axis. Defaults to 'wd'.
+    statistic : str, optional
+        Statistic to plot. Defaults to 'mean'.
+    units : str | None, optional
+        Units of the parameter for the colorbar label. Defaults to None (no
+        units in the label).
+    min_bin : int, optional
+        Minimum count in each bin to plot. Defaults to 1.
+    xbins : int, optional
+        Number of bin edges in the radial axis (``xbins - 1`` bins), or explicit
+        edges; see :func:`bin_polar`. Defaults to 30.
+    scale_angle : float | None, optional
+        Angle to position the radial axis label. Defaults to None.
+    ax : PolarAxes | None, optional
+        Polar axis to plot on, turned to have North at the top and angles
+        running clockwise. Defaults to None: a new one from
+        :func:`create_polar_ax`.
+
+    Returns
+    -------
+    plt.Axes
+        Axis with the plot
+
+    See Also
+    --------
+    bin_polar : Bins the data by wind direction and speed.
+    polarFreq : How often the winds fall in each bin, not a value by wind.
+    create_polar_ax : The axis it draws on.
+
+    Examples
+    --------
+    .. plot::
+
+       >>> import numpy as np
+       >>> import pandas as pd
+       >>> from lair.air import polarPlot
+       >>> rng = np.random.default_rng(0)
+       >>> n = 20000
+       >>> data = pd.DataFrame(
+       ...     {
+       ...         "ws": rng.gamma(2.0, 1.5, n),  # wind speed [m/s]
+       ...         "wd": rng.uniform(0, 360, n),  # wind direction [degrees]
+       ...     }
+       ... )
+       >>> data["CH4"] = (
+       ...     2000
+       ...     + 30 * data["ws"] * (1 + np.cos(np.radians(data["wd"] - 90)))
+       ...     + rng.normal(0, 20, n)
+       ... )
+       >>> ax = polarPlot(data, "CH4", units="ppb", min_bin=10)
+    """
+    binned_data = bin_polar(data, x=x, wd=wd, xbins=xbins)
+
+    agg = (
+        binned_data[[param, "radian_bin", "x_bin"]]
+        # observed=False keeps empty speed bins in the grid (pandas 3 defaults
+        # to True, which would drop them before the unstack)
+        .groupby(["radian_bin", "x_bin"], observed=False)
+        .agg([statistic, "count"])[param]
+        .unstack()
+    )
+
+    # Filter by count in each bin
+    bins_n = agg["count"]
+    agg = cast(pd.DataFrame, agg[statistic]).where(bins_n >= min_bin)
+
+    # Keep all 16 direction sectors (empty ones as NaN) so the grid is evenly
+    # spaced and circularize_radial_data closes it at N, not mid-circle
+    agg = agg.reindex(sector_radians())
+
+    theta, r, c = circularize_radial_data(agg)
+
+    if ax is None:
+        ax = create_polar_ax()
+    else:
+        _north_up(ax)
+
+    p = ax.contourf(theta, r, c, cmap="YlOrRd")
+    cb = cast("Figure", ax.get_figure()).colorbar(
+        p,
+        ax=ax,
+        pad=0.07,
+        label=_with_units(f"{statistic.capitalize()} {param}", units),
+    )
+    # Keep the colorbar on the axes so callers can adjust it
+    ax.colorbar = cb  # pyrefly: ignore[missing-attribute]
+
+    format_radial_axis(ax, x, scale_angle)
+
+    return ax
+
+
+def polarFreq(
+    data: pd.DataFrame,
+    x: str = "ws",
+    wd: str = "wd",
+    xbins: int = 30,
+    scale_angle: float | None = None,
+    ax: "PolarAxes | None" = None,
+) -> "plt.Axes":
+    """
+    Plot the contoured frequency of the data.
+
+    The colorbar is the percent of all the samples that fall in each bin of
+    direction and ``x``, so the bins add up to 100; empty bins are blank.
+
+    Parameters
+    ----------
+    data : pd.DataFrame
+        Data to plot.
+    x : str, optional
+        Variable to bin in the radial axis. Defaults to 'ws'.
+    wd : str, optional
+        Variable to bin in the angular axis. Defaults to 'wd'.
+    xbins : int, optional
+        Number of bin edges in the radial axis (``xbins - 1`` bins), or explicit
+        edges; see :func:`bin_polar`. Defaults to 30.
+    scale_angle : float | None, optional
+        Angle to position the radial axis label. Defaults to None.
+    ax : PolarAxes | None, optional
+        Polar axis to plot on, turned to have North at the top and angles
+        running clockwise. Defaults to None: a new one from
+        :func:`create_polar_ax`.
+
+    Returns
+    -------
+    plt.Axes
+        Axis with the plot
+
+    See Also
+    --------
+    bin_polar : Bins the data by wind direction and speed.
+    polarPlot : A statistic of a variable (its mean, say) in each bin, not the count.
+    create_polar_ax : The axis it draws on.
+
+    Examples
+    --------
+    .. plot::
+
+       >>> import numpy as np
+       >>> import pandas as pd
+       >>> from lair.air import polarFreq
+       >>> rng = np.random.default_rng(0)
+       >>> n = 20000
+       >>> data = pd.DataFrame(
+       ...     {
+       ...         "ws": rng.gamma(2.0, 1.5, n),  # wind speed [m/s]
+       ...         "wd": rng.uniform(0, 360, n),  # wind direction [degrees]
+       ...     }
+       ... )
+       >>> data["CH4"] = (
+       ...     2.0
+       ...     + 0.03 * data["ws"] * (1 + np.cos(np.radians(data["wd"] - 90)))
+       ...     + rng.normal(0, 0.02, n)
+       ... )
+       >>> ax = polarFreq(data)
+    """
+    binned_data = bin_polar(data, x=x, wd=wd, xbins=xbins)
+
+    # observed=False keeps empty speed bins in the grid (count 0); pandas 3
+    # defaults to True, which would drop them before the unstack
+    counts = (
+        binned_data.groupby(["radian_bin", "x_bin"], observed=False).size().unstack()
+    )
+    # Keep all 16 direction sectors (empty ones count 0) so the grid is evenly
+    # spaced and circularize_radial_data closes it at N, not mid-circle
+    counts = counts.reindex(sector_radians(), fill_value=0)
+
+    # Convert to percent of all the samples before circularize_radial_data repeats
+    # the north row to close the circle, so north is counted once. nansum guards
+    # against a NaN in the grid, which would make a plain sum NaN.
+    percent = counts / np.nansum(counts.to_numpy()) * 100
+
+    theta, r, c = circularize_radial_data(percent)
+
+    # Set empty bins (0) to nan
+    c[c == 0] = np.nan
+
+    if ax is None:
+        ax = create_polar_ax()
+    else:
+        _north_up(ax)
+
+    p = ax.contourf(theta, r, c, cmap="binary")
+    cast("Figure", ax.get_figure()).colorbar(p, ax=ax, pad=0.07, label="Frequency [%]")
+
+    format_radial_axis(ax, x, scale_angle)
+
+    return ax
 
 
 # %% Wind
@@ -289,3 +598,74 @@ def wind_direction(u, v):
     calm = (np.asarray(u) == 0) & (np.asarray(v) == 0)
     # multiply rather than index, so pandas/xarray inputs keep their labels
     return direction * np.where(calm, np.nan, 1.0)
+
+
+def windvectorPlot(
+    data: pd.DataFrame,
+    wd: str = "wd",
+    ws: str = "ws",
+    ax: "plt.Axes | None" = None,
+    unit_length: bool = False,
+    **kwargs,
+) -> "plt.Axes":
+    """
+    Plot wind vectors.
+
+    Parameters
+    ----------
+    data : pd.DataFrame
+        Data to plot.
+    wd : str, optional
+        Wind direction variable. Defaults to 'wd'.
+    ws : str, optional
+        Wind speed variable. Defaults to 'ws'.
+    ax : plt.Axes | None, optional
+        Axis to plot on. Defaults to None.
+    unit_length : bool, optional
+        Normalize vectors to unit length. Defaults to False.
+    **kwargs
+        Additional arguments to pass to plt.quiver.
+
+    Returns
+    -------
+    plt.Axes
+        Axis with the plot
+
+    See Also
+    --------
+    wind_components : The u and v of a wind speed and direction.
+    polarPlot : The same wind data as a function of direction.
+
+    Examples
+    --------
+    Winds turning from north-westerly to southerly over six hours, drawn at
+    their speed:
+
+    .. plot::
+
+       >>> import pandas as pd
+       >>> from lair.air import windvectorPlot
+       >>> times = pd.date_range("2024-01-15 00:00", periods=6, freq="1h")
+       >>> winds = pd.DataFrame(
+       ...     {"wd": [315, 300, 270, 240, 210, 180], "ws": [2, 3, 4, 3, 2, 1]},
+       ...     index=times,
+       ... )
+       >>> ax = windvectorPlot(winds)
+    """
+    import matplotlib.pyplot as plt
+
+    if ax is None:
+        fig, ax = plt.subplots()
+
+    u, v = wind_components(data[ws], data[wd])
+
+    if unit_length:
+        # Normalize vectors to unit length
+        u = u / data[ws]
+        v = v / data[ws]
+
+    # Plot wind vectors
+    ax.quiver(data.index, data[ws], u, v, **kwargs)
+    cast("Figure", ax.get_figure()).autofmt_xdate()
+
+    return ax
