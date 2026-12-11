@@ -1109,7 +1109,9 @@ class Inventory:
         -------
         xr.DataArray
             The total, along ``time`` only, with the mass unit in its ``units``
-            attribute. It is lazy for an inventory read from files:
+            attribute. It is NaN, not 0, where no cell has data (every cell NaN,
+            as over a region outside the country of an EPA or GFEI grid, or a
+            ``clip(geom=)`` that keeps no cell with data). It is lazy for an inventory read from files:
             ``compute()`` reads them.
 
         See Also
@@ -1124,7 +1126,7 @@ class Inventory:
             per cell, has no area to multiply by the cell's area).
         """
         x_dim, y_dim = self.data.rio.x_dim, self.data.rio.y_dim
-        cells = self.absolute_emissions.sum([x_dim, y_dim])
+        cells = self.absolute_emissions.sum([x_dim, y_dim], min_count=1)
         # Summed over the cells, the per-gridcell names no longer describe it
         cells.attrs = {}
         return sum_sectors(cells)
