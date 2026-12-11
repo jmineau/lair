@@ -147,7 +147,8 @@ def _winds_frame(u_grid, v_grid, lon: float, times) -> pd.DataFrame:
     lon : float
         Longitude of the point.
     times : list[dt.datetime]
-        Valid times, used as the index.
+        Valid times, used as the index in naive UTC (:ref:`the UTC rule
+        <utc-rule>`).
 
     Returns
     -------
@@ -180,7 +181,8 @@ def _winds_frame(u_grid, v_grid, lon: float, times) -> pd.DataFrame:
         np.asarray(u_grid, dtype=float), np.asarray(v_grid, dtype=float), lon
     )
     return pd.DataFrame(
-        {"u": u, "v": v, "ws": np.hypot(u, v), "wd": wind_direction(u, v)}, index=times
+        {"u": u, "v": v, "ws": np.hypot(u, v), "wd": wind_direction(u, v)},
+        index=to_naive_utc(times),
     )
 
 
@@ -229,8 +231,9 @@ class Winds:
         one id per time
     data : pd.DataFrame
         10 m winds: ``u``, ``v`` (earth-relative), ``ws`` (speed from u and v)
-        and ``wd`` (the direction it blows from, degrees). The index is ``times``
-        as given, so tz-aware times keep their time zone.
+        and ``wd`` (the direction it blows from, degrees). The index is ``times`` in
+        naive UTC, as in the rest of lair, whatever zone they were given in;
+        :func:`~lair.clock.convert_timezones` moves it to local time.
 
     See Also
     --------

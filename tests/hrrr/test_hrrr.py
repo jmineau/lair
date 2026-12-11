@@ -391,9 +391,10 @@ def test_winds_end_to_end(monkeypatch):
 
 
 def test_winds_reads_utc_hour_for_aware_times(monkeypatch):
-    """Aware times read the analysis of their UTC hour; the index keeps their zone."""
+    """Aware times read the analysis of their UTC hour; the index is naive UTC."""
     from zoneinfo import ZoneInfo
 
+    import pandas as pd
     import xarray as xr
 
     lon, lat = -97.5, 38.5
@@ -422,8 +423,9 @@ def test_winds_reads_utc_hour_for_aware_times(monkeypatch):
     winds = hrrr.Winds(lat=lat, lon=lon, times=times)
 
     assert sorted(key for _, key in s3.requested) == sorted(objects)
-    assert list(winds.data.index) == times
-    assert str(winds.data.index.tz) == "America/Denver"
+    # The index is naive UTC, whatever zone the times were asked in (#479)
+    assert list(winds.data.index) == list(pd.DatetimeIndex(utc_hours))
+    assert winds.data.index.tz is None
     np.testing.assert_allclose(winds.data["u"], [3.0, -2.0], atol=1e-6)
     np.testing.assert_allclose(winds.data["v"], [4.0, 0.5], atol=1e-6)
 
