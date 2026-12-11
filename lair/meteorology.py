@@ -23,6 +23,11 @@ a temperature (``T``, ``Tv``) outside 150 to 350 K, or a pressure (``p``,
 a ``ValueError`` that names the argument. Drop the stale attribute, or set it to
 the unit the values have now.
 
+A unit of the wrong kind for its argument is refused with a pint
+``DimensionalityError`` that names the argument: ``"mb"`` is millibarn to pint
+(an area), not millibar (write ``"mbar"`` or ``"hPa"``), and a length is not a
+temperature.
+
 .. note::
     It would be nice to wrap these functions with `pint` end to end, but numpy
     and xarray inputs make that awkward.
@@ -51,40 +56,67 @@ _cp = float(constants.cp.m_as("J / kg / K"))
 _g = float(constants.g.m_as("m / s**2"))
 _epsilon = float(constants.epsilon.m_as("dimensionless"))
 
-# Earth's range of each argument in SI (low, high, unit): a value outside it was
-# converted wrongly, usually twice (a DataArray converted by hand that still
-# carries its old ``units`` attribute)
+# The SI unit each argument must have the dimension of (a unit of another kind,
+# such as "mb" read by pint as millibarn, is refused), and the range Earth allows
+# some of them in that unit: a value outside it was converted wrongly, usually
+# twice (a DataArray converted by hand that still carries its old ``units``
+# attribute)
+_UNITS = {
+    **dict.fromkeys(("T", "Tv", "theta"), "K"),
+    **dict.fromkeys(("p", "p0", "p1", "p2", "e"), "Pa"),
+    **dict.fromkeys(("Z1", "Z2", "deltaz"), "m"),
+    "V": "m**3",
+    "m": "kg",
+    "n": "mol",
+    "rho": "kg / m**3",
+    "alpha": "m**3 / kg",
+    "R": "J / kg / K",
+    "q": "dimensionless",
+}
 _RANGES = {
-    **dict.fromkeys(("T", "Tv"), (150.0, 350.0, "K")),
-    **dict.fromkeys(("p", "p0", "p1", "p2", "e"), (0.0, 110_000.0, "Pa")),
+    **dict.fromkeys(("T", "Tv"), (150.0, 350.0)),
+    **dict.fromkeys(("p", "p0", "p1", "p2", "e"), (0.0, 110_000.0)),
 }
 
 _P = ParamSpec("_P")
 _R = TypeVar("_R")
 
 
-def _to_si(x: Any) -> Any:
-    """Return ``x`` as a plain SI magnitude if it carries pint units or a ``units`` attribute."""
+def _magnitude(q: Any, name: str) -> Any:
+    """Return the magnitude of pint Quantity ``q`` in SI, refusing a unit of the wrong kind for ``name``."""
+    if name not in _UNITS:
+        return q.to_base_units().magnitude
+    try:
+        return q.m_as(_UNITS[name])
+    except pint.DimensionalityError as err:
+        raise pint.DimensionalityError(
+            err.units1, err.units2, err.dim1, err.dim2, f" (argument {name})"
+        ) from None
+
+
+def _to_si(x: Any, name: str) -> Any:
+    """Return ``x``, the argument ``name``, as a plain SI magnitude if it carries pint units or a ``units`` attribute."""
     # pint's stubs type pint.Quantity as a TypeVar; at runtime it is the class
     # every registry's Quantity subclasses
     # pyrefly: ignore[invalid-argument]
     if isinstance(x, pint.Quantity):
-        return x.to_base_units().magnitude
+        return _magnitude(x, name)
     # pyrefly: ignore[invalid-argument]
     if isinstance(x, xr.DataArray) and "units" in x.attrs:
         # Only the data: ``quantify()`` would also turn a coordinate with a
         # ``units`` attribute into a pint index, which the result then carries
-        q = units.Quantity(x.data, x.attrs["units"]).to_base_units()
-        return x.copy(data=q.magnitude).drop_attrs(deep=False)
+        q = units.Quantity(x.data, x.attrs["units"])
+        return x.copy(data=_magnitude(q, name)).drop_attrs(deep=False)
     # pyrefly: ignore[invalid-argument]
     if isinstance(x, xr.DataArray) and isinstance(x.data, pint.Quantity):
-        return x.copy(data=x.data.to_base_units().magnitude)
+        return x.copy(data=_magnitude(x.data, name))
     return x
 
 
 def _check_range(name: str, value: Any) -> None:
     """Raise if ``value``, already in SI, lies outside Earth's range for ``name``."""
-    low, high, unit = _RANGES[name]
+    low, high = _RANGES[name]
+    unit = _UNITS[name]
     a = np.asarray(value, dtype=float)
     if np.any((a < low) | (a > high)):  # NaN passes
         raise ValueError(
@@ -96,13 +128,13 @@ def _check_range(name: str, value: Any) -> None:
 
 
 def _si_inputs(func: Callable[_P, _R]) -> Callable[_P, _R]:
-    """Convert any pint Quantity arguments of ``func`` to SI and check their range."""
+    """Convert any pint Quantity arguments of ``func`` to SI, checking their kind and range."""
     signature = inspect.signature(func)
 
     @functools.wraps(func)
     def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
         bound = signature.bind(*args, **kwargs)
-        si = {name: _to_si(value) for name, value in bound.arguments.items()}
+        si = {name: _to_si(value, name) for name, value in bound.arguments.items()}
         for name, value in si.items():
             if name in _RANGES:
                 _check_range(name, value)
