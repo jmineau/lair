@@ -74,7 +74,7 @@ def _to_si(x: Any) -> Any:
     if isinstance(x, xr.DataArray) and "units" in x.attrs:
         # Only the data: ``quantify()`` would also turn a coordinate with a
         # ``units`` attribute into a pint index, which the result then carries
-        q = units.Quantity(x.values, x.attrs["units"]).to_base_units()
+        q = units.Quantity(x.data, x.attrs["units"]).to_base_units()
         return x.copy(data=q.magnitude).drop_attrs(deep=False)
     # pyrefly: ignore[invalid-argument]
     if isinstance(x, xr.DataArray) and isinstance(x.data, pint.Quantity):
