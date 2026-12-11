@@ -125,6 +125,19 @@ class TestValleyHeatDeficit:
                 rtol=1e-3,
             )
 
+    def test_layer_tv_outside_earths_range_does_not_raise(self):
+        # A glitch in a real sounding (SLC, 2023-01-17 00Z) gave the bottom
+        # layer a hypsometric Tv of 388 K; meteorology's range check stops at
+        # 350 K, and one bad level must not stop the series
+        times = pd.date_range("2024-01-01", periods=2, freq="12h")
+        ds, z, T, p = _sounding(times)
+        p1 = p[0] * np.exp(-G * (z[1] - z[0]) / (RD * 390.0))  # layer Tv = 390 K
+        ds["pressure"][0, 1] = p1 / 100
+        vhd = pcaps.valleyheatdeficit(ds, integration_height=2200)
+        assert np.isfinite(vhd.iloc[0])
+        assert vhd.iloc[0] == pytest.approx(_reference_vhd(z, T, p), rel=0.05)
+        assert vhd.iloc[1] == pytest.approx(_reference_vhd(z, T, p), rel=1e-3)
+
     def test_all_missing_single_sounding_is_nan(self):
         ds, *_ = _sounding(pd.DatetimeIndex(["2024-01-01"]))
         ds["temperature"][:] = np.nan

@@ -15,8 +15,8 @@ import pandas as pd
 import xarray as xr
 
 from lair.clock import to_naive_utc
-from lair.constants import cp
-from lair.meteorology import hypsometric, ideal_gas_law, poisson
+from lair.constants import Rd, cp
+from lair.meteorology import hypsometric, poisson
 
 
 def valleyheatdeficit(data: xr.Dataset, integration_height: float) -> pd.Series:
@@ -118,8 +118,10 @@ def valleyheatdeficit(data: xr.Dataset, integration_height: float) -> pd.Series:
     Tv = np.concatenate([Tv_layer[:, :1], inner, Tv_layer[:, -1:]], axis=1)
     Tv = xr.DataArray(Tv, coords=T.coords, dims=T.dims)
 
-    # Calculate the density using the ideal gas law
-    rho = ideal_gas_law(solve_for="rho", p=p, T=Tv)  # kg/m3
+    # Density from the ideal gas law, written out: a glitch in a real sounding
+    # can give a layer Tv outside meteorology's range check (388 K at SLC on
+    # 2023-01-17 00Z), and one bad level must not stop a whole series
+    rho = p / (Rd.m_as("J / kg / K") * Tv)  # kg/m3
 
     # Integrate each sounding with the trapezoid method over its own levels:
     # a layer with a missing end (below that sounding's ground) adds nothing

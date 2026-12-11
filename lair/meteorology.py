@@ -16,6 +16,13 @@ on the way in (so ``850 * units("hPa")`` becomes ``85000.0`` and ``0 degC``
 becomes ``273.15``), and the result is still a plain SI number, never a
 Quantity. Attach units to the result yourself if you want them.
 
+Arithmetic keeps an xarray attribute, so a DataArray you converted by hand
+(``t + 273.15``) still says ``degC`` and would be converted twice. To catch it,
+a temperature (``T``, ``Tv``) outside 150 to 350 K, or a pressure (``p``,
+``p0``, ``p1``, ``p2``, ``e``) outside 0 to 110000 Pa, after conversion raises
+a ``ValueError`` that names the argument. Drop the stale attribute, or set it to
+the unit the values have now.
+
 .. note::
     It would be nice to wrap these functions with `pint` end to end, but numpy
     and xarray inputs make that awkward.
@@ -23,6 +30,7 @@ Quantity. Attach units to the result yourself if you want them.
 """
 
 import functools
+import inspect
 from collections.abc import Callable
 from typing import Any, ParamSpec, TypeVar
 
@@ -42,6 +50,14 @@ _kb = float(constants.kb.m_as("J / K"))
 _cp = float(constants.cp.m_as("J / kg / K"))
 _g = float(constants.g.m_as("m / s**2"))
 _epsilon = float(constants.epsilon.m_as("dimensionless"))
+
+# Earth's range of each argument in SI (low, high, unit): a value outside it was
+# converted wrongly, usually twice (a DataArray converted by hand that still
+# carries its old ``units`` attribute)
+_RANGES = {
+    **dict.fromkeys(("T", "Tv"), (150.0, 350.0, "K")),
+    **dict.fromkeys(("p", "p0", "p1", "p2", "e"), (0.0, 110_000.0, "Pa")),
+}
 
 _P = ParamSpec("_P")
 _R = TypeVar("_R")
@@ -63,16 +79,33 @@ def _to_si(x: Any) -> Any:
     return x
 
 
+def _check_range(name: str, value: Any) -> None:
+    """Raise if ``value``, already in SI, lies outside Earth's range for ``name``."""
+    low, high, unit = _RANGES[name]
+    a = np.asarray(value, dtype=float)
+    if np.any((a < low) | (a > high)):  # NaN passes
+        raise ValueError(
+            f"{name} runs from {np.nanmin(a):g} to {np.nanmax(a):g} {unit} in SI, "
+            f"outside Earth's range ({low:g} to {high:g} {unit}). If it was "
+            "converted by hand, its `units` attribute is stale: drop it or set it "
+            "to the unit the values have now (`.assign_attrs(units=...)`)."
+        )
+
+
 def _si_inputs(func: Callable[_P, _R]) -> Callable[_P, _R]:
-    """Convert any pint Quantity arguments of ``func`` to SI magnitudes."""
+    """Convert any pint Quantity arguments of ``func`` to SI and check their range."""
+    signature = inspect.signature(func)
 
     @functools.wraps(func)
     def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
-        si_args = [_to_si(a) for a in args]
-        si_kwargs = {k: _to_si(v) for k, v in kwargs.items()}
+        bound = signature.bind(*args, **kwargs)
+        si = {name: _to_si(value) for name, value in bound.arguments.items()}
+        for name, value in si.items():
+            if name in _RANGES:
+                _check_range(name, value)
         # Same arguments, only their units stripped
         # pyrefly: ignore[invalid-param-spec]
-        return func(*si_args, **si_kwargs)
+        return func(**si)
 
     return wrapper
 
