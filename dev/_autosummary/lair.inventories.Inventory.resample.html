@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=248d85a2"></script>
+    <script src="../_static/documentation_options.js?v=ecf770a6"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev125+gd691056aa" />
+  <meta name="docsearch:version" content="2026.12.13.dev141+g82f5b4f1a" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -516,6 +516,7 @@
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="lair.inventories.Inventory.html">lair.inventories.Inventory</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.absolute_emissions.html">lair.inventories.Inventory.absolute_emissions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.collapsed.html">lair.inventories.Inventory.collapsed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.crs.html">lair.inventories.Inventory.crs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.data.html">lair.inventories.Inventory.data</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.gridcell_area.html">lair.inventories.Inventory.gridcell_area</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.total_emissions.html">lair.inventories.Inventory.total_emissions</a></li>
@@ -806,8 +807,11 @@
 <dt class="sig sig-object py" id="lair.inventories.Inventory.resample">
 <span class="sig-prename descclassname"><span class="pre">Inventory.</span></span><span class="sig-name descname"><span class="pre">resample</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resolution</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'conservative'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inplace</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/inventories.html#Inventory.resample"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.inventories.Inventory.resample" title="Link to this definition">#</a></dt>
 <dd><p>Resample the data to a new resolution.</p>
-<p>A cell with NaN counts as no emissions (0), so an inventory clipped to
-a polygon (<code class="docutils literal notranslate"><span class="pre">clip(geom=)</span></code>) keeps its total.</p>
+<p>NaN means no data (outside a <code class="docutils literal notranslate"><span class="pre">clip(geom=)</span></code>, or outside the country of
+an EPA or GFEI grid). The total is kept: a new cell that holds part of
+a NaN cell and part of a cell with data gets the emission of the part
+with data, and a new cell with no data at all stays NaN, so a regional
+mean does not count no data as zero.</p>
 <p>The new grid covers the whole inventory. When the resolution does not
 divide its width, the last row or column reaches past the edge and holds
 only what was inside, so the total is kept (see <a class="reference internal" href="lair.geo.resample.html#lair.geo.resample" title="lair.geo.resample"><code class="xref py py-func docutils literal notranslate"><span class="pre">lair.geo.resample()</span></code></a>).

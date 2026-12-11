@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=248d85a2"></script>
+    <script src="../../_static/documentation_options.js?v=ecf770a6"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev125+gd691056aa" />
+  <meta name="docsearch:version" content="2026.12.13.dev141+g82f5b4f1a" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -461,31 +461,33 @@
 
 <span class="sd">:func:`parallelize` wraps a function so that it maps over an iterable with a</span>
 <span class="sd">``multiprocessing`` pool. It counts only the CPUs this process may use (a</span>
-<span class="sd">Slurm job's, not the whole node's).</span>
+<span class="sd">Slurm job's or a container's CPU quota, not the whole node's).</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">multiprocessing</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">dask.system</span>
+
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_allowed_cpus</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_resolve_workers</span><span class="p">(</span><span class="n">workers</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Count the CPUs this process may run on.</span>
+<span class="sd">    Return ``workers``, with -1 turned into the CPUs this process may use.</span>
 
-<span class="sd">    A batch job or ``taskset`` can limit a process to a few CPUs of a machine</span>
-<span class="sd">    that has many; ``multiprocessing.cpu_count()`` counts them all.</span>
-<span class="sd">    Where the system does not report the allowed CPUs (macOS and Windows), this</span>
-<span class="sd">    is the machine's CPU count.</span>
+<span class="sd">    Dask's count honors a CPU affinity (a Slurm job, ``taskset``) and a</span>
+<span class="sd">    container's CPU quota; ``multiprocessing.cpu_count()`` counts the machine's.</span>
+<span class="sd">    ``0`` or a number below -1 raises a ``ValueError``.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">os</span><span class="p">,</span> <span class="s2">"sched_getaffinity"</span><span class="p">):</span>
-        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">sched_getaffinity</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">cpu_count</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">workers</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span> <span class="ow">and</span> <span class="n">workers</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"workers must be at least 1, or -1 for every CPU, got </span><span class="si">{</span><span class="n">workers</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">dask</span><span class="o">.</span><span class="n">system</span><span class="o">.</span><span class="n">cpu_count</span><span class="p">()</span> <span class="k">if</span> <span class="n">workers</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span> <span class="k">else</span> <span class="n">workers</span>
 
 
 <div class="viewcode-block" id="parallelize">
@@ -501,10 +503,10 @@
 <span class="sd">    workers : int, optional</span>
 <span class="sd">        The number of worker processes. Uses the minimum of the number of</span>
 <span class="sd">        items in the iterable and ``workers``, and never more than the CPUs</span>
-<span class="sd">        this process may run on (a Slurm job's CPUs, not every CPU of the</span>
-<span class="sd">        node; macOS and Windows count the machine's CPUs). ``-1`` uses all of</span>
-<span class="sd">        those CPUs. Default is 1. ``0`` or a number below ``-1`` raises a</span>
-<span class="sd">        ``ValueError``.</span>
+<span class="sd">        this process may run on (a Slurm job's CPUs or a container's CPU quota,</span>
+<span class="sd">        not every CPU of the node; macOS and Windows count the machine's CPUs).</span>
+<span class="sd">        ``-1`` uses all of those CPUs. Default is 1. ``0`` or a number below</span>
+<span class="sd">        ``-1`` raises a ``ValueError``.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -547,10 +549,7 @@
 <span class="sd">    under ``if __name__ == "__main__":``, so that each worker can import the</span>
 <span class="sd">    script without running the call again.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="n">workers</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span> <span class="ow">and</span> <span class="n">workers</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"workers must be at least 1, or -1 for every CPU, got </span><span class="si">{</span><span class="n">workers</span><span class="si">}</span><span class="s2">"</span>
-        <span class="p">)</span>
+    <span class="n">workers</span> <span class="o">=</span> <span class="n">_resolve_workers</span><span class="p">(</span><span class="n">workers</span><span class="p">)</span>
     <span class="n">func_name</span> <span class="o">=</span> <span class="n">func</span><span class="o">.</span><span class="vm">__name__</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">parallelized</span><span class="p">(</span><span class="n">iterable</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
@@ -573,18 +572,15 @@
         <span class="n">items</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">iterable</span><span class="p">)</span>
 
         <span class="c1"># Determine the number of processes to use</span>
-        <span class="n">cpu_count</span> <span class="o">=</span> <span class="n">_allowed_cpus</span><span class="p">()</span>
-        <span class="k">if</span> <span class="n">workers</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
-            <span class="n">processes</span> <span class="o">=</span> <span class="n">cpu_count</span>
-        <span class="k">elif</span> <span class="n">workers</span> <span class="o">&gt;</span> <span class="n">cpu_count</span><span class="p">:</span>
+        <span class="n">cpu_count</span> <span class="o">=</span> <span class="n">dask</span><span class="o">.</span><span class="n">system</span><span class="o">.</span><span class="n">cpu_count</span><span class="p">()</span>
+        <span class="n">processes</span> <span class="o">=</span> <span class="n">workers</span>
+        <span class="k">if</span> <span class="n">processes</span> <span class="o">&gt;</span> <span class="n">cpu_count</span><span class="p">:</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
                 <span class="s2">"</span><span class="si">%s</span><span class="s2"> processes requested, but this process may use only </span><span class="si">%d</span><span class="s2"> CPU(s)."</span><span class="p">,</span>
                 <span class="n">workers</span><span class="p">,</span>
                 <span class="n">cpu_count</span><span class="p">,</span>
             <span class="p">)</span>
             <span class="n">processes</span> <span class="o">=</span> <span class="n">cpu_count</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">processes</span> <span class="o">=</span> <span class="n">workers</span>
 
         <span class="k">if</span> <span class="n">processes</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">):</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>

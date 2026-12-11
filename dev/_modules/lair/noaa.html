@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=248d85a2"></script>
+    <script src="../../_static/documentation_options.js?v=ecf770a6"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev125+gd691056aa" />
+  <meta name="docsearch:version" content="2026.12.13.dev141+g82f5b4f1a" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -506,7 +506,7 @@
 <span class="n">GML_DIR_ENV</span> <span class="o">=</span> <span class="s2">"LAIR_GML_DIR"</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_open_mfdataset</span><span class="p">(</span><span class="n">files</span><span class="p">,</span> <span class="n">preprocess</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">parallel</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_open_mfdataset</span><span class="p">(</span><span class="n">files</span><span class="p">,</span> <span class="n">preprocess</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Open ``files`` as one dataset, combined the way xarray does it today.</span>
 
@@ -515,9 +515,10 @@
 <span class="sd">    CarbonTracker mole fractions load. Naming today's values keeps the result</span>
 <span class="sd">    the same on any xarray, and keeps the warning quiet.</span>
 
-<span class="sd">    With ``parallel=True`` the files are opened in worker processes, one for</span>
-<span class="sd">    each CPU this process may use (no more than there are files), not on</span>
-<span class="sd">    dask's default threads. netCDF-C and HDF5 are not thread-safe, and xarray</span>
+<span class="sd">    With ``workers`` other than 1 the files are opened in worker processes, not</span>
+<span class="sd">    on dask's default threads: ``workers`` of them, or for -1 as many as the</span>
+<span class="sd">    ``num_workers`` of dask's config if it is set, else one for each CPU this</span>
+<span class="sd">    process may use. No more than there are files. netCDF-C and HDF5 are not thread-safe, and xarray</span>
 <span class="sd">    holds its lock only while it opens a file, not while it reads the file's</span>
 <span class="sd">    variables and attributes, so opening files on threads at once crashes the</span>
 <span class="sd">    process or fails with an HDF error (issue #121). Worker processes start by</span>
@@ -531,23 +532,28 @@
 
 <span class="sd">    A daemonic process, such as a worker of :func:`lair.parallel.parallelize`,</span>
 <span class="sd">    may not start processes of its own, so there the files are opened one at a</span>
-<span class="sd">    time, as with ``parallel=False``; the result is the same.</span>
+<span class="sd">    time, as with ``workers=1``; the result is the same.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="n">parallel</span> <span class="ow">and</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">current_process</span><span class="p">()</span><span class="o">.</span><span class="n">daemon</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">workers</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">current_process</span><span class="p">()</span><span class="o">.</span><span class="n">daemon</span><span class="p">:</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
             <span class="s2">"Opening the files one at a time: this is a worker process, and a "</span>
             <span class="s2">"worker may not start processes of its own."</span>
         <span class="p">)</span>
-        <span class="n">parallel</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="n">workers</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="n">parallel</span> <span class="o">=</span> <span class="n">workers</span> <span class="o">!=</span> <span class="mi">1</span>
     <span class="k">if</span> <span class="n">parallel</span><span class="p">:</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">xarray.backends.locks</span><span class="w"> </span><span class="kn">import</span> <span class="n">HDF5_LOCK</span><span class="p">,</span> <span class="n">NETCDFC_LOCK</span><span class="p">,</span> <span class="n">combine_locks</span>
 
         <span class="c1"># The lock xarray's netCDF4 backend uses for local files</span>
         <span class="n">lock</span> <span class="o">=</span> <span class="n">combine_locks</span><span class="p">([</span><span class="n">NETCDFC_LOCK</span><span class="p">,</span> <span class="n">HDF5_LOCK</span><span class="p">])</span>
-        <span class="c1"># dask's count honors a Slurm job's or taskset's CPU limit</span>
-        <span class="n">workers</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">files</span><span class="p">),</span> <span class="n">CPU_COUNT</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">workers</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+            <span class="c1"># A cap the user set in dask's config; else the CPUs this process</span>
+            <span class="c1"># may use (dask's count honors a Slurm job's or taskset's limit)</span>
+            <span class="n">workers</span> <span class="o">=</span> <span class="n">dask</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"num_workers"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="n">CPU_COUNT</span>
         <span class="c1"># Takes effect as it is made; the `with` below restores the old config</span>
-        <span class="n">scheduler</span> <span class="o">=</span> <span class="n">dask</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">scheduler</span><span class="o">=</span><span class="s2">"processes"</span><span class="p">,</span> <span class="n">num_workers</span><span class="o">=</span><span class="n">workers</span><span class="p">)</span>
+        <span class="n">scheduler</span> <span class="o">=</span> <span class="n">dask</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">set</span><span class="p">(</span>
+            <span class="n">scheduler</span><span class="o">=</span><span class="s2">"processes"</span><span class="p">,</span> <span class="n">num_workers</span><span class="o">=</span><span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">files</span><span class="p">),</span> <span class="n">workers</span><span class="p">))</span>
+        <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lock</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># xarray's own choice</span>
         <span class="n">scheduler</span> <span class="o">=</span> <span class="n">nullcontext</span><span class="p">()</span>
@@ -568,7 +574,7 @@
         <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
             <span class="s2">"A worker process opening the files stopped. In a script, put the "</span>
             <span class="s1">'code that runs under `if __name__ == "__main__":` (each worker '</span>
-            <span class="s2">"imports the script again), or pass parallel_parse=False to open "</span>
+            <span class="s2">"imports the script again), or pass workers=1 to open "</span>
             <span class="s2">"the files one at a time."</span>
         <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
 
@@ -634,11 +640,22 @@
 <span class="sd">        ``LAIR_CACHE_DIR`` (default ``~/.cache/lair``), and the folder is</span>
 <span class="sd">        made the first time the data is read, so ``cache=False`` needs no</span>
 <span class="sd">        writable folder.</span>
+<span class="sd">    workers : int, optional</span>
+<span class="sd">        How many worker processes ``molefractions`` opens the files with, by</span>
+<span class="sd">        default -1: as many as dask's ``num_workers`` setting if it is set, else</span>
+<span class="sd">        one for each CPU this process may use (never more than there are</span>
+<span class="sd">        files). 1 opens the files one at a time. The workers import the calling</span>
+<span class="sd">        script again, so a script that reads ``molefractions`` needs the</span>
+<span class="sd">        ``if __name__ == "__main__":`` guard. Inside a worker process, such as</span>
+<span class="sd">        one of :func:`~lair.parallel.parallelize`, the files are opened one at a</span>
+<span class="sd">        time whatever this says.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    TypeError</span>
 <span class="sd">        If made as ``CarbonTracker`` itself, which has no gas.</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``workers`` is neither -1 nor at least 1.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
@@ -650,6 +667,8 @@
 <span class="sd">        The directory for the version: ``&lt;root&gt;/&lt;specie&gt;/&lt;version&gt;``.</span>
 <span class="sd">    cache : bool</span>
 <span class="sd">        Whether to cache the data (in ``LAIR_CACHE_DIR``).</span>
+<span class="sd">    workers : int</span>
+<span class="sd">        The worker count ``molefractions`` opens the files with.</span>
 
 <span class="sd">    Methods</span>
 <span class="sd">    -------</span>
@@ -677,15 +696,20 @@
     <span class="n">_molefractions_glob</span><span class="p">:</span> <span class="nb">str</span>
     <span class="c1">#: Name of the cache folder of ``molefractions``, below the version's</span>
     <span class="n">_molefractions_cache_name</span><span class="p">:</span> <span class="nb">str</span>
-    <span class="n">parallel_parse</span><span class="p">:</span> <span class="nb">bool</span>
+    <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">version</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
         <span class="n">carbon_tracker_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">cache</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Initialize a CarbonTracker; the class docstring describes the parameters."""</span>
+        <span class="k">if</span> <span class="n">workers</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span> <span class="ow">and</span> <span class="n">workers</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"workers must be at least 1, or -1 for every CPU, got </span><span class="si">{</span><span class="n">workers</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"specie"</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
                 <span class="s2">"Use CarbonTrackerCH4 / CarbonTrackerCO2, or "</span>
@@ -697,6 +721,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">directory</span> <span class="o">=</span> <span class="n">carbon_tracker_dir</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">specie</span> <span class="o">/</span> <span class="n">version</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">cache</span> <span class="o">=</span> <span class="n">cache</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">workers</span> <span class="o">=</span> <span class="n">workers</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">(version=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="si">}</span><span class="s2">, directory=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">directory</span><span class="si">}</span><span class="s2">)"</span>
@@ -939,7 +964,7 @@
         <span class="k">return</span> <span class="n">open_mfdataset</span><span class="p">(</span>
             <span class="n">files</span><span class="p">,</span>
             <span class="n">preprocess</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_preprocess_molefractions</span><span class="p">,</span>
-            <span class="n">parallel</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">parallel_parse</span><span class="p">,</span>
+            <span class="n">workers</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">workers</span><span class="p">,</span>
         <span class="p">)</span></div>
 
 
@@ -1081,7 +1106,7 @@
             <span class="k">return</span> <span class="n">points</span>
         <span class="n">days</span> <span class="o">=</span> <span class="n">to_naive_utc</span><span class="p">(</span><span class="n">points</span><span class="p">[</span><span class="s2">"time"</span><span class="p">])</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">)</span>
         <span class="c1"># The files of those days, found as molefractions finds its files</span>
-        <span class="n">wanted</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">days</span><span class="p">)</span>
+        <span class="n">wanted</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">days</span><span class="o">.</span><span class="n">dropna</span><span class="p">())</span>  <span class="c1"># a missing time has no day: its row gets NaN</span>
         <span class="n">by_day</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_molefraction_files</span><span class="p">():</span>
             <span class="n">match</span> <span class="o">=</span> <span class="n">_DAY_IN_NAME</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">file</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
@@ -1195,14 +1220,8 @@
 <span class="sd">        The CarbonTracker data root, by default ``$LAIR_CARBONTRACKER_DIR``.</span>
 <span class="sd">    cache : bool, optional</span>
 <span class="sd">        Whether to cache the data, by default True (see :class:`CarbonTracker`).</span>
-<span class="sd">    parallel_parse : bool, optional</span>
-<span class="sd">        Whether ``molefractions`` opens the files in worker processes, one for</span>
-<span class="sd">        each CPU this process may use (default True), or one at a time. The</span>
-<span class="sd">        workers import the calling script again, so a script that reads</span>
-<span class="sd">        ``molefractions`` needs the ``if __name__ == "__main__":`` guard.</span>
-<span class="sd">        Inside a worker process, such as one of</span>
-<span class="sd">        :func:`~lair.parallel.parallelize`, the files are opened one at a time</span>
-<span class="sd">        whatever this says.</span>
+<span class="sd">    workers : int, optional</span>
+<span class="sd">        As for :class:`CarbonTracker`.</span>
 
 <span class="sd">    Methods</span>
 <span class="sd">    -------</span>
@@ -1234,10 +1253,9 @@
         <span class="n">version</span><span class="o">=</span><span class="s2">"CT-CH4-2025"</span><span class="p">,</span>
         <span class="n">carbon_tracker_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">cache</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">parallel_parse</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">workers</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span>
     <span class="p">):</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">version</span><span class="p">,</span> <span class="n">carbon_tracker_dir</span><span class="p">,</span> <span class="n">cache</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">parallel_parse</span> <span class="o">=</span> <span class="n">parallel_parse</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">version</span><span class="p">,</span> <span class="n">carbon_tracker_dir</span><span class="p">,</span> <span class="n">cache</span><span class="p">,</span> <span class="n">workers</span><span class="p">)</span>
 
 <div class="viewcode-block" id="CarbonTrackerCH4.calc_molefractions_pressure">
 <a class="viewcode-back" href="../../_autosummary/lair.noaa.CarbonTrackerCH4.calc_molefractions_pressure.html#lair.noaa.CarbonTrackerCH4.calc_molefractions_pressure">[docs]</a>
@@ -1329,14 +1347,8 @@
 <span class="sd">        The molefraction grid to read, e.g. ``'nam1x1'`` (North America,</span>
 <span class="sd">        1x1 deg, the default) or ``'glb3x2'`` (global, 3x2 deg). Points outside</span>
 <span class="sd">        the grid sample as NaN.</span>
-<span class="sd">    parallel_parse : bool, optional</span>
-<span class="sd">        Whether ``molefractions`` opens the files in worker processes, one for</span>
-<span class="sd">        each CPU this process may use (default True), or one at a time. The</span>
-<span class="sd">        workers import the calling script again, so a script that reads</span>
-<span class="sd">        ``molefractions`` needs the ``if __name__ == "__main__":`` guard.</span>
-<span class="sd">        Inside a worker process, such as one of</span>
-<span class="sd">        :func:`~lair.parallel.parallelize`, the files are opened one at a time</span>
-<span class="sd">        whatever this says.</span>
+<span class="sd">    workers : int, optional</span>
+<span class="sd">        As for :class:`CarbonTracker`.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -1361,11 +1373,10 @@
         <span class="n">carbon_tracker_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">cache</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="n">grid</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"nam1x1"</span><span class="p">,</span>
-        <span class="n">parallel_parse</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">workers</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span>
     <span class="p">):</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">version</span><span class="p">,</span> <span class="n">carbon_tracker_dir</span><span class="p">,</span> <span class="n">cache</span><span class="p">)</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">version</span><span class="p">,</span> <span class="n">carbon_tracker_dir</span><span class="p">,</span> <span class="n">cache</span><span class="p">,</span> <span class="n">workers</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">grid</span> <span class="o">=</span> <span class="n">grid</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">parallel_parse</span> <span class="o">=</span> <span class="n">parallel_parse</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_molefractions_glob</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>  <span class="c1"># pyrefly: ignore[bad-override]</span>

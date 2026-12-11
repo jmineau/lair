@@ -19,6 +19,7 @@ lair.inventories.Inventory
 
    ~Inventory.absolute_emissions
    ~Inventory.collapsed
+   ~Inventory.crs
    ~Inventory.data
    ~Inventory.gridcell_area
    ~Inventory.total_emissions

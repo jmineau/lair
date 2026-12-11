@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=248d85a2"></script>
+    <script src="../_static/documentation_options.js?v=ecf770a6"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev125+gd691056aa" />
+  <meta name="docsearch:version" content="2026.12.13.dev141+g82f5b4f1a" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -558,9 +558,14 @@ the sample was logged:</p>
 <section id="where-the-air-was-taken-in">
 <h2>Where the air was taken in<a class="headerlink" href="#where-the-air-was-taken-in" title="Link to this heading">#</a></h2>
 <p><a class="reference internal" href="../_autosummary/lair.transects.lag_positions.html#lair.transects.lag_positions" title="lair.transects.lag_positions"><code class="xref py py-func docutils literal notranslate"><span class="pre">lag_positions()</span></code></a> moves each sample to where the vehicle
-was <code class="docutils literal notranslate"><span class="pre">lag_s</span></code> earlier. It takes the positions as planar meters or as lon/lat.
-The highest value of the first way out was logged at 1600 m and belongs at
-1200 m, the plume’s center:</p>
+was <code class="docutils literal notranslate"><span class="pre">lag_s</span></code> earlier. Give it the positions in projected meters, a UTM zone
+or another projection that keeps distances: the next step,
+<a class="reference internal" href="../_autosummary/lair.transects.snap_to_route.html#lair.transects.snap_to_route" title="lair.transects.snap_to_route"><code class="xref py py-func docutils literal notranslate"><span class="pre">snap_to_route()</span></code></a>, measures the straight-line distance in the
+units of the positions, so lon/lat would make its <code class="docutils literal notranslate"><span class="pre">max_dist</span></code> degrees, and Web
+Mercator stretches distances by about a third at Salt Lake City’s latitude,
+so they would not agree with the geodesic meters of
+<a class="reference internal" href="../_autosummary/lair.transects.along_route_distance.html#lair.transects.along_route_distance" title="lair.transects.along_route_distance"><code class="xref py py-func docutils literal notranslate"><span class="pre">along_route_distance()</span></code></a>. The highest value of the first
+way out was logged at 1600 m and belongs at 1200 m, the plume’s center:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [3]: </span><span class="kn">from</span><span class="w"> </span><span class="nn">lair.transects</span><span class="w"> </span><span class="kn">import</span> <span class="n">lag_positions</span>
 <span class="gp">   ...:</span>
 <span class="gp">   ...: </span><span class="n">xy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">drive</span><span class="p">[</span><span class="s2">"x"</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">drive</span><span class="p">))])</span>
@@ -578,7 +583,8 @@ to it, or -1 when none is within <code class="docutils literal notranslate"><spa
 <a class="reference internal" href="../_autosummary/lair.transects.split_transits.html#lair.transects.split_transits" title="lair.transects.split_transits"><code class="xref py py-func docutils literal notranslate"><span class="pre">split_transits()</span></code></a> wants the distance along the route of
 each sample. Here the route is a straight line along x, so that is the x of its
 point; for a route with bends, use the cumulative distance of its points
-(<a class="reference internal" href="../_autosummary/lair.transects.along_route_distance.html#lair.transects.along_route_distance" title="lair.transects.along_route_distance"><code class="xref py py-func docutils literal notranslate"><span class="pre">along_route_distance()</span></code></a> for lon/lat). Its table has one
+(<a class="reference internal" href="../_autosummary/lair.transects.along_route_distance.html#lair.transects.along_route_distance" title="lair.transects.along_route_distance"><code class="xref py py-func docutils literal notranslate"><span class="pre">along_route_distance()</span></code></a> of the points’ lon and lat,
+which agrees with UTM meters to within 0.1%). Its table has one
 row for each transit:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [4]: </span><span class="kn">from</span><span class="w"> </span><span class="nn">lair.transects</span><span class="w"> </span><span class="kn">import</span> <span class="n">snap_to_route</span><span class="p">,</span> <span class="n">split_transits</span>
 <span class="gp">   ...:</span>

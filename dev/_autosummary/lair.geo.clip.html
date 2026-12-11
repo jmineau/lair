@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=248d85a2"></script>
+    <script src="../_static/documentation_options.js?v=ecf770a6"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev125+gd691056aa" />
+  <meta name="docsearch:version" content="2026.12.13.dev141+g82f5b4f1a" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -516,6 +516,7 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="lair.inventories.Inventory.html">lair.inventories.Inventory</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.absolute_emissions.html">lair.inventories.Inventory.absolute_emissions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.collapsed.html">lair.inventories.Inventory.collapsed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.crs.html">lair.inventories.Inventory.crs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.data.html">lair.inventories.Inventory.data</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.gridcell_area.html">lair.inventories.Inventory.gridcell_area</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.total_emissions.html">lair.inventories.Inventory.total_emissions</a></li>
@@ -836,7 +837,11 @@ is ‘EPSG:4326’.</p></li>
 <dd class="field-odd"><ul class="simple">
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – Unless exactly one of <code class="docutils literal notranslate"><span class="pre">bbox</span></code> and <code class="docutils literal notranslate"><span class="pre">geom</span></code> is given, or if <code class="docutils literal notranslate"><span class="pre">bbox</span></code>’s
     west edge is east of its east edge (a box across the antimeridian:
-    clip each side, or move the data to 0-360 with <a class="reference internal" href="lair.geo.wrap_lons.html#lair.geo.wrap_lons" title="lair.geo.wrap_lons"><code class="xref py py-func docutils literal notranslate"><span class="pre">wrap_lons()</span></code></a>).</p></li>
+    clip each side, or move the data to 0-360 with <a class="reference internal" href="lair.geo.wrap_lons.html#lair.geo.wrap_lons" title="lair.geo.wrap_lons"><code class="xref py py-func docutils literal notranslate"><span class="pre">wrap_lons()</span></code></a>). Also
+    on geographic data, if the region and the data use different longitude
+    conventions (-180 to 180 against 0 to 360), or if the region is wider
+    than 180 degrees without reaching both edges of the data (a polygon
+    across the antimeridian reads that way).</p></li>
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">extent</span></code> is given (a map’s view; use <code class="docutils literal notranslate"><span class="pre">bbox</span></code>, or convert it with
     <a class="reference internal" href="lair.geo.extent2bbox.html#lair.geo.extent2bbox" title="lair.geo.extent2bbox"><code class="xref py py-func docutils literal notranslate"><span class="pre">extent2bbox()</span></code></a>), or if any other keyword argument is given.</p></li>
 <li><p><strong>rioxarray.exceptions.NoDataInBounds</strong> – If no cell center is inside the bounds or on them.</p></li>

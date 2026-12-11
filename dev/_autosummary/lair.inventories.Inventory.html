@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=248d85a2"></script>
+    <script src="../_static/documentation_options.js?v=ecf770a6"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev125+gd691056aa" />
+  <meta name="docsearch:version" content="2026.12.13.dev141+g82f5b4f1a" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -516,6 +516,7 @@
 <li class="toctree-l2 current active has-children"><a aria-current="page" class="current reference internal" href="#">lair.inventories.Inventory</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.absolute_emissions.html">lair.inventories.Inventory.absolute_emissions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.collapsed.html">lair.inventories.Inventory.collapsed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.crs.html">lair.inventories.Inventory.crs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.data.html">lair.inventories.Inventory.data</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.gridcell_area.html">lair.inventories.Inventory.gridcell_area</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.total_emissions.html">lair.inventories.Inventory.total_emissions</a></li>
@@ -801,7 +802,7 @@
 <h1>lair.inventories.Inventory<a class="headerlink" href="#lair-inventories-inventory" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="lair.inventories.Inventory">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">lair.inventories.</span></span><span class="sig-name descname"><span class="pre">Inventory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pollutant</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">src_units</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_step</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'annual'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'EPSG:4326'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">version</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/inventories.html#Inventory"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.inventories.Inventory" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">lair.inventories.</span></span><span class="sig-name descname"><span class="pre">Inventory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pollutant</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">src_units</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_step</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'annual'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">version</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/inventories.html#Inventory"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.inventories.Inventory" title="Link to this definition">#</a></dt>
 <dd><p>Base class for inventories.</p>
 <p>An inventory holds a flux on a grid, one variable per sector, with pint
 units. The subclasses (<a class="reference internal" href="lair.inventories.EDGARv8.html#lair.inventories.EDGARv8" title="lair.inventories.EDGARv8"><code class="xref py py-class docutils literal notranslate"><span class="pre">EDGARv8</span></code></a> and the others) read a product’s
@@ -822,9 +823,10 @@ and the grid’s two axes: <code class="docutils literal notranslate"><span clas
 names (<code class="docutils literal notranslate"><span class="pre">x</span></code>/<code class="docutils literal notranslate"><span class="pre">y</span></code>, <code class="docutils literal notranslate"><span class="pre">longitude</span></code>/<code class="docutils literal notranslate"><span class="pre">latitude</span></code>), with 2-D <code class="docutils literal notranslate"><span class="pre">lon</span></code> and
 <code class="docutils literal notranslate"><span class="pre">lat</span></code> coordinates when the grid is projected (<code class="docutils literal notranslate"><span class="pre">crs</span></code>). A Dataset is
 used as given; the subclasses read and process a product’s files.
-EDGAR’s NaN, a cell with no emission, is read as 0, so in EDGAR NaN marks
-only the cells outside a <a class="reference internal" href="lair.inventories.Inventory.clip.html#lair.inventories.Inventory.clip" title="lair.inventories.Inventory.clip"><code class="xref py py-meth docutils literal notranslate"><span class="pre">clip()</span></code></a>; EPA and GFEI keep NaN outside
-their country, where there is no data.</p></li>
+EDGAR’s, Vulcan’s and WetCHARTs’ NaN, a cell with no emission, is read
+as 0, so in them NaN marks only the cells outside a <a class="reference internal" href="lair.inventories.Inventory.clip.html#lair.inventories.Inventory.clip" title="lair.inventories.Inventory.clip"><code class="xref py py-meth docutils literal notranslate"><span class="pre">clip()</span></code></a>; EPA
+and GFEI keep NaN outside their country, where there is no data, and
+so does Vulcan, for a cell that is NaN in every sector.</p></li>
 <li><p><strong>pollutant</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The pollutant, as a chemical formula (<code class="docutils literal notranslate"><span class="pre">'CH4'</span></code>). An all-lowercase name
 is upper-cased (<code class="docutils literal notranslate"><span class="pre">'ch4'</span></code>); a mixed-case one is kept (<code class="docutils literal notranslate"><span class="pre">'NOx'</span></code>).</p></li>
 <li><p><strong>src_units</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – The source units of the data, by default None. If given, every variable
@@ -836,7 +838,8 @@ until they are converted to one unit with <a class="reference internal" href="la
 <li><p><strong>time_step</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – The time step of the data, by default ‘annual’: <code class="docutils literal notranslate"><span class="pre">'annual'</span></code>,
 <code class="docutils literal notranslate"><span class="pre">'monthly'</span></code>, <code class="docutils literal notranslate"><span class="pre">'quarterly'</span></code>, <code class="docutils literal notranslate"><span class="pre">'biweekly'</span></code>, <code class="docutils literal notranslate"><span class="pre">'daily'</span></code> or
 <code class="docutils literal notranslate"><span class="pre">'hourly'</span></code>. <a class="reference internal" href="lair.inventories.Inventory.absolute_emissions.html#lair.inventories.Inventory.absolute_emissions" title="lair.inventories.Inventory.absolute_emissions"><code class="xref py py-attr docutils literal notranslate"><span class="pre">absolute_emissions</span></code></a> multiplies by its length.</p></li>
-<li><p><strong>crs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – The CRS of the data, by default ‘EPSG:4326’.</p></li>
+<li><p><strong>crs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – The CRS of the data, by default None: the dataset’s own (<code class="docutils literal notranslate"><span class="pre">data.rio.crs</span></code>),
+and EPSG:4326 when it has none. A CRS given here replaces the dataset’s.</p></li>
 <li><p><strong>version</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – The version of the inventory, by default None.</p></li>
 </ul>
 </dd>
@@ -890,13 +893,16 @@ cells of 0.1 degree, in 2019 and 2020:</p>
 <tr class="row-even"><td><p><a class="reference internal" href="lair.inventories.Inventory.collapsed.html#lair.inventories.Inventory.collapsed" title="lair.inventories.Inventory.collapsed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">collapsed</span></code></a></p></td>
 <td><p>Collapse the inventory data to a single variable.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lair.inventories.Inventory.data.html#lair.inventories.Inventory.data" title="lair.inventories.Inventory.data"><code class="xref py py-obj docutils literal notranslate"><span class="pre">data</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lair.inventories.Inventory.crs.html#lair.inventories.Inventory.crs" title="lair.inventories.Inventory.crs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">crs</span></code></a></p></td>
+<td><p>The CRS of the data, read from <code class="xref py py-attr docutils literal notranslate"><span class="pre">data</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="lair.inventories.Inventory.data.html#lair.inventories.Inventory.data" title="lair.inventories.Inventory.data"><code class="xref py py-obj docutils literal notranslate"><span class="pre">data</span></code></a></p></td>
 <td><p>The inventory data.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lair.inventories.Inventory.gridcell_area.html#lair.inventories.Inventory.gridcell_area" title="lair.inventories.Inventory.gridcell_area"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gridcell_area</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="lair.inventories.Inventory.gridcell_area.html#lair.inventories.Inventory.gridcell_area" title="lair.inventories.Inventory.gridcell_area"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gridcell_area</span></code></a></p></td>
 <td><p>Calculate the grid cell area in km^2.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="lair.inventories.Inventory.total_emissions.html#lair.inventories.Inventory.total_emissions" title="lair.inventories.Inventory.total_emissions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">total_emissions</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="lair.inventories.Inventory.total_emissions.html#lair.inventories.Inventory.total_emissions" title="lair.inventories.Inventory.total_emissions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">total_emissions</span></code></a></p></td>
 <td><p>The flux in each grid cell, summed over the sectors.</p></td>
 </tr>
 </tbody>

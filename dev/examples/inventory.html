@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=248d85a2"></script>
+    <script src="../_static/documentation_options.js?v=ecf770a6"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev125+gd691056aa" />
+  <meta name="docsearch:version" content="2026.12.13.dev141+g82f5b4f1a" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -677,8 +677,10 @@ km2) times the seconds in the year:</p>
 </pre></div>
 </div>
 <p>EDGAR leaves a sector’s cell empty (NaN) where that sector emits nothing; lair
-reads it as 0, so a NaN in EDGAR means only a cell outside a clip. EPA and GFEI
-keep NaN outside their country, where there is no data.
+reads it as 0, as it does WetCHARTs’ and Vulcan’s empty cells, so a NaN in them
+means a cell outside a clip. EPA and GFEI keep NaN outside their country, where
+there is no data, and Vulcan keeps it in the cells outside the United States,
+where every sector is NaN.
 <a class="reference internal" href="../_autosummary/lair.inventories.sum_sectors.html#lair.inventories.sum_sectors" title="lair.inventories.sum_sectors"><code class="xref py py-func docutils literal notranslate"><span class="pre">sum_sectors()</span></code></a>, which <code class="docutils literal notranslate"><span class="pre">total_emissions</span></code> and
 <code class="docutils literal notranslate"><span class="pre">integrate()</span></code> use, keeps NaN in a cell where every sector is NaN.</p>
 <p>Summed over the cells, each sector gives its own total over the region. Added
@@ -771,10 +773,11 @@ outermost cell centers, came out NaN: bilinear interpolation does not reach them
 the method yourself: <code class="docutils literal notranslate"><span class="pre">method=&quot;conservative&quot;</span></code> to <code class="docutils literal notranslate"><span class="pre">lair.geo.regrid</span></code> or
 <code class="docutils literal notranslate"><span class="pre">lair.geo.resample</span></code>. That keeps the total only where the flux has no NaN: a
 coarse cell touching a NaN, such as a cell outside a <code class="docutils literal notranslate"><span class="pre">clip(geom=)</span></code> or outside
-the country of an EPA or GFEI grid, comes out NaN, while the inventory’s own
-methods read NaN as 0. The two defaults differ on purpose: <code class="docutils literal notranslate"><span class="pre">lair.geo</span></code> handles
-any field, and not every field is conserved, while an inventory always holds
-fluxes.</p>
+the country of an EPA or GFEI grid, comes out NaN. The inventory’s own methods
+keep the total there: a coarse cell that holds part data and part NaN gets the
+emission of the part with data, and only a coarse cell with no data at all is
+NaN. The two defaults differ on purpose: <code class="docutils literal notranslate"><span class="pre">lair.geo</span></code> handles any field, and not
+every field is conserved, while an inventory always holds fluxes.</p>
 </section>
 <section id="next">
 <h2>Next<a class="headerlink" href="#next" title="Link to this heading">#</a></h2>

@@ -28,6 +28,6 @@ lair.inventories.EDGARv7
 .. rubric:: Inherited
 
 
-From :class:`~.Inventory`: :py:obj:`~.Inventory.absolute_emissions`, :py:obj:`~.Inventory.clip`, :py:obj:`~.Inventory.collapsed`, :py:obj:`~.Inventory.convert_units`, :py:obj:`~.Inventory.copy`, :py:obj:`~.Inventory.data`, :py:obj:`~.Inventory.get_units`, :py:obj:`~.Inventory.gridcell_area`, :py:obj:`~.Inventory.integrate`, :py:obj:`~.Inventory.plot`, :py:obj:`~.Inventory.quantify`, :py:obj:`~.Inventory.regrid`, :py:obj:`~.Inventory.resample`, :py:obj:`~.Inventory.total_emissions`
+From :class:`~.Inventory`: :py:obj:`~.Inventory.absolute_emissions`, :py:obj:`~.Inventory.clip`, :py:obj:`~.Inventory.collapsed`, :py:obj:`~.Inventory.convert_units`, :py:obj:`~.Inventory.copy`, :py:obj:`~.Inventory.crs`, :py:obj:`~.Inventory.data`, :py:obj:`~.Inventory.get_units`, :py:obj:`~.Inventory.gridcell_area`, :py:obj:`~.Inventory.integrate`, :py:obj:`~.Inventory.plot`, :py:obj:`~.Inventory.quantify`, :py:obj:`~.Inventory.regrid`, :py:obj:`~.Inventory.resample`, :py:obj:`~.Inventory.total_emissions`
 
 

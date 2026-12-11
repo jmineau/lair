@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=248d85a2"></script>
+    <script src="../../_static/documentation_options.js?v=ecf770a6"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev125+gd691056aa" />
+  <meta name="docsearch:version" content="2026.12.13.dev141+g82f5b4f1a" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1159,7 +1159,11 @@
 <span class="sd">    ValueError</span>
 <span class="sd">        Unless exactly one of ``bbox`` and ``geom`` is given, or if ``bbox``'s</span>
 <span class="sd">        west edge is east of its east edge (a box across the antimeridian:</span>
-<span class="sd">        clip each side, or move the data to 0-360 with :func:`wrap_lons`).</span>
+<span class="sd">        clip each side, or move the data to 0-360 with :func:`wrap_lons`). Also</span>
+<span class="sd">        on geographic data, if the region and the data use different longitude</span>
+<span class="sd">        conventions (-180 to 180 against 0 to 360), or if the region is wider</span>
+<span class="sd">        than 180 degrees without reaching both edges of the data (a polygon</span>
+<span class="sd">        across the antimeridian reads that way).</span>
 <span class="sd">    TypeError</span>
 <span class="sd">        If ``extent`` is given (a map's view; use ``bbox``, or convert it with</span>
 <span class="sd">        :func:`extent2bbox`), or if any other keyword argument is given.</span>
@@ -1278,15 +1282,31 @@
 
     <span class="n">x</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">data</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">x_dim</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
     <span class="n">y</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">data</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">y_dim</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
+    <span class="k">if</span> <span class="n">data_crs</span><span class="o">.</span><span class="n">is_geographic</span><span class="p">:</span>
+        <span class="c1"># Longitudes in two conventions (-180..180 and 0..360) keep half the</span>
+        <span class="c1"># region without a word, and so does a region across the antimeridian,</span>
+        <span class="c1"># which is planar here and so wider than the globe's half</span>
+        <span class="n">west</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">east</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">region</span><span class="o">.</span><span class="n">bounds</span>
+        <span class="c1"># shortcut: a region wider than 180 degrees that stops short of the</span>
+        <span class="c1"># data's edges is read as one across the antimeridian; clip such a</span>
+        <span class="c1"># region in two parts, or put it on the data's convention (wrap_lons)</span>
+        <span class="n">reaches_both_edges</span> <span class="o">=</span> <span class="n">west</span> <span class="o">&lt;=</span> <span class="n">x</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="ow">and</span> <span class="n">east</span> <span class="o">&gt;=</span> <span class="n">x</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">180</span> <span class="ow">and</span> <span class="n">west</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span>
+            <span class="ow">or</span> <span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">east</span> <span class="o">&gt;</span> <span class="mi">180</span><span class="p">)</span>
+            <span class="ow">or</span> <span class="p">(</span><span class="n">east</span> <span class="o">-</span> <span class="n">west</span> <span class="o">&gt;</span> <span class="mi">180</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">reaches_both_edges</span><span class="p">)</span>
+        <span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"The region's longitudes (</span><span class="si">{</span><span class="n">west</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">east</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">) and the data's "</span>
+                <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">x</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">x</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">) do not share a convention, or the "</span>
+                <span class="s2">"region crosses the antimeridian, and clip would keep only part "</span>
+                <span class="s2">"of it. Give both -180..180 or both 0..360 (wrap_lons(lon, "</span>
+                <span class="s2">"base=0)), or clip each side of the antimeridian separately."</span>
+            <span class="p">)</span>
+
     <span class="n">keep</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">intersects_xy</span><span class="p">(</span><span class="n">region</span><span class="p">,</span> <span class="n">x</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">,</span> <span class="p">:],</span> <span class="n">y</span><span class="p">[:,</span> <span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">])</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">keep</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
-        <span class="n">msg</span> <span class="o">=</span> <span class="s2">"No data found in bounds."</span>
-        <span class="k">if</span> <span class="n">data_crs</span><span class="o">.</span><span class="n">is_geographic</span> <span class="ow">and</span> <span class="n">x</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">180</span> <span class="ow">and</span> <span class="n">region</span><span class="o">.</span><span class="n">bounds</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">msg</span> <span class="o">+=</span> <span class="p">(</span>
-                <span class="s2">" The data's longitudes run past 180 and the bounds' are negative:"</span>
-                <span class="s2">" give both the same convention (wrap_lons)."</span>
-            <span class="p">)</span>
-        <span class="k">raise</span> <span class="n">NoDataInBounds</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="n">NoDataInBounds</span><span class="p">(</span><span class="s2">"No data found in bounds."</span><span class="p">)</span>
 
     <span class="c1"># The window around the kept cells, so that rows and columns of NaN</span>
     <span class="c1"># between kept cells stay and those outside them go</span>
@@ -1515,6 +1535,12 @@
 <span class="sd">    plt.Axes</span>
 <span class="sd">        Axes object</span>
 
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``grid`` has a projected CRS (its coordinates are meters, not</span>
+<span class="sd">        degrees): :func:`resample` gives it on latitude and longitude.</span>
+
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
 <span class="sd">    lair.ticks.add_latlon_ticks : Tick labels in degrees for the same map.</span>
@@ -1527,6 +1553,12 @@
 <span class="sd">        ax = slv.plot(time="2022-01-01")</span>
 <span class="sd">        plot_grid(slv.data, ax=ax, add_colorbar=False)</span>
 <span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">grid</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">crs</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">grid</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">crs</span><span class="o">.</span><span class="n">is_geographic</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"plot_grid draws a grid on latitude and longitude, and this one is in "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">grid</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">crs</span><span class="o">.</span><span class="n">to_string</span><span class="p">()</span><span class="si">}</span><span class="s2">. Pass a lat-lon grid (resample gives one)."</span>
+        <span class="p">)</span>
+
     <span class="k">if</span> <span class="n">crs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">crs</span> <span class="o">=</span> <span class="n">PC</span>
     <span class="k">elif</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">crs</span><span class="p">,</span> <span class="n">ccrs</span><span class="o">.</span><span class="n">Projection</span><span class="p">):</span>
@@ -1712,8 +1744,9 @@
 <span class="sd">    ValueError</span>
 <span class="sd">        If ``method`` is ``'bilinear'`` or ``'patch'`` and ``data`` is one cell</span>
 <span class="sd">        wide along an axis: interpolation needs two cell centers along each. Or</span>
-<span class="sd">        if ``out_grid`` has 2-D ``lat`` and ``lon`` that are not a lat-lon grid</span>
-<span class="sd">        (a curvilinear grid, such as a Lambert grid's).</span>
+<span class="sd">        if ``out_grid`` has 2-D ``lat`` and ``lon`` (a curvilinear grid, such as</span>
+<span class="sd">        a Lambert grid's, or a lat-lon grid written in 2-D: pass its first row</span>
+<span class="sd">        and column). Whatever the names of its dimensions.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -1749,15 +1782,11 @@
     <span class="c1"># to them, and the result back to the output grid's names</span>
     <span class="n">out_names</span> <span class="o">=</span> <span class="n">_lonlat_names</span><span class="p">(</span><span class="n">out_grid</span><span class="p">)</span>
     <span class="n">out_grid</span> <span class="o">=</span> <span class="n">out_grid</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">out_names</span><span class="p">)</span>
-    <span class="c1"># 2-D lat/lon are made 1-D below: right only for a lat-lon grid written in 2-D</span>
     <span class="k">if</span> <span class="n">out_grid</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">]</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
-        <span class="n">lat</span><span class="p">,</span> <span class="n">lon</span> <span class="o">=</span> <span class="n">out_grid</span><span class="p">[</span><span class="s2">"lat"</span><span class="p">],</span> <span class="n">out_grid</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">]</span>
-        <span class="n">spread</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">lat</span> <span class="o">-</span> <span class="n">lat</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="nb">abs</span><span class="p">(</span><span class="n">lon</span> <span class="o">-</span> <span class="n">lon</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">y</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
-        <span class="k">if</span> <span class="nb">float</span><span class="p">(</span><span class="n">spread</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1e-6</span><span class="p">:</span>  <span class="c1"># degrees</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="s2">"out_grid must be a lat-lon grid: its 2-D lat and lon vary along "</span>
-                <span class="s2">"both axes (a curvilinear grid)."</span>
-            <span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"out_grid needs 1-D lat and lon; for a lat-lon grid written in 2-D, "</span>
+            <span class="s2">"pass its first row and column."</span>
+        <span class="p">)</span>
 
     <span class="c1"># Use cf-xarray to calculate the bounds of the grid cells (Dataset only;</span>
     <span class="c1"># a DataArray is turned back into one at the end)</span>
@@ -1787,18 +1816,6 @@
         <span class="n">periodic</span><span class="o">=</span><span class="n">periodic</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">regridded</span> <span class="o">=</span> <span class="n">regridder</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">keep_attrs</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-
-    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">regridded</span><span class="o">.</span><span class="n">lon</span><span class="o">.</span><span class="n">dims</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
-        <span class="c1"># New grid has 2D lat/lon, but lat is constant over x axis,</span>
-        <span class="c1"># and lon is constant over y axis.</span>
-        <span class="c1"># We need to convert to 1D lat/lon</span>
-        <span class="n">lats</span> <span class="o">=</span> <span class="n">regridded</span><span class="o">.</span><span class="n">lat</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">values</span>
-        <span class="n">lons</span> <span class="o">=</span> <span class="n">regridded</span><span class="o">.</span><span class="n">lon</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">y</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">values</span>
-        <span class="n">regridded</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">regridded</span><span class="o">.</span><span class="n">drop_vars</span><span class="p">([</span><span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">])</span>
-            <span class="o">.</span><span class="n">rename_dims</span><span class="p">({</span><span class="s2">"x"</span><span class="p">:</span> <span class="s2">"lon"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="s2">"lat"</span><span class="p">})</span>
-            <span class="o">.</span><span class="n">assign_coords</span><span class="p">(</span><span class="n">lat</span><span class="o">=</span><span class="n">lats</span><span class="p">,</span> <span class="n">lon</span><span class="o">=</span><span class="n">lons</span><span class="p">)</span>
-        <span class="p">)</span>
 
     <span class="c1"># Regridding drops rioxarray info - reattach</span>
     <span class="n">back</span> <span class="o">=</span> <span class="p">{</span><span class="n">v</span><span class="p">:</span> <span class="n">k</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">out_names</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
@@ -1891,7 +1908,7 @@
 <span class="sd">    (1.0, 1.0)</span>
 <span class="sd">    """</span>
     <span class="c1"># Optional dependency for advanced regridding</span>
-    <span class="n">xe</span> <span class="o">=</span> <span class="n">import_optional_dependency</span><span class="p">(</span><span class="s2">"xesmf"</span><span class="p">)</span>
+    <span class="n">import_optional_dependency</span><span class="p">(</span><span class="s2">"xesmf"</span><span class="p">)</span>  <span class="c1"># before any work; regrid needs it</span>
 
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">resolution</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">)):</span>
         <span class="n">resolution</span> <span class="o">=</span> <span class="p">(</span><span class="n">resolution</span><span class="p">,</span> <span class="n">resolution</span><span class="p">)</span>
@@ -1908,44 +1925,31 @@
     <span class="n">ymax</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">bounds</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s2">_bounds"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
     <span class="n">dx</span> <span class="o">=</span> <span class="n">resolution</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
     <span class="n">dy</span> <span class="o">=</span> <span class="n">resolution</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-    <span class="n">projected</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">x</span><span class="p">]</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">2</span>
-    <span class="k">if</span> <span class="n">projected</span><span class="p">:</span>
-        <span class="n">out_grid</span> <span class="o">=</span> <span class="n">xe</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">grid_2d</span><span class="p">(</span>
-            <span class="n">xmin</span><span class="p">,</span>
-            <span class="n">_end_of_last_cell</span><span class="p">(</span><span class="n">xmin</span><span class="p">,</span> <span class="n">xmax</span><span class="p">,</span> <span class="n">dx</span><span class="p">)</span> <span class="k">if</span> <span class="n">cover</span> <span class="k">else</span> <span class="n">xmax</span><span class="p">,</span>
-            <span class="n">dx</span><span class="p">,</span>
-            <span class="n">ymin</span><span class="p">,</span>
-            <span class="n">_end_of_last_cell</span><span class="p">(</span><span class="n">ymin</span><span class="p">,</span> <span class="n">ymax</span><span class="p">,</span> <span class="n">dy</span><span class="p">)</span> <span class="k">if</span> <span class="n">cover</span> <span class="k">else</span> <span class="n">ymax</span><span class="p">,</span>
-            <span class="n">dy</span><span class="p">,</span>
+    <span class="n">out_grid</span> <span class="o">=</span> <span class="n">generate_regular_grid</span><span class="p">(</span>
+        <span class="n">xmin</span><span class="o">=</span><span class="n">xmin</span><span class="p">,</span>
+        <span class="n">xmax</span><span class="o">=</span><span class="n">_end_of_last_cell</span><span class="p">(</span><span class="n">xmin</span><span class="p">,</span> <span class="n">xmax</span><span class="p">,</span> <span class="n">dx</span><span class="p">)</span> <span class="k">if</span> <span class="n">cover</span> <span class="k">else</span> <span class="n">xmax</span><span class="p">,</span>
+        <span class="n">dx</span><span class="o">=</span><span class="n">dx</span><span class="p">,</span>
+        <span class="n">ymin</span><span class="o">=</span><span class="n">ymin</span><span class="p">,</span>
+        <span class="n">ymax</span><span class="o">=</span><span class="n">_end_of_last_cell</span><span class="p">(</span><span class="n">ymin</span><span class="p">,</span> <span class="n">ymax</span><span class="p">,</span> <span class="n">dy</span><span class="p">)</span> <span class="k">if</span> <span class="n">cover</span> <span class="k">else</span> <span class="n">ymax</span><span class="p">,</span>
+        <span class="n">dy</span><span class="o">=</span><span class="n">dy</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">out_grid</span><span class="o">.</span><span class="n">lat</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"units"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"degrees_north"</span>
+    <span class="n">out_grid</span><span class="o">.</span><span class="n">lon</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"units"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"degrees_east"</span>
+    <span class="c1"># The cells' edges are known; xesmf cannot guess them for one row</span>
+    <span class="n">out_grid</span> <span class="o">=</span> <span class="n">_as_dataset</span><span class="p">(</span><span class="n">out_grid</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"lat"</span><span class="p">,</span> <span class="n">dy</span><span class="p">),</span> <span class="p">(</span><span class="s2">"lon"</span><span class="p">,</span> <span class="n">dx</span><span class="p">)):</span>
+        <span class="n">center</span> <span class="o">=</span> <span class="n">out_grid</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+        <span class="n">out_grid</span> <span class="o">=</span> <span class="n">out_grid</span><span class="o">.</span><span class="n">assign_coords</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_bounds"</span><span class="p">:</span> <span class="p">(</span>
+                    <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="s2">"bounds"</span><span class="p">),</span>
+                    <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">center</span> <span class="o">-</span> <span class="n">d</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">center</span> <span class="o">+</span> <span class="n">d</span> <span class="o">/</span> <span class="mi">2</span><span class="p">],</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">),</span>
+                <span class="p">)</span>
+            <span class="p">}</span>
         <span class="p">)</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">out_grid</span> <span class="o">=</span> <span class="n">generate_regular_grid</span><span class="p">(</span>
-            <span class="n">xmin</span><span class="o">=</span><span class="n">xmin</span><span class="p">,</span>
-            <span class="n">xmax</span><span class="o">=</span><span class="n">_end_of_last_cell</span><span class="p">(</span><span class="n">xmin</span><span class="p">,</span> <span class="n">xmax</span><span class="p">,</span> <span class="n">dx</span><span class="p">)</span> <span class="k">if</span> <span class="n">cover</span> <span class="k">else</span> <span class="n">xmax</span><span class="p">,</span>
-            <span class="n">dx</span><span class="o">=</span><span class="n">dx</span><span class="p">,</span>
-            <span class="n">ymin</span><span class="o">=</span><span class="n">ymin</span><span class="p">,</span>
-            <span class="n">ymax</span><span class="o">=</span><span class="n">_end_of_last_cell</span><span class="p">(</span><span class="n">ymin</span><span class="p">,</span> <span class="n">ymax</span><span class="p">,</span> <span class="n">dy</span><span class="p">)</span> <span class="k">if</span> <span class="n">cover</span> <span class="k">else</span> <span class="n">ymax</span><span class="p">,</span>
-            <span class="n">dy</span><span class="o">=</span><span class="n">dy</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="n">out_grid</span><span class="o">.</span><span class="n">lat</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"units"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"degrees_north"</span>
-        <span class="n">out_grid</span><span class="o">.</span><span class="n">lon</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"units"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"degrees_east"</span>
-        <span class="c1"># The cells' edges are known; xesmf cannot guess them for one row</span>
-        <span class="n">out_grid</span> <span class="o">=</span> <span class="n">_as_dataset</span><span class="p">(</span><span class="n">out_grid</span><span class="p">)</span>
-        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"lat"</span><span class="p">,</span> <span class="n">dy</span><span class="p">),</span> <span class="p">(</span><span class="s2">"lon"</span><span class="p">,</span> <span class="n">dx</span><span class="p">)):</span>
-            <span class="n">center</span> <span class="o">=</span> <span class="n">out_grid</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
-            <span class="n">out_grid</span> <span class="o">=</span> <span class="n">out_grid</span><span class="o">.</span><span class="n">assign_coords</span><span class="p">(</span>
-                <span class="p">{</span>
-                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_bounds"</span><span class="p">:</span> <span class="p">(</span>
-                        <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="s2">"bounds"</span><span class="p">),</span>
-                        <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">center</span> <span class="o">-</span> <span class="n">d</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">center</span> <span class="o">+</span> <span class="n">d</span> <span class="o">/</span> <span class="mi">2</span><span class="p">],</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">),</span>
-                    <span class="p">)</span>
-                <span class="p">}</span>
-            <span class="p">)</span>
-            <span class="n">out_grid</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"bounds"</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_bounds"</span>
+        <span class="n">out_grid</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"bounds"</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_bounds"</span>
 
     <span class="n">out</span> <span class="o">=</span> <span class="n">regrid</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">out_grid</span><span class="o">=</span><span class="n">out_grid</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">projected</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">out</span>
     <span class="c1"># Store the cell size, which a grid one cell wide cannot show (#244)</span>
     <span class="n">out</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">rio</span><span class="o">.</span><span class="n">write_transform</span><span class="p">(</span><span class="n">Affine</span><span class="p">(</span><span class="n">dx</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">xmin</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">dy</span><span class="p">,</span> <span class="n">ymin</span><span class="p">))</span>
     <span class="c1"># The data's own names, not regrid's lon/lat</span>

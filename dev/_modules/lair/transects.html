@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=248d85a2"></script>
+    <script src="../../_static/documentation_options.js?v=ecf770a6"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev125+gd691056aa" />
+  <meta name="docsearch:version" content="2026.12.13.dev141+g82f5b4f1a" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -486,6 +486,12 @@
 <span class="sd">file formats live in the calling package (e.g. ``slv.measurements.mobile`` for TRAX). Times are POSIX seconds (float) or</span>
 <span class="sd">datetime-like (datetime64, or pandas times with or without a time zone; naive times</span>
 <span class="sd">follow :ref:`the UTC rule &lt;utc-rule&gt;`). The builder skips samples without a time (NaN / NaT).</span>
+
+<span class="sd">The builder's positions are projected meters, in a projection that keeps distances (a UTM</span>
+<span class="sd">zone or a local equal-distance projection): :func:`snap_to_route` measures the straight-line</span>
+<span class="sd">distance in the units it is given, so lon/lat would make its ``max_dist`` degrees, and</span>
+<span class="sd">Web Mercator stretches distances by about a third at 41 degrees north, so they would</span>
+<span class="sd">disagree with the geodesic meters of :func:`along_route_distance`.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
@@ -907,6 +913,8 @@
 <span class="sd">    ----------</span>
 <span class="sd">    lon, lat : np.ndarray</span>
 <span class="sd">        Longitude and latitude of the route points, in order along the route.</span>
+<span class="sd">        The positions to snap are in projected meters (see the module</span>
+<span class="sd">        docstring), not these.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -1106,7 +1114,9 @@
 <span class="sd">        Sample times, sorted: POSIX seconds or datetime-like (see the module</span>
 <span class="sd">        docstring).</span>
 <span class="sd">    xy : np.ndarray</span>
-<span class="sd">        Logged positions, ``(n, 2)``, planar or lon/lat.</span>
+<span class="sd">        Logged positions, ``(n, 2)``, in projected meters (see the module</span>
+<span class="sd">        docstring): :func:`snap_to_route`, the next step, reads ``max_dist`` in</span>
+<span class="sd">        the units of the positions it is given.</span>
 <span class="sd">    lag_s : float or array-like</span>
 <span class="sd">        Inlet lag (seconds), a scalar or one value per sample (the lag differs by</span>
 <span class="sd">        instrument epoch).</span>
@@ -1165,7 +1175,8 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    xy : np.ndarray</span>
-<span class="sd">        Sample positions, ``(n, 2)``, in projected meters.</span>
+<span class="sd">        Sample positions, ``(n, 2)``, in projected meters (a UTM zone, say), not</span>
+<span class="sd">        lon/lat degrees: the distance is the straight line in these units.</span>
 <span class="sd">    route_xy : np.ndarray</span>
 <span class="sd">        Route points, ``(m, 2)``, in the same projected meters.</span>
 <span class="sd">    max_dist : float</span>

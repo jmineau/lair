@@ -76,9 +76,14 @@ Where the air was taken in
 --------------------------
 
 :func:`~lair.transects.lag_positions` moves each sample to where the vehicle
-was ``lag_s`` earlier. It takes the positions as planar meters or as lon/lat.
-The highest value of the first way out was logged at 1600 m and belongs at
-1200 m, the plume's center:
+was ``lag_s`` earlier. Give it the positions in projected meters, a UTM zone
+or another projection that keeps distances: the next step,
+:func:`~lair.transects.snap_to_route`, measures the straight-line distance in the
+units of the positions, so lon/lat would make its ``max_dist`` degrees, and Web
+Mercator stretches distances by about a third at Salt Lake City's latitude,
+so they would not agree with the geodesic meters of
+:func:`~lair.transects.along_route_distance`. The highest value of the first
+way out was logged at 1600 m and belongs at 1200 m, the plume's center:
 
 .. code-block:: ipython
 
@@ -98,7 +103,8 @@ to it, or -1 when none is within ``max_dist`` meters (a sample off the route).
 :func:`~lair.transects.split_transits` wants the distance along the route of
 each sample. Here the route is a straight line along x, so that is the x of its
 point; for a route with bends, use the cumulative distance of its points
-(:func:`~lair.transects.along_route_distance` for lon/lat). Its table has one
+(:func:`~lair.transects.along_route_distance` of the points' lon and lat,
+which agrees with UTM meters to within 0.1%). Its table has one
 row for each transit:
 
 .. code-block:: ipython

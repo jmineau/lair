@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=248d85a2"></script>
+    <script src="../_static/documentation_options.js?v=ecf770a6"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev125+gd691056aa" />
+  <meta name="docsearch:version" content="2026.12.13.dev141+g82f5b4f1a" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -516,6 +516,7 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="lair.inventories.Inventory.html">lair.inventories.Inventory</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.absolute_emissions.html">lair.inventories.Inventory.absolute_emissions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.collapsed.html">lair.inventories.Inventory.collapsed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.crs.html">lair.inventories.Inventory.crs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.data.html">lair.inventories.Inventory.data</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.gridcell_area.html">lair.inventories.Inventory.gridcell_area</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.total_emissions.html">lair.inventories.Inventory.total_emissions</a></li>
@@ -830,6 +831,11 @@ and <a class="reference internal" href="lair.transects.merge_route_points.html#l
 file formats live in the calling package (e.g. <code class="docutils literal notranslate"><span class="pre">slv.measurements.mobile</span></code> for TRAX). Times are POSIX seconds (float) or
 datetime-like (datetime64, or pandas times with or without a time zone; naive times
 follow <a class="reference internal" href="../examples/clock.html#utc-rule"><span class="std std-ref">the UTC rule</span></a>). The builder skips samples without a time (NaN / NaT).</p>
+<p>The builder’s positions are projected meters, in a projection that keeps distances (a UTM
+zone or a local equal-distance projection): <a class="reference internal" href="lair.transects.snap_to_route.html#lair.transects.snap_to_route" title="lair.transects.snap_to_route"><code class="xref py py-func docutils literal notranslate"><span class="pre">snap_to_route()</span></code></a> measures the straight-line
+distance in the units it is given, so lon/lat would make its <code class="docutils literal notranslate"><span class="pre">max_dist</span></code> degrees, and
+Web Mercator stretches distances by about a third at 41 degrees north, so they would
+disagree with the geodesic meters of <a class="reference internal" href="lair.transects.along_route_distance.html#lair.transects.along_route_distance" title="lair.transects.along_route_distance"><code class="xref py py-func docutils literal notranslate"><span class="pre">along_route_distance()</span></code></a>.</p>
 <p class="rubric">Attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>

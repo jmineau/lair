@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=248d85a2"></script>
+    <script src="../_static/documentation_options.js?v=ecf770a6"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev125+gd691056aa" />
+  <meta name="docsearch:version" content="2026.12.13.dev141+g82f5b4f1a" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -516,6 +516,7 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="lair.inventories.Inventory.html">lair.inventories.Inventory</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.absolute_emissions.html">lair.inventories.Inventory.absolute_emissions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.collapsed.html">lair.inventories.Inventory.collapsed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.crs.html">lair.inventories.Inventory.crs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.data.html">lair.inventories.Inventory.data</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.gridcell_area.html">lair.inventories.Inventory.gridcell_area</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.Inventory.total_emissions.html">lair.inventories.Inventory.total_emissions</a></li>
@@ -801,7 +802,7 @@
 <h1>lair.noaa.CarbonTracker<a class="headerlink" href="#lair-noaa-carbontracker" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="lair.noaa.CarbonTracker">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">lair.noaa.</span></span><span class="sig-name descname"><span class="pre">CarbonTracker</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">version</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">carbon_tracker_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/noaa.html#CarbonTracker"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.noaa.CarbonTracker" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">lair.noaa.</span></span><span class="sig-name descname"><span class="pre">CarbonTracker</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">version</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">carbon_tracker_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lair/noaa.html#CarbonTracker"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.noaa.CarbonTracker" title="Link to this definition">#</a></dt>
 <dd><p>NOAA CarbonTracker</p>
 <p>The base of <a class="reference internal" href="lair.noaa.CarbonTrackerCH4.html#lair.noaa.CarbonTrackerCH4" title="lair.noaa.CarbonTrackerCH4"><code class="xref py py-class docutils literal notranslate"><span class="pre">CarbonTrackerCH4</span></code></a> and <a class="reference internal" href="lair.noaa.CarbonTrackerCO2.html#lair.noaa.CarbonTrackerCO2" title="lair.noaa.CarbonTrackerCO2"><code class="xref py py-class docutils literal notranslate"><span class="pre">CarbonTrackerCO2</span></code></a>, which
 are the classes to make (or <a class="reference internal" href="lair.noaa.CarbonTracker.from_version.html#lair.noaa.CarbonTracker.from_version" title="lair.noaa.CarbonTracker.from_version"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_version()</span></code></a>).</p>
@@ -815,10 +816,21 @@ Visit <a class="reference external" href="https://gml.noaa.gov/aftp/products/car
 <code class="docutils literal notranslate"><span class="pre">LAIR_CACHE_DIR</span></code> (default <code class="docutils literal notranslate"><span class="pre">~/.cache/lair</span></code>), and the folder is
 made the first time the data is read, so <code class="docutils literal notranslate"><span class="pre">cache=False</span></code> needs no
 writable folder.</p></li>
+<li><p><strong>workers</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – How many worker processes <code class="docutils literal notranslate"><span class="pre">molefractions</span></code> opens the files with, by
+default -1: as many as dask’s <code class="docutils literal notranslate"><span class="pre">num_workers</span></code> setting if it is set, else
+one for each CPU this process may use (never more than there are
+files). 1 opens the files one at a time. The workers import the calling
+script again, so a script that reads <code class="docutils literal notranslate"><span class="pre">molefractions</span></code> needs the
+<code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">__name__</span> <span class="pre">==</span> <span class="pre">&quot;__main__&quot;:</span></code> guard. Inside a worker process, such as
+one of <a class="reference internal" href="lair.parallel.parallelize.html#lair.parallel.parallelize" title="lair.parallel.parallelize"><code class="xref py py-func docutils literal notranslate"><span class="pre">parallelize()</span></code></a>, the files are opened one at a
+time whatever this says.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If made as <code class="docutils literal notranslate"><span class="pre">CarbonTracker</span></code> itself, which has no gas.</p>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If made as <code class="docutils literal notranslate"><span class="pre">CarbonTracker</span></code> itself, which has no gas.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">workers</span></code> is neither -1 nor at least 1.</p></li>
+</ul>
 </dd>
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -826,6 +838,7 @@ writable folder.</p></li>
 <li><p><strong>version</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The CarbonTracker version.</p></li>
 <li><p><strong>directory</strong> (<em>Path</em>) – The directory for the version: <code class="docutils literal notranslate"><span class="pre">&lt;root&gt;/&lt;specie&gt;/&lt;version&gt;</span></code>.</p></li>
 <li><p><strong>cache</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether to cache the data (in <code class="docutils literal notranslate"><span class="pre">LAIR_CACHE_DIR</span></code>).</p></li>
+<li><p><strong>workers</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – The worker count <code class="docutils literal notranslate"><span class="pre">molefractions</span></code> opens the files with.</p></li>
 </ul>
 </dd>
 </dl>

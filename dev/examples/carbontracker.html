@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=248d85a2"></script>
+    <script src="../_static/documentation_options.js?v=ecf770a6"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev125+gd691056aa" />
+  <meta name="docsearch:version" content="2026.12.13.dev141+g82f5b4f1a" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -524,8 +524,8 @@ for example the same day from two releases (<code class="docutils literal notran
 <code class="docutils literal notranslate"><span class="pre">CTCH4_2025.molefrac_...</span></code>), the <code class="docutils literal notranslate"><span class="pre">molefractions</span></code> attribute raises a
 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> that names the day and both files: it reads every file of
 the folder, and would read the day twice. Move one release’s files out of the
-folder. <code class="docutils literal notranslate"><span class="pre">sample</span></code> and <code class="docutils literal notranslate"><span class="pre">background</span></code> take the file that comes last in name
-order for a day, and so do not stop.</p>
+folder. <code class="docutils literal notranslate"><span class="pre">sample</span></code> and <code class="docutils literal notranslate"><span class="pre">background</span></code> raise the same error for the days they
+read.</p>
 </section>
 <section id="download">
 <h2>Download<a class="headerlink" href="#download" title="Link to this heading">#</a></h2>
@@ -628,7 +628,7 @@ asks for:</p>
 </pre></div>
 </div>
 <p>Without it, <code class="docutils literal notranslate"><span class="pre">molefractions</span></code> raises a <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> that says so. A notebook
-needs no guard. <code class="docutils literal notranslate"><span class="pre">parallel_parse=False</span></code> opens the files one at a time, and so
+needs no guard. <code class="docutils literal notranslate"><span class="pre">workers=1</span></code> opens the files one at a time, and so
 does <code class="docutils literal notranslate"><span class="pre">molefractions</span></code> inside a worker process, such as one of
 <a class="reference internal" href="../_autosummary/lair.parallel.parallelize.html#lair.parallel.parallelize" title="lair.parallel.parallelize"><code class="xref py py-func docutils literal notranslate"><span class="pre">lair.parallel.parallelize()</span></code></a>, which may not start processes of its own.</p>
 </section>
