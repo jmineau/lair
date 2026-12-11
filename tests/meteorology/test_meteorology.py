@@ -266,6 +266,26 @@ class TestQuantityInputs:
         np.testing.assert_allclose(theta.values, 275.0 * (1e5 / 85000.0) ** (RD / 1005))
         assert p.attrs["units"] == "hPa"  # the input is left as it was
 
+    def test_hand_converted_dataarray_is_refused(self):
+        # Arithmetic keeps the attributes degC and hPa (#459); xarray before
+        # 2025.11 drops them, so the stale attributes are set here
+        t = xr.DataArray([2.0], dims="level", attrs={"units": "degC"})
+        p = xr.DataArray([850.0], dims="level", attrs={"units": "hPa"})
+        t_k = (t + 273.15).assign_attrs(units="degC")
+        p_pa = (p * 100).assign_attrs(units="hPa")
+        with pytest.raises(ValueError, match="T runs from 548"):
+            met.poisson(t_k, p_pa)
+        with pytest.raises(ValueError, match="p runs from 8.5e\\+06"):
+            met.poisson(t, p_pa)
+
+    def test_hand_converted_dataarray_with_new_units_is_read(self):
+        t = xr.DataArray([2.0], dims="level", attrs={"units": "degC"})
+        p = xr.DataArray([850.0], dims="level", attrs={"units": "hPa"})
+        theta = met.poisson((t + 273.15).assign_attrs(units="K"), p)
+        np.testing.assert_allclose(
+            theta.values, 275.15 * (1e5 / 85000.0) ** (RD / 1005)
+        )
+
     def test_quantified_dataarray(self):
         p = xr.DataArray([850.0, 800.0], dims="height").pint.quantify("hPa")
         T = xr.DataArray([-3.15, 6.85], dims="height").pint.quantify("degC")

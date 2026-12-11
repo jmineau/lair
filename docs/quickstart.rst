@@ -51,6 +51,11 @@ on the way in, and the result is still a plain number in kelvin:
    poisson(units.Quantity(2, "degC"), 850 * units.hPa)
    poisson(T, xr.DataArray([850.0, 700.0, 500.0], dims="level", attrs={"units": "hPa"}))
 
+A value outside Earth's range after conversion (a temperature outside 150 to
+350 K, a pressure outside 0 to 110000 Pa) raises a ``ValueError``. It catches a
+``DataArray`` you converted by hand, which still carries its old ``units``
+attribute: drop the attribute, or set it to the unit the values have now.
+
 Plain numbers are the rule because the same function then works on a float, a
 numpy array, a pandas column or an xarray ``DataArray``, and most of those
 carry no units.
