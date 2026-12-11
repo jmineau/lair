@@ -1243,8 +1243,11 @@ class Inventory:
         """
         Regrid the data to a new grid. Uses `xesmf` for regridding.
 
-        A cell with NaN counts as no emissions (0), so an inventory clipped to
-        a polygon (``clip(geom=)``) keeps its total.
+        NaN means no data (outside a ``clip(geom=)``, or outside the country of
+        an EPA or GFEI grid). The total is kept: a new cell that holds part of
+        a NaN cell and part of a cell with data gets the emission of the part
+        with data, and a new cell with no data at all stays NaN, so a regional
+        mean does not count no data as zero.
 
         .. note::
             ``out_grid`` must be a lat-lon grid. The data may be on a lat-lon
@@ -1303,8 +1306,11 @@ class Inventory:
         """
         Resample the data to a new resolution.
 
-        A cell with NaN counts as no emissions (0), so an inventory clipped to
-        a polygon (``clip(geom=)``) keeps its total.
+        NaN means no data (outside a ``clip(geom=)``, or outside the country of
+        an EPA or GFEI grid). The total is kept: a new cell that holds part of
+        a NaN cell and part of a cell with data gets the emission of the part
+        with data, and a new cell with no data at all stays NaN, so a regional
+        mean does not count no data as zero.
 
         The new grid covers the whole inventory. When the resolution does not
         divide its width, the last row or column reaches past the edge and holds
@@ -1349,7 +1355,9 @@ class Inventory:
 
         A NaN cell has no emissions here, as after ``clip(geom=)``; xesmf's
         conservative regrid would turn every target cell touching one into NaN
-        and lose its emissions (#243).
+        and lose its emissions (#243). A variable ``_has_data`` (1 where any
+        sector has a value, else 0) goes through the regrid with the data, and
+        ``_with_latlon_data`` sets the cells where it is 0 back to NaN.
 
         On a projected grid a cell is ``dx * dy`` (:func:`lair.geo.gridcell_area`),
         but xesmf weighs the flux by true area. Multiplying the flux by the
@@ -1364,10 +1372,13 @@ class Inventory:
                     data.lon.values, data.lat.values
                 )
                 data = data * xr.DataArray(factors.areal_scale, dims=data.lat.dims)
+            data["_has_data"] = self.data.to_array().notnull().any("variable") * 1.0
         return data
 
     def _with_latlon_data(self, data: Dataset, inplace: bool) -> Self:
         """Give this inventory (or a copy) the regridded data, on EPSG:4326."""
+        with xr.set_options(keep_attrs=True):
+            data = data.drop_vars("_has_data").where(data["_has_data"] > 0)
         grid = self if inplace else copy.copy(self)
         grid.data = write_rio_crs(data, "EPSG:4326")
         return grid

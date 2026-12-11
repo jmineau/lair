@@ -765,7 +765,7 @@ class TestAttributes:
 
 
 class TestClipToPolygonThenRegrid:
-    """A polygon clip leaves NaN outside it; the regrids count those as 0 (#243)."""
+    """A polygon clip leaves NaN outside it; the regrids keep the total (#243)."""
 
     @pytest.fixture
     def clipped(self):
@@ -814,6 +814,57 @@ class TestClipToPolygonThenRegrid:
         before = clipped.integrate().values
         after = clipped.regrid(out_grid).integrate().values
         np.testing.assert_allclose(after, before, rtol=1e-3)
+
+
+class TestRegridKeepsNoData:
+    """A coarse cell with no data at all stays NaN after a regrid (#462)."""
+
+    def _inventory(self, flux):
+        import pandas as pd
+
+        lat = np.arange(40.05, 41.0, 0.1).round(2)
+        lon = np.arange(-112.95, -112.0, 0.1).round(2)
+        ds = xr.Dataset(
+            {"s": (("time", "lat", "lon"), flux(lat.size, lon.size))},
+            coords={
+                "time": pd.date_range("2020", periods=1, freq="YS"),
+                "lat": lat,
+                "lon": lon,
+            },
+        )
+        return inventories.Inventory(ds, "CH4", src_units="kg m-2 s-1")
+
+    def test_a_country_border_is_not_zero(self):
+        pytest.importorskip("xesmf")
+
+        def flux(nlat, nlon):
+            f = np.ones((1, nlat, nlon))
+            f[:, :, :5] = np.nan  # the west half is outside the country
+            return f
+
+        inv = self._inventory(flux)
+        out = inv.resample(0.5)
+        np.testing.assert_array_equal(
+            np.isnan(out.data.s.values), [[[True, False], [True, False]]]
+        )
+        assert float(out.total_emissions.mean()) == pytest.approx(1.0, rel=1e-3)
+        np.testing.assert_allclose(
+            out.integrate().values, inv.integrate().values, rtol=1e-3
+        )
+
+    def test_a_cell_across_the_border_keeps_its_total(self):
+        pytest.importorskip("xesmf")
+        shapely = pytest.importorskip("shapely")
+        clipped = self._inventory(lambda nlat, nlon: np.ones((1, nlat, nlon))).clip(
+            geom=shapely.Polygon([(-113, 40), (-112, 40), (-112, 41)])
+        )
+        out = clipped.resample(0.5)
+        values = out.data.s.values[0]
+        assert np.isnan(values[1, 0])  # the cell wholly outside the triangle
+        assert (values[~np.isnan(values)] > 0).all()
+        np.testing.assert_allclose(
+            out.integrate().values, clipped.integrate().values, rtol=1e-3
+        )
 
 
 def _buffered_point():
