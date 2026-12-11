@@ -1572,6 +1572,10 @@ _EDGAR_YEAR = re.compile(r"_(\d{4})_")
 #: (``v7.0_FT2021_CH4_2020_ENF.0.1x0.1.nc``).
 _EDGARV7_FILE = re.compile(r"_(\d{4})_([\w_]+)\.0\.1x0\.1\.nc$")
 
+#: The end of an EDGAR v8 file's name, annual or monthly: ``_<year>_<sector>_flx.nc``
+#: (``v8.0_FT2022_GHG_CH4_2020_ENF_flx.nc``).
+_EDGARV8_FILE = re.compile(r"_(\d{4})_\w+_flx\.nc$")
+
 
 def _year_spans(years: Sequence[int]) -> str:
     """
@@ -1803,9 +1807,9 @@ class _EDGAR(Inventory):
         },
     }
 
-    # The pattern a data file's name must match; None accepts every name. A file
-    # that does not match is left out (get_files) rather than opened.
-    _file_name: re.Pattern[str] | None = None
+    # The pattern a data file's name must match. A file that does not match is
+    # left out (get_files) rather than opened.
+    _file_name: re.Pattern[str]
 
     def _set_years(self, start: int | None, end: int | None) -> None:
         # Called by the subclasses before Inventory.__init__ reads the files
@@ -1822,8 +1826,8 @@ class _EDGAR(Inventory):
 
         If the inventory was made with ``start`` or ``end``, only the files of
         those years are returned, chosen by the year in each file's name: no
-        file is opened. A file whose name is not one the version writes
-        (:class:`EDGARv7` checks this) is left out with a warning that names it.
+        file is opened. A file whose name is not one the version writes is left
+        out with a warning that names it.
 
         Returns
         -------
@@ -1841,19 +1845,17 @@ class _EDGAR(Inventory):
         """
         root = self._file_root()
         files = [f for f in root.rglob("*.nc") if "TOTALS" not in f.stem]
-        if self._file_name is not None:
-            stray = [f for f in files if not self._file_name.search(f.name)]
-            if stray:
-                logger.warning(
-                    "%s leaves out %d file(s) under %s whose name does not match "
-                    "%r: %s",
-                    type(self).__name__,
-                    len(stray),
-                    self.path,
-                    self._file_name.pattern,
-                    ", ".join(sorted(str(f.relative_to(root)) for f in stray)),
-                )
-                files = [f for f in files if f not in stray]
+        stray = [f for f in files if not self._file_name.search(f.name)]
+        if stray:
+            logger.warning(
+                "%s leaves out %d file(s) under %s whose name does not match %r: %s",
+                type(self).__name__,
+                len(stray),
+                self.path,
+                self._file_name.pattern,
+                ", ".join(sorted(str(f.relative_to(root)) for f in stray)),
+            )
+            files = [f for f in files if f not in stray]
         if not files or (self._start is None and self._end is None):
             return files  # nothing to choose from (Inventory.__init__ raises) or all
 
@@ -2109,6 +2111,7 @@ class EDGARv8(_EDGAR):
     """
 
     version: str = "v8"
+    _file_name = _EDGARV8_FILE
 
     def __init__(
         self,

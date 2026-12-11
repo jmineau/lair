@@ -1687,6 +1687,23 @@ class TestEDGARv8:
         e = inventories.EDGARv8("CH4", inventory_dir=tmp_path)
         assert float(e.total_emissions.mean()) == pytest.approx(1.5)
 
+    @pytest.mark.parametrize("time_step", ["annual", "monthly"])
+    @pytest.mark.parametrize("years", [{}, {"start": 2020}])
+    def test_stray_file_is_left_out_and_named(self, tmp_path, caplog, time_step, years):
+        d = tmp_path / "EDGAR" / "v8"
+        d = d / "CH4" if time_step == "annual" else d / "monthly" / "CH4"
+        f = d / "ENF" / "v8.0_FT2022_GHG_CH4_2020_ENF_flx.nc"
+        _edgar_v8_file(f, "Enteric fermentation", 2020, monthly=time_step == "monthly")
+        stray = f.with_name("notes_copy.nc")
+        xr.Dataset({"x": ("lat", [1.0])}, coords={"lat": [40.0]}).to_netcdf(stray)
+        with caplog.at_level("WARNING", logger="lair.inventories"):
+            e = inventories.EDGARv8(
+                "CH4", time_step=time_step, inventory_dir=tmp_path, **years
+            )
+        assert set(e.data.data_vars) == {"Enteric_fermentation"}
+        assert "leaves out 1 file(s)" in caplog.text
+        assert str(Path("ENF", "notes_copy.nc")) in caplog.text
+
 
 class TestEDGARv7:
     @staticmethod
