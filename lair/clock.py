@@ -848,6 +848,10 @@ def convert_timezones(
     ValueError
         If there are naive times and no ``fromtz``, or a naive time is ambiguous
         or nonexistent in ``fromtz`` and ``ambiguous``/``nonexistent`` is 'raise'.
+    TypeError
+        If the values of a Series, or the items of a list, are not times (pass
+        ``series.to_frame()`` or ``series.index`` to convert a Series' index,
+        and ``pd.to_datetime(x)`` or an array for strings).
 
     See Also
     --------
@@ -905,6 +909,11 @@ def convert_timezones(
         )
 
     if isinstance(x, (pd.Series, pd.DatetimeIndex)):
+        if isinstance(x, pd.Series) and not hasattr(x, "dt"):
+            raise TypeError(
+                "convert_timezones converts a Series' values, and these are not "
+                "times: pass series.to_frame() or series.index to convert its index"
+            )
         # If the times are not tz-aware, assign them the fromtz timezone.
         if datetime_accessor(x).tz is None:
             if fromtz is None:
@@ -927,6 +936,13 @@ def convert_timezones(
         )[0]
 
     times = list(x)
+    not_times = {type(t).__name__ for t in times if not isinstance(t, dt.datetime)}
+    if not_times:
+        raise TypeError(
+            f"convert_timezones takes datetime objects in a list, not "
+            f"{', '.join(sorted(not_times))}: pass pd.to_datetime(x) or an array to "
+            "convert them"
+        )
 
     # Assign the fromtz timezone to the naive times (aware times keep theirs).
     # Localize with pandas so DST transitions behave like a Series or an index.

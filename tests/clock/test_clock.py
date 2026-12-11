@@ -3,6 +3,7 @@
 import datetime as dt
 from zoneinfo import ZoneInfo
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -318,6 +319,21 @@ class TestConvertTimezonesPandas:
         s = pd.Series(pd.to_datetime(["2024-01-01 18:00", "2024-01-01 19:00"]))
         out = clock.convert_timezones(s, totz="MST", fromtz="UTC")
         assert list(out.dt.hour) == [11, 12]
+
+    def test_series_of_values_is_refused(self):
+        s = pd.Series(
+            [1.0, 2.0], index=pd.date_range("2024-01-15", periods=2, freq="h")
+        )
+        with pytest.raises(TypeError, match="to_frame"):
+            clock.convert_timezones(s, "MST", fromtz="UTC")
+
+    @pytest.mark.parametrize(
+        ("times", "kind"),
+        [(["2024-01-15 00:00"], "str"), ([np.datetime64("2024-01-15")], "datetime64")],
+    )
+    def test_list_of_non_datetimes_is_refused(self, times, kind):
+        with pytest.raises(TypeError, match=kind):
+            clock.convert_timezones(times, "MST", fromtz="UTC")
 
     def test_aware_times_keep_their_instants(self):
         # 18:00 UTC is 11:00 MST (UTC-7); fromtz is for naive times only
