@@ -161,7 +161,9 @@ When the code such a page calls changes, run the page's code again and paste
 the new output, with the new date and version in the note (a version such as
 `2026.12.11.dev9+g55e932b18` is the commit after release 2026.12.10 that ran it).
 Run it in an empty folder: the blocks use relative paths, so
-no machine's paths reach the page.
+no machine's paths reach the page. `tests/test_examples.py` checks that every
+lair name these pages import or call exists, so a rename that misses a page
+fails there; a changed keyword argument or output it does not see.
 
 ## Where a fact goes in the docs
 
