@@ -43,8 +43,8 @@ for example the same day from two releases (``CTCH4_2024.molefrac_...`` and
 ``CTCH4_2025.molefrac_...``), the ``molefractions`` attribute raises a
 ``ValueError`` that names the day and both files: it reads every file of
 the folder, and would read the day twice. Move one release's files out of the
-folder. ``sample`` and ``background`` take the file that comes last in name
-order for a day, and so do not stop.
+folder. ``sample`` and ``background`` raise the same error for the days they
+read.
 
 Download
 --------
