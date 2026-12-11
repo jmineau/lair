@@ -126,7 +126,7 @@ CONTRIBUTING.md, "Checks"). Tests of modules behind a missing extra
   Quantities); callers that want units attach them to the result.
 - **pandas 3 only** (`pandas>=3.0`): no branches, `try/except` or tests for
   pandas 2. `'1h'` (`'1H'` raises), `'D'`, `sep=r'\s+'`, no chained assignment.
-- **Time:** a naive time is UTC (`examples/clock` has the rest), and a time
+- **Time:** a naive time is UTC (`tutorials/clock` has the rest), and a time
   with a zone is converted to naive UTC on the way in, never refused or kept
   as it is: naive UTC is the rule at every package boundary. A time formatted
   into a request, an S3 key or a file name is converted to UTC first, since
@@ -176,7 +176,7 @@ CONTRIBUTING.md, "Checks"). Tests of modules behind a missing extra
   extra (`autodoc_mock_imports`); add new optional imports there. Mocked types
   can't be combined at import (`Polygon | None` raises), so a module whose
   annotations name optional types needs `from __future__ import annotations`.
-- `docs/api.rst` lists modules by hand; add new ones. Each class and member
+- `docs/reference/api.rst` lists modules by hand; add new ones. Each class and member
   gets its own page (`docs/_templates/autosummary/`; `docs/_ext/api_pages.py`
   drops a class docstring's `Methods` section and the `Attributes` entries
   that have a row).

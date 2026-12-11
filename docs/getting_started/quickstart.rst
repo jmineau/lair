@@ -39,7 +39,7 @@ three pressure levels.
 The rule in :mod:`lair.meteorology` is plain SI in, plain SI out: pressure in
 pascals, temperature in kelvin, and the result in kelvin. So 850 hPa goes in as
 85000. If your values carry units, pass them as quantities of ``lair.units``
-(the `pint <https://pint.readthedocs.io>`_ unit registry; :doc:`examples/units`
+(the `pint <https://pint.readthedocs.io>`_ unit registry; :doc:`/tutorials/units`
 converts a flux from moles to mass with it), or as a ``DataArray`` with a
 ``units`` attribute, as a file read with xarray gives. lair converts them to SI
 on the way in, and the result is still a plain number in kelvin:
@@ -63,7 +63,7 @@ carry no units.
 Where next
 ----------
 
-* :doc:`examples/index`: worked examples, one per job.
-* :doc:`api`: every module, with what each function and class does. In Python,
+* :doc:`/tutorials/index`: worked examples, one per job.
+* :doc:`/reference/api`: every module, with what each function and class does. In Python,
   ``help(lair.meteorology)`` shows the same text.
 * :ref:`optional-dependencies`: which extra a module needs.

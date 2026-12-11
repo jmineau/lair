@@ -52,7 +52,7 @@ from .records import ftp_download, unzip
 #: The pint unit registry lair uses, which is pint-xarray's, so a quantified
 #: xarray object and a plain quantity share it. It has the :data:`mass_flux`
 #: context.
-#: :doc:`/examples/units` converts a methane flux with it.
+#: :doc:`/tutorials/units` converts a methane flux with it.
 #:
 #: See Also
 #: --------
@@ -103,7 +103,7 @@ def _molar_mass(mw):
 #: or dividing by ``mw``, the molar mass as a quantity in g/mol:
 #: ``units.context("mass_flux", mw=16.04 * units("g/mol"))``. Without ``mw``,
 #: or with a plain number, the conversion raises a ``TypeError`` that
-#: names ``mw``. Importing lair adds it to :data:`units`; :doc:`/examples/units`
+#: names ``mw``. Importing lair adds it to :data:`units`; :doc:`/tutorials/units`
 #: shows it on a methane flux.
 #:
 #: See Also

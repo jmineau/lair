@@ -8,7 +8,7 @@ flux with pint units, and gives its totals (:attr:`~Inventory.total_emissions`,
 :attr:`~Inventory.absolute_emissions`, :meth:`~Inventory.integrate`), units
 (:meth:`~Inventory.convert_units`) and grid (``clip``, ``regrid``,
 ``resample``). Its subclasses read the archives of EDGAR, the EPA, GFEI, Vulcan
-and WetCHARTs from ``$LAIR_INVENTORY_DIR``. :doc:`/examples/inventory` totals
+and WetCHARTs from ``$LAIR_INVENTORY_DIR``. :doc:`/tutorials/inventory` totals
 EDGAR over a region. The module needs the ``geo`` and ``science`` extras, and
 regridding needs ESMF as well (see :ref:`optional-dependencies`).
 """
@@ -1289,7 +1289,7 @@ class Inventory:
 
         Notes
         -----
-        :doc:`The inventory example </examples/inventory>` checks that a
+        :doc:`The inventory example </tutorials/inventory>` checks that a
         conservative regrid keeps the total.
 
         On a projected grid (Vulcan's) the total is the flux times each cell's
@@ -1347,7 +1347,7 @@ class Inventory:
         Examples
         --------
         From EDGAR's 0.1 degree to 0.01 degree, as :doc:`the inventory example
-        </examples/inventory>` does, keeping the total::
+        </tutorials/inventory>` does, keeping the total::
 
             fine = inv.resample(0.01)
         """
@@ -2096,7 +2096,7 @@ class EDGARv8(_EDGAR):
     Examples
     --------
     The methane EDGAR v8 puts in the Salt Lake Valley each year, in kg, as
-    :doc:`/examples/inventory` computes it. It reads ``$LAIR_INVENTORY_DIR``, so
+    :doc:`/tutorials/inventory` computes it. It reads ``$LAIR_INVENTORY_DIR``, so
     these lines are not run when the docs build:
 
     >>> from lair.inventories import EDGARv8

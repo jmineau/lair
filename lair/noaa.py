@@ -8,7 +8,7 @@ the ends of STILT trajectories, for a background
 GML's records of one gas at one site, event by event or as monthly means. The
 data roots are ``$LAIR_CARBONTRACKER_DIR`` and ``$LAIR_GML_DIR`` (see
 :ref:`data-locations`), and the cache is in ``$LAIR_CACHE_DIR``.
-:doc:`/examples/carbontracker` samples CarbonTracker at four points.
+:doc:`/tutorials/carbontracker` samples CarbonTracker at four points.
 """
 
 import datetime as dt
@@ -367,7 +367,7 @@ class CarbonTracker:
 
         Examples
         --------
-        One day of mole fractions, as :doc:`/examples/carbontracker` downloads
+        One day of mole fractions, as :doc:`/tutorials/carbontracker` downloads
         it. It needs the network (about five minutes), so it is not run when the
         docs build:
 

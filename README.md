@@ -30,7 +30,7 @@ project. It needs Python 3.11 or newer and git:
 pip install "lair[requests,formats,geo,science] @ git+https://github.com/jmineau/lair.git"
 ```
 
-The [installation page of the documentation](https://jmineau.github.io/lair/install.html)
+The [installation page of the documentation](https://jmineau.github.io/lair/getting_started/installation.html)
 has the rest: what each extra is for, conda for regridding (ESMF), uv, a release
 or no git, the file the first `import lair` downloads, and the steps for CHPC
 (University of Utah).

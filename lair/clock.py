@@ -7,7 +7,7 @@ needs ``fromtz``).
 The remaining functions turn times into decimal years (:func:`dt2decimalDate`),
 intervals, and diurnal and seasonal aggregates, which :func:`diurnalPlot` and
 :func:`seasonalPlot` draw.
-:doc:`/examples/clock` shows the time-zone rules and the afternoon mean.
+:doc:`/tutorials/clock` shows the time-zone rules and the afternoon mean.
 """
 
 import datetime as dt
@@ -45,7 +45,7 @@ __all__ = [
 #: deep and a site sees regional air.
 #:
 #: Put the data in local time first, then ``index.hour.isin(AFTERNOON)`` selects
-#: them (the :doc:`clock example </examples/clock>` shows it).
+#: them (the :doc:`clock example </tutorials/clock>` shows it).
 #:
 #: .. seealso:: :func:`convert_timezones`, which puts the data in local time.
 AFTERNOON = [12, 13, 14, 15, 16]
