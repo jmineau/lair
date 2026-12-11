@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=ecf770a6"></script>
+    <script src="../../_static/documentation_options.js?v=b000af65"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev141+g82f5b4f1a" />
+  <meta name="docsearch:version" content="2026.12.13.dev145+g5a7a0842d" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -472,9 +472,10 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">lair</span><span class="w"> </span><span class="kn">import</span> <span class="n">units</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair.clock</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_naive_utc</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">lair.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">cp</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">lair.meteorology</span><span class="w"> </span><span class="kn">import</span> <span class="n">hypsometric</span><span class="p">,</span> <span class="n">ideal_gas_law</span><span class="p">,</span> <span class="n">poisson</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lair.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">Rd</span><span class="p">,</span> <span class="n">cp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lair.meteorology</span><span class="w"> </span><span class="kn">import</span> <span class="n">hypsometric</span><span class="p">,</span> <span class="n">poisson</span>
 
 
 <div class="viewcode-block" id="valleyheatdeficit">
@@ -510,8 +511,10 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    ``data`` needs temperature in degrees Celsius, pressure in hPa, and</span>
-<span class="sd">    ``time`` and ``height`` dimensions; the levels may be spaced unevenly.</span>
+<span class="sd">    ``data`` needs ``temperature`` and ``pressure``, and ``time`` and ``height``</span>
+<span class="sd">    dimensions; the levels may be spaced unevenly. Each variable is read in the</span>
+<span class="sd">    unit its ``units`` attribute names (K and Pa, say), and in degrees Celsius</span>
+<span class="sd">    and hPa when it has none, as :func:`lair.soundings.get_soundings` gives them.</span>
 <span class="sd">    Each sounding is integrated from its own</span>
 <span class="sd">    lowest level with data up to ``integration_height``, so soundings whose</span>
 <span class="sd">    ground differs (levels below it are NaN) each start at their ground.</span>
@@ -551,11 +554,16 @@
     <span class="c1"># NaN, and the dataset's ``elevation`` is only one sounding's (#242)</span>
     <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">height</span><span class="o">=</span><span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">integration_height</span><span class="p">))</span>
 
-    <span class="c1"># lair.meteorology works in plain SI: convert the sounding units here, and</span>
-    <span class="c1"># say the result is SI, because arithmetic keeps a ``units`` attribute</span>
-    <span class="c1"># (degC, hPa) that meteorology would convert a second time</span>
-    <span class="n">T</span> <span class="o">=</span> <span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">temperature</span> <span class="o">+</span> <span class="mf">273.15</span><span class="p">)</span><span class="o">.</span><span class="n">assign_attrs</span><span class="p">(</span><span class="n">units</span><span class="o">=</span><span class="s2">"K"</span><span class="p">)</span>  <span class="c1"># degC -&gt; K</span>
-    <span class="n">p</span> <span class="o">=</span> <span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">pressure</span> <span class="o">*</span> <span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">assign_attrs</span><span class="p">(</span><span class="n">units</span><span class="o">=</span><span class="s2">"Pa"</span><span class="p">)</span>  <span class="c1"># hPa -&gt; Pa</span>
+    <span class="c1"># A variable that names its unit is read in that unit, and one that does not</span>
+    <span class="c1"># is taken in the documented one: lair.meteorology converts both to SI</span>
+    <span class="n">T</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">temperature</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">pressure</span>
+    <span class="k">if</span> <span class="s2">"units"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">T</span><span class="o">.</span><span class="n">attrs</span><span class="p">:</span>
+        <span class="n">T</span> <span class="o">=</span> <span class="n">T</span><span class="o">.</span><span class="n">assign_attrs</span><span class="p">(</span><span class="n">units</span><span class="o">=</span><span class="s2">"degC"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="s2">"units"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">attrs</span><span class="p">:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">assign_attrs</span><span class="p">(</span><span class="n">units</span><span class="o">=</span><span class="s2">"hPa"</span><span class="p">)</span>
+    <span class="c1"># hypsometric and the density below take plain Pa</span>
+    <span class="n">p_pa</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">units</span><span class="o">.</span><span class="n">Quantity</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"units"</span><span class="p">])</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">"Pa"</span><span class="p">))</span>
 
     <span class="c1"># Calculate potential temperature using poisson's equation</span>
     <span class="n">theta</span> <span class="o">=</span> <span class="n">poisson</span><span class="p">(</span><span class="n">T</span><span class="o">=</span><span class="n">T</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="n">p</span><span class="p">,</span> <span class="n">p0</span><span class="o">=</span><span class="mf">1e5</span><span class="p">)</span>  <span class="c1"># K</span>
@@ -564,8 +572,8 @@
     <span class="c1"># Calculate virtual temperature to account for water vapor: the</span>
     <span class="c1"># hypsometric equation gives the mean Tv of each layer between levels</span>
     <span class="n">Tv_layer</span> <span class="o">=</span> <span class="n">hypsometric</span><span class="p">(</span>
-        <span class="n">p1</span><span class="o">=</span><span class="n">p</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">height</span><span class="o">=</span><span class="nb">slice</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
-        <span class="n">p2</span><span class="o">=</span><span class="n">p</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">height</span><span class="o">=</span><span class="nb">slice</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
+        <span class="n">p1</span><span class="o">=</span><span class="n">p_pa</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">height</span><span class="o">=</span><span class="nb">slice</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
+        <span class="n">p2</span><span class="o">=</span><span class="n">p_pa</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">height</span><span class="o">=</span><span class="nb">slice</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
         <span class="n">deltaz</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"height"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">),</span>  <span class="c1"># m, as the integral below</span>
     <span class="p">)</span>  <span class="c1"># K</span>
     <span class="c1"># Layer means sit at the layer midpoints. Average adjacent layers to get Tv</span>
@@ -578,8 +586,10 @@
     <span class="n">Tv</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">Tv_layer</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">1</span><span class="p">],</span> <span class="n">inner</span><span class="p">,</span> <span class="n">Tv_layer</span><span class="p">[:,</span> <span class="o">-</span><span class="mi">1</span><span class="p">:]],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
     <span class="n">Tv</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">(</span><span class="n">Tv</span><span class="p">,</span> <span class="n">coords</span><span class="o">=</span><span class="n">T</span><span class="o">.</span><span class="n">coords</span><span class="p">,</span> <span class="n">dims</span><span class="o">=</span><span class="n">T</span><span class="o">.</span><span class="n">dims</span><span class="p">)</span>
 
-    <span class="c1"># Calculate the density using the ideal gas law</span>
-    <span class="n">rho</span> <span class="o">=</span> <span class="n">ideal_gas_law</span><span class="p">(</span><span class="n">solve_for</span><span class="o">=</span><span class="s2">"rho"</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="n">p</span><span class="p">,</span> <span class="n">T</span><span class="o">=</span><span class="n">Tv</span><span class="p">)</span>  <span class="c1"># kg/m3</span>
+    <span class="c1"># Density from the ideal gas law, written out: a glitch in a real sounding</span>
+    <span class="c1"># can give a layer Tv outside meteorology's range check (388 K at SLC on</span>
+    <span class="c1"># 2023-01-17 00Z), and one bad level must not stop a whole series</span>
+    <span class="n">rho</span> <span class="o">=</span> <span class="n">p_pa</span> <span class="o">/</span> <span class="p">(</span><span class="n">Rd</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">"J / kg / K"</span><span class="p">)</span> <span class="o">*</span> <span class="n">Tv</span><span class="p">)</span>  <span class="c1"># kg/m3</span>
 
     <span class="c1"># Integrate each sounding with the trapezoid method over its own levels:</span>
     <span class="c1"># a layer with a missing end (below that sounding's ground) adds nothing</span>

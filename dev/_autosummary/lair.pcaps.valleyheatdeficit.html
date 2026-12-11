@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=ecf770a6"></script>
+    <script src="../_static/documentation_options.js?v=b000af65"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev141+g82f5b4f1a" />
+  <meta name="docsearch:version" content="2026.12.13.dev145+g5a7a0842d" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -836,8 +836,10 @@ al. (2014) use 2200 m for the Salt Lake Valley.</p></li>
 </dl>
 </div>
 <p class="rubric">Notes</p>
-<p><code class="docutils literal notranslate"><span class="pre">data</span></code> needs temperature in degrees Celsius, pressure in hPa, and
-<code class="docutils literal notranslate"><span class="pre">time</span></code> and <code class="docutils literal notranslate"><span class="pre">height</span></code> dimensions; the levels may be spaced unevenly.
+<p><code class="docutils literal notranslate"><span class="pre">data</span></code> needs <code class="docutils literal notranslate"><span class="pre">temperature</span></code> and <code class="docutils literal notranslate"><span class="pre">pressure</span></code>, and <code class="docutils literal notranslate"><span class="pre">time</span></code> and <code class="docutils literal notranslate"><span class="pre">height</span></code>
+dimensions; the levels may be spaced unevenly. Each variable is read in the
+unit its <code class="docutils literal notranslate"><span class="pre">units</span></code> attribute names (K and Pa, say), and in degrees Celsius
+and hPa when it has none, as <a class="reference internal" href="lair.soundings.get_soundings.html#lair.soundings.get_soundings" title="lair.soundings.get_soundings"><code class="xref py py-func docutils literal notranslate"><span class="pre">lair.soundings.get_soundings()</span></code></a> gives them.
 Each sounding is integrated from its own
 lowest level with data up to <code class="docutils literal notranslate"><span class="pre">integration_height</span></code>, so soundings whose
 ground differs (levels below it are NaN) each start at their ground.</p>

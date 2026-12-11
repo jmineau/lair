@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=ecf770a6"></script>
+    <script src="../_static/documentation_options.js?v=b000af65"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev141+g82f5b4f1a" />
+  <meta name="docsearch:version" content="2026.12.13.dev145+g5a7a0842d" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -810,6 +810,16 @@ attribute, as a file read with xarray does: they are converted to SI magnitudes
 on the way in (so <code class="docutils literal notranslate"><span class="pre">850</span> <span class="pre">*</span> <span class="pre">units(&quot;hPa&quot;)</span></code> becomes <code class="docutils literal notranslate"><span class="pre">85000.0</span></code> and <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">degC</span></code>
 becomes <code class="docutils literal notranslate"><span class="pre">273.15</span></code>), and the result is still a plain SI number, never a
 Quantity. Attach units to the result yourself if you want them.</p>
+<p>Arithmetic keeps an xarray attribute, so a DataArray you converted by hand
+(<code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">+</span> <span class="pre">273.15</span></code>) still says <code class="docutils literal notranslate"><span class="pre">degC</span></code> and would be converted twice. To catch it,
+a temperature (<code class="docutils literal notranslate"><span class="pre">T</span></code>, <code class="docutils literal notranslate"><span class="pre">Tv</span></code>) outside 150 to 350 K, or a pressure (<code class="docutils literal notranslate"><span class="pre">p</span></code>,
+<code class="docutils literal notranslate"><span class="pre">p0</span></code>, <code class="docutils literal notranslate"><span class="pre">p1</span></code>, <code class="docutils literal notranslate"><span class="pre">p2</span></code>, <code class="docutils literal notranslate"><span class="pre">e</span></code>) outside 0 to 110000 Pa, after conversion raises
+a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> that names the argument. Drop the stale attribute, or set it to
+the unit the values have now.</p>
+<p>A unit of the wrong kind for its argument is refused with a pint
+<code class="docutils literal notranslate"><span class="pre">DimensionalityError</span></code> that names the argument: <code class="docutils literal notranslate"><span class="pre">&quot;mb&quot;</span></code> is millibarn to pint
+(an area), not millibar (write <code class="docutils literal notranslate"><span class="pre">&quot;mbar&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;hPa&quot;</span></code>), and a length is not a
+temperature.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>It would be nice to wrap these functions with <cite>pint</cite> end to end, but numpy

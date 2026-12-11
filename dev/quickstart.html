@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=ecf770a6"></script>
+    <script src="_static/documentation_options.js?v=b000af65"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev141+g82f5b4f1a" />
+  <meta name="docsearch:version" content="2026.12.13.dev145+g5a7a0842d" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -530,6 +530,10 @@ on the way in, and the result is still a plain number in kelvin:</p>
 <span class="go">  * level    (level) int64 24B 850 700 500</span>
 </pre></div>
 </div>
+<p>A value outside Earth’s range after conversion (a temperature outside 150 to
+350 K, a pressure outside 0 to 110000 Pa) raises a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>. It catches a
+<code class="docutils literal notranslate"><span class="pre">DataArray</span></code> you converted by hand, which still carries its old <code class="docutils literal notranslate"><span class="pre">units</span></code>
+attribute: drop the attribute, or set it to the unit the values have now.</p>
 <p>Plain numbers are the rule because the same function then works on a float, a
 numpy array, a pandas column or an xarray <code class="docutils literal notranslate"><span class="pre">DataArray</span></code>, and most of those
 carry no units.</p>

@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=ecf770a6"></script>
+    <script src="../../_static/documentation_options.js?v=b000af65"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev141+g82f5b4f1a" />
+  <meta name="docsearch:version" content="2026.12.13.dev145+g5a7a0842d" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -474,6 +474,18 @@
 <span class="sd">becomes ``273.15``), and the result is still a plain SI number, never a</span>
 <span class="sd">Quantity. Attach units to the result yourself if you want them.</span>
 
+<span class="sd">Arithmetic keeps an xarray attribute, so a DataArray you converted by hand</span>
+<span class="sd">(``t + 273.15``) still says ``degC`` and would be converted twice. To catch it,</span>
+<span class="sd">a temperature (``T``, ``Tv``) outside 150 to 350 K, or a pressure (``p``,</span>
+<span class="sd">``p0``, ``p1``, ``p2``, ``e``) outside 0 to 110000 Pa, after conversion raises</span>
+<span class="sd">a ``ValueError`` that names the argument. Drop the stale attribute, or set it to</span>
+<span class="sd">the unit the values have now.</span>
+
+<span class="sd">A unit of the wrong kind for its argument is refused with a pint</span>
+<span class="sd">``DimensionalityError`` that names the argument: ``"mb"`` is millibarn to pint</span>
+<span class="sd">(an area), not millibar (write ``"mbar"`` or ``"hPa"``), and a length is not a</span>
+<span class="sd">temperature.</span>
+
 <span class="sd">.. note::</span>
 <span class="sd">    It would be nice to wrap these functions with `pint` end to end, but numpy</span>
 <span class="sd">    and xarray inputs make that awkward.</span>
@@ -481,6 +493,7 @@
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ParamSpec</span><span class="p">,</span> <span class="n">TypeVar</span>
 
@@ -488,7 +501,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">pint</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">lair</span><span class="w"> </span><span class="kn">import</span> <span class="n">constants</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lair</span><span class="w"> </span><span class="kn">import</span> <span class="n">constants</span><span class="p">,</span> <span class="n">units</span>
 
 <span class="c1">#: Scalars, numpy arrays or xarray DataArrays in SI units, as inputs and results</span>
 <span class="n">Numeric</span> <span class="o">=</span> <span class="n">Any</span>
@@ -501,36 +514,91 @@
 <span class="n">_g</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">constants</span><span class="o">.</span><span class="n">g</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">"m / s**2"</span><span class="p">))</span>
 <span class="n">_epsilon</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">constants</span><span class="o">.</span><span class="n">epsilon</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">"dimensionless"</span><span class="p">))</span>
 
+<span class="c1"># The SI unit each argument must have the dimension of (a unit of another kind,</span>
+<span class="c1"># such as "mb" read by pint as millibarn, is refused), and the range Earth allows</span>
+<span class="c1"># some of them in that unit: a value outside it was converted wrongly, usually</span>
+<span class="c1"># twice (a DataArray converted by hand that still carries its old ``units``</span>
+<span class="c1"># attribute)</span>
+<span class="n">_UNITS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="o">**</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">((</span><span class="s2">"T"</span><span class="p">,</span> <span class="s2">"Tv"</span><span class="p">,</span> <span class="s2">"theta"</span><span class="p">),</span> <span class="s2">"K"</span><span class="p">),</span>
+    <span class="o">**</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">((</span><span class="s2">"p"</span><span class="p">,</span> <span class="s2">"p0"</span><span class="p">,</span> <span class="s2">"p1"</span><span class="p">,</span> <span class="s2">"p2"</span><span class="p">,</span> <span class="s2">"e"</span><span class="p">),</span> <span class="s2">"Pa"</span><span class="p">),</span>
+    <span class="o">**</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">((</span><span class="s2">"Z1"</span><span class="p">,</span> <span class="s2">"Z2"</span><span class="p">,</span> <span class="s2">"deltaz"</span><span class="p">),</span> <span class="s2">"m"</span><span class="p">),</span>
+    <span class="s2">"V"</span><span class="p">:</span> <span class="s2">"m**3"</span><span class="p">,</span>
+    <span class="s2">"m"</span><span class="p">:</span> <span class="s2">"kg"</span><span class="p">,</span>
+    <span class="s2">"n"</span><span class="p">:</span> <span class="s2">"mol"</span><span class="p">,</span>
+    <span class="s2">"rho"</span><span class="p">:</span> <span class="s2">"kg / m**3"</span><span class="p">,</span>
+    <span class="s2">"alpha"</span><span class="p">:</span> <span class="s2">"m**3 / kg"</span><span class="p">,</span>
+    <span class="s2">"R"</span><span class="p">:</span> <span class="s2">"J / kg / K"</span><span class="p">,</span>
+    <span class="s2">"q"</span><span class="p">:</span> <span class="s2">"dimensionless"</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="n">_RANGES</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="o">**</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">((</span><span class="s2">"T"</span><span class="p">,</span> <span class="s2">"Tv"</span><span class="p">),</span> <span class="p">(</span><span class="mf">150.0</span><span class="p">,</span> <span class="mf">350.0</span><span class="p">)),</span>
+    <span class="o">**</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">((</span><span class="s2">"p"</span><span class="p">,</span> <span class="s2">"p0"</span><span class="p">,</span> <span class="s2">"p1"</span><span class="p">,</span> <span class="s2">"p2"</span><span class="p">,</span> <span class="s2">"e"</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">110_000.0</span><span class="p">)),</span>
+<span class="p">}</span>
+
 <span class="n">_P</span> <span class="o">=</span> <span class="n">ParamSpec</span><span class="p">(</span><span class="s2">"_P"</span><span class="p">)</span>
 <span class="n">_R</span> <span class="o">=</span> <span class="n">TypeVar</span><span class="p">(</span><span class="s2">"_R"</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_to_si</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return ``x`` as a plain SI magnitude if it carries pint units or a ``units`` attribute."""</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_magnitude</span><span class="p">(</span><span class="n">q</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the magnitude of pint Quantity ``q`` in SI, refusing a unit of the wrong kind for ``name``."""</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_UNITS</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">to_base_units</span><span class="p">()</span><span class="o">.</span><span class="n">magnitude</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="n">_UNITS</span><span class="p">[</span><span class="n">name</span><span class="p">])</span>
+    <span class="k">except</span> <span class="n">pint</span><span class="o">.</span><span class="n">DimensionalityError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">pint</span><span class="o">.</span><span class="n">DimensionalityError</span><span class="p">(</span>
+            <span class="n">err</span><span class="o">.</span><span class="n">units1</span><span class="p">,</span> <span class="n">err</span><span class="o">.</span><span class="n">units2</span><span class="p">,</span> <span class="n">err</span><span class="o">.</span><span class="n">dim1</span><span class="p">,</span> <span class="n">err</span><span class="o">.</span><span class="n">dim2</span><span class="p">,</span> <span class="sa">f</span><span class="s2">" (argument </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">)"</span>
+        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_to_si</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return ``x``, the argument ``name``, as a plain SI magnitude if it carries pint units or a ``units`` attribute."""</span>
     <span class="c1"># pint's stubs type pint.Quantity as a TypeVar; at runtime it is the class</span>
     <span class="c1"># every registry's Quantity subclasses</span>
     <span class="c1"># pyrefly: ignore[invalid-argument]</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">pint</span><span class="o">.</span><span class="n">Quantity</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">x</span><span class="o">.</span><span class="n">to_base_units</span><span class="p">()</span><span class="o">.</span><span class="n">magnitude</span>
+        <span class="k">return</span> <span class="n">_magnitude</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
     <span class="c1"># pyrefly: ignore[invalid-argument]</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">"units"</span> <span class="ow">in</span> <span class="n">x</span><span class="o">.</span><span class="n">attrs</span><span class="p">:</span>
-        <span class="n">x</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">quantify</span><span class="p">()</span>
+        <span class="c1"># Only the data: ``quantify()`` would also turn a coordinate with a</span>
+        <span class="c1"># ``units`` attribute into a pint index, which the result then carries</span>
+        <span class="n">q</span> <span class="o">=</span> <span class="n">units</span><span class="o">.</span><span class="n">Quantity</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">x</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"units"</span><span class="p">])</span>
+        <span class="k">return</span> <span class="n">x</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">_magnitude</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">name</span><span class="p">))</span><span class="o">.</span><span class="n">drop_attrs</span><span class="p">(</span><span class="n">deep</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
     <span class="c1"># pyrefly: ignore[invalid-argument]</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">pint</span><span class="o">.</span><span class="n">Quantity</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">x</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">x</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">to_base_units</span><span class="p">()</span><span class="o">.</span><span class="n">magnitude</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">x</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">_magnitude</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">name</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">x</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_range</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Raise if ``value``, already in SI, lies outside Earth's range for ``name``."""</span>
+    <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">_RANGES</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+    <span class="n">unit</span> <span class="o">=</span> <span class="n">_UNITS</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">((</span><span class="n">a</span> <span class="o">&lt;</span> <span class="n">low</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">a</span> <span class="o">&gt;</span> <span class="n">high</span><span class="p">)):</span>  <span class="c1"># NaN passes</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> runs from </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">nanmin</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">nanmax</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">unit</span><span class="si">}</span><span class="s2"> in SI, "</span>
+            <span class="sa">f</span><span class="s2">"outside Earth's range (</span><span class="si">{</span><span class="n">low</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">high</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">unit</span><span class="si">}</span><span class="s2">). If it was "</span>
+            <span class="s2">"converted by hand, its `units` attribute is stale: drop it or set it "</span>
+            <span class="s2">"to the unit the values have now (`.assign_attrs(units=...)`)."</span>
+        <span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_si_inputs</span><span class="p">(</span><span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="n">_P</span><span class="p">,</span> <span class="n">_R</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[</span><span class="n">_P</span><span class="p">,</span> <span class="n">_R</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Convert any pint Quantity arguments of ``func`` to SI magnitudes."""</span>
+<span class="w">    </span><span class="sd">"""Convert any pint Quantity arguments of ``func`` to SI, checking their kind and range."""</span>
+    <span class="n">signature</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
 
     <span class="nd">@functools</span><span class="o">.</span><span class="n">wraps</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">_P</span><span class="o">.</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">_P</span><span class="o">.</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_R</span><span class="p">:</span>
-        <span class="n">si_args</span> <span class="o">=</span> <span class="p">[</span><span class="n">_to_si</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">args</span><span class="p">]</span>
-        <span class="n">si_kwargs</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">_to_si</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+        <span class="n">bound</span> <span class="o">=</span> <span class="n">signature</span><span class="o">.</span><span class="n">bind</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="n">si</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">_to_si</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">bound</span><span class="o">.</span><span class="n">arguments</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">si</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_RANGES</span><span class="p">:</span>
+                <span class="n">_check_range</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
         <span class="c1"># Same arguments, only their units stripped</span>
         <span class="c1"># pyrefly: ignore[invalid-param-spec]</span>
-        <span class="k">return</span> <span class="n">func</span><span class="p">(</span><span class="o">*</span><span class="n">si_args</span><span class="p">,</span> <span class="o">**</span><span class="n">si_kwargs</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">func</span><span class="p">(</span><span class="o">**</span><span class="n">si</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">wrapper</span>
 
