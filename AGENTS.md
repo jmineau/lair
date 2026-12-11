@@ -141,8 +141,9 @@ CONTRIBUTING.md, "Checks"). Tests of modules behind a missing extra
 
 - **Inventories:** every loader labels a time step by the *start* of its
   period, from CF `time_bnds` when the file has them (`_label_period_starts`).
-  NaN "no emission" cells become 0 before any conservative regrid, or every
-  coarse cell touching one turns NaN. Without `src_units`, each variable is
+  NaN cells become 0 before any conservative regrid, or every coarse cell
+  touching one turns NaN; a coverage field regrids with them and sets the
+  coarse cells with no data at all back to NaN. Without `src_units`, each variable is
   quantified with its own `units` attribute. `tests/inventories` checks every
   loader (`INVENTORY_CASES`) on tiny synthetic archives shaped like the real
   files; add new loaders there.
