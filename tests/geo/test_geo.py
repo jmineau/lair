@@ -574,13 +574,39 @@ class TestClip:
             geo.clip(grid, bbox=(170, -50, -170, -30))
 
     def test_negative_bbox_on_a_0_360_grid_says_why(self):
-        from rioxarray.exceptions import NoDataInBounds
-
         grid = geo.write_rio_crs(
             geo.generate_regular_grid(240, 256, 1, 35, 45, 1), 4326
         )
-        with pytest.raises(NoDataInBounds, match="wrap_lons"):
+        with pytest.raises(ValueError, match="wrap_lons"):
             geo.clip(grid, bbox=(-112.5, 40, -111, 41))
+
+    def test_mixed_longitude_conventions_raise(self):
+        # Each used to keep 5 of the 10 columns the box asks for (#461)
+        west = geo.write_rio_crs(
+            geo.generate_regular_grid(-180, 180, 2.0, -20, 20, 2.0) + 1.0, 4326
+        )
+        east = geo.write_rio_crs(
+            west.assign_coords(lon=geo.wrap_lons(west.lon, base=0)).sortby("lon"),
+            4326,
+        )
+        with pytest.raises(ValueError, match="wrap_lons"):
+            geo.clip(west, bbox=(170, -10, 190, 10))
+        with pytest.raises(ValueError, match="wrap_lons"):
+            geo.clip(east, bbox=(-10, -10, 10, 10))
+        # The same box in the data's own convention is clipped
+        assert geo.clip(east, bbox=(350, -10, 360, 10)).lon.size == 5
+
+    def test_a_polygon_across_the_antimeridian_raises(self):
+        import shapely
+
+        west = geo.write_rio_crs(
+            geo.generate_regular_grid(-180, 180, 2.0, -20, 20, 2.0) + 1.0, 4326
+        )
+        poly = shapely.Polygon([(170, -10), (-170, -10), (-170, 10), (170, 10)])
+        with pytest.raises(ValueError, match="antimeridian"):
+            geo.clip(west, geom=poly)
+        # A region over the data's whole width is not one across the antimeridian
+        assert geo.clip(west, bbox=(-180, -10, 180, 10)).lon.size == west.lon.size
 
     def test_clip_geom(self, latlon_grid):
         from shapely.geometry import box

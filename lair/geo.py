@@ -672,7 +672,11 @@ def clip(
     ValueError
         Unless exactly one of ``bbox`` and ``geom`` is given, or if ``bbox``'s
         west edge is east of its east edge (a box across the antimeridian:
-        clip each side, or move the data to 0-360 with :func:`wrap_lons`).
+        clip each side, or move the data to 0-360 with :func:`wrap_lons`). Also
+        on geographic data, if the region and the data use different longitude
+        conventions (-180 to 180 against 0 to 360), or if the region is wider
+        than 180 degrees without reaching both edges of the data (a polygon
+        across the antimeridian reads that way).
     TypeError
         If ``extent`` is given (a map's view; use ``bbox``, or convert it with
         :func:`extent2bbox`), or if any other keyword argument is given.
@@ -790,15 +794,31 @@ def _clip_to_geom(
 
     x = data[data.rio.x_dim].values
     y = data[data.rio.y_dim].values
+    if data_crs.is_geographic:
+        # Longitudes in two conventions (-180..180 and 0..360) keep half the
+        # region without a word, and so does a region across the antimeridian,
+        # which is planar here and so wider than the globe's half
+        west, _, east, _ = region.bounds
+        # shortcut: a region wider than 180 degrees that stops short of the
+        # data's edges is read as one across the antimeridian; clip such a
+        # region in two parts, or put it on the data's convention (wrap_lons)
+        reaches_both_edges = west <= x.min() and east >= x.max()
+        if (
+            (x.max() > 180 and west < 0)
+            or (x.min() < 0 and east > 180)
+            or (east - west > 180 and not reaches_both_edges)
+        ):
+            raise ValueError(
+                f"The region's longitudes ({west:g} to {east:g}) and the data's "
+                f"({x.min():g} to {x.max():g}) do not share a convention, or the "
+                "region crosses the antimeridian, and clip would keep only part "
+                "of it. Give both -180..180 or both 0..360 (wrap_lons(lon, "
+                "base=0)), or clip each side of the antimeridian separately."
+            )
+
     keep = shapely.intersects_xy(region, x[np.newaxis, :], y[:, np.newaxis])
     if not keep.any():
-        msg = "No data found in bounds."
-        if data_crs.is_geographic and x.max() > 180 and region.bounds[0] < 0:
-            msg += (
-                " The data's longitudes run past 180 and the bounds' are negative:"
-                " give both the same convention (wrap_lons)."
-            )
-        raise NoDataInBounds(msg)
+        raise NoDataInBounds("No data found in bounds.")
 
     # The window around the kept cells, so that rows and columns of NaN
     # between kept cells stay and those outside them go
