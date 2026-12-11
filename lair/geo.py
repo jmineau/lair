@@ -1042,6 +1042,12 @@ def plot_grid(
     plt.Axes
         Axes object
 
+    Raises
+    ------
+    ValueError
+        If ``grid`` has a projected CRS (its coordinates are meters, not
+        degrees): :func:`resample` gives it on latitude and longitude.
+
     See Also
     --------
     lair.ticks.add_latlon_ticks : Tick labels in degrees for the same map.
@@ -1054,6 +1060,12 @@ def plot_grid(
         ax = slv.plot(time="2022-01-01")
         plot_grid(slv.data, ax=ax, add_colorbar=False)
     """
+    if grid.rio.crs is not None and not grid.rio.crs.is_geographic:
+        raise ValueError(
+            f"plot_grid draws a grid on latitude and longitude, and this one is in "
+            f"{grid.rio.crs.to_string()}. Pass a lat-lon grid (resample gives one)."
+        )
+
     if crs is None:
         crs = PC
     elif not isinstance(crs, ccrs.Projection):
