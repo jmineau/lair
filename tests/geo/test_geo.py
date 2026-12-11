@@ -1282,6 +1282,17 @@ class TestPlotting:
         ax = geo.plot_grid(latlon_grid, crs=crs)
         assert ax is not None
 
+    def test_plot_grid_of_a_projected_grid_raises(self):
+        # Its meters would be drawn as degrees, 4.5 million degrees north
+        x = 4.1e5 + 1000.0 * np.arange(5)
+        y = 4.51e6 + 1000.0 * np.arange(5)
+        utm = geo.write_rio_crs(
+            DataArray(np.ones((5, 5)), coords={"y": y, "x": x}, dims=("y", "x")),
+            32612,
+        )
+        with pytest.raises(ValueError, match="EPSG:32612.*lat-lon grid"):
+            geo.plot_grid(utm)
+
     def test_plot_grid_draws_on_the_axes_it_is_given(self, latlon_grid):
         import cartopy.crs as ccrs
         import matplotlib.pyplot as plt
