@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=1658b26e"></script>
+    <script src="../../_static/documentation_options.js?v=19384b5c"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev146+g84075fe03" />
+  <meta name="docsearch:version" content="2026.12.13.dev147+ga49feb43a" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -153,36 +153,22 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../install.html">
-    Install
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
+    Getting started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../quickstart.html">
-    Quickstart
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../data.html">
-    Data locations
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../examples/index.html">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
     Examples
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../api.html">
-    API Reference
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    Reference
   </a>
 </li>
 
@@ -300,36 +286,22 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../install.html">
-    Install
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
+    Getting started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../quickstart.html">
-    Quickstart
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../data.html">
-    Data locations
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../examples/index.html">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
     Examples
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../api.html">
-    API Reference
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    Reference
   </a>
 </li>
 
@@ -485,7 +457,7 @@
 
 
 <div class="viewcode-block" id="Pollutant">
-<a class="viewcode-back" href="../../_autosummary/lair.pollutants.Pollutant.html#lair.pollutants.Pollutant">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.pollutants.Pollutant.html#lair.pollutants.Pollutant">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Pollutant</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
@@ -568,7 +540,7 @@
         <span class="k">return</span> <span class="n">molmass</span><span class="o">.</span><span class="n">Formula</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">formula</span><span class="p">)</span><span class="o">.</span><span class="n">mass</span> <span class="o">*</span> <span class="n">ureg</span><span class="p">(</span><span class="s2">"g/mol"</span><span class="p">)</span>
 
 <div class="viewcode-block" id="Pollutant.label">
-<a class="viewcode-back" href="../../_autosummary/lair.pollutants.Pollutant.label.html#lair.pollutants.Pollutant.label">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.pollutants.Pollutant.label.html#lair.pollutants.Pollutant.label">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">label</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">units</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">latex</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">        Build an axis label, e.g. ``'$\mathrm{CH_4}$ [ppb]'``.</span>
@@ -646,7 +618,7 @@
 
 
 <div class="viewcode-block" id="get_pollutant">
-<a class="viewcode-back" href="../../_autosummary/lair.pollutants.get_pollutant.html#lair.pollutants.get_pollutant">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.pollutants.get_pollutant.html#lair.pollutants.get_pollutant">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_pollutant</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Pollutant</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Look up a pollutant by name, case-insensitively.</span>

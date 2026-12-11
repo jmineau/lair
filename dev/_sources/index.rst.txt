@@ -11,17 +11,16 @@ atmospheric data: meteorological calculations, emissions inventories, NOAA
 greenhouse-gas products, soundings, HRRR winds, background estimation, mobile
 transects, geospatial helpers, and plotting.
 
-New to lair? :doc:`Install it <install>`, then start with the :doc:`quickstart`.
+New to lair? :doc:`Install it </getting_started/installation>`, then start with the
+:doc:`quickstart </getting_started/quickstart>`.
 
 .. toctree::
    :maxdepth: 2
    :hidden:
 
-   Install <install>
-   Quickstart <quickstart>
-   Data locations <data>
-   Examples <examples/index>
-   API Reference <api>
+   getting_started/index
+   tutorials/index
+   reference/index
 
 Logging
 -------

@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=1658b26e"></script>
+    <script src="../../_static/documentation_options.js?v=19384b5c"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev146+g84075fe03" />
+  <meta name="docsearch:version" content="2026.12.13.dev147+ga49feb43a" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -153,36 +153,22 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../install.html">
-    Install
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
+    Getting started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../quickstart.html">
-    Quickstart
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../data.html">
-    Data locations
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../examples/index.html">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
     Examples
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../api.html">
-    API Reference
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    Reference
   </a>
 </li>
 
@@ -300,36 +286,22 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../install.html">
-    Install
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
+    Getting started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../quickstart.html">
-    Quickstart
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../data.html">
-    Data locations
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../examples/index.html">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
     Examples
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../api.html">
-    API Reference
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    Reference
   </a>
 </li>
 
@@ -466,7 +438,7 @@
 <span class="sd">:attr:`~Inventory.absolute_emissions`, :meth:`~Inventory.integrate`), units</span>
 <span class="sd">(:meth:`~Inventory.convert_units`) and grid (``clip``, ``regrid``,</span>
 <span class="sd">``resample``). Its subclasses read the archives of EDGAR, the EPA, GFEI, Vulcan</span>
-<span class="sd">and WetCHARTs from ``$LAIR_INVENTORY_DIR``. :doc:`/examples/inventory` totals</span>
+<span class="sd">and WetCHARTs from ``$LAIR_INVENTORY_DIR``. :doc:`/tutorials/inventory` totals</span>
 <span class="sd">EDGAR over a region. The module needs the ``geo`` and ``science`` extras, and</span>
 <span class="sd">regridding needs ESMF as well (see :ref:`optional-dependencies`).</span>
 <span class="sd">"""</span>
@@ -585,7 +557,7 @@
 
 
 <div class="viewcode-block" id="molecular_weight">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.molecular_weight.html#lair.inventories.molecular_weight">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.molecular_weight.html#lair.inventories.molecular_weight">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">molecular_weight</span><span class="p">(</span><span class="n">pollutant</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pint</span><span class="o">.</span><span class="n">Quantity</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Calculate the molecular weight of a pollutant.</span>
@@ -635,7 +607,7 @@
 
 
 <div class="viewcode-block" id="convert_units">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.convert_units.html#lair.inventories.convert_units">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.convert_units.html#lair.inventories.convert_units">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">convert_units</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">_XarrayT</span><span class="p">,</span> <span class="n">pollutant</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">dst_units</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_XarrayT</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Convert the units of a data array or dataset.</span>
@@ -853,7 +825,7 @@
 
 
 <div class="viewcode-block" id="sum_sectors">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.sum_sectors.html#lair.inventories.sum_sectors">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.sum_sectors.html#lair.inventories.sum_sectors">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">sum_sectors</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">Dataset</span><span class="p">,</span> <span class="n">exclude</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DataArray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Sum emissions from all sectors in the dataset.</span>
@@ -1080,7 +1052,7 @@
 
 
 <div class="viewcode-block" id="Inventory">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.html#lair.inventories.Inventory">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.Inventory.html#lair.inventories.Inventory">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Inventory</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Base class for inventories.</span>
@@ -1249,7 +1221,7 @@
         <span class="k">return</span> <span class="p">{</span><span class="s2">"long_name"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_Emissions"</span><span class="p">}</span>
 
 <div class="viewcode-block" id="Inventory.get_files">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.get_files.html#lair.inventories.Inventory.get_files">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.Inventory.get_files.html#lair.inventories.Inventory.get_files">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_files</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Get the inventory files.</span>
@@ -1283,7 +1255,7 @@
         <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="p">)</span>
 
 <div class="viewcode-block" id="Inventory.get_units">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.get_units.html#lair.inventories.Inventory.get_units">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.Inventory.get_units.html#lair.inventories.Inventory.get_units">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_units</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pint</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Get the quantity, area, and time units of the inventory data.</span>
@@ -1487,7 +1459,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_data</span> <span class="o">=</span> <span class="n">_quantify_data_only</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">pint</span><span class="o">.</span><span class="n">dequantify</span><span class="p">(</span><span class="n">_DEFAULT_PINT_FMT</span><span class="p">)</span>
 
 <div class="viewcode-block" id="Inventory.quantify">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.quantify.html#lair.inventories.Inventory.quantify">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.Inventory.quantify.html#lair.inventories.Inventory.quantify">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">quantify</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dataset</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Quantify the data using `pint` units for each variable.</span>
@@ -1507,7 +1479,7 @@
 
 
 <div class="viewcode-block" id="Inventory.convert_units">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.convert_units.html#lair.inventories.Inventory.convert_units">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.Inventory.convert_units.html#lair.inventories.Inventory.convert_units">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">convert_units</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dst_units</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">inplace</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Convert the units of the data to the desired output units.</span>
@@ -1573,7 +1545,7 @@
 
 
 <div class="viewcode-block" id="Inventory.integrate">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.integrate.html#lair.inventories.Inventory.integrate">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.Inventory.integrate.html#lair.inventories.Inventory.integrate">[docs]</a>
     <span class="nd">@_keep_attrs</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">integrate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DataArray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -1619,7 +1591,7 @@
 
 
 <div class="viewcode-block" id="Inventory.copy">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.copy.html#lair.inventories.Inventory.copy">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.Inventory.copy.html#lair.inventories.Inventory.copy">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Create a copy of the inventory.</span>
@@ -1675,7 +1647,7 @@
         <span class="k">return</span> <span class="n">geo</span><span class="o">.</span><span class="n">gridcell_area</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
 
 <div class="viewcode-block" id="Inventory.clip">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.clip.html#lair.inventories.Inventory.clip">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.Inventory.clip.html#lair.inventories.Inventory.clip">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">clip</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">bbox</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -1730,7 +1702,7 @@
 
 
 <div class="viewcode-block" id="Inventory.regrid">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.regrid.html#lair.inventories.Inventory.regrid">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.Inventory.regrid.html#lair.inventories.Inventory.regrid">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">regrid</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">out_grid</span><span class="p">:</span> <span class="n">Dataset</span><span class="p">,</span>
@@ -1781,7 +1753,7 @@
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        :doc:`The inventory example &lt;/examples/inventory&gt;` checks that a</span>
+<span class="sd">        :doc:`The inventory example &lt;/tutorials/inventory&gt;` checks that a</span>
 <span class="sd">        conservative regrid keeps the total.</span>
 
 <span class="sd">        On a projected grid (Vulcan's) the total is the flux times each cell's</span>
@@ -1796,7 +1768,7 @@
 
 
 <div class="viewcode-block" id="Inventory.resample">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.resample.html#lair.inventories.Inventory.resample">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.Inventory.resample.html#lair.inventories.Inventory.resample">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">resample</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">resolution</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
@@ -1842,7 +1814,7 @@
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
 <span class="sd">        From EDGAR's 0.1 degree to 0.01 degree, as :doc:`the inventory example</span>
-<span class="sd">        &lt;/examples/inventory&gt;` does, keeping the total::</span>
+<span class="sd">        &lt;/tutorials/inventory&gt;` does, keeping the total::</span>
 
 <span class="sd">            fine = inv.resample(0.01)</span>
 <span class="sd">        """</span>
@@ -1885,7 +1857,7 @@
         <span class="k">return</span> <span class="n">grid</span>
 
 <div class="viewcode-block" id="Inventory.plot">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.Inventory.plot.html#lair.inventories.Inventory.plot">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.Inventory.plot.html#lair.inventories.Inventory.plot">[docs]</a>
     <span class="nd">@_keep_attrs</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">plot</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -1965,7 +1937,7 @@
 
 
 <div class="viewcode-block" id="MultiModelInventory">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.MultiModelInventory.html#lair.inventories.MultiModelInventory">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.MultiModelInventory.html#lair.inventories.MultiModelInventory">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">MultiModelInventory</span><span class="p">(</span><span class="n">Inventory</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Base class for inventories that are multi-model.</span>
@@ -2419,7 +2391,7 @@
 
 
 <div class="viewcode-block" id="EDGARv7">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.EDGARv7.html#lair.inventories.EDGARv7">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.EDGARv7.html#lair.inventories.EDGARv7">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">EDGARv7</span><span class="p">(</span><span class="n">_EDGAR</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    EDGAR v7 - Global Greenhouse Gas Emissions</span>
@@ -2533,7 +2505,7 @@
 
 
 <div class="viewcode-block" id="EDGARv8">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.EDGARv8.html#lair.inventories.EDGARv8">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.EDGARv8.html#lair.inventories.EDGARv8">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">EDGARv8</span><span class="p">(</span><span class="n">_EDGAR</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    EDGAR v8 - Global Greenhouse Gas Emissions</span>
@@ -2604,7 +2576,7 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    The methane EDGAR v8 puts in the Salt Lake Valley each year, in kg, as</span>
-<span class="sd">    :doc:`/examples/inventory` computes it. It reads ``$LAIR_INVENTORY_DIR``, so</span>
+<span class="sd">    :doc:`/tutorials/inventory` computes it. It reads ``$LAIR_INVENTORY_DIR``, so</span>
 <span class="sd">    these lines are not run when the docs build:</span>
 
 <span class="sd">    &gt;&gt;&gt; from lair.inventories import EDGARv8</span>
@@ -2774,7 +2746,7 @@
 
 
 <div class="viewcode-block" id="EPAv1">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.EPAv1.html#lair.inventories.EPAv1">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.EPAv1.html#lair.inventories.EPAv1">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">EPAv1</span><span class="p">(</span><span class="n">_EPA</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    EPA Gridded 2012 Methane Emissions</span>
@@ -2889,7 +2861,7 @@
 
 
 <div class="viewcode-block" id="EPAv2">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.EPAv2.html#lair.inventories.EPAv2">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.EPAv2.html#lair.inventories.EPAv2">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">EPAv2</span><span class="p">(</span><span class="n">_EPA</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    EPA U.S. Anthropogenic Methane Greenhouse Gas Inventory</span>
@@ -2997,7 +2969,7 @@
         <span class="p">)</span>
 
 <div class="viewcode-block" id="EPAv2.get_monthly_scale_factors">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.EPAv2.get_monthly_scale_factors.html#lair.inventories.EPAv2.get_monthly_scale_factors">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.EPAv2.get_monthly_scale_factors.html#lair.inventories.EPAv2.get_monthly_scale_factors">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_monthly_scale_factors</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dataset</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Get the monthly scale factors.</span>
@@ -3154,7 +3126,7 @@
 
 
 <div class="viewcode-block" id="GFEIv1">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.GFEIv1.html#lair.inventories.GFEIv1">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.GFEIv1.html#lair.inventories.GFEIv1">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">GFEIv1</span><span class="p">(</span><span class="n">_GFEI</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Global Fuel Exploitation Inventory v1</span>
@@ -3209,7 +3181,7 @@
     <span class="n">_file_prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Global_Fuel_Exploitation_Inventory"</span>
 
 <div class="viewcode-block" id="GFEIv1.get_standard_deviations">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.GFEIv1.get_standard_deviations.html#lair.inventories.GFEIv1.get_standard_deviations">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.GFEIv1.get_standard_deviations.html#lair.inventories.GFEIv1.get_standard_deviations">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_standard_deviations</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"relative"</span><span class="p">,</span> <span class="s2">"geometric"</span><span class="p">]</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dataset</span><span class="p">:</span>
@@ -3254,7 +3226,7 @@
 
 
 <div class="viewcode-block" id="GFEIv2">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.GFEIv2.html#lair.inventories.GFEIv2">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.GFEIv2.html#lair.inventories.GFEIv2">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">GFEIv2</span><span class="p">(</span><span class="n">_GFEI</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Global Fuel Exploitation Inventory v2</span>
@@ -3308,7 +3280,7 @@
 
 
 <div class="viewcode-block" id="Vulcan">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.Vulcan.html#lair.inventories.Vulcan">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.Vulcan.html#lair.inventories.Vulcan">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Vulcan</span><span class="p">(</span><span class="n">Inventory</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The Vulcan Project</span>
@@ -3438,7 +3410,7 @@
         <span class="p">)</span>
 
 <div class="viewcode-block" id="Vulcan.get_files">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.Vulcan.get_files.html#lair.inventories.Vulcan.get_files">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.Vulcan.get_files.html#lair.inventories.Vulcan.get_files">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_files</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">uncertainty</span><span class="o">=</span><span class="s2">"central"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Return this region's sector files for one uncertainty (``central`` by default).</span>
@@ -3468,7 +3440,7 @@
 
 
 <div class="viewcode-block" id="Vulcan.get_uncertainties">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.Vulcan.get_uncertainties.html#lair.inventories.Vulcan.get_uncertainties">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.Vulcan.get_uncertainties.html#lair.inventories.Vulcan.get_uncertainties">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_uncertainties</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">uncertainty</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"lower"</span><span class="p">,</span> <span class="s2">"upper"</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Dataset</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Get the lower or upper 95% confidence bound of the emissions.</span>
@@ -3533,7 +3505,7 @@
 
 
 <div class="viewcode-block" id="WetCHARTs">
-<a class="viewcode-back" href="../../_autosummary/lair.inventories.WetCHARTs.html#lair.inventories.WetCHARTs">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.inventories.WetCHARTs.html#lair.inventories.WetCHARTs">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">WetCHARTs</span><span class="p">(</span><span class="n">MultiModelInventory</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    WetCHARTs - Wetland Methane Emissions and Uncertainty</span>

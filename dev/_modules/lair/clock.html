@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=1658b26e"></script>
+    <script src="../../_static/documentation_options.js?v=19384b5c"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev146+g84075fe03" />
+  <meta name="docsearch:version" content="2026.12.13.dev147+ga49feb43a" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -153,36 +153,22 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../install.html">
-    Install
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
+    Getting started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../quickstart.html">
-    Quickstart
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../data.html">
-    Data locations
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../examples/index.html">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
     Examples
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../api.html">
-    API Reference
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    Reference
   </a>
 </li>
 
@@ -300,36 +286,22 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../install.html">
-    Install
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
+    Getting started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../quickstart.html">
-    Quickstart
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../data.html">
-    Data locations
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../examples/index.html">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
     Examples
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../api.html">
-    API Reference
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    Reference
   </a>
 </li>
 
@@ -465,7 +437,7 @@
 <span class="sd">The remaining functions turn times into decimal years (:func:`dt2decimalDate`),</span>
 <span class="sd">intervals, and diurnal and seasonal aggregates, which :func:`diurnalPlot` and</span>
 <span class="sd">:func:`seasonalPlot` draw.</span>
-<span class="sd">:doc:`/examples/clock` shows the time-zone rules and the afternoon mean.</span>
+<span class="sd">:doc:`/tutorials/clock` shows the time-zone rules and the afternoon mean.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dt</span>
@@ -503,7 +475,7 @@
 <span class="c1">#: deep and a site sees regional air.</span>
 <span class="c1">#:</span>
 <span class="c1">#: Put the data in local time first, then ``index.hour.isin(AFTERNOON)`` selects</span>
-<span class="c1">#: them (the :doc:`clock example &lt;/examples/clock&gt;` shows it).</span>
+<span class="c1">#: them (the :doc:`clock example &lt;/tutorials/clock&gt;` shows it).</span>
 <span class="c1">#:</span>
 <span class="c1">#: .. seealso:: :func:`convert_timezones`, which puts the data in local time.</span>
 <span class="n">AFTERNOON</span> <span class="o">=</span> <span class="p">[</span><span class="mi">12</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">16</span><span class="p">]</span>
@@ -531,7 +503,7 @@
 
 
 <div class="viewcode-block" id="Timer">
-<a class="viewcode-back" href="../../_autosummary/lair.clock.Timer.html#lair.clock.Timer">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.clock.Timer.html#lair.clock.Timer">[docs]</a>
 <span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Timer</span><span class="p">(</span><span class="n">ContextDecorator</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -591,7 +563,7 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">timers</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
 
 <div class="viewcode-block" id="Timer.start">
-<a class="viewcode-back" href="../../_autosummary/lair.clock.Timer.start.html#lair.clock.Timer.start">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.clock.Timer.start.html#lair.clock.Timer.start">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">start</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Start a new timer</span>
@@ -612,7 +584,7 @@
 
 
 <div class="viewcode-block" id="Timer.stop">
-<a class="viewcode-back" href="../../_autosummary/lair.clock.Timer.stop.html#lair.clock.Timer.stop">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.clock.Timer.stop.html#lair.clock.Timer.stop">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">stop</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Stop the timer, and report the elapsed time</span>
@@ -649,7 +621,7 @@
 
 
 <div class="viewcode-block" id="Timer.reset_timers">
-<a class="viewcode-back" href="../../_autosummary/lair.clock.Timer.reset_timers.html#lair.clock.Timer.reset_timers">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.clock.Timer.reset_timers.html#lair.clock.Timer.reset_timers">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">reset_timers</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Reset class timers</span>
@@ -676,7 +648,7 @@
 
 
 <div class="viewcode-block" id="datetime_accessor">
-<a class="viewcode-back" href="../../_autosummary/lair.clock.datetime_accessor.html#lair.clock.datetime_accessor">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.clock.datetime_accessor.html#lair.clock.datetime_accessor">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">datetime_accessor</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">accessor</span><span class="o">=</span><span class="s2">"dt"</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Return the datetime accessor of the object.</span>
@@ -718,7 +690,7 @@
 
 
 <div class="viewcode-block" id="to_naive_utc">
-<a class="viewcode-back" href="../../_autosummary/lair.clock.to_naive_utc.html#lair.clock.to_naive_utc">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.clock.to_naive_utc.html#lair.clock.to_naive_utc">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">to_naive_utc</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Convert times to naive UTC, lair's form of a time.</span>
@@ -757,7 +729,7 @@
 
 
 <div class="viewcode-block" id="regular_times_to_intervals">
-<a class="viewcode-back" href="../../_autosummary/lair.clock.regular_times_to_intervals.html#lair.clock.regular_times_to_intervals">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.clock.regular_times_to_intervals.html#lair.clock.regular_times_to_intervals">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">regular_times_to_intervals</span><span class="p">(</span>
     <span class="n">times</span><span class="p">,</span>
     <span class="n">time_step</span><span class="o">=</span><span class="s2">"monthly"</span><span class="p">,</span>
@@ -828,7 +800,7 @@
 
 
 <div class="viewcode-block" id="diurnal">
-<a class="viewcode-back" href="../../_autosummary/lair.clock.diurnal.html#lair.clock.diurnal">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.clock.diurnal.html#lair.clock.diurnal">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">diurnal</span><span class="p">(</span>
     <span class="n">data</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
     <span class="n">freq</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"1h"</span><span class="p">,</span>
@@ -885,7 +857,7 @@
 
 
 <div class="viewcode-block" id="seasonal">
-<a class="viewcode-back" href="../../_autosummary/lair.clock.seasonal.html#lair.clock.seasonal">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.clock.seasonal.html#lair.clock.seasonal">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">seasonal</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">statistic</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"mean"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Aggregate data by season and year.</span>
@@ -953,7 +925,7 @@
 
 
 <div class="viewcode-block" id="diurnalPlot">
-<a class="viewcode-back" href="../../_autosummary/lair.clock.diurnalPlot.html#lair.clock.diurnalPlot">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.clock.diurnalPlot.html#lair.clock.diurnalPlot">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">diurnalPlot</span><span class="p">(</span>
     <span class="n">data</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
     <span class="n">param</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
@@ -1104,7 +1076,7 @@
 
 
 <div class="viewcode-block" id="seasonalPlot">
-<a class="viewcode-back" href="../../_autosummary/lair.clock.seasonalPlot.html#lair.clock.seasonalPlot">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.clock.seasonalPlot.html#lair.clock.seasonalPlot">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">seasonalPlot</span><span class="p">(</span>
     <span class="n">data</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
     <span class="n">param</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
@@ -1199,7 +1171,7 @@
 
 
 <div class="viewcode-block" id="dt2decimalDate">
-<a class="viewcode-back" href="../../_autosummary/lair.clock.dt2decimalDate.html#lair.clock.dt2decimalDate">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.clock.dt2decimalDate.html#lair.clock.dt2decimalDate">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">dt2decimalDate</span><span class="p">(</span><span class="n">datetime</span><span class="p">:</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Convert a datetime object to a decimal date.</span>
@@ -1242,7 +1214,7 @@
 
 
 <div class="viewcode-block" id="decimalDate2dt">
-<a class="viewcode-back" href="../../_autosummary/lair.clock.decimalDate2dt.html#lair.clock.decimalDate2dt">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.clock.decimalDate2dt.html#lair.clock.decimalDate2dt">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">decimalDate2dt</span><span class="p">(</span><span class="n">decimalDate</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Convert a decimal date to a datetime object.</span>
@@ -1291,7 +1263,7 @@
 
 
 <div class="viewcode-block" id="convert_timezones">
-<a class="viewcode-back" href="../../_autosummary/lair.clock.convert_timezones.html#lair.clock.convert_timezones">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.clock.convert_timezones.html#lair.clock.convert_timezones">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">convert_timezones</span><span class="p">(</span>
     <span class="n">x</span><span class="p">,</span>
     <span class="n">totz</span><span class="p">,</span>

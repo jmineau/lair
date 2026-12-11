@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=1658b26e"></script>
+    <script src="../../_static/documentation_options.js?v=19384b5c"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev146+g84075fe03" />
+  <meta name="docsearch:version" content="2026.12.13.dev147+ga49feb43a" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -153,36 +153,22 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../install.html">
-    Install
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
+    Getting started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../quickstart.html">
-    Quickstart
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../data.html">
-    Data locations
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../examples/index.html">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
     Examples
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../api.html">
-    API Reference
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    Reference
   </a>
 </li>
 
@@ -300,36 +286,22 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../install.html">
-    Install
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
+    Getting started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../quickstart.html">
-    Quickstart
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../data.html">
-    Data locations
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../examples/index.html">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
     Examples
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../api.html">
-    API Reference
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    Reference
   </a>
 </li>
 
@@ -466,7 +438,7 @@
 <span class="sd">GML's records of one gas at one site, event by event or as monthly means. The</span>
 <span class="sd">data roots are ``$LAIR_CARBONTRACKER_DIR`` and ``$LAIR_GML_DIR`` (see</span>
 <span class="sd">:ref:`data-locations`), and the cache is in ``$LAIR_CACHE_DIR``.</span>
-<span class="sd">:doc:`/examples/carbontracker` samples CarbonTracker at four points.</span>
+<span class="sd">:doc:`/tutorials/carbontracker` samples CarbonTracker at four points.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dt</span>
@@ -620,7 +592,7 @@
 
 
 <div class="viewcode-block" id="CarbonTracker">
-<a class="viewcode-back" href="../../_autosummary/lair.noaa.CarbonTracker.html#lair.noaa.CarbonTracker">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.noaa.CarbonTracker.html#lair.noaa.CarbonTracker">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">CarbonTracker</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    NOAA CarbonTracker</span>
@@ -730,7 +702,7 @@
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">(</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="si">}</span><span class="s2">)"</span>
 
 <div class="viewcode-block" id="CarbonTracker.get_specie_from_version">
-<a class="viewcode-back" href="../../_autosummary/lair.noaa.CarbonTracker.get_specie_from_version.html#lair.noaa.CarbonTracker.get_specie_from_version">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.noaa.CarbonTracker.get_specie_from_version.html#lair.noaa.CarbonTracker.get_specie_from_version">[docs]</a>
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_specie_from_version</span><span class="p">(</span><span class="n">version</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"ch4"</span><span class="p">,</span> <span class="s2">"co2"</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -763,7 +735,7 @@
 
 
 <div class="viewcode-block" id="CarbonTracker.from_version">
-<a class="viewcode-back" href="../../_autosummary/lair.noaa.CarbonTracker.from_version.html#lair.noaa.CarbonTracker.from_version">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.noaa.CarbonTracker.from_version.html#lair.noaa.CarbonTracker.from_version">[docs]</a>
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_version</span><span class="p">(</span><span class="n">version</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">carbon_tracker_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -805,7 +777,7 @@
 
 
 <div class="viewcode-block" id="CarbonTracker.download">
-<a class="viewcode-back" href="../../_autosummary/lair.noaa.CarbonTracker.download.html#lair.noaa.CarbonTracker.download">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.noaa.CarbonTracker.download.html#lair.noaa.CarbonTracker.download">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">download</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">sub_dirs</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"fluxes"</span><span class="p">,</span> <span class="s2">"molefractions"</span><span class="p">),</span>
@@ -835,7 +807,7 @@
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
-<span class="sd">        One day of mole fractions, as :doc:`/examples/carbontracker` downloads</span>
+<span class="sd">        One day of mole fractions, as :doc:`/tutorials/carbontracker` downloads</span>
 <span class="sd">        it. It needs the network (about five minutes), so it is not run when the</span>
 <span class="sd">        docs build:</span>
 
@@ -910,7 +882,7 @@
         <span class="k">return</span> <span class="n">ds</span><span class="o">.</span><span class="n">assign_coords</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="n">centers</span><span class="p">)</span><span class="o">.</span><span class="n">drop_vars</span><span class="p">(</span><span class="s2">"time_components"</span><span class="p">)</span>
 
 <div class="viewcode-block" id="CarbonTracker.molefractions">
-<a class="viewcode-back" href="../../_autosummary/lair.noaa.CarbonTracker.molefractions.html#lair.noaa.CarbonTracker.molefractions">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.noaa.CarbonTracker.molefractions.html#lair.noaa.CarbonTracker.molefractions">[docs]</a>
     <span class="nd">@cached_property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">molefractions</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -1041,7 +1013,7 @@
         <span class="k">return</span> <span class="n">out</span>
 
 <div class="viewcode-block" id="CarbonTracker.sample">
-<a class="viewcode-back" href="../../_autosummary/lair.noaa.CarbonTracker.sample.html#lair.noaa.CarbonTracker.sample">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.noaa.CarbonTracker.sample.html#lair.noaa.CarbonTracker.sample">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">sample</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">points</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Sample the molefraction field at ``points``.</span>
@@ -1138,7 +1110,7 @@
 
 
 <div class="viewcode-block" id="CarbonTracker.background">
-<a class="viewcode-back" href="../../_autosummary/lair.noaa.CarbonTracker.background.html#lair.noaa.CarbonTracker.background">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.noaa.CarbonTracker.background.html#lair.noaa.CarbonTracker.background">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">background</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">points</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">by</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Background mole fraction [ppm]: mean of the sampled field over ``points``.</span>
@@ -1202,7 +1174,7 @@
 
 
 <div class="viewcode-block" id="CarbonTrackerCH4">
-<a class="viewcode-back" href="../../_autosummary/lair.noaa.CarbonTrackerCH4.html#lair.noaa.CarbonTrackerCH4">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.noaa.CarbonTrackerCH4.html#lair.noaa.CarbonTrackerCH4">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">CarbonTrackerCH4</span><span class="p">(</span><span class="n">CarbonTracker</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    NOAA CarbonTracker-CH4</span>
@@ -1258,7 +1230,7 @@
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">version</span><span class="p">,</span> <span class="n">carbon_tracker_dir</span><span class="p">,</span> <span class="n">cache</span><span class="p">,</span> <span class="n">workers</span><span class="p">)</span>
 
 <div class="viewcode-block" id="CarbonTrackerCH4.calc_molefractions_pressure">
-<a class="viewcode-back" href="../../_autosummary/lair.noaa.CarbonTrackerCH4.calc_molefractions_pressure.html#lair.noaa.CarbonTrackerCH4.calc_molefractions_pressure">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.noaa.CarbonTrackerCH4.calc_molefractions_pressure.html#lair.noaa.CarbonTrackerCH4.calc_molefractions_pressure">[docs]</a>
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">calc_molefractions_pressure</span><span class="p">(</span><span class="n">molefractions</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -1324,7 +1296,7 @@
 
 
 <div class="viewcode-block" id="CarbonTrackerCO2">
-<a class="viewcode-back" href="../../_autosummary/lair.noaa.CarbonTrackerCO2.html#lair.noaa.CarbonTrackerCO2">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.noaa.CarbonTrackerCO2.html#lair.noaa.CarbonTrackerCO2">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">CarbonTrackerCO2</span><span class="p">(</span><span class="n">CarbonTracker</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    NOAA CarbonTracker (CO2)</span>
@@ -1402,7 +1374,7 @@
 
 
 <div class="viewcode-block" id="GMLData">
-<a class="viewcode-back" href="../../_autosummary/lair.noaa.GMLData.html#lair.noaa.GMLData">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.noaa.GMLData.html#lair.noaa.GMLData">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">GMLData</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    NOAA GML Data</span>
@@ -1530,7 +1502,7 @@
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"NOAA GML Data(</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">specie</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">site</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">sample_type</span><span class="si">}</span><span class="s2">)"</span>
 
 <div class="viewcode-block" id="GMLData.download">
-<a class="viewcode-back" href="../../_autosummary/lair.noaa.GMLData.download.html#lair.noaa.GMLData.download">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.noaa.GMLData.download.html#lair.noaa.GMLData.download">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">download</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Download the file from NOAA GML's FTP server and return its path.</span>
@@ -1554,7 +1526,7 @@
 
 
 <div class="viewcode-block" id="GMLData.data">
-<a class="viewcode-back" href="../../_autosummary/lair.noaa.GMLData.data.html#lair.noaa.GMLData.data">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.noaa.GMLData.data.html#lair.noaa.GMLData.data">[docs]</a>
     <span class="nd">@cached_property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">data</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -1613,7 +1585,7 @@
         <span class="k">return</span> <span class="n">data</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"datetime"</span><span class="p">)</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span>
 
 <div class="viewcode-block" id="GMLData.apply_qaqc">
-<a class="viewcode-back" href="../../_autosummary/lair.noaa.GMLData.apply_qaqc.html#lair.noaa.GMLData.apply_qaqc">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.noaa.GMLData.apply_qaqc.html#lair.noaa.GMLData.apply_qaqc">[docs]</a>
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">apply_qaqc</span><span class="p">(</span>
         <span class="n">data</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span> <span class="o">|</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">,</span>

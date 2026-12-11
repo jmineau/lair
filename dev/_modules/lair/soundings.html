@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=1658b26e"></script>
+    <script src="../../_static/documentation_options.js?v=19384b5c"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev146+g84075fe03" />
+  <meta name="docsearch:version" content="2026.12.13.dev147+ga49feb43a" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -153,36 +153,22 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../install.html">
-    Install
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
+    Getting started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../quickstart.html">
-    Quickstart
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../data.html">
-    Data locations
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../examples/index.html">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
     Examples
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../api.html">
-    API Reference
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    Reference
   </a>
 </li>
 
@@ -300,36 +286,22 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../install.html">
-    Install
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
+    Getting started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../quickstart.html">
-    Quickstart
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../data.html">
-    Data locations
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../examples/index.html">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
     Examples
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../api.html">
-    API Reference
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    Reference
   </a>
 </li>
 
@@ -463,7 +435,7 @@
 <span class="sd">heights; :func:`get_soundings` reads a station's soundings for a period, all</span>
 <span class="sd">on the same heights, and :func:`download_soundings` fetches them from Wyoming.</span>
 <span class="sd">The folder is an argument or ``$LAIR_SOUNDING_DIR/&lt;station&gt;``.</span>
-<span class="sd">:doc:`/examples/soundings` reads two soundings and computes their potential</span>
+<span class="sd">:doc:`/tutorials/soundings` reads two soundings and computes their potential</span>
 <span class="sd">temperature. Reading files needs no extra; downloading them needs the</span>
 <span class="sd">``requests`` extra.</span>
 <span class="sd">"""</span>
@@ -490,7 +462,7 @@
 <span class="c1">#: Environment variable holding the sounding archive root (one subdirectory per station)</span>
 <span class="c1">#:</span>
 <span class="c1">#: .. seealso:: :ref:`data-locations`, which lists every variable;</span>
-<span class="c1">#:    :doc:`/examples/soundings` shows the folder.</span>
+<span class="c1">#:    :doc:`/tutorials/soundings` shows the folder.</span>
 <span class="n">SOUNDING_DIR_ENV</span> <span class="o">=</span> <span class="s2">"LAIR_SOUNDING_DIR"</span>
 
 <span class="c1">#: The height [m] at which some saved soundings' heights start again from 0</span>
@@ -502,7 +474,7 @@
 
 
 <div class="viewcode-block" id="Sounding">
-<a class="viewcode-back" href="../../_autosummary/lair.soundings.Sounding.html#lair.soundings.Sounding">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.soundings.Sounding.html#lair.soundings.Sounding">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Sounding</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Upper air sounding data.</span>
@@ -638,7 +610,7 @@
         <span class="k">return</span> <span class="n">_first_level_height</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
 
 <div class="viewcode-block" id="Sounding.interpolate">
-<a class="viewcode-back" href="../../_autosummary/lair.soundings.Sounding.interpolate.html#lair.soundings.Sounding.interpolate">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.soundings.Sounding.interpolate.html#lair.soundings.Sounding.interpolate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">interpolate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">stop</span><span class="o">=</span><span class="mi">5000</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Interpolate sounding data to regular height levels.</span>
@@ -732,7 +704,7 @@
 
 
 <div class="viewcode-block" id="merge">
-<a class="viewcode-back" href="../../_autosummary/lair.soundings.merge.html#lair.soundings.merge">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.soundings.merge.html#lair.soundings.merge">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">merge</span><span class="p">(</span><span class="n">soundings</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Merge a list of sounding data.</span>
@@ -848,7 +820,7 @@
 
 
 <div class="viewcode-block" id="download_sounding">
-<a class="viewcode-back" href="../../_autosummary/lair.soundings.download_sounding.html#lair.soundings.download_sounding">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.soundings.download_sounding.html#lair.soundings.download_sounding">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">download_sounding</span><span class="p">(</span>
     <span class="n">station</span><span class="p">,</span> <span class="n">date</span><span class="p">,</span> <span class="n">sounding_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
@@ -931,7 +903,7 @@
 
 
 <div class="viewcode-block" id="download_soundings">
-<a class="viewcode-back" href="../../_autosummary/lair.soundings.download_soundings.html#lair.soundings.download_soundings">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.soundings.download_soundings.html#lair.soundings.download_soundings">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">download_soundings</span><span class="p">(</span>
     <span class="n">station</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">sounding_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">months</span><span class="o">=</span><span class="kc">None</span>
 <span class="p">):</span>
@@ -1033,7 +1005,7 @@
 
 
 <div class="viewcode-block" id="get_soundings">
-<a class="viewcode-back" href="../../_autosummary/lair.soundings.get_soundings.html#lair.soundings.get_soundings">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.soundings.get_soundings.html#lair.soundings.get_soundings">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_soundings</span><span class="p">(</span>
     <span class="n">station</span><span class="p">,</span>
     <span class="n">start</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
@@ -1107,7 +1079,7 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    Two made-up soundings in a folder, read as one dataset on the same</span>
-<span class="sd">    heights (:doc:`/examples/soundings` reads real ones):</span>
+<span class="sd">    heights (:doc:`/tutorials/soundings` reads real ones):</span>
 
 <span class="sd">    &gt;&gt;&gt; import pathlib</span>
 <span class="sd">    &gt;&gt;&gt; import tempfile</span>

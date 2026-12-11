@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=1658b26e"></script>
+    <script src="../../_static/documentation_options.js?v=19384b5c"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev146+g84075fe03" />
+  <meta name="docsearch:version" content="2026.12.13.dev147+ga49feb43a" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -153,36 +153,22 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../install.html">
-    Install
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
+    Getting started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../quickstart.html">
-    Quickstart
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../data.html">
-    Data locations
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../examples/index.html">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
     Examples
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../api.html">
-    API Reference
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    Reference
   </a>
 </li>
 
@@ -300,36 +286,22 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../install.html">
-    Install
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
+    Getting started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../quickstart.html">
-    Quickstart
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../data.html">
-    Data locations
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../examples/index.html">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
     Examples
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../api.html">
-    API Reference
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    Reference
   </a>
 </li>
 
@@ -462,7 +434,7 @@
 <span class="sd">:class:`Winds` downloads the 10 m winds of the HRRR analyses at the grid point</span>
 <span class="sd">nearest a latitude and longitude, from the University of Utah's HRRR-Zarr</span>
 <span class="sd">archive on Amazon S3, and rotates them to earth-relative u and v.</span>
-<span class="sd">:doc:`/examples/hrrr_winds` shows it at one point. The steps it takes (build</span>
+<span class="sd">:doc:`/tutorials/hrrr_winds` shows it at one point. The steps it takes (build</span>
 <span class="sd">the S3 keys of a model run, find the grid point, read and decompress its</span>
 <span class="sd">chunk) are private functions.</span>
 
@@ -646,7 +618,7 @@
 
 
 <div class="viewcode-block" id="Winds">
-<a class="viewcode-back" href="../../_autosummary/lair.hrrr.Winds.html#lair.hrrr.Winds">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.hrrr.Winds.html#lair.hrrr.Winds">[docs]</a>
 <span class="nd">@dataclasses</span><span class="o">.</span><span class="n">dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Winds</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -654,7 +626,7 @@
 
 <span class="sd">    Making one downloads the winds: the 10 m u and v analyses of each hour,</span>
 <span class="sd">    at the HRRR grid point nearest to ``lat`` and ``lon``, from the public</span>
-<span class="sd">    HRRR-Zarr archive on Amazon S3. :doc:`/examples/hrrr_winds` shows it.</span>
+<span class="sd">    HRRR-Zarr archive on Amazon S3. :doc:`/tutorials/hrrr_winds` shows it.</span>
 <span class="sd">    Each parameter is also an attribute of the same name.</span>
 
 <span class="sd">    Parameters</span>

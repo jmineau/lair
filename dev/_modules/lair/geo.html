@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=1658b26e"></script>
+    <script src="../../_static/documentation_options.js?v=19384b5c"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev146+g84075fe03" />
+  <meta name="docsearch:version" content="2026.12.13.dev147+ga49feb43a" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -153,36 +153,22 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../install.html">
-    Install
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
+    Getting started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../quickstart.html">
-    Quickstart
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../data.html">
-    Data locations
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../examples/index.html">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
     Examples
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../api.html">
-    API Reference
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    Reference
   </a>
 </li>
 
@@ -300,36 +286,22 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../install.html">
-    Install
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
+    Getting started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../quickstart.html">
-    Quickstart
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../data.html">
-    Data locations
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../examples/index.html">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
     Examples
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../api.html">
-    API Reference
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    Reference
   </a>
 </li>
 
@@ -462,9 +434,9 @@
 <span class="sd">The grid functions work on gridded xarray data:</span>
 <span class="sd">clip to a region (:func:`clip`), grid-cell areas on the WGS84 ellipsoid</span>
 <span class="sd">(:func:`gridcell_area`), and regridding with xESMF (:func:`regrid`,</span>
-<span class="sd">:func:`resample`; :doc:`/examples/inventory` says which method a flux needs).</span>
+<span class="sd">:func:`resample`; :doc:`/tutorials/inventory` says which method a flux needs).</span>
 <span class="sd">:func:`plot_grid` and :func:`add_locator_map` draw maps with cartopy</span>
-<span class="sd">(:doc:`/examples/maps`; :mod:`lair.ticks` labels their ticks in degrees), and :func:`haversine` and :func:`bearing` measure on</span>
+<span class="sd">(:doc:`/tutorials/maps`; :mod:`lair.ticks` labels their ticks in degrees), and :func:`haversine` and :func:`bearing` measure on</span>
 <span class="sd">the sphere. Importing the module needs the ``geo`` extra, and regridding needs</span>
 <span class="sd">ESMF as well (see :ref:`optional-dependencies`).</span>
 <span class="sd">"""</span>
@@ -539,7 +511,7 @@
 
 
 <div class="viewcode-block" id="bbox2extent">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.bbox2extent.html#lair.geo.bbox2extent">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.geo.bbox2extent.html#lair.geo.bbox2extent">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">bbox2extent</span><span class="p">(</span><span class="n">bbox</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Bounding box to extent.</span>
@@ -576,7 +548,7 @@
 
 
 <div class="viewcode-block" id="extent2bbox">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.extent2bbox.html#lair.geo.extent2bbox">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.geo.extent2bbox.html#lair.geo.extent2bbox">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">extent2bbox</span><span class="p">(</span><span class="n">extent</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Extent to bounding box.</span>
@@ -612,12 +584,12 @@
 <span class="c1">#: cartopy's PlateCarree projection: plain longitude and latitude. Pass it as</span>
 <span class="c1">#: ``transform=`` to draw lat/lon data on a map in any projection.</span>
 <span class="c1">#:</span>
-<span class="c1">#: .. seealso:: :doc:`/examples/maps`, which draws with it.</span>
+<span class="c1">#: .. seealso:: :doc:`/tutorials/maps`, which draws with it.</span>
 <span class="n">PC</span> <span class="o">=</span> <span class="n">ccrs</span><span class="o">.</span><span class="n">PlateCarree</span><span class="p">()</span>
 
 
 <div class="viewcode-block" id="CRS">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.CRS.html#lair.geo.CRS">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.geo.CRS.html#lair.geo.CRS">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">CRS</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Coordinate Reference System (CRS) class.</span>
@@ -749,7 +721,7 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">crs</span><span class="o">.</span><span class="n">to_wkt</span><span class="p">()</span>
 
 <div class="viewcode-block" id="CRS.to_cartopy">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.CRS.to_cartopy.html#lair.geo.CRS.to_cartopy">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.geo.CRS.to_cartopy.html#lair.geo.CRS.to_cartopy">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_cartopy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ccrs</span><span class="o">.</span><span class="n">CRS</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Convert to cartopy CRS.</span>
@@ -765,7 +737,7 @@
 
 
 <div class="viewcode-block" id="CRS.to_rasterio">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.CRS.to_rasterio.html#lair.geo.CRS.to_rasterio">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.geo.CRS.to_rasterio.html#lair.geo.CRS.to_rasterio">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_rasterio</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">rasterio</span><span class="o">.</span><span class="n">CRS</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Convert to rasterio CRS.</span>
@@ -778,7 +750,7 @@
 
 
 <div class="viewcode-block" id="CRS.to_pyproj">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.CRS.to_pyproj.html#lair.geo.CRS.to_pyproj">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.geo.CRS.to_pyproj.html#lair.geo.CRS.to_pyproj">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_pyproj</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pyproj</span><span class="o">.</span><span class="n">CRS</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Convert to pyproj CRS.</span>
@@ -800,7 +772,7 @@
 
 
 <div class="viewcode-block" id="dms2dd">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.dms2dd.html#lair.geo.dms2dd">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.geo.dms2dd.html#lair.geo.dms2dd">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">dms2dd</span><span class="p">(</span><span class="n">d</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">m</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Degree-minute-second to decimal degree</span>
@@ -846,7 +818,7 @@
 
 
 <div class="viewcode-block" id="wrap_lons">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.wrap_lons.html#lair.geo.wrap_lons">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.geo.wrap_lons.html#lair.geo.wrap_lons">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">wrap_lons</span><span class="p">(</span>
     <span class="n">longitudes</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span> <span class="n">base</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="o">-</span><span class="mf">180.0</span><span class="p">,</span> <span class="n">period</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">360.0</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
@@ -900,7 +872,7 @@
 
 
 <div class="viewcode-block" id="add_locator_map">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.add_locator_map.html#lair.geo.add_locator_map">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.geo.add_locator_map.html#lair.geo.add_locator_map">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">add_locator_map</span><span class="p">(</span>
     <span class="n">ax</span><span class="p">:</span> <span class="n">GeoAxes</span><span class="p">,</span>
     <span class="n">main_extent</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
@@ -976,7 +948,7 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    A locator map of the area around the main map in the upper right corner of</span>
-<span class="sd">    ``ax``, with the main map's extent outlined in red (:doc:`/examples/maps`</span>
+<span class="sd">    ``ax``, with the main map's extent outlined in red (:doc:`/tutorials/maps`</span>
 <span class="sd">    draws one)::</span>
 
 <span class="sd">        main_extent = [-112.2, -111.5, 40.4, 41.0]</span>
@@ -1110,7 +1082,7 @@
 
 
 <div class="viewcode-block" id="clip">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.clip.html#lair.geo.clip">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.geo.clip.html#lair.geo.clip">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">clip</span><span class="p">(</span>
     <span class="n">data</span><span class="p">:</span> <span class="n">_XarrayT</span><span class="p">,</span>
     <span class="n">bbox</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -1350,7 +1322,7 @@
 
 
 <div class="viewcode-block" id="gridcell_area">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.gridcell_area.html#lair.geo.gridcell_area">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.geo.gridcell_area.html#lair.geo.gridcell_area">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">gridcell_area</span><span class="p">(</span>
     <span class="n">grid</span><span class="p">:</span> <span class="n">DataArray</span> <span class="o">|</span> <span class="n">Dataset</span><span class="p">,</span> <span class="n">R</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="n">DataArray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DataArray</span><span class="p">:</span>
@@ -1498,7 +1470,7 @@
 
 
 <div class="viewcode-block" id="plot_grid">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.plot_grid.html#lair.geo.plot_grid">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.geo.plot_grid.html#lair.geo.plot_grid">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">plot_grid</span><span class="p">(</span>
     <span class="n">grid</span><span class="p">:</span> <span class="n">DataArray</span> <span class="o">|</span> <span class="n">Dataset</span><span class="p">,</span>
     <span class="n">lw</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
@@ -1548,7 +1520,7 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    The cells of an inventory's grid, outlined over its map, as</span>
-<span class="sd">    :doc:`/examples/maps` draws them::</span>
+<span class="sd">    :doc:`/tutorials/maps` draws them::</span>
 
 <span class="sd">        ax = slv.plot(time="2022-01-01")</span>
 <span class="sd">        plot_grid(slv.data, ax=ax, add_colorbar=False)</span>
@@ -1588,7 +1560,7 @@
 
 
 <div class="viewcode-block" id="generate_regular_grid">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.generate_regular_grid.html#lair.geo.generate_regular_grid">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.geo.generate_regular_grid.html#lair.geo.generate_regular_grid">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">generate_regular_grid</span><span class="p">(</span>
     <span class="n">xmin</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
     <span class="n">xmax</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
@@ -1697,7 +1669,7 @@
 
 
 <div class="viewcode-block" id="regrid">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.regrid.html#lair.geo.regrid">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.geo.regrid.html#lair.geo.regrid">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">regrid</span><span class="p">(</span>
     <span class="n">data</span><span class="p">:</span> <span class="n">_XarrayT</span><span class="p">,</span>
     <span class="n">out_grid</span><span class="p">:</span> <span class="n">DataArray</span> <span class="o">|</span> <span class="n">Dataset</span><span class="p">,</span>
@@ -1830,7 +1802,7 @@
 
 
 <div class="viewcode-block" id="resample">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.resample.html#lair.geo.resample">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.geo.resample.html#lair.geo.resample">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">resample</span><span class="p">(</span>
     <span class="n">data</span><span class="p">:</span> <span class="n">_XarrayT</span><span class="p">,</span>
     <span class="n">resolution</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
@@ -1958,7 +1930,7 @@
 
 
 <div class="viewcode-block" id="round_latlon">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.round_latlon.html#lair.geo.round_latlon">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.geo.round_latlon.html#lair.geo.round_latlon">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">round_latlon</span><span class="p">(</span>
     <span class="n">data</span><span class="p">:</span> <span class="n">_XarrayT</span><span class="p">,</span>
     <span class="n">lat_deci</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
@@ -2016,7 +1988,7 @@
 
 
 <div class="viewcode-block" id="write_rio_crs">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.write_rio_crs.html#lair.geo.write_rio_crs">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.geo.write_rio_crs.html#lair.geo.write_rio_crs">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">write_rio_crs</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">_XarrayT</span><span class="p">,</span> <span class="n">crs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_XarrayT</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Write the CRS and coordinate system to the rioxarray accessor.</span>
@@ -2069,7 +2041,7 @@
 
 
 <div class="viewcode-block" id="bearing">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.bearing.html#lair.geo.bearing">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.geo.bearing.html#lair.geo.bearing">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">bearing</span><span class="p">(</span><span class="n">lat1</span><span class="p">,</span> <span class="n">lon1</span><span class="p">,</span> <span class="n">lat2</span><span class="p">,</span> <span class="n">lon2</span><span class="p">,</span> <span class="n">deg</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">final</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Great-circle bearing from point 1 to point 2 on a sphere.</span>
@@ -2130,7 +2102,7 @@
 
 
 <div class="viewcode-block" id="cosine_weights">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.cosine_weights.html#lair.geo.cosine_weights">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.geo.cosine_weights.html#lair.geo.cosine_weights">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">cosine_weights</span><span class="p">(</span><span class="n">lats</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Calculate cosine weights from latitude.</span>
@@ -2167,7 +2139,7 @@
 
 
 <div class="viewcode-block" id="earth_radius">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.earth_radius.html#lair.geo.earth_radius">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.geo.earth_radius.html#lair.geo.earth_radius">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">earth_radius</span><span class="p">(</span><span class="n">lat</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayLike</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Calculate radius of Earth assuming oblate spheroid defined by WGS84</span>
@@ -2229,7 +2201,7 @@
 
 
 <div class="viewcode-block" id="gridcell_area_from_latlon">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.gridcell_area_from_latlon.html#lair.geo.gridcell_area_from_latlon">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.geo.gridcell_area_from_latlon.html#lair.geo.gridcell_area_from_latlon">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">gridcell_area_from_latlon</span><span class="p">(</span>
     <span class="n">lat</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">lon</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">R</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
@@ -2276,7 +2248,7 @@
 
 
 <div class="viewcode-block" id="haversine">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.haversine.html#lair.geo.haversine">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.geo.haversine.html#lair.geo.haversine">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">haversine</span><span class="p">(</span><span class="n">lat1</span><span class="p">,</span> <span class="n">lon1</span><span class="p">,</span> <span class="n">lat2</span><span class="p">,</span> <span class="n">lon2</span><span class="p">,</span> <span class="n">R</span><span class="o">=</span><span class="n">_R_EARTH_KM</span><span class="p">,</span> <span class="n">deg</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Great-circle distance between two points on a sphere (haversine formula).</span>
@@ -2338,7 +2310,7 @@
 
 
 <div class="viewcode-block" id="points_along_line">
-<a class="viewcode-back" href="../../_autosummary/lair.geo.points_along_line.html#lair.geo.points_along_line">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.geo.points_along_line.html#lair.geo.points_along_line">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">points_along_line</span><span class="p">(</span>
     <span class="n">multiline</span><span class="p">:</span> <span class="n">LineString</span> <span class="o">|</span> <span class="n">MultiLineString</span><span class="p">,</span>
     <span class="n">spacing</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>

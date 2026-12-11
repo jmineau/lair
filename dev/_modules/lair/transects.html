@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=1658b26e"></script>
+    <script src="../../_static/documentation_options.js?v=19384b5c"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev146+g84075fe03" />
+  <meta name="docsearch:version" content="2026.12.13.dev147+ga49feb43a" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -153,36 +153,22 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../install.html">
-    Install
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
+    Getting started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../quickstart.html">
-    Quickstart
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../data.html">
-    Data locations
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../examples/index.html">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
     Examples
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../api.html">
-    API Reference
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    Reference
   </a>
 </li>
 
@@ -300,36 +286,22 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../install.html">
-    Install
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
+    Getting started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../quickstart.html">
-    Quickstart
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../data.html">
-    Data locations
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../examples/index.html">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
     Examples
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../api.html">
-    API Reference
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    Reference
   </a>
 </li>
 
@@ -531,7 +503,7 @@
 
 
 <div class="viewcode-block" id="enhancement">
-<a class="viewcode-back" href="../../_autosummary/lair.transects.enhancement.html#lair.transects.enhancement">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.transects.enhancement.html#lair.transects.enhancement">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">enhancement</span><span class="p">(</span><span class="n">obs</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">baseline_q</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">5.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Enhancement above each transit's own ``baseline_q``-th percentile along the route.</span>
@@ -580,7 +552,7 @@
 
 
 <div class="viewcode-block" id="robust_z">
-<a class="viewcode-back" href="../../_autosummary/lair.transects.robust_z.html#lair.transects.robust_z">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.transects.robust_z.html#lair.transects.robust_z">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">robust_z</span><span class="p">(</span><span class="n">enh</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">min_points</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">20</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Per-transit robust z-score of the enhancement.</span>
@@ -637,7 +609,7 @@
 
 
 <div class="viewcode-block" id="detection_frequency">
-<a class="viewcode-back" href="../../_autosummary/lair.transects.detection_frequency.html#lair.transects.detection_frequency">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.transects.detection_frequency.html#lair.transects.detection_frequency">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">detection_frequency</span><span class="p">(</span>
     <span class="n">enh</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">threshold</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">min_transits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
@@ -688,7 +660,7 @@
 
 
 <div class="viewcode-block" id="magnitude">
-<a class="viewcode-back" href="../../_autosummary/lair.transects.magnitude.html#lair.transects.magnitude">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.transects.magnitude.html#lair.transects.magnitude">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">magnitude</span><span class="p">(</span>
     <span class="n">enh</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">threshold</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -755,7 +727,7 @@
 
 
 <div class="viewcode-block" id="transit_times">
-<a class="viewcode-back" href="../../_autosummary/lair.transects.transit_times.html#lair.transects.transit_times">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.transects.transit_times.html#lair.transects.transit_times">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">transit_times</span><span class="p">(</span><span class="n">time</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">stat</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"median"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    One timestamp per transit from a ``time[transit, point]`` matrix.</span>
@@ -811,7 +783,7 @@
 
 
 <div class="viewcode-block" id="profile">
-<a class="viewcode-back" href="../../_autosummary/lair.transects.profile.html#lair.transects.profile">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.transects.profile.html#lair.transects.profile">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">profile</span><span class="p">(</span>
     <span class="n">enh</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">times</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">,</span>
@@ -904,7 +876,7 @@
 
 
 <div class="viewcode-block" id="along_route_distance">
-<a class="viewcode-back" href="../../_autosummary/lair.transects.along_route_distance.html#lair.transects.along_route_distance">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.transects.along_route_distance.html#lair.transects.along_route_distance">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">along_route_distance</span><span class="p">(</span><span class="n">lon</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">lat</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Cumulative geodesic distance along the ordered route points.</span>
@@ -949,7 +921,7 @@
 
 
 <div class="viewcode-block" id="merge_route_points">
-<a class="viewcode-back" href="../../_autosummary/lair.transects.merge_route_points.html#lair.transects.merge_route_points">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.transects.merge_route_points.html#lair.transects.merge_route_points">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">merge_route_points</span><span class="p">(</span>
     <span class="n">routes_xy</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span> <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]]:</span>
@@ -1011,7 +983,7 @@
 
 
 <div class="viewcode-block" id="pool_routes">
-<a class="viewcode-back" href="../../_autosummary/lair.transects.pool_routes.html#lair.transects.pool_routes">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.transects.pool_routes.html#lair.transects.pool_routes">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">pool_routes</span><span class="p">(</span>
     <span class="n">matrices</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span> <span class="n">index</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span> <span class="n">n_network</span><span class="p">:</span> <span class="nb">int</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
@@ -1094,7 +1066,7 @@
 
 
 <div class="viewcode-block" id="lag_positions">
-<a class="viewcode-back" href="../../_autosummary/lair.transects.lag_positions.html#lair.transects.lag_positions">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.transects.lag_positions.html#lair.transects.lag_positions">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">lag_positions</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">xy</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">lag_s</span><span class="p">,</span> <span class="n">max_gap_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">600.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Positions where the air of each sample was actually taken in.</span>
@@ -1165,7 +1137,7 @@
 
 
 <div class="viewcode-block" id="snap_to_route">
-<a class="viewcode-back" href="../../_autosummary/lair.transects.snap_to_route.html#lair.transects.snap_to_route">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.transects.snap_to_route.html#lair.transects.snap_to_route">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">snap_to_route</span><span class="p">(</span>
     <span class="n">xy</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">route_xy</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">max_dist</span><span class="p">:</span> <span class="nb">float</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
@@ -1229,7 +1201,7 @@
 
 
 <div class="viewcode-block" id="split_transits">
-<a class="viewcode-back" href="../../_autosummary/lair.transects.split_transits.html#lair.transects.split_transits">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.transects.split_transits.html#lair.transects.split_transits">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">split_transits</span><span class="p">(</span>
     <span class="n">time</span><span class="p">,</span>
     <span class="n">s</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
@@ -1349,7 +1321,7 @@
 
 
 <div class="viewcode-block" id="transect_matrix">
-<a class="viewcode-back" href="../../_autosummary/lair.transects.transect_matrix.html#lair.transects.transect_matrix">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.transects.transect_matrix.html#lair.transects.transect_matrix">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">transect_matrix</span><span class="p">(</span>
     <span class="n">transit</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">point</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
