@@ -874,13 +874,13 @@ class TestOperationsLeaveTheInventory:
             "resample": lambda: flux.resample(0.2),
         }
         before = flux.data.copy(deep=True)
-        crs = flux.crs
+        crs = flux.crs.to_pyproj()
 
         out = calls[name]()
 
         assert out is not flux
         xr.testing.assert_identical(flux.data, before)  # values, attrs, coords
-        assert flux.crs is crs
+        assert flux.crs.to_pyproj() == crs
         assert out.data is not flux.data
 
     def test_resample_leaves_a_clipped_vulcan_as_it_was(self, vulcan_dir):
@@ -889,12 +889,12 @@ class TestOperationsLeaveTheInventory:
             bbox=(-1.5e6, 4e5, -1.5e6 + 9_000, 4e5 + 7_000),
             crs=inventories.Vulcan.native_crs,
         )
-        before, crs = clipped.data.copy(deep=True), clipped.crs
+        before, crs = clipped.data.copy(deep=True), clipped.crs.to_pyproj()
 
         out = clipped.resample(0.02)
 
-        assert out.crs.epsg == 4326 and clipped.crs is crs
-        assert crs.epsg != 4326
+        assert out.crs.epsg == 4326 and clipped.crs.to_pyproj() == crs
+        assert crs.to_epsg() != 4326
         xr.testing.assert_identical(clipped.data, before)
 
 
@@ -928,6 +928,61 @@ def _lcc_inventory(n=20):
         },
     )
     return inventories.Inventory(ds, "CO2", src_units="Mg km-2 a-1", crs=lcc)
+
+
+class TestCRSOfADataset:
+    """An Inventory keeps the CRS its dataset carries (#458)."""
+
+    LCC = "+proj=lcc +lat_1=33 +lat_2=45 +lat_0=40 +lon_0=-97 +units=m"
+
+    def _projected(self):
+        import pandas as pd
+        import rioxarray  # noqa: F401
+
+        x = np.arange(-1_300_500, -1_290_000, 1000.0)
+        y = np.arange(500.0, 10_500, 1000.0)
+        flux = np.ones((1, y.size, x.size))
+        ds = xr.Dataset(
+            {"s": (("time", "y", "x"), flux, {"units": "kg m-2 s-1"})},
+            coords={
+                "time": pd.date_range("2020", periods=1, freq="YS"),
+                "x": x,
+                "y": y,
+            },
+        )
+        return ds.rio.write_crs(self.LCC)
+
+    def test_the_datasets_own_crs_is_kept(self):
+        import pyproj
+
+        ds = self._projected()
+        inv = inventories.Inventory(ds, "CO2")
+        assert inv.crs.to_pyproj() == pyproj.CRS(self.LCC)
+        explicit = inventories.Inventory(ds, "CO2", crs=self.LCC)
+        np.testing.assert_allclose(inv.integrate().values, explicit.integrate().values)
+
+    def test_a_dataset_with_no_crs_is_lat_lon(self, tmp_path):
+        ds = xr.Dataset(
+            {
+                "s": (
+                    ("time", "lat", "lon"),
+                    np.ones((1, 2, 2)),
+                    {"units": "kg m-2 s-1"},
+                )
+            },
+            coords={
+                "time": [np.datetime64("2020-01-01")],
+                "lat": [40.05, 40.15],
+                "lon": [-111.95, -111.85],
+            },
+        )
+        assert inventories.Inventory(ds, "CO2").crs.epsg == 4326
+
+    def test_a_given_crs_replaces_the_datasets(self):
+        assert (
+            inventories.Inventory(self._projected(), "CO2", crs="EPSG:4326").crs.epsg
+            == 4326
+        )
 
 
 class TestProjectedInventory:
@@ -968,10 +1023,10 @@ class TestProjectedInventory:
         # prepared (NaN filled, flux times the areal scale)
         monkeypatch.setitem(sys.modules, "xesmf", None)
         inv = _lcc_inventory()
-        crs, before = inv.crs, inv.data.copy(deep=True)
+        crs, before = inv.crs.to_pyproj(), inv.data.copy(deep=True)
         with pytest.raises(ImportError, match="xesmf"):
             self._call(inv, name, inplace=True)
-        assert inv.crs is crs
+        assert inv.crs.to_pyproj() == crs
         xr.testing.assert_identical(inv.data, before)
 
     def test_clip_reads_bbox_in_degrees(self):
