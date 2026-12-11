@@ -151,6 +151,27 @@ class TestCacher:
         assert records.Cacher(lambda: value["v"], cache_dir, reload=True)() == "new"
         assert records.Cacher(lambda: value["v"], cache_dir)() == "new"
 
+    def test_unreadable_entry_runs_the_function_again(self, tmp_path, caplog):
+        calls = []
+
+        def square(x):
+            calls.append(x)
+            return x * x
+
+        cache_dir = tmp_path / "cache"
+        assert records.Cacher(square, cache_dir)(3) == 9
+        (entry,) = cache_dir.glob("*.pkl")
+        entry.write_bytes(b"not a pickle")
+
+        with caplog.at_level("WARNING", logger="lair.records"):
+            assert records.Cacher(square, cache_dir)(3) == 9
+        assert calls == [3, 3]
+        assert entry.name in caplog.text
+        assert "running square again" in caplog.text
+        # The entry was replaced
+        assert records.Cacher(square, cache_dir)(3) == 9
+        assert calls == [3, 3]
+
     def test_bare_folder_name_uses_cwd(self, tmp_path, monkeypatch):
         monkeypatch.chdir(tmp_path)
         records.Cacher(lambda x: x, "cache")(1)
