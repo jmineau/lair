@@ -632,7 +632,7 @@ class CarbonTracker:
             return points
         days = to_naive_utc(points["time"]).dt.strftime("%Y-%m-%d")
         # The files of those days, found as molefractions finds its files
-        wanted = set(days)
+        wanted = set(days.dropna())  # a missing time has no day: its row gets NaN
         by_day: dict[str, list[str]] = {}
         for file in self._molefraction_files():
             match = _DAY_IN_NAME.search(Path(file).name)

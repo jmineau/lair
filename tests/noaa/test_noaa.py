@@ -643,6 +643,16 @@ class TestSampleFromFiles:
         assert out["ct_ch4_ppb"].isna().all()
         assert {"ct_time", "ct_latitude", "ct_longitude", "ct_level"} <= set(out)
 
+    def test_a_point_with_no_time_gets_nan(self, ct_ch4):
+        points = _POINTS.iloc[[0, 1]].assign(
+            time=pd.to_datetime(["2020-01-01 11:00", None])
+        )
+        out = ct_ch4.sample(points)
+        np.testing.assert_array_equal(out["ct_ch4_ppb"], [1900.0, np.nan])
+        # Only such points: no file is read
+        out = ct_ch4.sample(points.iloc[[1]])
+        assert out["ct_ch4_ppb"].isna().all()
+
     def test_one_point(self, ct_ch4):
         # The files open lazily, and a dask level index fails isel for one point
         out = ct_ch4.sample(_POINTS.iloc[[0]])
