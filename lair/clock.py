@@ -392,7 +392,11 @@ def diurnal(
     00:00:00  12.0
     01:00:00  13.0
     """
-    resolution = getattr(data.index, method)(freq).time
+    # Wall-clock time of day: rounding a zone-aware index re-localizes it, which
+    # raises in the repeated hour when clocks fall back
+    resolution = getattr(pd.DatetimeIndex(data.index).tz_localize(None), method)(
+        freq
+    ).time
     agg = data.groupby(resolution).agg(statistic)
 
     return agg
