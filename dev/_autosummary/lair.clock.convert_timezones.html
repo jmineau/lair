@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=a300f429"></script>
+    <script src="../_static/documentation_options.js?v=248d85a2"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev123+gb6bc9cdbb" />
+  <meta name="docsearch:version" content="2026.12.13.dev125+gd691056aa" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -836,8 +836,13 @@ if <code class="docutils literal notranslate"><span class="pre">ambiguous</span>
 those). A DataFrame comes back as a copy with its index converted.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If there are naive times and no <code class="docutils literal notranslate"><span class="pre">fromtz</span></code>, or a naive time is ambiguous
-    or nonexistent in <code class="docutils literal notranslate"><span class="pre">fromtz</span></code> and <code class="docutils literal notranslate"><span class="pre">ambiguous</span></code>/<code class="docutils literal notranslate"><span class="pre">nonexistent</span></code> is ‘raise’.</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If there are naive times and no <code class="docutils literal notranslate"><span class="pre">fromtz</span></code>, or a naive time is ambiguous
+    or nonexistent in <code class="docutils literal notranslate"><span class="pre">fromtz</span></code> and <code class="docutils literal notranslate"><span class="pre">ambiguous</span></code>/<code class="docutils literal notranslate"><span class="pre">nonexistent</span></code> is ‘raise’.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If the values of a Series, or the items of a list, are not times (pass
+    <code class="docutils literal notranslate"><span class="pre">series.to_frame()</span></code> or <code class="docutils literal notranslate"><span class="pre">series.index</span></code> to convert a Series’ index,
+    and <code class="docutils literal notranslate"><span class="pre">pd.to_datetime(x)</span></code> or an array for strings).</p></li>
+</ul>
 </dd>
 </dl>
 <div class="admonition seealso">

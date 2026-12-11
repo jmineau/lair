@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=a300f429"></script>
+    <script src="../../_static/documentation_options.js?v=248d85a2"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev123+gb6bc9cdbb" />
+  <meta name="docsearch:version" content="2026.12.13.dev125+gd691056aa" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -873,7 +873,11 @@
 <span class="sd">    00:00:00  12.0</span>
 <span class="sd">    01:00:00  13.0</span>
 <span class="sd">    """</span>
-    <span class="n">resolution</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">method</span><span class="p">)(</span><span class="n">freq</span><span class="p">)</span><span class="o">.</span><span class="n">time</span>
+    <span class="c1"># Wall-clock time of day: rounding a zone-aware index re-localizes it, which</span>
+    <span class="c1"># raises in the repeated hour when clocks fall back</span>
+    <span class="n">resolution</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">index</span><span class="p">)</span><span class="o">.</span><span class="n">tz_localize</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="n">method</span><span class="p">)(</span>
+        <span class="n">freq</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">time</span>
     <span class="n">agg</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">resolution</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">statistic</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">agg</span></div>
@@ -1343,6 +1347,10 @@
 <span class="sd">    ValueError</span>
 <span class="sd">        If there are naive times and no ``fromtz``, or a naive time is ambiguous</span>
 <span class="sd">        or nonexistent in ``fromtz`` and ``ambiguous``/``nonexistent`` is 'raise'.</span>
+<span class="sd">    TypeError</span>
+<span class="sd">        If the values of a Series, or the items of a list, are not times (pass</span>
+<span class="sd">        ``series.to_frame()`` or ``series.index`` to convert a Series' index,</span>
+<span class="sd">        and ``pd.to_datetime(x)`` or an array for strings).</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -1400,6 +1408,11 @@
         <span class="p">)</span>
 
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="s2">"dt"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+                <span class="s2">"convert_timezones converts a Series' values, and these are not "</span>
+                <span class="s2">"times: pass series.to_frame() or series.index to convert its index"</span>
+            <span class="p">)</span>
         <span class="c1"># If the times are not tz-aware, assign them the fromtz timezone.</span>
         <span class="k">if</span> <span class="n">datetime_accessor</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">tz</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">fromtz</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -1422,6 +1435,13 @@
         <span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
 
     <span class="n">times</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="n">not_times</span> <span class="o">=</span> <span class="p">{</span><span class="nb">type</span><span class="p">(</span><span class="n">t</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">times</span> <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">)}</span>
+    <span class="k">if</span> <span class="n">not_times</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"convert_timezones takes datetime objects in a list, not "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">not_times</span><span class="p">))</span><span class="si">}</span><span class="s2">: pass pd.to_datetime(x) or an array to "</span>
+            <span class="s2">"convert them"</span>
+        <span class="p">)</span>
 
     <span class="c1"># Assign the fromtz timezone to the naive times (aware times keep theirs).</span>
     <span class="c1"># Localize with pandas so DST transitions behave like a Series or an index.</span>
