@@ -121,9 +121,9 @@ CONTRIBUTING.md, "Checks"). Tests of modules behind a missing extra
   The docs' "Data locations" lists the variables.
 - **Units:** SI is the baseline; prefer pint-aware code where it exists.
   `meteorology` is plain SI in and out (`_si_inputs` converts pint inputs and
-  a DataArray with a `units` attribute; results are never Quantities); callers
-  that want units convert at their own boundary, as `pcaps.valleyheatdeficit`
-  does.
+  a DataArray with a `units` attribute, and raises for a T or p outside Earth's
+  range, which catches a DataArray converted by hand; results are never
+  Quantities); callers that want units attach them to the result.
 - **pandas 3 only** (`pandas>=3.0`): no branches, `try/except` or tests for
   pandas 2. `'1h'` (`'1H'` raises), `'D'`, `sep=r'\s+'`, no chained assignment.
 - **Time:** a naive time is UTC (`examples/clock` has the rest), and a time

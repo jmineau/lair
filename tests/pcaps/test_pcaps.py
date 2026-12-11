@@ -87,6 +87,15 @@ class TestValleyHeatDeficit:
         vhd = pcaps.valleyheatdeficit(ds, integration_height=2200)
         np.testing.assert_allclose(vhd.to_numpy(), _reference_vhd(z, T, p), rtol=1e-3)
 
+    def test_units_attributes_are_read(self):
+        # The same sounding in K and Pa, with attributes that say so (#464)
+        times = pd.date_range("2024-01-01", periods=2, freq="12h")
+        ds, z, T, p = _sounding(times)
+        ds["temperature"] = (ds.temperature + 273.15).assign_attrs(units="K")
+        ds["pressure"] = (ds.pressure * 100).assign_attrs(units="Pa")
+        vhd = pcaps.valleyheatdeficit(ds, integration_height=2200)
+        np.testing.assert_allclose(vhd.to_numpy(), _reference_vhd(z, T, p), rtol=1e-3)
+
     def test_returns_the_annotated_series(self):
         ds, *_ = _sounding(pd.date_range("2024-01-01", periods=2, freq="12h"))
         vhd = pcaps.valleyheatdeficit(ds, integration_height=2200)
