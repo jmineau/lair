@@ -3,16 +3,16 @@ Tests for lair.parallel.
 
 Most tests run the sequential (workers=1) path, which is deterministic and
 avoids a multiprocessing Pool; a few start a real Pool, and `TestAllowedCPUs`
-replaces the Pool and the CPU counts so it does not depend on the machine.
+replaces the Pool and dask's CPU count so it does not depend on the machine.
 """
 
 import logging
 import multiprocessing
-import os
 
+import dask.system
 import pytest
 
-from lair.parallel import parallelize
+from lair.parallel import _resolve_workers, parallelize
 
 
 def _square(x):
@@ -127,10 +127,7 @@ class TestAllowedCPUs:
         """Return a function that sets the allowed CPUs (and a 104-CPU machine)."""
 
         def limit(allowed):
-            # raising=False: macOS and Windows have no sched_getaffinity
-            monkeypatch.setattr(
-                os, "sched_getaffinity", lambda pid: set(range(allowed)), raising=False
-            )
+            monkeypatch.setattr(dask.system, "cpu_count", lambda: allowed)
             monkeypatch.setattr(multiprocessing, "cpu_count", lambda: 104)
 
         return limit
@@ -168,11 +165,16 @@ class TestAllowedCPUs:
         assert run(range(5)) == [0, 1, 4, 9, 16]
         assert pool_sizes == []
 
-    def test_without_sched_getaffinity_it_counts_the_machine(
-        self, pool_sizes, monkeypatch
-    ):
-        # macOS and Windows have no os.sched_getaffinity
-        monkeypatch.delattr(os, "sched_getaffinity", raising=False)
-        monkeypatch.setattr(multiprocessing, "cpu_count", lambda: 6)
-        parallelize(_square, workers=-1)(range(500))
-        assert pool_sizes == [6]
+
+class TestResolveWorkers:
+    def test_minus_one_is_every_allowed_cpu(self, monkeypatch):
+        monkeypatch.setattr(dask.system, "cpu_count", lambda: 6)
+        assert _resolve_workers(-1) == 6
+
+    def test_a_count_is_kept(self):
+        assert _resolve_workers(3) == 3
+
+    @pytest.mark.parametrize("workers", [0, -2])
+    def test_anything_else_raises(self, workers):
+        with pytest.raises(ValueError, match="at least 1, or -1"):
+            _resolve_workers(workers)

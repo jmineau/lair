@@ -24,6 +24,7 @@ import xarray as xr
 from lair._optional import import_optional_dependency
 from lair.air import wind_direction
 from lair.clock import to_naive_utc
+from lair.parallel import _resolve_workers
 
 # Optional dependencies
 boto3 = import_optional_dependency("boto3")
@@ -208,8 +209,9 @@ class Winds:
         ``ValueError`` before any wind is downloaded.
     workers : int, default 16
         Number of S3 objects downloaded at once, on threads (also the size of
-        the client's connection pool). ``1`` downloads them one at a time; a
-        value below 1 raises a ``ValueError``.
+        the client's connection pool). ``1`` downloads them one at a time;
+        ``-1`` is one for each CPU this process may use; ``0`` or a number
+        below ``-1`` raises a ``ValueError``.
 
     Raises
     ------
@@ -253,8 +255,7 @@ class Winds:
     workers: int = 16
 
     def __post_init__(self):
-        if self.workers < 1:
-            raise ValueError(f"workers must be at least 1, got {self.workers}")
+        workers = _resolve_workers(self.workers)
 
         # Connect to AWS servers
         fs = s3fs.S3FileSystem(anon=True)
@@ -264,9 +265,7 @@ class Winds:
         s3 = boto3.client(
             service_name="s3",
             region_name="us-west-1",
-            config=Config(
-                signature_version=UNSIGNED, max_pool_connections=self.workers
-            ),
+            config=Config(signature_version=UNSIGNED, max_pool_connections=workers),
         )
 
         # Chunk Index
@@ -285,7 +284,7 @@ class Winds:
 
         # Download variables on threads; map keeps the order of the ids
         var_data = {}
-        with ThreadPoolExecutor(max_workers=self.workers) as pool:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
             for (var_name, _), ids in self.zarr_ids.items():
                 var_data[var_name] = list(
                     pool.map(
