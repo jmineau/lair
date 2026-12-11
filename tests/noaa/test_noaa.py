@@ -576,7 +576,7 @@ def ct_ch4(tmp_path):
         version="CT-CH4-2023",
         carbon_tracker_dir=tmp_path,
         cache=False,
-        parallel_parse=False,
+        workers=1,
     )
     month = ct.molefractions_dir / "2020" / "01"
     month.mkdir(parents=True)
@@ -594,7 +594,7 @@ def ct_ch4(tmp_path):
 def ct_co2(tmp_path):
     """CT2019B with nam1x1 and glb3x2 files for 2015-06-01."""
     ct = CarbonTrackerCO2(
-        "CT2019B", carbon_tracker_dir=tmp_path, cache=False, parallel_parse=False
+        "CT2019B", carbon_tracker_dir=tmp_path, cache=False, workers=1
     )
     ct.molefractions_dir.mkdir(parents=True)
     day = "2015-06-01"
@@ -713,9 +713,7 @@ class TestSampleFromFiles:
     def test_ct_ch4_2025_points_take_the_period_they_are_in(self, tmp_path):
         # A CT-CH4-2025 file as NOAA writes it: time and time_bounds encoded
         # 1.5 h late, time_components at the centers (#143)
-        ct = CarbonTrackerCH4(
-            carbon_tracker_dir=tmp_path, cache=False, parallel_parse=False
-        )
+        ct = CarbonTrackerCH4(carbon_tracker_dir=tmp_path, cache=False, workers=1)
         month = ct.molefractions_dir / "2015" / "06"
         month.mkdir(parents=True)
         day = _molefraction_day("2015-06-15", (1900.0, 1850.0))
@@ -823,7 +821,7 @@ class TestMolefractionsProperty:
         again = CarbonTrackerCH4(
             version="CT-CH4-2023",
             carbon_tracker_dir=tmp_path,
-            parallel_parse=False,
+            workers=1,
         )
         xr.testing.assert_identical(again.molefractions, first)
 
@@ -850,7 +848,7 @@ class TestMolefractionsProperty:
         again = CarbonTrackerCH4(
             version="CT-CH4-2023",
             carbon_tracker_dir=tmp_path,
-            parallel_parse=False,
+            workers=1,
         )
         shift = pd.DatetimeIndex(again.molefractions.time.values) - pd.DatetimeIndex(
             first.time.values
@@ -877,9 +875,7 @@ class TestMolefractionsProperty:
         monkeypatch.setattr(
             CarbonTracker, "_preprocess_molefractions", staticmethod(shifted)
         )
-        again = CarbonTrackerCO2(
-            "CT2019B", carbon_tracker_dir=tmp_path, parallel_parse=False
-        )
+        again = CarbonTrackerCO2("CT2019B", carbon_tracker_dir=tmp_path, workers=1)
         shift = pd.DatetimeIndex(again.molefractions.time.values) - pd.DatetimeIndex(
             first.time.values
         )
@@ -1015,8 +1011,8 @@ class TestOneFilePerDay:
         assert len(ct_co2.molefractions.time) == 2
 
 
-class TestParallelParse:
-    """``parallel_parse`` (the default) opens many files at once (#121)."""
+class TestWorkers:
+    """``workers`` (-1 by default) opens many files at once (#121)."""
 
     def test_default_opens_many_files_as_one_at_a_time_does(self, tmp_path):
         # Many files with many variables and attributes: opening them on threads
@@ -1033,10 +1029,10 @@ class TestParallelParse:
                 ds[f"extra_{j}"] = ds["ch4"].assign_attrs(attrs)
             ds.to_netcdf(month / f"CTCH4_2025.molefrac_glb3x2_{day:%Y-%m-%d}.nc")
 
-        assert ct.parallel_parse
+        assert ct.workers == -1
         parallel = ct.molefractions.load()
         one_at_a_time = CarbonTrackerCH4(
-            carbon_tracker_dir=tmp_path, cache=False, parallel_parse=False
+            carbon_tracker_dir=tmp_path, cache=False, workers=1
         ).molefractions.load()
         xr.testing.assert_identical(parallel, one_at_a_time)
         assert parallel.sizes["time"] == 120
@@ -1046,20 +1042,20 @@ class TestParallelParse:
             raise BrokenProcessPool("a worker stopped")
 
         monkeypatch.setattr(xr, "open_mfdataset", broken)
-        ct_ch4.parallel_parse = True
-        with pytest.raises(RuntimeError, match="__main__.*parallel_parse=False"):
+        ct_ch4.workers = -1
+        with pytest.raises(RuntimeError, match="__main__.*workers=1"):
             _ = ct_ch4.molefractions
 
 
 def _read_molefractions_in_a_worker(root):
-    """Read ``molefractions`` with the default ``parallel_parse`` (module level to pickle)."""
+    """Read ``molefractions`` with the default ``workers`` (module level to pickle)."""
     ct = CarbonTrackerCH4(version="CT-CH4-2023", carbon_tracker_dir=root, cache=False)
-    assert ct.parallel_parse
+    assert ct.workers == -1
     ds = ct.molefractions.load()
     return dict(ds.sizes), float(ds["ch4"].sum())
 
 
-class TestParallelParseInAWorker:
+class TestWorkersInAWorker:
     """A worker process may not start processes, so it opens the files itself (#221)."""
 
     def test_default_works_in_a_pool_worker(self, ct_ch4, tmp_path):
@@ -1086,7 +1082,7 @@ class TestParallelParseInAWorker:
             "current_process",
             lambda: SimpleNamespace(daemon=True, name="MainProcess"),
         )
-        ct_ch4.parallel_parse = True
+        ct_ch4.workers = -1
         with caplog.at_level("INFO", logger="lair.noaa"):
             _ = ct_ch4.molefractions
         assert calls == [False]
@@ -1101,7 +1097,7 @@ class TestParallelParseInAWorker:
             return real(*args, **kwargs)
 
         monkeypatch.setattr(xr, "open_mfdataset", record)
-        ct_ch4.parallel_parse = True
+        ct_ch4.workers = -1
         _ = ct_ch4.molefractions
         assert calls == [True]
 

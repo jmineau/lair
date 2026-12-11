@@ -48,7 +48,7 @@ CARBONTRACKER_DIR_ENV = "LAIR_CARBONTRACKER_DIR"
 GML_DIR_ENV = "LAIR_GML_DIR"
 
 
-def _open_mfdataset(files, preprocess=None, parallel: bool = False) -> xr.Dataset:
+def _open_mfdataset(files, preprocess=None, workers: int = 1) -> xr.Dataset:
     """
     Open ``files`` as one dataset, combined the way xarray does it today.
 
@@ -57,9 +57,10 @@ def _open_mfdataset(files, preprocess=None, parallel: bool = False) -> xr.Datase
     CarbonTracker mole fractions load. Naming today's values keeps the result
     the same on any xarray, and keeps the warning quiet.
 
-    With ``parallel=True`` the files are opened in worker processes, one for
-    each CPU this process may use (no more than there are files), not on
-    dask's default threads. netCDF-C and HDF5 are not thread-safe, and xarray
+    With ``workers`` other than 1 the files are opened in worker processes, not
+    on dask's default threads: ``workers`` of them, or for -1 as many as the
+    ``num_workers`` of dask's config if it is set, else one for each CPU this
+    process may use. No more than there are files. netCDF-C and HDF5 are not thread-safe, and xarray
     holds its lock only while it opens a file, not while it reads the file's
     variables and attributes, so opening files on threads at once crashes the
     process or fails with an HDF error (issue #121). Worker processes start by
@@ -73,23 +74,28 @@ def _open_mfdataset(files, preprocess=None, parallel: bool = False) -> xr.Datase
 
     A daemonic process, such as a worker of :func:`lair.parallel.parallelize`,
     may not start processes of its own, so there the files are opened one at a
-    time, as with ``parallel=False``; the result is the same.
+    time, as with ``workers=1``; the result is the same.
     """
-    if parallel and multiprocessing.current_process().daemon:
+    if workers != 1 and multiprocessing.current_process().daemon:
         logger.info(
             "Opening the files one at a time: this is a worker process, and a "
             "worker may not start processes of its own."
         )
-        parallel = False
+        workers = 1
+    parallel = workers != 1
     if parallel:
         from xarray.backends.locks import HDF5_LOCK, NETCDFC_LOCK, combine_locks
 
         # The lock xarray's netCDF4 backend uses for local files
         lock = combine_locks([NETCDFC_LOCK, HDF5_LOCK])
-        # dask's count honors a Slurm job's or taskset's CPU limit
-        workers = max(1, min(len(files), CPU_COUNT))
+        if workers == -1:
+            # A cap the user set in dask's config; else the CPUs this process
+            # may use (dask's count honors a Slurm job's or taskset's limit)
+            workers = dask.config.get("num_workers", None) or CPU_COUNT
         # Takes effect as it is made; the `with` below restores the old config
-        scheduler = dask.config.set(scheduler="processes", num_workers=workers)
+        scheduler = dask.config.set(
+            scheduler="processes", num_workers=max(1, min(len(files), workers))
+        )
     else:
         lock = None  # xarray's own choice
         scheduler = nullcontext()
@@ -110,7 +116,7 @@ def _open_mfdataset(files, preprocess=None, parallel: bool = False) -> xr.Datase
         raise RuntimeError(
             "A worker process opening the files stopped. In a script, put the "
             'code that runs under `if __name__ == "__main__":` (each worker '
-            "imports the script again), or pass parallel_parse=False to open "
+            "imports the script again), or pass workers=1 to open "
             "the files one at a time."
         ) from e
 
@@ -174,11 +180,22 @@ class CarbonTracker:
         ``LAIR_CACHE_DIR`` (default ``~/.cache/lair``), and the folder is
         made the first time the data is read, so ``cache=False`` needs no
         writable folder.
+    workers : int, optional
+        How many worker processes ``molefractions`` opens the files with, by
+        default -1: as many as dask's ``num_workers`` setting if it is set, else
+        one for each CPU this process may use (never more than there are
+        files). 1 opens the files one at a time. The workers import the calling
+        script again, so a script that reads ``molefractions`` needs the
+        ``if __name__ == "__main__":`` guard. Inside a worker process, such as
+        one of :func:`~lair.parallel.parallelize`, the files are opened one at a
+        time whatever this says.
 
     Raises
     ------
     TypeError
         If made as ``CarbonTracker`` itself, which has no gas.
+    ValueError
+        If ``workers`` is neither -1 nor at least 1.
 
     Attributes
     ----------
@@ -190,6 +207,8 @@ class CarbonTracker:
         The directory for the version: ``<root>/<specie>/<version>``.
     cache : bool
         Whether to cache the data (in ``LAIR_CACHE_DIR``).
+    workers : int
+        The worker count ``molefractions`` opens the files with.
 
     Methods
     -------
@@ -217,15 +236,20 @@ class CarbonTracker:
     _molefractions_glob: str
     #: Name of the cache folder of ``molefractions``, below the version's
     _molefractions_cache_name: str
-    parallel_parse: bool
+    workers: int
 
     def __init__(
         self,
         version: str,
         carbon_tracker_dir: str | os.PathLike | None = None,
         cache: bool = True,
+        workers: int = -1,
     ):
         """Initialize a CarbonTracker; the class docstring describes the parameters."""
+        if workers != -1 and workers < 1:
+            raise ValueError(
+                f"workers must be at least 1, or -1 for every CPU, got {workers}"
+            )
         if not hasattr(self, "specie"):
             raise TypeError(
                 "Use CarbonTrackerCH4 / CarbonTrackerCO2, or "
@@ -237,6 +261,7 @@ class CarbonTracker:
         self.directory = carbon_tracker_dir / self.specie / version
 
         self.cache = cache
+        self.workers = workers
 
     def __repr__(self):
         return f"{self.__class__.__name__}(version={self.version}, directory={self.directory})"
@@ -468,7 +493,7 @@ class CarbonTracker:
         return open_mfdataset(
             files,
             preprocess=self._preprocess_molefractions,
-            parallel=self.parallel_parse,
+            workers=self.workers,
         )
 
     def _molefraction_files(self) -> list[str]:
@@ -714,14 +739,8 @@ class CarbonTrackerCH4(CarbonTracker):
         The CarbonTracker data root, by default ``$LAIR_CARBONTRACKER_DIR``.
     cache : bool, optional
         Whether to cache the data, by default True (see :class:`CarbonTracker`).
-    parallel_parse : bool, optional
-        Whether ``molefractions`` opens the files in worker processes, one for
-        each CPU this process may use (default True), or one at a time. The
-        workers import the calling script again, so a script that reads
-        ``molefractions`` needs the ``if __name__ == "__main__":`` guard.
-        Inside a worker process, such as one of
-        :func:`~lair.parallel.parallelize`, the files are opened one at a time
-        whatever this says.
+    workers : int, optional
+        As for :class:`CarbonTracker`.
 
     Methods
     -------
@@ -753,10 +772,9 @@ class CarbonTrackerCH4(CarbonTracker):
         version="CT-CH4-2025",
         carbon_tracker_dir: str | os.PathLike | None = None,
         cache=True,
-        parallel_parse=True,
+        workers=-1,
     ):
-        super().__init__(version, carbon_tracker_dir, cache)
-        self.parallel_parse = parallel_parse
+        super().__init__(version, carbon_tracker_dir, cache, workers)
 
     @staticmethod
     def calc_molefractions_pressure(molefractions) -> xr.Dataset:
@@ -842,14 +860,8 @@ class CarbonTrackerCO2(CarbonTracker):
         The molefraction grid to read, e.g. ``'nam1x1'`` (North America,
         1x1 deg, the default) or ``'glb3x2'`` (global, 3x2 deg). Points outside
         the grid sample as NaN.
-    parallel_parse : bool, optional
-        Whether ``molefractions`` opens the files in worker processes, one for
-        each CPU this process may use (default True), or one at a time. The
-        workers import the calling script again, so a script that reads
-        ``molefractions`` needs the ``if __name__ == "__main__":`` guard.
-        Inside a worker process, such as one of
-        :func:`~lair.parallel.parallelize`, the files are opened one at a time
-        whatever this says.
+    workers : int, optional
+        As for :class:`CarbonTracker`.
 
     See Also
     --------
@@ -874,11 +886,10 @@ class CarbonTrackerCO2(CarbonTracker):
         carbon_tracker_dir: str | os.PathLike | None = None,
         cache=True,
         grid: str = "nam1x1",
-        parallel_parse=True,
+        workers=-1,
     ):
-        super().__init__(version, carbon_tracker_dir, cache)
+        super().__init__(version, carbon_tracker_dir, cache, workers)
         self.grid = grid
-        self.parallel_parse = parallel_parse
 
     @property
     def _molefractions_glob(self) -> str:  # pyrefly: ignore[bad-override]
