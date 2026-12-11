@@ -102,7 +102,7 @@ def valleyheatdeficit(data: xr.Dataset, integration_height: float) -> pd.Series:
         T = T.assign_attrs(units="degC")
     if "units" not in p.attrs:
         p = p.assign_attrs(units="hPa")
-    # hypsometric below takes plain Pa
+    # hypsometric and the density below take plain Pa
     p_pa = p.copy(data=units.Quantity(p.values, p.attrs["units"]).m_as("Pa"))
 
     # Calculate potential temperature using poisson's equation
@@ -129,7 +129,7 @@ def valleyheatdeficit(data: xr.Dataset, integration_height: float) -> pd.Series:
     # Density from the ideal gas law, written out: a glitch in a real sounding
     # can give a layer Tv outside meteorology's range check (388 K at SLC on
     # 2023-01-17 00Z), and one bad level must not stop a whole series
-    rho = p / (Rd.m_as("J / kg / K") * Tv)  # kg/m3
+    rho = p_pa / (Rd.m_as("J / kg / K") * Tv)  # kg/m3
 
     # Integrate each sounding with the trapezoid method over its own levels:
     # a layer with a missing end (below that sounding's ground) adds nothing
