@@ -655,6 +655,12 @@ class Cacher:
     at the same time both run the function; the last one to finish leaves its
     result.
 
+    **An entry that cannot be read.** The key does not hold the versions of the
+    libraries in a result, so an entry written before an upgrade of numpy, dask
+    or xarray (or by another environment sharing the folder) may not unpickle.
+    The Cacher logs a warning that names the file and the error, runs the
+    function again and replaces the entry.
+
     **Rebuilds.** Bytecode differs between Python versions, so moving to
     another one (3.11 to 3.12) runs the function again once for each set of
     arguments; the old results stay in the folder until it is deleted.
@@ -708,6 +714,14 @@ class Cacher:
                     result = pickle.load(f)
             except FileNotFoundError:
                 pass
+            except Exception as err:  # any unpickling error: the entry is stale
+                logger.warning(
+                    "Cache entry %s cannot be read (%s: %s); running %s again",
+                    path,
+                    type(err).__name__,
+                    err,
+                    name,
+                )
             else:
                 logger.debug(
                     "Returning cached result for %s with args: %s %s",
