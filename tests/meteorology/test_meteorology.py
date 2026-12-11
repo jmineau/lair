@@ -266,6 +266,31 @@ class TestQuantityInputs:
         np.testing.assert_allclose(theta.values, 275.0 * (1e5 / 85000.0) ** (RD / 1005))
         assert p.attrs["units"] == "hPa"  # the input is left as it was
 
+    def test_coordinates_with_units_stay_plain(self):
+        # A file read with xarray: the coordinates carry units too (#460)
+        ds = xr.Dataset(
+            {
+                "t": (
+                    ("level", "latitude"),
+                    [[275.0, 276.0], [265.0, 266.0]],
+                    {"units": "K"},
+                )
+            },
+            coords={
+                "level": ("level", [850, 700], {"units": "millibars"}),
+                "latitude": ("latitude", [40.0, 41.0], {"units": "degrees_north"}),
+            },
+        )
+        theta = met.poisson(ds.t, ds.level)  # the pressure is a coordinate
+        expected = ds.t.values * (1e5 / (ds.level.values[:, None] * 100.0)) ** (
+            RD / 1005
+        )
+        np.testing.assert_allclose(theta.values, expected)
+        assert theta.sel(latitude=40.0).shape == (2,)  # plain indexes
+        # The same pressure in Pa, on the same coordinate without units
+        p = xr.DataArray([85000.0, 70000.0], dims="level", coords={"level": [850, 700]})
+        np.testing.assert_allclose(met.poisson(ds.t, p).values, expected)
+
     def test_hand_converted_dataarray_is_refused(self):
         # Arithmetic keeps the attributes degC and hPa (#459); xarray before
         # 2025.11 drops them, so the stale attributes are set here

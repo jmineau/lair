@@ -38,7 +38,7 @@ import numpy as np
 import pint
 import xarray as xr
 
-from lair import constants
+from lair import constants, units
 
 #: Scalars, numpy arrays or xarray DataArrays in SI units, as inputs and results
 Numeric = Any
@@ -72,7 +72,10 @@ def _to_si(x: Any) -> Any:
         return x.to_base_units().magnitude
     # pyrefly: ignore[invalid-argument]
     if isinstance(x, xr.DataArray) and "units" in x.attrs:
-        x = x.pint.quantify()
+        # Only the data: ``quantify()`` would also turn a coordinate with a
+        # ``units`` attribute into a pint index, which the result then carries
+        q = units.Quantity(x.values, x.attrs["units"]).to_base_units()
+        return x.copy(data=q.magnitude).drop_attrs(deep=False)
     # pyrefly: ignore[invalid-argument]
     if isinstance(x, xr.DataArray) and isinstance(x.data, pint.Quantity):
         return x.copy(data=x.data.to_base_units().magnitude)
