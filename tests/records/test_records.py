@@ -629,9 +629,28 @@ class TestWgetDownload:
         records.wget_download(url, str(tmp_path))
         assert calls == [["wget", "-O", str(tmp_path / "file.csv"), url]]
 
-    def test_workers_below_one_raise(self, tmp_path, calls):
+    @pytest.mark.parametrize("workers", [0, -2])
+    def test_workers_below_one_raise(self, tmp_path, calls, workers):
         with pytest.raises(ValueError, match="workers must be at least 1"):
-            records.wget_download("https://example.com/a.csv", str(tmp_path), workers=0)
+            records.wget_download(
+                "https://example.com/a.csv", str(tmp_path), workers=workers
+            )
+
+    def test_minus_one_workers_is_every_cpu(self, tmp_path, calls, monkeypatch):
+        import concurrent.futures
+
+        import dask.system
+
+        sizes = []
+        pool = concurrent.futures.ThreadPoolExecutor
+        monkeypatch.setattr(dask.system, "cpu_count", lambda: 3)
+        monkeypatch.setattr(
+            concurrent.futures,
+            "ThreadPoolExecutor",
+            lambda max_workers: sizes.append(max_workers) or pool(max_workers),
+        )
+        records.wget_download("https://example.com/a.csv", str(tmp_path), workers=-1)
+        assert sizes == [3]
 
     def test_prefix_with_leading_slash(self, tmp_path, calls):
         url = "https://example.com/pub/data/file.csv"

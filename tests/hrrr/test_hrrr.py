@@ -518,6 +518,7 @@ def test_winds_keeps_time_order_on_threads(monkeypatch, workers):
 
 def test_winds_connection_pool_holds_one_connection_per_thread(monkeypatch):
     """Botocore's pool of 10 would discard connections with 16 threads (#258)."""
+    import dask.system
     import xarray as xr
 
     clients = []
@@ -533,13 +534,15 @@ def test_winds_connection_pool_holds_one_connection_per_thread(monkeypatch):
     )
     monkeypatch.setattr(hrrr.boto3, "client", fake_client)
 
+    monkeypatch.setattr(dask.system, "cpu_count", lambda: 5)
+
     # The run time is off the hour, so Winds stops after making its client.
     times = [dt.datetime(2024, 1, 15, 13, 45)]
-    for workers in (16, 3):
+    for workers in (16, 3, -1):  # -1: one for each CPU
         with pytest.raises(ValueError, match="13:45"):
             hrrr.Winds(lat=38.5, lon=-97.5, times=times, workers=workers)
 
-    assert [c["config"].max_pool_connections for c in clients] == [16, 3]
+    assert [c["config"].max_pool_connections for c in clients] == [16, 3, 5]
 
 
 @pytest.mark.parametrize("workers", [0, -2])

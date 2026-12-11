@@ -3,31 +3,33 @@ Run a function over many inputs in worker processes.
 
 :func:`parallelize` wraps a function so that it maps over an iterable with a
 ``multiprocessing`` pool. It counts only the CPUs this process may use (a
-Slurm job's, not the whole node's).
+Slurm job's or a container's CPU quota, not the whole node's).
 """
 
 import logging
 import multiprocessing
-import os
 from collections.abc import Callable
 from functools import partial
 from typing import Any
 
+import dask.system
+
 logger = logging.getLogger(__name__)
 
 
-def _allowed_cpus() -> int:
+def _resolve_workers(workers: int) -> int:
     """
-    Count the CPUs this process may run on.
+    Return ``workers``, with -1 turned into the CPUs this process may use.
 
-    A batch job or ``taskset`` can limit a process to a few CPUs of a machine
-    that has many; ``multiprocessing.cpu_count()`` counts them all.
-    Where the system does not report the allowed CPUs (macOS and Windows), this
-    is the machine's CPU count.
+    Dask's count honors a CPU affinity (a Slurm job, ``taskset``) and a
+    container's CPU quota; ``multiprocessing.cpu_count()`` counts the machine's.
+    ``0`` or a number below -1 raises a ``ValueError``.
     """
-    if hasattr(os, "sched_getaffinity"):
-        return len(os.sched_getaffinity(0))
-    return multiprocessing.cpu_count()
+    if workers != -1 and workers < 1:
+        raise ValueError(
+            f"workers must be at least 1, or -1 for every CPU, got {workers}"
+        )
+    return dask.system.cpu_count() if workers == -1 else workers
 
 
 def parallelize(func: Callable, workers: int = 1) -> Callable:
@@ -41,10 +43,10 @@ def parallelize(func: Callable, workers: int = 1) -> Callable:
     workers : int, optional
         The number of worker processes. Uses the minimum of the number of
         items in the iterable and ``workers``, and never more than the CPUs
-        this process may run on (a Slurm job's CPUs, not every CPU of the
-        node; macOS and Windows count the machine's CPUs). ``-1`` uses all of
-        those CPUs. Default is 1. ``0`` or a number below ``-1`` raises a
-        ``ValueError``.
+        this process may run on (a Slurm job's CPUs or a container's CPU quota,
+        not every CPU of the node; macOS and Windows count the machine's CPUs).
+        ``-1`` uses all of those CPUs. Default is 1. ``0`` or a number below
+        ``-1`` raises a ``ValueError``.
 
     Returns
     -------
@@ -87,10 +89,7 @@ def parallelize(func: Callable, workers: int = 1) -> Callable:
     under ``if __name__ == "__main__":``, so that each worker can import the
     script without running the call again.
     """
-    if workers != -1 and workers < 1:
-        raise ValueError(
-            f"workers must be at least 1, or -1 for every CPU, got {workers}"
-        )
+    workers = _resolve_workers(workers)
     func_name = func.__name__
 
     def parallelized(iterable, **kwargs) -> list[Any]:
@@ -113,18 +112,15 @@ def parallelize(func: Callable, workers: int = 1) -> Callable:
         items = list(iterable)
 
         # Determine the number of processes to use
-        cpu_count = _allowed_cpus()
-        if workers == -1:
-            processes = cpu_count
-        elif workers > cpu_count:
+        cpu_count = dask.system.cpu_count()
+        processes = workers
+        if processes > cpu_count:
             logger.warning(
                 "%s processes requested, but this process may use only %d CPU(s).",
                 workers,
                 cpu_count,
             )
             processes = cpu_count
-        else:
-            processes = workers
 
         if processes > len(items):
             logger.info(

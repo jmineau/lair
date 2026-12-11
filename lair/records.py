@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from lair._optional import import_optional_dependency
+from lair.parallel import _resolve_workers
 
 if TYPE_CHECKING:
     from fastkml.kml import KML
@@ -203,8 +204,9 @@ def wget_download(
         If None, the files will be downloaded directly into the download_dir.
         If an empty string, the entire structure will be recreated.
     workers : int, optional
-        Number of files downloaded at once, on threads. Defaults to 1. A value
-        below 1 raises a ``ValueError``.
+        Number of files downloaded at once, on threads. Defaults to 1. ``-1``
+        is one for each CPU this process may use; ``0`` or a number below
+        ``-1`` raises a ``ValueError``.
     unzip : bool, optional
         Whether to unzip the downloaded files if they are ZIP files. Defaults to True.
 
@@ -229,8 +231,7 @@ def wget_download(
     from concurrent.futures import ThreadPoolExecutor
     from urllib.parse import urlparse
 
-    if workers < 1:
-        raise ValueError(f"workers must be at least 1, got {workers}")
+    workers = _resolve_workers(workers)
 
     def download_file(url: str):
         """
