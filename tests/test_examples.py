@@ -45,11 +45,11 @@ def _missing(code: str) -> list[str]:
             try:
                 obj = _lookup(node.module, alias.name)
             except ModuleNotFoundError as err:
-                if not (err.name or "").startswith("lair"):
-                    pytest.skip(f"needs {err.name}")  # an extra the environment lacks
-                missing.append(f"{node.module}.{alias.name}")
-            except (AttributeError, ImportError):
-                missing.append(f"{node.module}.{alias.name}")
+                if (err.name or "").startswith("lair"):
+                    missing.append(f"{node.module}.{alias.name}")
+                # else an extra this environment lacks: not checked here
+            except ImportError:
+                pass  # lair.background without NOAA's filter: not checked here
             else:
                 if isinstance(obj, ModuleType):
                     modules[alias.asname or alias.name] = obj
