@@ -352,6 +352,17 @@ class TestAggregation:
         out = clock.diurnal(df)  # the default freq must parse (uppercase '1H' does not)
         assert len(out) == 24  # two days collapse onto 24 unique hours
 
+    @pytest.mark.parametrize("freq", ["1h", "30min"])
+    def test_diurnal_of_a_year_in_a_dst_zone(self, freq):
+        # Clocks fall back at 02:00 on 2024-11-03 in Denver: 01:00 occurs twice
+        utc = pd.date_range("2024-01-01", "2024-12-31 23:00", freq=freq)
+        df = pd.DataFrame({"v": 1.0}, index=utc)
+        local = clock.convert_timezones(df, "America/Denver", fromtz="UTC")
+        out = clock.diurnal(local, freq=freq)
+        assert len(out) == pd.Timedelta("1D") // pd.Timedelta(freq)
+        assert out["v"].eq(1.0).all()
+        assert out.index[0] == dt.time(0, 0)
+
     def test_seasonal_indexes_by_season_and_year(self):
         df = pd.DataFrame(
             {"v": range(12)}, index=pd.date_range("2024-01-31", periods=12, freq="ME")
