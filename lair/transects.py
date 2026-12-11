@@ -28,6 +28,12 @@ and :func:`merge_route_points`, :func:`snap_to_route` and :func:`split_transits`
 file formats live in the calling package (e.g. ``slv.measurements.mobile`` for TRAX). Times are POSIX seconds (float) or
 datetime-like (datetime64, or pandas times with or without a time zone; naive times
 follow :ref:`the UTC rule <utc-rule>`). The builder skips samples without a time (NaN / NaT).
+
+The builder's positions are projected meters, in a projection that keeps distances (a UTM
+zone or a local equal-distance projection): :func:`snap_to_route` measures the straight-line
+distance in the units it is given, so lon/lat would make its ``max_dist`` degrees, and
+Web Mercator stretches distances by about a third at 41 degrees north, so they would
+disagree with the geodesic meters of :func:`along_route_distance`.
 """
 
 from __future__ import annotations
@@ -429,6 +435,8 @@ def along_route_distance(lon: np.ndarray, lat: np.ndarray) -> np.ndarray:
     ----------
     lon, lat : np.ndarray
         Longitude and latitude of the route points, in order along the route.
+        The positions to snap are in projected meters (see the module
+        docstring), not these.
 
     Returns
     -------
@@ -619,7 +627,9 @@ def lag_positions(time, xy: np.ndarray, lag_s, max_gap_s: float = 600.0) -> np.n
         Sample times, sorted: POSIX seconds or datetime-like (see the module
         docstring).
     xy : np.ndarray
-        Logged positions, ``(n, 2)``, planar or lon/lat.
+        Logged positions, ``(n, 2)``, in projected meters (see the module
+        docstring): :func:`snap_to_route`, the next step, reads ``max_dist`` in
+        the units of the positions it is given.
     lag_s : float or array-like
         Inlet lag (seconds), a scalar or one value per sample (the lag differs by
         instrument epoch).
@@ -675,7 +685,8 @@ def snap_to_route(
     Parameters
     ----------
     xy : np.ndarray
-        Sample positions, ``(n, 2)``, in projected meters.
+        Sample positions, ``(n, 2)``, in projected meters (a UTM zone, say), not
+        lon/lat degrees: the distance is the straight line in these units.
     route_xy : np.ndarray
         Route points, ``(m, 2)``, in the same projected meters.
     max_dist : float
