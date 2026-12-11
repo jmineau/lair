@@ -640,7 +640,8 @@ class Inventory:
         used as given; the subclasses read and process a product's files.
         EDGAR's, Vulcan's and WetCHARTs' NaN, a cell with no emission, is read
         as 0, so in them NaN marks only the cells outside a :meth:`clip`; EPA
-        and GFEI keep NaN outside their country, where there is no data.
+        and GFEI keep NaN outside their country, where there is no data, and
+        so does Vulcan, for a cell that is NaN in every sector.
     pollutant : str
         The pollutant, as a chemical formula (``'CH4'``). An all-lowercase name
         is upper-cased (``'ch4'``); a mixed-case one is kept (``'NOx'``).
@@ -2802,7 +2803,9 @@ class Vulcan(Inventory):
         (multiplying by M(CO2)/M(C) ~= 3.664) so the values are consistent
         with ``pollutant='CO2'`` and with unit conversions to moles. Divide by
         that factor to recover the published tC values. Cells without
-        emissions (NaN in the files) are set to 0.
+        emissions (NaN in the files) are set to 0, except a cell that is NaN in
+        every sector: it lies outside the United States (Canada, Mexico and the
+        sea beyond its waters, 25% of the grid), has no data, and stays NaN.
 
     Notes
     -----
@@ -2975,8 +2978,11 @@ class Vulcan(Inventory):
         # Vulcan marks cells without emissions as NaN (most cells of the point
         # source sectors). Treat them as zero: otherwise every regridded cell
         # touching a NaN becomes NaN and conservative regridding drops most of
-        # the airport/cement/cmv/elec_prod emissions.
-        data = data.fillna(0)
+        # the airport/cement/cmv/elec_prod emissions. A cell that is NaN in
+        # every sector lies outside the country (25% of the grid): there is no
+        # data there, so it stays NaN, as in EPA and GFEI.
+        outside = data.to_array().isnull().all("variable")
+        data = data.fillna(0).where(~outside)
 
         # The files are mass of carbon (tC); express them as mass of CO2 to
         # match pollutant='CO2' (see the class note)

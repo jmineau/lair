@@ -212,9 +212,10 @@ km2) times the seconds in the year:
    absolute_emissions: 8,582,388 kg
 
 EDGAR leaves a sector's cell empty (NaN) where that sector emits nothing; lair
-reads it as 0, as it does Vulcan's and WetCHARTs' empty cells, so a NaN in them
-means only a cell outside a clip. EPA and GFEI keep NaN outside their country,
-where there is no data.
+reads it as 0, as it does WetCHARTs' and Vulcan's empty cells, so a NaN in them
+means a cell outside a clip. EPA and GFEI keep NaN outside their country, where
+there is no data, and Vulcan keeps it in the cells outside the United States,
+where every sector is NaN.
 :func:`~lair.inventories.sum_sectors`, which ``total_emissions`` and
 ``integrate()`` use, keeps NaN in a cell where every sector is NaN.
 

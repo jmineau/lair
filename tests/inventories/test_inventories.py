@@ -1257,12 +1257,13 @@ def _cf_time(starts, step, units):
     return time, (("time", "nv"), bnds)
 
 
-def _write_vulcan(root, time_step, sectors, bounds=("mn",)):
+def _write_vulcan(root, time_step, sectors, bounds=("mn",), outside=()):
     """
     Write a tiny Vulcan v3 archive shaped like the real files.
 
     It is (time, y, x) on the Vulcan LCC grid with 2D lat/lon coords, one file per
-    sector and bound (annual) or per sector and day (hourly).
+    sector and bound (annual) or per sector and day (hourly). The ``(y, x)``
+    cells in ``outside`` are NaN in every sector, like the cells outside the US.
     """
     x, y, lat, lon = _vulcan_grid()
     d = root / "vulcan" / "v3" / "data" / "native" / time_step
@@ -1297,6 +1298,8 @@ def _write_vulcan(root, time_step, sectors, bounds=("mn",)):
             # Point-source sectors are NaN except where there are sources
             emis[:] = np.nan
             emis[:, 4, 5] = 100 * value
+        for iy, ix in outside:
+            emis[:, iy, ix] = np.nan
         ds = xr.Dataset(
             {
                 "carbon_emissions": (("time", "y", "x"), emis),
@@ -1372,6 +1375,21 @@ class TestVulcan:
         assert not bool(elec.isnull().any())
         # one source cell, 2 years, converted from tC to CO2
         assert float(elec.sum()) == pytest.approx(2 * 200.0 * C_TO_CO2, rel=1e-4)
+
+    def test_cells_nan_in_every_sector_stay_nan(self, tmp_path):
+        # Outside the US every sector is NaN: no data there, not 0 emissions
+        root = _write_vulcan(
+            tmp_path, "annual", VULCAN_SECTORS + ["total"], outside=[(0, 0)]
+        )
+        v = inventories.Vulcan(inventory_dir=root)
+        for sector in VULCAN_SECTORS:
+            nan = v.data[sector].isnull()
+            assert nan.sum() == 2  # the one cell, in both years
+            assert nan.isel(y=0, x=0).all()
+        # a region of the outside cell alone has no data; one with cells has some
+        outside_cell = (-1.5e6, 4e5, -1.5e6 + 500, 4e5 + 500)
+        assert v.clip(bbox=outside_cell, crs=v.crs).integrate().isnull().all()
+        assert v.integrate().notnull().all()
 
     def test_data_stays_lazy(self, vulcan_dir):
         # The full US grid is ~20 GB in memory: nothing up to integrate()
