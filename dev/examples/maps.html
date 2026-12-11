@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=b000af65"></script>
+    <script src="../_static/documentation_options.js?v=1658b26e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev145+g5a7a0842d" />
+  <meta name="docsearch:version" content="2026.12.13.dev146+g84075fe03" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -507,8 +507,8 @@ takes a bbox, <code class="docutils literal notranslate"><span class="pre">(west
 <p>This page does not run when the docs build. It needs the <code class="docutils literal notranslate"><span class="pre">geo</span></code> and
 <code class="docutils literal notranslate"><span class="pre">science</span></code> extras (see <a class="reference internal" href="../install.html#optional-dependencies"><span class="std std-ref">Optional dependencies</span></a>), EDGAR’s files, and the
 internet the first time cartopy draws a feature. The output and the figures
-below were recorded from one run of this code on 2026-12-07, with lair
-2026.12.13.dev81+g4b80bf71e.</p>
+below were recorded from one run of this code on 2026-12-10, with lair
+2026.12.13.dev122+ga7f53f332.</p>
 </div>
 <section id="the-data">
 <h2>The data<a class="headerlink" href="#the-data" title="Link to this heading">#</a></h2>
@@ -530,7 +530,7 @@ years of EDGAR v8’s methane, on the whole globe, and it takes about a minute:<
 <span class="gp">   ...: </span><span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
 <span class="gp">   ...: </span><span class="n">ax</span> <span class="o">=</span> <span class="n">inv</span><span class="o">.</span><span class="n">plot</span><span class="p">()</span>
 <span class="gp">   ...: </span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"mean of every year: </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
-<span class="go">mean of every year: 61 s</span>
+<span class="go">mean of every year: 67 s</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">time</span></code> picks one step instead: an integer position (<code class="docutils literal notranslate"><span class="pre">-1</span></code> is the last), or a
