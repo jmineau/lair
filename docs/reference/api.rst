@@ -9,7 +9,7 @@ The package
 -----------
 
 .. autosummary::
-   :toctree: _autosummary
+   :toctree: api
    :nosignatures:
 
    lair
@@ -18,7 +18,7 @@ Atmosphere & Meteorology
 ------------------------
 
 .. autosummary::
-   :toctree: _autosummary
+   :toctree: api
    :nosignatures:
 
    lair.air
@@ -31,7 +31,7 @@ Data Sources
 ------------
 
 .. autosummary::
-   :toctree: _autosummary
+   :toctree: api
    :nosignatures:
 
    lair.hrrr
@@ -43,7 +43,7 @@ Measurements
 ------------
 
 .. autosummary::
-   :toctree: _autosummary
+   :toctree: api
    :nosignatures:
 
    lair.pollutants
@@ -53,7 +53,7 @@ Geospatial & Plotting
 ---------------------
 
 .. autosummary::
-   :toctree: _autosummary
+   :toctree: api
    :nosignatures:
 
    lair.colors
@@ -64,7 +64,7 @@ Utilities
 ---------
 
 .. autosummary::
-   :toctree: _autosummary
+   :toctree: api
    :nosignatures:
 
    lair.clock

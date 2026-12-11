@@ -201,7 +201,7 @@ def add_latlon_ticks(
     Examples
     --------
     Ticks about one per inch, on a map of the Salt Lake Valley
-    (:doc:`/examples/maps` draws one)::
+    (:doc:`/tutorials/maps` draws one)::
 
         extent = [-112.3, -111.7, 40.4, 41.0]
         ax.set_extent(extent, crs=PC)

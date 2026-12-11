@@ -5,7 +5,7 @@ Upper-air soundings from the University of Wyoming's archive.
 heights; :func:`get_soundings` reads a station's soundings for a period, all
 on the same heights, and :func:`download_soundings` fetches them from Wyoming.
 The folder is an argument or ``$LAIR_SOUNDING_DIR/<station>``.
-:doc:`/examples/soundings` reads two soundings and computes their potential
+:doc:`/tutorials/soundings` reads two soundings and computes their potential
 temperature. Reading files needs no extra; downloading them needs the
 ``requests`` extra.
 """
@@ -32,7 +32,7 @@ logger = logging.getLogger(__name__)
 #: Environment variable holding the sounding archive root (one subdirectory per station)
 #:
 #: .. seealso:: :ref:`data-locations`, which lists every variable;
-#:    :doc:`/examples/soundings` shows the folder.
+#:    :doc:`/tutorials/soundings` shows the folder.
 SOUNDING_DIR_ENV = "LAIR_SOUNDING_DIR"
 
 #: The height [m] at which some saved soundings' heights start again from 0
@@ -632,7 +632,7 @@ def get_soundings(
     Examples
     --------
     Two made-up soundings in a folder, read as one dataset on the same
-    heights (:doc:`/examples/soundings` reads real ones):
+    heights (:doc:`/tutorials/soundings` reads real ones):
 
     >>> import pathlib
     >>> import tempfile

@@ -6,7 +6,7 @@ quantile of a moving window; :func:`thoning` fits NOAA's curve (Thoning et al.,
 1989) through the data, which suits afternoon means (the afternoon is when the
 boundary layer is deep; :data:`lair.clock.AFTERNOON` lists its hours).
 CarbonTracker's background is in :mod:`lair.noaa`.
-:doc:`/examples/background` shows the methods side by side and when to use
+:doc:`/tutorials/background` shows the methods side by side and when to use
 which. The module needs NOAA's CCG filter, which lair
 downloads into its cache folder the first time this module is imported (see
 :ref:`ccg-filter-download`), and ``scipy``.

@@ -4,9 +4,9 @@ Grids, maps and distances.
 The grid functions work on gridded xarray data:
 clip to a region (:func:`clip`), grid-cell areas on the WGS84 ellipsoid
 (:func:`gridcell_area`), and regridding with xESMF (:func:`regrid`,
-:func:`resample`; :doc:`/examples/inventory` says which method a flux needs).
+:func:`resample`; :doc:`/tutorials/inventory` says which method a flux needs).
 :func:`plot_grid` and :func:`add_locator_map` draw maps with cartopy
-(:doc:`/examples/maps`; :mod:`lair.ticks` labels their ticks in degrees), and :func:`haversine` and :func:`bearing` measure on
+(:doc:`/tutorials/maps`; :mod:`lair.ticks` labels their ticks in degrees), and :func:`haversine` and :func:`bearing` measure on
 the sphere. Importing the module needs the ``geo`` extra, and regridding needs
 ESMF as well (see :ref:`optional-dependencies`).
 """
@@ -148,7 +148,7 @@ def extent2bbox(extent: list[float] | tuple[float, float, float, float]) -> list
 #: cartopy's PlateCarree projection: plain longitude and latitude. Pass it as
 #: ``transform=`` to draw lat/lon data on a map in any projection.
 #:
-#: .. seealso:: :doc:`/examples/maps`, which draws with it.
+#: .. seealso:: :doc:`/tutorials/maps`, which draws with it.
 PC = ccrs.PlateCarree()
 
 
@@ -492,7 +492,7 @@ def add_locator_map(
     Examples
     --------
     A locator map of the area around the main map in the upper right corner of
-    ``ax``, with the main map's extent outlined in red (:doc:`/examples/maps`
+    ``ax``, with the main map's extent outlined in red (:doc:`/tutorials/maps`
     draws one)::
 
         main_extent = [-112.2, -111.5, 40.4, 41.0]
@@ -1055,7 +1055,7 @@ def plot_grid(
     Examples
     --------
     The cells of an inventory's grid, outlined over its map, as
-    :doc:`/examples/maps` draws them::
+    :doc:`/tutorials/maps` draws them::
 
         ax = slv.plot(time="2022-01-01")
         plot_grid(slv.data, ax=ax, add_colorbar=False)

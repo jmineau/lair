@@ -4,7 +4,7 @@ HRRR winds at a point.
 :class:`Winds` downloads the 10 m winds of the HRRR analyses at the grid point
 nearest a latitude and longitude, from the University of Utah's HRRR-Zarr
 archive on Amazon S3, and rotates them to earth-relative u and v.
-:doc:`/examples/hrrr_winds` shows it at one point. The steps it takes (build
+:doc:`/tutorials/hrrr_winds` shows it at one point. The steps it takes (build
 the S3 keys of a model run, find the grid point, read and decompress its
 chunk) are private functions.
 
@@ -194,7 +194,7 @@ class Winds:
 
     Making one downloads the winds: the 10 m u and v analyses of each hour,
     at the HRRR grid point nearest to ``lat`` and ``lon``, from the public
-    HRRR-Zarr archive on Amazon S3. :doc:`/examples/hrrr_winds` shows it.
+    HRRR-Zarr archive on Amazon S3. :doc:`/tutorials/hrrr_winds` shows it.
     Each parameter is also an attribute of the same name.
 
     Parameters

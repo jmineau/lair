@@ -177,7 +177,7 @@ Potential temperature
 ---------------------
 
 :func:`lair.meteorology.poisson` takes plain SI values (kelvin and pascals; see
-:doc:`../quickstart`), so convert the sounding's degrees Celsius and hPa on the
+:doc:`/getting_started/quickstart`), so convert the sounding's degrees Celsius and hPa on the
 way in:
 
 .. code-block:: ipython
