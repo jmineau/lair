@@ -1634,6 +1634,23 @@ class TestGridNames:
         with pytest.raises(ValueError, match="2-D lon and lat"):
             geo.regrid(utm, geo.generate_regular_grid(-112, -111, 0.1, 40, 41, 0.1))
 
+    def test_regrid_onto_a_2d_grid_raises_whatever_its_dimension_names(self):
+        # A lat-lon grid written in 2-D (WRF names its dimensions south_north and
+        # west_east) is refused with the same message as a curvilinear one
+        pytest.importorskip("xesmf")
+        import xarray as xr
+
+        src = geo.write_rio_crs(
+            geo.generate_regular_grid(-112.4, -111.6, 0.1, 40.4, 41.2, 0.1) + 1.0, 4326
+        )
+        lon, lat = np.meshgrid(
+            np.arange(-112.2, -111.8, 0.05), np.arange(40.6, 41, 0.05)
+        )
+        for dims in [("y", "x"), ("south_north", "west_east")]:
+            out = xr.Dataset(coords={"lon": (dims, lon), "lat": (dims, lat)})
+            with pytest.raises(ValueError, match="1-D lat and lon"):
+                geo.regrid(src, out)
+
     def test_regrid_onto_a_curvilinear_grid_raises(self):
         # A Lambert grid's 2-D lat/lon: one latitude per row would mislabel cells
         pytest.importorskip("xesmf")
@@ -1651,5 +1668,5 @@ class TestGridNames:
             coords={"x": x, "y": y, "lon": (("y", "x"), lon), "lat": (("y", "x"), lat)}
         )
         src = geo.generate_regular_grid(-125, -95, 0.5, 30, 50, 0.5)
-        with pytest.raises(ValueError, match="curvilinear"):
+        with pytest.raises(ValueError, match="1-D lat and lon"):
             geo.regrid(src + src.lat, out)

@@ -1245,8 +1245,9 @@ def regrid(
     ValueError
         If ``method`` is ``'bilinear'`` or ``'patch'`` and ``data`` is one cell
         wide along an axis: interpolation needs two cell centers along each. Or
-        if ``out_grid`` has 2-D ``lat`` and ``lon`` that are not a lat-lon grid
-        (a curvilinear grid, such as a Lambert grid's).
+        if ``out_grid`` has 2-D ``lat`` and ``lon`` (a curvilinear grid, such as
+        a Lambert grid's, or a lat-lon grid written in 2-D: pass its first row
+        and column). Whatever the names of its dimensions.
 
     See Also
     --------
@@ -1282,15 +1283,11 @@ def regrid(
     # to them, and the result back to the output grid's names
     out_names = _lonlat_names(out_grid)
     out_grid = out_grid.rename(out_names)
-    # 2-D lat/lon are made 1-D below: right only for a lat-lon grid written in 2-D
     if out_grid["lon"].ndim == 2:
-        lat, lon = out_grid["lat"], out_grid["lon"]
-        spread = max(abs(lat - lat.isel(x=0)).max(), abs(lon - lon.isel(y=0)).max())
-        if float(spread) > 1e-6:  # degrees
-            raise ValueError(
-                "out_grid must be a lat-lon grid: its 2-D lat and lon vary along "
-                "both axes (a curvilinear grid)."
-            )
+        raise ValueError(
+            "out_grid needs 1-D lat and lon; for a lat-lon grid written in 2-D, "
+            "pass its first row and column."
+        )
 
     # Use cf-xarray to calculate the bounds of the grid cells (Dataset only;
     # a DataArray is turned back into one at the end)
@@ -1320,18 +1317,6 @@ def regrid(
         periodic=periodic,
     )
     regridded = regridder(ds, keep_attrs=True)
-
-    if len(regridded.lon.dims) == 2:
-        # New grid has 2D lat/lon, but lat is constant over x axis,
-        # and lon is constant over y axis.
-        # We need to convert to 1D lat/lon
-        lats = regridded.lat.isel(x=0).values
-        lons = regridded.lon.isel(y=0).values
-        regridded = (
-            regridded.drop_vars(["lat", "lon"])
-            .rename_dims({"x": "lon", "y": "lat"})
-            .assign_coords(lat=lats, lon=lons)
-        )
 
     # Regridding drops rioxarray info - reattach
     back = {v: k for k, v in out_names.items()}
@@ -1421,7 +1406,7 @@ def resample(
     (1.0, 1.0)
     """
     # Optional dependency for advanced regridding
-    xe = import_optional_dependency("xesmf")
+    import_optional_dependency("xesmf")  # before any work; regrid needs it
 
     if isinstance(resolution, (int, float)):
         resolution = (resolution, resolution)
@@ -1438,44 +1423,31 @@ def resample(
     ymax = float(bounds[f"{y}_bounds"].max())
     dx = resolution[0]
     dy = resolution[1]
-    projected = data[x].ndim == 2
-    if projected:
-        out_grid = xe.util.grid_2d(
-            xmin,
-            _end_of_last_cell(xmin, xmax, dx) if cover else xmax,
-            dx,
-            ymin,
-            _end_of_last_cell(ymin, ymax, dy) if cover else ymax,
-            dy,
+    out_grid = generate_regular_grid(
+        xmin=xmin,
+        xmax=_end_of_last_cell(xmin, xmax, dx) if cover else xmax,
+        dx=dx,
+        ymin=ymin,
+        ymax=_end_of_last_cell(ymin, ymax, dy) if cover else ymax,
+        dy=dy,
+    )
+    out_grid.lat.attrs["units"] = "degrees_north"
+    out_grid.lon.attrs["units"] = "degrees_east"
+    # The cells' edges are known; xesmf cannot guess them for one row
+    out_grid = _as_dataset(out_grid)
+    for name, d in (("lat", dy), ("lon", dx)):
+        center = out_grid[name]
+        out_grid = out_grid.assign_coords(
+            {
+                f"{name}_bounds": (
+                    (name, "bounds"),
+                    np.stack([center - d / 2, center + d / 2], axis=-1),
+                )
+            }
         )
-    else:
-        out_grid = generate_regular_grid(
-            xmin=xmin,
-            xmax=_end_of_last_cell(xmin, xmax, dx) if cover else xmax,
-            dx=dx,
-            ymin=ymin,
-            ymax=_end_of_last_cell(ymin, ymax, dy) if cover else ymax,
-            dy=dy,
-        )
-        out_grid.lat.attrs["units"] = "degrees_north"
-        out_grid.lon.attrs["units"] = "degrees_east"
-        # The cells' edges are known; xesmf cannot guess them for one row
-        out_grid = _as_dataset(out_grid)
-        for name, d in (("lat", dy), ("lon", dx)):
-            center = out_grid[name]
-            out_grid = out_grid.assign_coords(
-                {
-                    f"{name}_bounds": (
-                        (name, "bounds"),
-                        np.stack([center - d / 2, center + d / 2], axis=-1),
-                    )
-                }
-            )
-            out_grid[name].attrs["bounds"] = f"{name}_bounds"
+        out_grid[name].attrs["bounds"] = f"{name}_bounds"
 
     out = regrid(data, out_grid=out_grid, method=method)
-    if projected:
-        return out
     # Store the cell size, which a grid one cell wide cannot show (#244)
     out = out.rio.write_transform(Affine(dx, 0, xmin, 0, dy, ymin))
     # The data's own names, not regrid's lon/lat
