@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
+from lair import units
 from lair.clock import to_naive_utc
 from lair.constants import Rd, cp
 from lair.meteorology import hypsometric, poisson
@@ -50,8 +51,10 @@ def valleyheatdeficit(data: xr.Dataset, integration_height: float) -> pd.Series:
 
     Notes
     -----
-    ``data`` needs temperature in degrees Celsius, pressure in hPa, and
-    ``time`` and ``height`` dimensions; the levels may be spaced unevenly.
+    ``data`` needs ``temperature`` and ``pressure``, and ``time`` and ``height``
+    dimensions; the levels may be spaced unevenly. Each variable is read in the
+    unit its ``units`` attribute names (K and Pa, say), and in degrees Celsius
+    and hPa when it has none, as :func:`lair.soundings.get_soundings` gives them.
     Each sounding is integrated from its own
     lowest level with data up to ``integration_height``, so soundings whose
     ground differs (levels below it are NaN) each start at their ground.
@@ -91,11 +94,16 @@ def valleyheatdeficit(data: xr.Dataset, integration_height: float) -> pd.Series:
     # NaN, and the dataset's ``elevation`` is only one sounding's (#242)
     data = data.sel(height=slice(None, integration_height))
 
-    # lair.meteorology works in plain SI: convert the sounding units here, and
-    # say the result is SI, because arithmetic keeps a ``units`` attribute
-    # (degC, hPa) that meteorology would convert a second time
-    T = (data.temperature + 273.15).assign_attrs(units="K")  # degC -> K
-    p = (data.pressure * 100).assign_attrs(units="Pa")  # hPa -> Pa
+    # A variable that names its unit is read in that unit, and one that does not
+    # is taken in the documented one: lair.meteorology converts both to SI
+    T = data.temperature
+    p = data.pressure
+    if "units" not in T.attrs:
+        T = T.assign_attrs(units="degC")
+    if "units" not in p.attrs:
+        p = p.assign_attrs(units="hPa")
+    # hypsometric below takes plain Pa
+    p_pa = p.copy(data=units.Quantity(p.values, p.attrs["units"]).m_as("Pa"))
 
     # Calculate potential temperature using poisson's equation
     theta = poisson(T=T, p=p, p0=1e5)  # K
@@ -104,8 +112,8 @@ def valleyheatdeficit(data: xr.Dataset, integration_height: float) -> pd.Series:
     # Calculate virtual temperature to account for water vapor: the
     # hypsometric equation gives the mean Tv of each layer between levels
     Tv_layer = hypsometric(
-        p1=p.isel(height=slice(0, -1)).values,
-        p2=p.isel(height=slice(1, None)).values,
+        p1=p_pa.isel(height=slice(0, -1)).values,
+        p2=p_pa.isel(height=slice(1, None)).values,
         deltaz=np.diff(data["height"].values),  # m, as the integral below
     )  # K
     # Layer means sit at the layer midpoints. Average adjacent layers to get Tv
