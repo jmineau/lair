@@ -643,7 +643,8 @@ class Inventory:
         ``'monthly'``, ``'quarterly'``, ``'biweekly'``, ``'daily'`` or
         ``'hourly'``. :attr:`absolute_emissions` multiplies by its length.
     crs : str, optional
-        The CRS of the data, by default 'EPSG:4326'.
+        The CRS of the data, by default None: the dataset's own (``data.rio.crs``),
+        and EPSG:4326 when it has none. A CRS given here replaces the dataset's.
     version : str, optional
         The version of the inventory, by default None.
 
@@ -694,7 +695,7 @@ class Inventory:
         pollutant: str,
         src_units: str | None = None,
         time_step: str = "annual",
-        crs: str = "EPSG:4326",
+        crs: str | None = None,
         version: str | None = None,
     ) -> None:
         """Initialize the inventory; the class docstring describes the parameters."""
@@ -705,7 +706,6 @@ class Inventory:
         )
         _check_time_step(time_step, _TIME_STEPS)
         self.time_step: str = time_step
-        self.crs = CRS(crs)
         self.version: str | None = version
 
         self.path: str | None
@@ -746,11 +746,30 @@ class Inventory:
 
         # Set the rioxarray CRS on the grid's own x/y dimensions. Projected
         # inventories (e.g. Vulcan) are on x/y with 2D lat/lon coords.
-        ds = write_rio_crs(ds, self.crs)
+        ds = write_rio_crs(ds, crs or ds.rio.crs or "EPSG:4326")
 
         # Store the data with its units in attributes: `data` hands out this very
         # object, so an edit to it stays. `quantify` makes the pint view.
         self._data: Dataset = ds.pint.dequantify(_DEFAULT_PINT_FMT)
+
+    @property
+    def crs(self) -> CRS:
+        """
+        The CRS of the data, read from :attr:`data`.
+
+        Returns
+        -------
+        lair.geo.CRS
+            The CRS the dataset carries: the one given to the constructor, the
+            dataset's own, or EPSG:4326 when it had none; EPSG:4326 after
+            :meth:`regrid` or :meth:`resample`.
+
+        See Also
+        --------
+        Inventory.clip : Takes bounds in this CRS with ``crs=inv.crs``.
+        Inventory.regrid : Gives the data EPSG:4326.
+        """
+        return CRS(self.data.rio.crs)
 
     @staticmethod
     def _sector_attrs(name: str) -> dict[str, str]:
@@ -1350,8 +1369,7 @@ class Inventory:
     def _with_latlon_data(self, data: Dataset, inplace: bool) -> Self:
         """Give this inventory (or a copy) the regridded data, on EPSG:4326."""
         grid = self if inplace else copy.copy(self)
-        grid.crs = CRS("EPSG:4326")
-        grid.data = write_rio_crs(data, grid.crs)
+        grid.data = write_rio_crs(data, "EPSG:4326")
         return grid
 
     @_keep_attrs
@@ -1490,7 +1508,7 @@ class MultiModelInventory(Inventory):
         pollutant: str,
         src_units: str | None = None,
         time_step: str = "annual",
-        crs: str = "EPSG:4326",
+        crs: str | None = None,
         version: str | None = None,
         model: int | str | None = None,
     ) -> None:
