@@ -346,8 +346,21 @@ def _quantify_data_only(
     combines the data with something derived from it -- notably
     :attr:`Inventory.gridcell_area`, and so ``absolute_emissions`` and
     ``integrate``. Mapping each coordinate to ``None`` keeps them plain.
+
+    A variable needs a ``units`` attribute or an entry in ``units_map``, else
+    a ``ValueError`` names it.
     """
     mapping: dict[Any, Any] = dict(units_map or {})
+    missing = [
+        str(var)
+        for var in data.data_vars
+        if var not in mapping and "units" not in data[var].attrs
+    ]
+    if missing:
+        raise ValueError(
+            f"No units attribute on {missing}. Give each variable one, or "
+            "pass src_units when making the Inventory."
+        )
     mapping.update({coord: None for coord in data.coords})
     return data.pint.quantify(mapping)
 
@@ -732,17 +745,12 @@ class Inventory:
             ds = data
         else:
             raise ValueError("Data must be a path to a file or an xarray Dataset")
-        if src_units is None:
-            # Each variable keeps the units in its own attributes
-            var_units = {var: ds[var].attrs.get("units") for var in ds.data_vars}
-            missing = [var for var, u in var_units.items() if u is None]
-            if missing:
-                raise ValueError(
-                    "Units must be provided in the data attributes or as an "
-                    f"argument (no units attribute on {missing})"
-                )
-
-        ds = self._quantify(ds, src_units)
+        # Quantify the entire dataset at once to keep coord indexes consistent.
+        # Without src_units, each variable keeps the units of its own attribute.
+        units_map = None
+        if src_units is not None:
+            units_map = {var: src_units for var in ds.data_vars}
+        ds = _quantify_data_only(ds, units_map)
 
         # Set the rioxarray CRS on the grid's own x/y dimensions. Projected
         # inventories (e.g. Vulcan) are on x/y with 2D lat/lon coords.
@@ -1459,15 +1467,6 @@ class Inventory:
         # This method can be overridden in the subclasses to process the data
         # Resulting ds hould have coords of time, lat, lon and all variables should be emissions
         return data
-
-    @staticmethod
-    def _quantify(data: Dataset, src_units: str | None) -> Dataset:
-        # Quantify the entire dataset at once to keep coord indexes consistent.
-        # Without src_units, pint-xarray reads each variable's units attribute.
-        units_map = None
-        if src_units is not None:
-            units_map = {var: src_units for var in data.data_vars}
-        return _quantify_data_only(data, units_map)
 
 
 class MultiModelInventory(Inventory):
