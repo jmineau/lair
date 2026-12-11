@@ -1975,8 +1975,17 @@ class TestPerVariableUnits:
         assert inv.quantify()["a"].pint.units == inventories.units("g m-2 s-1")
 
     def test_variable_without_units_raises(self):
-        with pytest.raises(ValueError, match="b"):
+        with pytest.raises(ValueError, match=r"No units attribute on \['b'\]"):
             inventories.Inventory(self._ds(None), pollutant="CH4")
+
+    def test_the_data_setter_refuses_a_variable_without_units(self):
+        inv = inventories.Inventory(self._ds("kg m-2 s-1"), pollutant="CH4")
+        new = inv.data.copy()
+        new["b"] = new["a"] * 2
+        new["b"].attrs = {}
+        with pytest.raises(ValueError, match=r"No units attribute on \['b'\]"):
+            inv.data = new
+        assert "units" in inv.data["b"].attrs  # the inventory kept its data
 
     def test_src_units_overrides_attrs(self):
         inv = inventories.Inventory(
