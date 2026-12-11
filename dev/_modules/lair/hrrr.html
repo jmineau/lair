@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=7be9b48e"></script>
+    <script src="../../_static/documentation_options.js?v=a300f429"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev122+ga7f53f332" />
+  <meta name="docsearch:version" content="2026.12.13.dev123+gb6bc9cdbb" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -605,7 +605,8 @@
 <span class="sd">    lon : float</span>
 <span class="sd">        Longitude of the point.</span>
 <span class="sd">    times : list[dt.datetime]</span>
-<span class="sd">        Valid times, used as the index.</span>
+<span class="sd">        Valid times, used as the index in naive UTC (:ref:`the UTC rule</span>
+<span class="sd">        &lt;utc-rule&gt;`).</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -638,7 +639,8 @@
         <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">u_grid</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">v_grid</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="n">lon</span>
     <span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
-        <span class="p">{</span><span class="s2">"u"</span><span class="p">:</span> <span class="n">u</span><span class="p">,</span> <span class="s2">"v"</span><span class="p">:</span> <span class="n">v</span><span class="p">,</span> <span class="s2">"ws"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">),</span> <span class="s2">"wd"</span><span class="p">:</span> <span class="n">wind_direction</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">)},</span> <span class="n">index</span><span class="o">=</span><span class="n">times</span>
+        <span class="p">{</span><span class="s2">"u"</span><span class="p">:</span> <span class="n">u</span><span class="p">,</span> <span class="s2">"v"</span><span class="p">:</span> <span class="n">v</span><span class="p">,</span> <span class="s2">"ws"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">),</span> <span class="s2">"wd"</span><span class="p">:</span> <span class="n">wind_direction</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">)},</span>
+        <span class="n">index</span><span class="o">=</span><span class="n">to_naive_utc</span><span class="p">(</span><span class="n">times</span><span class="p">),</span>
     <span class="p">)</span>
 
 
@@ -689,8 +691,9 @@
 <span class="sd">        one id per time</span>
 <span class="sd">    data : pd.DataFrame</span>
 <span class="sd">        10 m winds: ``u``, ``v`` (earth-relative), ``ws`` (speed from u and v)</span>
-<span class="sd">        and ``wd`` (the direction it blows from, degrees). The index is ``times``</span>
-<span class="sd">        as given, so tz-aware times keep their time zone.</span>
+<span class="sd">        and ``wd`` (the direction it blows from, degrees). The index is ``times`` in</span>
+<span class="sd">        naive UTC, as in the rest of lair, whatever zone they were given in;</span>
+<span class="sd">        :func:`~lair.clock.convert_timezones` moves it to local time.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>

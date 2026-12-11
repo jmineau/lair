@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=7be9b48e"></script>
+    <script src="../_static/documentation_options.js?v=a300f429"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev122+ga7f53f332" />
+  <meta name="docsearch:version" content="2026.12.13.dev123+gb6bc9cdbb" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -499,8 +499,8 @@ and nearby areas). A point more than half a grid cell outside it raises a
 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> that names the point, instead of returning the nearest edge
 cell.</p></li>
 <li><p><strong>Times follow</strong> <a class="reference internal" href="clock.html#utc-rule"><span class="std std-ref">the UTC rule</span></a>. A time with a time zone is
-converted to UTC to choose the hour, and <code class="docutils literal notranslate"><span class="pre">data</span></code> keeps it as you gave it, so
-you can ask in local time and get local time back (see <a class="reference internal" href="#local-time">Local time</a>).</p></li>
+converted to UTC to choose the hour, and <code class="docutils literal notranslate"><span class="pre">data</span></code> is indexed in naive UTC
+whichever you gave, as in the rest of lair (see <a class="reference internal" href="#local-time">Local time</a> for local time).</p></li>
 </ul>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
@@ -578,17 +578,17 @@ hand:</p>
 </div>
 <p>Or ask in local time to begin with. <code class="docutils literal notranslate"><span class="pre">Winds</span></code> converts each time to UTC to
 choose the hour (5:00 MST is 12:00 UTC), so these are the same six analyses,
-and the index stays in Mountain time:</p>
+and the index is UTC again; convert it for local output as above:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [4]: </span><span class="n">local</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="s2">"2024-01-15 05:00"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"1h"</span><span class="p">,</span> <span class="n">tz</span><span class="o">=</span><span class="s2">"America/Denver"</span><span class="p">)</span><span class="o">.</span><span class="n">to_pydatetime</span><span class="p">()</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
 <span class="gp">   ...: </span><span class="n">Winds</span><span class="p">(</span><span class="n">lat</span><span class="o">=</span><span class="mf">40.766</span><span class="p">,</span> <span class="n">lon</span><span class="o">=-</span><span class="mf">111.848</span><span class="p">,</span> <span class="n">times</span><span class="o">=</span><span class="n">local</span><span class="p">)</span><span class="o">.</span><span class="n">data</span>
 <span class="gh">Out[4]:</span>
-<span class="go">                                  u         v        ws          wd</span>
-<span class="go">2024-01-15 05:00:00-07:00  3.967581 -4.437818  5.952808  318.202055</span>
-<span class="go">2024-01-15 06:00:00-07:00  2.486016 -0.986341  2.674536  291.640982</span>
-<span class="go">2024-01-15 07:00:00-07:00  1.992718 -4.930086  5.317581  337.991665</span>
-<span class="go">2024-01-15 08:00:00-07:00  0.995803 -4.007268  4.129142  346.044711</span>
-<span class="go">2024-01-15 09:00:00-07:00  0.417582 -2.144768  2.185042  348.982453</span>
-<span class="go">2024-01-15 10:00:00-07:00  1.670684 -0.887114  1.891602  297.967782</span>
+<span class="go">                            u         v        ws          wd</span>
+<span class="go">2024-01-15 12:00:00  3.967581 -4.437818  5.952808  318.202055</span>
+<span class="go">2024-01-15 13:00:00  2.486016 -0.986341  2.674536  291.640982</span>
+<span class="go">2024-01-15 14:00:00  1.992718 -4.930086  5.317581  337.991665</span>
+<span class="go">2024-01-15 15:00:00  0.995803 -4.007268  4.129142  346.044711</span>
+<span class="go">2024-01-15 16:00:00  0.417582 -2.144768  2.185042  348.982453</span>
+<span class="go">2024-01-15 17:00:00  1.670684 -0.887114  1.891602  297.967782</span>
 </pre></div>
 </div>
 </section>

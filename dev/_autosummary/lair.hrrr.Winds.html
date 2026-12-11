@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=7be9b48e"></script>
+    <script src="../_static/documentation_options.js?v=a300f429"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev122+ga7f53f332" />
+  <meta name="docsearch:version" content="2026.12.13.dev123+gb6bc9cdbb" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -834,8 +834,9 @@ value below 1 raises a <code class="docutils literal notranslate"><span class="p
 <li><p><strong>zarr_ids</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>]</em>) – the archive ids it read, one list per <code class="docutils literal notranslate"><span class="pre">(var_name,</span> <span class="pre">var_level)</span></code> with
 one id per time</p></li>
 <li><p><strong>data</strong> (<em>pd.DataFrame</em>) – 10 m winds: <code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code> (earth-relative), <code class="docutils literal notranslate"><span class="pre">ws</span></code> (speed from u and v)
-and <code class="docutils literal notranslate"><span class="pre">wd</span></code> (the direction it blows from, degrees). The index is <code class="docutils literal notranslate"><span class="pre">times</span></code>
-as given, so tz-aware times keep their time zone.</p></li>
+and <code class="docutils literal notranslate"><span class="pre">wd</span></code> (the direction it blows from, degrees). The index is <code class="docutils literal notranslate"><span class="pre">times</span></code> in
+naive UTC, as in the rest of lair, whatever zone they were given in;
+<a class="reference internal" href="lair.clock.convert_timezones.html#lair.clock.convert_timezones" title="lair.clock.convert_timezones"><code class="xref py py-func docutils literal notranslate"><span class="pre">convert_timezones()</span></code></a> moves it to local time.</p></li>
 </ul>
 </dd>
 </dl>
