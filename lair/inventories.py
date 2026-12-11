@@ -638,9 +638,9 @@ class Inventory:
         names (``x``/``y``, ``longitude``/``latitude``), with 2-D ``lon`` and
         ``lat`` coordinates when the grid is projected (``crs``). A Dataset is
         used as given; the subclasses read and process a product's files.
-        EDGAR's NaN, a cell with no emission, is read as 0, so in EDGAR NaN marks
-        only the cells outside a :meth:`clip`; EPA and GFEI keep NaN outside
-        their country, where there is no data.
+        EDGAR's, Vulcan's and WetCHARTs' NaN, a cell with no emission, is read
+        as 0, so in them NaN marks only the cells outside a :meth:`clip`; EPA
+        and GFEI keep NaN outside their country, where there is no data.
     pollutant : str
         The pollutant, as a chemical formula (``'CH4'``). An all-lowercase name
         is upper-cased (``'ch4'``); a mixed-case one is kept (``'NOx'``).
@@ -698,10 +698,6 @@ class Inventory:
     array([11943., 11976.])
     """
 
-    #: Read a file's NaN as 0 (EDGAR: no sector emits there); EPA and GFEI keep
-    #: NaN outside their country, where there is no data
-    _nan_is_zero = False
-
     def __init__(
         self,
         data: str | Path | Dataset,
@@ -738,8 +734,6 @@ class Inventory:
 
                 # Apply inventory-specific processing
                 ds = self._process(ds)
-                if self._nan_is_zero:
-                    ds = ds.fillna(0)
         elif isinstance(data, Dataset):
             self.path = None
             ds = data
@@ -1647,7 +1641,6 @@ class _EDGAR(Inventory):
     """
 
     _src_units: str = "kg m-2 s-1"
-    _nan_is_zero = True
 
     #: The first and last year to read, set by the subclasses: None reads from
     #: the first year, or to the last, that the archive has
@@ -2028,7 +2021,8 @@ class EDGARv7(_EDGAR):
 
         # Round the cell centers to 0.01 degrees to remove float noise
         data = round_latlon(data, 2, 2)
-        return data
+        # EDGAR leaves a cell empty (NaN) where no sector emits: read it as 0
+        return data.fillna(0)
 
 
 class EDGARv8(_EDGAR):
@@ -2168,7 +2162,8 @@ class EDGARv8(_EDGAR):
         components = [f"Fuel_exploitation_{f}" for f in ("COAL", "GAS", "OIL")]
         if all(var in data.data_vars for var in components):
             data = data.drop_vars(["Fuel_exploitation"], errors="ignore")
-        return data
+        # EDGAR leaves a cell empty (NaN) where no sector emits: read it as 0
+        return data.fillna(0)
 
 
 class _EPA(Inventory):
