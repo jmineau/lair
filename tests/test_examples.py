@@ -14,7 +14,7 @@ from types import ModuleType
 
 import pytest
 
-EXAMPLES = Path(__file__).parents[1] / "docs" / "examples"
+EXAMPLES = Path(__file__).parents[1] / "docs" / "tutorials"
 INPUT_LINE = re.compile(r"^\s+(?:In \[\d+\]|\.\.\.): ?(.*)$")  # a recorded input
 
 
