@@ -1107,6 +1107,42 @@ class TestProjectedInventory:
         assert float(out.integrate()[0]) == pytest.approx(400.0, rel=1e-4)
 
 
+class TestIntegrateNoData:
+    def test_a_region_with_no_data_is_nan_not_zero(self):
+        # Every cell outside the country: "no data", not "no emission" (#463)
+        import pandas as pd
+
+        flux = np.full((1, 2, 2), np.nan)
+        ds = xr.Dataset(
+            {
+                "a": (("time", "lat", "lon"), flux),
+                "b": (("time", "lat", "lon"), flux),
+            },
+            coords={
+                "time": pd.date_range("2020", periods=1, freq="YS"),
+                "lat": [30.05, 30.15],
+                "lon": [-105.95, -105.85],
+            },
+        )
+        inv = inventories.Inventory(ds, "CH4", src_units="kg m-2 s-1")
+        assert np.isnan(inv.integrate().values).all()
+
+    def test_cells_with_data_still_add_up(self):
+        import pandas as pd
+
+        flux = np.array([[[1.0, np.nan], [np.nan, np.nan]]])
+        ds = xr.Dataset(
+            {"a": (("time", "lat", "lon"), flux), "b": (("time", "lat", "lon"), flux)},
+            coords={
+                "time": pd.date_range("2020", periods=1, freq="YS"),
+                "lat": [30.05, 30.15],
+                "lon": [-105.95, -105.85],
+            },
+        )
+        inv = inventories.Inventory(ds, "CH4", src_units="kg m-2 s-1")
+        assert float(inv.integrate()[0]) > 0
+
+
 class TestOneCellWideClip:
     def test_integrate_a_row_clipped_by_polygon(self):
         # gridcell_area could not size a grid one cell wide (#244)
