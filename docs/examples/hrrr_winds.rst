@@ -13,8 +13,8 @@ Utah campus. Three rules come out of it:
   ``ValueError`` that names the point, instead of returning the nearest edge
   cell.
 * **Times follow** :ref:`the UTC rule <utc-rule>`. A time with a time zone is
-  converted to UTC to choose the hour, and ``data`` keeps it as you gave it, so
-  you can ask in local time and get local time back (see `Local time`_).
+  converted to UTC to choose the hour, and ``data`` is indexed in naive UTC
+  whichever you gave, as in the rest of lair (see `Local time`_ for local time).
 
 .. note::
 
@@ -100,20 +100,20 @@ hand:
 
 Or ask in local time to begin with. ``Winds`` converts each time to UTC to
 choose the hour (5:00 MST is 12:00 UTC), so these are the same six analyses,
-and the index stays in Mountain time:
+and the index is UTC again; convert it for local output as above:
 
 .. code-block:: ipython
 
    In [4]: local = pd.date_range("2024-01-15 05:00", periods=6, freq="1h", tz="America/Denver").to_pydatetime().tolist()
       ...: Winds(lat=40.766, lon=-111.848, times=local).data
    Out[4]:
-                                     u         v        ws          wd
-   2024-01-15 05:00:00-07:00  3.967581 -4.437818  5.952808  318.202055
-   2024-01-15 06:00:00-07:00  2.486016 -0.986341  2.674536  291.640982
-   2024-01-15 07:00:00-07:00  1.992718 -4.930086  5.317581  337.991665
-   2024-01-15 08:00:00-07:00  0.995803 -4.007268  4.129142  346.044711
-   2024-01-15 09:00:00-07:00  0.417582 -2.144768  2.185042  348.982453
-   2024-01-15 10:00:00-07:00  1.670684 -0.887114  1.891602  297.967782
+                               u         v        ws          wd
+   2024-01-15 12:00:00  3.967581 -4.437818  5.952808  318.202055
+   2024-01-15 13:00:00  2.486016 -0.986341  2.674536  291.640982
+   2024-01-15 14:00:00  1.992718 -4.930086  5.317581  337.991665
+   2024-01-15 15:00:00  0.995803 -4.007268  4.129142  346.044711
+   2024-01-15 16:00:00  0.417582 -2.144768  2.185042  348.982453
+   2024-01-15 17:00:00  1.670684 -0.887114  1.891602  297.967782
 
 Next
 ----
