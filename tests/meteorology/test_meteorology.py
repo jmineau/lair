@@ -311,6 +311,33 @@ class TestQuantityInputs:
             theta.values, 275.15 * (1e5 / 85000.0) ** (RD / 1005)
         )
 
+    @pytest.mark.parametrize(
+        ("kwargs", "name"),
+        [
+            ({"T": 275.15, "p": units.Quantity(850.0, "mb")}, "p"),  # millibarn
+            ({"T": 275.15, "p": 85000.0, "p0": units.Quantity(1.0, "m")}, "p0"),
+        ],
+    )
+    def test_unit_of_the_wrong_kind_is_refused(self, kwargs, name):
+        with pytest.raises(pint.DimensionalityError, match=f"argument {name}"):
+            met.poisson(**kwargs)
+
+    def test_deg_c_is_caught_by_the_range(self):
+        # pint reads "deg C" as degree * delta_degree_Celsius: a temperature
+        # by dimension, 0.035 K by value
+        with pytest.raises(ValueError, match="T runs from 0.0349"):
+            met.poisson(units.Quantity(2.0, "deg C"), 85000.0)
+
+    def test_attribute_of_the_wrong_kind_is_refused(self):
+        T = xr.DataArray([275.15], dims="level", attrs={"units": "K"})
+        p = xr.DataArray([850.0], dims="level", attrs={"units": "mb"})
+        with pytest.raises(pint.DimensionalityError, match="millibarn.*argument p"):
+            met.poisson(T, p)
+
+    def test_length_taken_as_a_temperature_is_refused(self):
+        with pytest.raises(pint.DimensionalityError, match="argument Tv"):
+            met.hypsometric(Tv=280 * units.m, p1=1e5, p2=8.5e4)
+
     def test_quantified_dataarray(self):
         p = xr.DataArray([850.0, 800.0], dims="height").pint.quantify("hPa")
         T = xr.DataArray([-3.15, 6.85], dims="height").pint.quantify("degC")
