@@ -63,8 +63,10 @@ module (`from lair.meteorology import poisson`).
   the SHA-256 of the `ccg_filter.py` inside it against `_CCG_FILTER_SHA256`
   (the `.py`, not the zip: the zip holds two files lair does not use and its
   hash would change when NOAA repackages it), and installs the file atomically
-  as `<get_cache_dir()>/ccg_filter/ccg_filter.py`. A mismatch raises a
-  `ValueError` and keeps nothing. A file already there is checked again before
+  as `<get_cache_dir()>/ccg_filter/ccg_filter.py`. A file lock
+  (`<get_cache_dir()>/.ccg_filter.lock`, POSIX only) makes concurrent first
+  uses download one at a time, since NOAA refuses a second FTP connection with
+  a 421. A mismatch raises a `ValueError` and keeps nothing. A file already there is checked again before
   each use and replaced when it fails. The module is loaded from that path as
   `lair._noaa_ccg_filter` (no file has that name, so the docs build mocks it).
   A failure raises an `ImportError` from `lair.background` that names
