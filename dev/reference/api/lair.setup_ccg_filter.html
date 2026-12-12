@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=82217fb6"></script>
+    <script src="../../_static/documentation_options.js?v=42431939"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.13.dev148+gae961ad18" />
+  <meta name="docsearch:version" content="2026.12.14.dev1+gd6f3c1127" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -787,9 +787,10 @@ does not match. <code class="docutils literal notranslate"><span class="pre">LAI
 when <code class="docutils literal notranslate"><span class="pre">lair.background</span></code> is imported; this function always downloads.</p>
 <p>Called on its own, it raises when the download fails, the zip holds no
 <code class="docutils literal notranslate"><span class="pre">ccg_filter.py</span></code> or the checksum does not match, and leaves no partial file
-behind. The file is moved into place atomically, so concurrent first uses
-(a Slurm array, for example) are safe: one that finds the file already
-installed uses it.</p>
+behind. Concurrent first uses (a Slurm array, <code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">-n</span> <span class="pre">8</span></code>) are safe: the
+processes take a file lock beside the folder, so one downloads while the others
+wait and then use the file it installed. Windows has no lock, so there each
+process downloads and the file is still moved into place atomically.</p>
 <p>The file goes in the <code class="docutils literal notranslate"><span class="pre">ccg_filter</span></code> folder of
 <a class="reference internal" href="lair.config.get_cache_dir.html#lair.config.get_cache_dir" title="lair.config.get_cache_dir"><code class="xref py py-func docutils literal notranslate"><span class="pre">lair.config.get_cache_dir()</span></code></a> (set <code class="docutils literal notranslate"><span class="pre">LAIR_CACHE_DIR</span></code> to move it), the
 one place <code class="docutils literal notranslate"><span class="pre">lair.background</span></code> loads it from.</p>
