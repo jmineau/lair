@@ -2,7 +2,7 @@
 
 import pytest
 
-from lair.pollutants import POLLUTANTS, Pollutant, get_pollutant
+from lair.pollutants import POLLUTANTS, Pollutant, get_pollutant, molecular_weight
 
 
 class TestGetPollutant:
@@ -58,9 +58,50 @@ class TestMolarMass:
         assert get_pollutant("CH4").molar_mass.to("g/mol").magnitude == pytest.approx(
             16.04, abs=0.01
         )
-        # NOx is on an NO2 basis, as in lair.inventories.molecular_weight
+        # NOx is on an NO2 basis, as in molecular_weight
         assert get_pollutant("NOx").molar_mass == get_pollutant("NO2").molar_mass
 
     def test_aerosol_has_none(self):
         with pytest.raises(ValueError, match="no chemical formula"):
             _ = get_pollutant("PM2.5").molar_mass
+
+
+class TestMolecularWeight:
+    @pytest.fixture(autouse=True)
+    def _needs_molmass(self):
+        pytest.importorskip("molmass")
+
+    @pytest.mark.parametrize(
+        "name, g_per_mol",
+        [
+            ("CO2", 44.00955),
+            ("CH4", 16.042504),
+            ("N2O", 44.012811),  # not a known pollutant: read as a formula
+            ("C", 12.01074),  # Vulcan's carbon
+            ("NOx", 46.005513),  # NO2 basis
+        ],
+    )
+    def test_value_unchanged(self, name, g_per_mol):
+        assert molecular_weight(name).magnitude == pytest.approx(g_per_mol, rel=1e-8)
+
+    def test_known_name_ignores_case(self):
+        assert molecular_weight("ch4") == get_pollutant("CH4").molar_mass
+        assert molecular_weight("nox") == get_pollutant("NO2").molar_mass
+
+    def test_known_names_are_the_pollutants_molar_mass(self):
+        for name, p in POLLUTANTS.items():
+            if p.formula is not None:
+                assert molecular_weight(name) == p.molar_mass
+
+    def test_unknown_formula_is_read_by_molmass(self):
+        assert molecular_weight("SF6").magnitude == pytest.approx(
+            146.05521898, rel=1e-8
+        )
+
+    @pytest.mark.parametrize(
+        "name", ["BC", "bc", "PM1", "PM2.5", "PM25", "PM4", "PM10"]
+    )
+    def test_aerosol_raises(self, name):
+        shown = get_pollutant(name).name
+        with pytest.raises(ValueError, match=f"{shown} has no chemical formula"):
+            molecular_weight(name)
