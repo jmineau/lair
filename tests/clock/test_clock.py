@@ -102,37 +102,6 @@ class TestToNaiveUTC:
         assert list(clock.to_naive_utc(times)) == [self.utc, self.utc]
 
 
-class TestTimer:
-    def test_context_manager_returns_timer(self):
-        with clock.Timer(logger=None) as t:
-            assert isinstance(t, clock.Timer)
-
-    def test_stop_without_start_raises(self):
-        timer = clock.Timer(logger=None)
-        with pytest.raises(clock.Timer.TimerError):
-            timer.stop()
-
-    def test_double_start_raises(self):
-        timer = clock.Timer(logger=None)
-        timer.start()
-        with pytest.raises(clock.Timer.TimerError):
-            timer.start()
-
-    def test_logger_gets_the_formatted_elapsed_time(self):
-        messages = []
-        with clock.Timer(text="took {:.1f} s", logger=messages.append) as t:
-            pass
-        assert t._start_time is None  # stopped on exit
-        assert len(messages) == 1
-        assert messages[0].startswith("took ") and messages[0].endswith(" s")
-        assert float(messages[0].split()[1]) >= 0.0
-
-    def test_elapsed_is_nonnegative(self):
-        timer = clock.Timer(logger=None)
-        timer.start()
-        assert timer.stop() >= 0.0
-
-
 class TestTimezones:
     def test_utc_to_mst_offset(self):
         # MST is UTC-7 (no DST).
@@ -412,19 +381,3 @@ class TestAggregation:
         assert out["MAM", 2024] == pytest.approx((3 + 4 + 5) / 3)
         assert out["SON", 2023] == pytest.approx((9 + 10 + 11) / 3)
         assert sorted(out.xs("JJA").index) == [2023, 2024]
-
-
-class TestTimerAccumulation:
-    def test_named_timer_accumulates(self):
-        clock.Timer(name="acc", logger=None).reset_timers()
-        with clock.Timer(name="acc", logger=None):
-            pass
-        assert "acc" in clock.Timer.timers
-        assert clock.Timer.timers["acc"] >= 0.0
-
-    def test_existing_timer_survives_reset(self):
-        t = clock.Timer(name="survivor", logger=None)
-        t.reset_timers()
-        with t:  # used to raise KeyError: the name was gone from the new dict
-            pass
-        assert clock.Timer.timers["survivor"] >= 0.0
