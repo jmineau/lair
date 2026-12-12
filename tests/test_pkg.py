@@ -10,6 +10,8 @@ import logging
 import os
 import subprocess
 import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
 
 import pint
 import pytest
@@ -423,6 +425,21 @@ class TestSetupCcgFilter:
         assert lair.setup_ccg_filter() == self._target(folder)
         assert self._target(folder).read_text() == self.SOURCE
         assert sorted(p.name for p in folder.iterdir()) == ["ccg_filter.py"]
+
+    @pytest.mark.skipif(sys.platform == "win32", reason="the download lock is POSIX")
+    def test_concurrent_calls_download_once(self, folder, monkeypatch):
+        # NOAA refuses a second FTP connection with a 421, so the others wait
+        calls = []
+        self._stub_ftp(
+            monkeypatch,
+            {"ccg_filter.py": self.SOURCE},
+            calls,
+            side_effect=lambda: time.sleep(0.3),
+        )
+        with ThreadPoolExecutor(4) as pool:
+            paths = list(pool.map(lambda _: lair.setup_ccg_filter(), range(4)))
+        assert paths == [self._target(folder)] * 4
+        assert len(calls) == 1
 
     def test_skip_env_var_does_not_stop_a_call_on_purpose(self, folder, monkeypatch):
         # The variable stops the automatic download of ``import lair.background``

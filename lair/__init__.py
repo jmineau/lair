@@ -15,6 +15,7 @@ Importing lair changes pint for the whole process: it adds the
 in the order of their dimensions (``kg/km**2/d``).
 """
 
+import contextlib
 import hashlib
 import importlib
 import importlib.util
@@ -168,6 +169,19 @@ def _ccg_filter_file() -> Path:
     return config.get_cache_dir() / "ccg_filter" / "ccg_filter.py"
 
 
+@contextlib.contextmanager
+def _download_lock(lock_file: Path):
+    """Hold an exclusive lock on ``lock_file`` so one process downloads at a time."""
+    try:
+        import fcntl
+    except ImportError:  # shortcut: no lock on Windows, where each process downloads
+        yield
+        return
+    with open(lock_file, "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)  # released when the file closes
+        yield
+
+
 def _has_ccg_checksum(path: Path) -> bool:
     """Return whether ``path`` is a file with the expected SHA-256."""
     try:
@@ -196,9 +210,10 @@ def setup_ccg_filter() -> Path:
 
     Called on its own, it raises when the download fails, the zip holds no
     ``ccg_filter.py`` or the checksum does not match, and leaves no partial file
-    behind. The file is moved into place atomically, so concurrent first uses
-    (a Slurm array, for example) are safe: one that finds the file already
-    installed uses it.
+    behind. Concurrent first uses (a Slurm array, ``pytest -n 8``) are safe: the
+    processes take a file lock beside the folder, so one downloads while the others
+    wait and then use the file it installed. Windows has no lock, so there each
+    process downloads and the file is still moved into place atomically.
 
     The file goes in the ``ccg_filter`` folder of
     :func:`lair.config.get_cache_dir` (set ``LAIR_CACHE_DIR`` to move it), the
@@ -240,10 +255,18 @@ def setup_ccg_filter() -> Path:
 
     # The temporary directory sits next to the target so os.replace stays on one
     # filesystem (atomic); it is removed on exit, whether or not we succeed.
+    # The lock makes concurrent first uses download one at a time: NOAA refuses
+    # a second FTP connection from the same address with a 421.
     config._cache_file("ccg_filter", "ccg_filter.py")  # makes the folder
-    with tempfile.TemporaryDirectory(
-        prefix=".ccg_filter-", dir=ccg_filter_file.parent
-    ) as tmp:
+    with (
+        _download_lock(ccg_filter_file.parent.with_name(".ccg_filter.lock")),
+        tempfile.TemporaryDirectory(
+            prefix=".ccg_filter-", dir=ccg_filter_file.parent
+        ) as tmp,
+    ):
+        if _has_ccg_checksum(ccg_filter_file):
+            # Another process installed it while we waited for the lock
+            return ccg_filter_file
         ftp_download("ftp.gml.noaa.gov", "user/thoning/ccgcrv/ccg_filter.zip", tmp)
         zf = os.path.join(tmp, "ccg_filter.zip")
 
