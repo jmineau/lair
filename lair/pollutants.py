@@ -4,7 +4,8 @@ Metadata for common trace gases and aerosols: names, LaTeX labels, units.
 A small registry of :class:`Pollutant` records for labeling plots and sanity
 checking values. It knows nothing about any instrument or archive; how a
 data source names its columns (e.g. UATAQ's ``CO2d_ppm_cal``) belongs with
-that data source.
+that data source. :func:`molecular_weight` gives the molar mass of any name or
+chemical formula.
 
 Examples
 --------
@@ -88,8 +89,7 @@ class Pollutant:
 
         See Also
         --------
-        lair.inventories.molecular_weight : The same number, for any name or
-            formula.
+        molecular_weight : The same number, for any name or formula.
         lair.units : The registry whose ``mass_flux`` context takes it as ``mw``.
 
         Examples
@@ -219,3 +219,52 @@ def get_pollutant(name: str) -> Pollutant:
     if canonical is None:
         raise KeyError(f"Unknown pollutant '{name}'. Known: {list(POLLUTANTS)}.")
     return POLLUTANTS[canonical]
+
+
+def molecular_weight(pollutant: str) -> pint.Quantity:
+    """
+    Calculate the molecular weight of a pollutant.
+
+    A name in :data:`POLLUTANTS` gives that pollutant's
+    :attr:`Pollutant.molar_mass`, whatever its case, so NOx is
+    taken as NO2, the usual reporting basis for NOx emissions. Any other
+    string is read as a chemical formula, with its capitals (``'C'`` for
+    Vulcan's carbon). An aerosol (``'BC'``, ``'PM2.5'``) has no formula and no
+    molar mass, so it raises.
+
+    Parameters
+    ----------
+    pollutant : str
+        A known pollutant (``'ch4'``, ``'NOx'``) or a chemical formula
+        (``'C'``).
+
+    Returns
+    -------
+    pint.Quantity
+        The molecular weight.
+
+    Raises
+    ------
+    ValueError
+        If the pollutant is an aerosol, which has no chemical formula, or the
+        string is not a chemical formula.
+
+    See Also
+    --------
+    Pollutant.molar_mass : The same number, for a known pollutant only.
+    lair.inventories.convert_units : Converts between an amount (mol) and a mass
+        with it.
+
+    Examples
+    --------
+    >>> from lair.pollutants import molecular_weight
+    >>> f"{molecular_weight('CH4'):.3f~P}"  # doctest: +SKIP
+    '16.043 g/mol'
+    >>> f"{molecular_weight('NOx'):.3f~P}"  # as NO2  # doctest: +SKIP
+    '46.006 g/mol'
+    """
+    try:
+        return get_pollutant(pollutant).molar_mass
+    except KeyError:  # not a known pollutant: read it as a formula
+        molmass = import_optional_dependency("molmass")
+        return molmass.Formula(pollutant).mass * ureg("g/mol")

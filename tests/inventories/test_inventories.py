@@ -20,47 +20,10 @@ inventories = pytest.importorskip(
     "lair.inventories", reason="requires the `geo` extra", exc_type=ImportError
 )
 
-from lair.pollutants import POLLUTANTS, get_pollutant  # noqa: E402
+from lair.pollutants import molecular_weight  # noqa: E402
 
 
-class TestOneMolarMass:
-    @pytest.mark.parametrize(
-        "name, g_per_mol",
-        [
-            ("CO2", 44.00955),
-            ("CH4", 16.042504),
-            ("N2O", 44.012811),  # not a known pollutant: read as a formula
-            ("C", 12.01074),  # Vulcan's carbon
-            ("NOx", 46.005513),  # NO2 basis
-        ],
-    )
-    def test_value_unchanged(self, name, g_per_mol):
-        assert inventories.molecular_weight(name).magnitude == pytest.approx(
-            g_per_mol, rel=1e-8
-        )
-
-    def test_known_name_ignores_case(self):
-        assert inventories.molecular_weight("ch4") == get_pollutant("CH4").molar_mass
-        assert inventories.molecular_weight("nox") == get_pollutant("NO2").molar_mass
-
-    def test_known_names_are_the_pollutants_molar_mass(self):
-        for name, p in POLLUTANTS.items():
-            if p.formula is not None:
-                assert inventories.molecular_weight(name) == p.molar_mass
-
-    def test_unknown_formula_is_read_by_molmass(self):
-        assert inventories.molecular_weight("SF6").magnitude == pytest.approx(
-            146.05521898, rel=1e-8
-        )
-
-    @pytest.mark.parametrize(
-        "name", ["BC", "bc", "PM1", "PM2.5", "PM25", "PM4", "PM10"]
-    )
-    def test_aerosol_raises(self, name):
-        shown = get_pollutant(name).name
-        with pytest.raises(ValueError, match=f"{shown} has no chemical formula"):
-            inventories.molecular_weight(name)
-
+class TestConvertUnitsAerosol:
     def test_aerosol_converts_between_masses(self):
         a = xr.DataArray([1.0], dims="x", attrs={"units": "kg m-2 s-1"})
         out = inventories.convert_units(a, "BC", "g m-2 s-1")
@@ -555,7 +518,7 @@ class TestConvertUnitsCalendar:
     def test_mass_to_amount_per_step(self):
         # The mass_flux context still applies: 1 kg of CH4 is 1000 / 16.04 mol
         inv = _flux_of_one("annual", "YS", "kg/m**2/s").convert_units("mol/m**2/yr")
-        mw = float(inventories.molecular_weight("CH4").magnitude)
+        mw = float(molecular_weight("CH4").magnitude)
         np.testing.assert_allclose(
             _values(inv), np.array([365, 366]) * 86400 * 1000 / mw, rtol=1e-12
         )

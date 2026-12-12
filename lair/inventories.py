@@ -47,17 +47,15 @@ from lair.geo import (
     wrap_lons,
     write_rio_crs,
 )
-from lair.pollutants import get_pollutant
+from lair.pollutants import molecular_weight
 
 # Optional dependency for chemistry calculations
 molmass = import_optional_dependency("molmass")
 shapely = import_optional_dependency("shapely")
-from molmass import Formula  # noqa: E402
 from shapely import Polygon  # noqa: E402
 
 __all__ = [
     "INVENTORY_DIR_ENV",
-    "molecular_weight",
     "convert_units",
     "sum_sectors",
     "Inventory",
@@ -126,53 +124,6 @@ _STEP_UNITS = {
 }
 
 
-def molecular_weight(pollutant: str) -> pint.Quantity:
-    """
-    Calculate the molecular weight of a pollutant.
-
-    A name in :data:`lair.pollutants.POLLUTANTS` gives that pollutant's
-    :attr:`~lair.pollutants.Pollutant.molar_mass`, whatever its case, so NOx is
-    taken as NO2, the usual reporting basis for NOx emissions. Any other
-    string is read as a chemical formula, with its capitals (``'C'`` for
-    Vulcan's carbon). An aerosol (``'BC'``, ``'PM2.5'``) has no formula and no
-    molar mass, so it raises.
-
-    Parameters
-    ----------
-    pollutant : str
-        A known pollutant (``'ch4'``, ``'NOx'``) or a chemical formula
-        (``'C'``).
-
-    Returns
-    -------
-    pint.Quantity
-        The molecular weight.
-
-    Raises
-    ------
-    ValueError
-        If the pollutant is an aerosol, which has no chemical formula, or the
-        string is not a chemical formula.
-
-    See Also
-    --------
-    convert_units : Converts between an amount (mol) and a mass with it.
-
-    Examples
-    --------
-    >>> from lair.inventories import molecular_weight
-    >>> mw = molecular_weight("CH4")
-    >>> f"{mw:.3f~P}"
-    '16.043 g/mol'
-    >>> f"{molecular_weight('NOx'):.3f~P}"  # as NO2
-    '46.006 g/mol'
-    """
-    try:
-        return get_pollutant(pollutant).molar_mass
-    except KeyError:  # not a known pollutant: read it as a formula
-        return Formula(pollutant).mass * units("g/mol")
-
-
 def convert_units(data: _XarrayT, pollutant: str, dst_units: Any) -> _XarrayT:
     """
     Convert the units of a data array or dataset.
@@ -199,7 +150,7 @@ def convert_units(data: _XarrayT, pollutant: str, dst_units: Any) -> _XarrayT:
         The data to convert. A dataset converts every variable, so each needs
         units.
     pollutant : str
-        The pollutant, as a chemical formula (see :func:`molecular_weight`).
+        The pollutant, as a chemical formula (see :func:`~lair.pollutants.molecular_weight`).
     dst_units : Any
         The destination units.
 
@@ -222,7 +173,7 @@ def convert_units(data: _XarrayT, pollutant: str, dst_units: Any) -> _XarrayT:
     --------
     Inventory.convert_units : The same for an inventory's data, with the
         calendar length of each time step.
-    molecular_weight : The molecular weight the conversion uses.
+    lair.pollutants.molecular_weight : The molecular weight the conversion uses.
 
     Examples
     --------
