@@ -1,0 +1,6 @@
+lair.air.polarFreq
+==================
+
+.. currentmodule:: lair.air
+
+.. autofunction:: polarFreq

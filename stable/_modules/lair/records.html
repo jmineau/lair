@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>lair.records &#8212; lair 2026.12.12</title>
+    <title>lair.records &#8212; lair 2026.12.13</title>
   
   
   
@@ -25,45 +25,52 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/plot_directive.css" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=c5defd60" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=18bd87630a240e9c25be"></script>
+  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=835372e3"></script>
+    <script src="../../_static/documentation_options.js?v=272bf6fa"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../_static/copybutton.js?v=f281be69"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/lair/records';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/lair/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2026.12.12';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2026.12.13';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
+  
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.12" />
+  <meta name="docsearch:version" content="2026.12.13" />
   
     
     <script src="../../_static/searchtools.js"></script>
     <script src="../../_static/language_data.js"></script>
     <script src="../../searchindex.js"></script>
   
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="LAIR">
+  <meta property="og:title" content="lair.records">
+  <meta property="og:description" content="Python package for land-air interactions research.">
+
   </head>
   <body data-default-mode="">
   
@@ -105,7 +112,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -146,29 +153,22 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../quickstart.html">
-    Quickstart
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
+    Getting started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../data.html">
-    Data locations
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../examples/index.html">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
     Examples
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../api.html">
-    API Reference
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    Reference
   </a>
 </li>
 
@@ -215,14 +215,14 @@
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
   <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -269,7 +269,7 @@
       
         
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
         
 
@@ -286,29 +286,22 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../quickstart.html">
-    Quickstart
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
+    Getting started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../data.html">
-    Data locations
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../examples/index.html">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
     Examples
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../api.html">
-    API Reference
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    Reference
   </a>
 </li>
 
@@ -346,14 +339,14 @@
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
   <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -408,7 +401,7 @@
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="../../index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-home"></i>
+        <i class="fa-solid fa-house"></i>
       </a>
     </li>
     
@@ -440,7 +433,7 @@
 
 <span class="sd">Download by FTP (:func:`ftp_download`) or with ``wget``, unzip, list the files</span>
 <span class="sd">in a folder that match a pattern, read a KML file, and cache a function's</span>
-<span class="sd">results in a pickle file (:class:`Cacher`).</span>
+<span class="sd">results in a folder of pickle files (:class:`Cacher`).</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">fnmatch</span>
@@ -450,12 +443,14 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pickle</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">types</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">lair._optional</span><span class="w"> </span><span class="kn">import</span> <span class="n">import_optional_dependency</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lair.parallel</span><span class="w"> </span><span class="kn">import</span> <span class="n">_resolve_workers</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">fastkml.kml</span><span class="w"> </span><span class="kn">import</span> <span class="n">KML</span>
@@ -464,8 +459,8 @@
 
 
 <div class="viewcode-block" id="unzip">
-<a class="viewcode-back" href="../../_autosummary/lair.records.unzip.html#lair.records.unzip">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">unzip</span><span class="p">(</span><span class="n">zf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">dir_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+<a class="viewcode-back" href="../../reference/api/lair.records.unzip.html#lair.records.unzip">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">unzip</span><span class="p">(</span><span class="n">zf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">extract_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Unzip a file into a folder.</span>
 
@@ -473,7 +468,7 @@
 <span class="sd">    ----------</span>
 <span class="sd">    zf : str</span>
 <span class="sd">        Path to zip file</span>
-<span class="sd">    dir_path : str, optional</span>
+<span class="sd">    extract_dir : str or os.PathLike, optional</span>
 <span class="sd">        Folder to unzip into; by default the folder that holds the zip file.</span>
 
 <span class="sd">    See Also</span>
@@ -495,12 +490,12 @@
     <span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
 
     <span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">zf</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">)</span> <span class="k">as</span> <span class="n">zip_ref</span><span class="p">:</span>
-        <span class="n">zip_ref</span><span class="o">.</span><span class="n">extractall</span><span class="p">(</span><span class="n">dir_path</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">zf</span><span class="p">))</span></div>
+        <span class="n">zip_ref</span><span class="o">.</span><span class="n">extractall</span><span class="p">(</span><span class="n">extract_dir</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">zf</span><span class="p">))</span></div>
 
 
 
 <div class="viewcode-block" id="list_files">
-<a class="viewcode-back" href="../../_autosummary/lair.records.list_files.html#lair.records.list_files">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.records.list_files.html#lair.records.list_files">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">list_files</span><span class="p">(</span>
     <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">=</span> <span class="s2">"."</span><span class="p">,</span>
     <span class="n">pattern</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -558,7 +553,11 @@
     <span class="k">if</span> <span class="n">recursive</span><span class="p">:</span>
         <span class="n">walk</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">followlinks</span><span class="o">=</span><span class="n">followlinks</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="n">walk</span> <span class="o">=</span> <span class="p">[(</span><span class="n">path</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">listdir</span><span class="p">(</span><span class="n">path</span><span class="p">))]</span>
+        <span class="c1"># Only files, as os.walk lists: a folder is not a file</span>
+        <span class="n">files</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">listdir</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">f</span><span class="p">))</span>
+        <span class="p">]</span>
+        <span class="n">walk</span> <span class="o">=</span> <span class="p">[(</span><span class="n">path</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">files</span><span class="p">)]</span>
 
     <span class="k">if</span> <span class="n">ignore_case</span> <span class="ow">and</span> <span class="n">pattern</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">pattern</span> <span class="o">=</span> <span class="n">pattern</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
@@ -579,7 +578,7 @@
 
 
 <div class="viewcode-block" id="read_kml">
-<a class="viewcode-back" href="../../_autosummary/lair.records.read_kml.html#lair.records.read_kml">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.records.read_kml.html#lair.records.read_kml">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">read_kml</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"KML"</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Read kml file from path</span>
@@ -616,20 +615,20 @@
         <span class="k">return</span> <span class="n">kml</span><span class="o">.</span><span class="n">KML</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
 
     <span class="c1"># fastkml &lt; 1.0: from_string fills the instance in place</span>
-    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
         <span class="n">k</span> <span class="o">=</span> <span class="n">kml</span><span class="o">.</span><span class="n">KML</span><span class="p">()</span>
-        <span class="n">k</span><span class="o">.</span><span class="n">from_string</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">))</span>
+        <span class="n">k</span><span class="o">.</span><span class="n">from_string</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">())</span>
     <span class="k">return</span> <span class="n">k</span></div>
 
 
 
 <div class="viewcode-block" id="wget_download">
-<a class="viewcode-back" href="../../_autosummary/lair.records.wget_download.html#lair.records.wget_download">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.records.wget_download.html#lair.records.wget_download">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">wget_download</span><span class="p">(</span>
     <span class="n">urls</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
-    <span class="n">download_dir</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">download_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">,</span>
     <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">num_threads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
     <span class="n">unzip</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -639,14 +638,16 @@
 <span class="sd">    ----------</span>
 <span class="sd">    urls : str | list[str]</span>
 <span class="sd">        List of URLs to download.</span>
-<span class="sd">    download_dir : str</span>
+<span class="sd">    download_dir : str or os.PathLike</span>
 <span class="sd">        The local directory to download files to.</span>
 <span class="sd">    prefix : str, optional</span>
 <span class="sd">        The common prefix to use for the local directory structure. Defaults to None.</span>
 <span class="sd">        If None, the files will be downloaded directly into the download_dir.</span>
 <span class="sd">        If an empty string, the entire structure will be recreated.</span>
-<span class="sd">    num_threads : int, optional</span>
-<span class="sd">        Maximum number of threads to use for downloading. Defaults to 1.</span>
+<span class="sd">    workers : int, optional</span>
+<span class="sd">        Number of files downloaded at once, on threads. Defaults to 1. ``-1``</span>
+<span class="sd">        is one for each CPU this process may use; ``0`` or a number below</span>
+<span class="sd">        ``-1`` raises a ``ValueError``.</span>
 <span class="sd">    unzip : bool, optional</span>
 <span class="sd">        Whether to unzip the downloaded files if they are ZIP files. Defaults to True.</span>
 
@@ -670,6 +671,8 @@
     <span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ThreadPoolExecutor</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlparse</span>
+
+    <span class="n">workers</span> <span class="o">=</span> <span class="n">_resolve_workers</span><span class="p">(</span><span class="n">workers</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">download_file</span><span class="p">(</span><span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -716,7 +719,7 @@
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">urls</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
         <span class="n">urls</span> <span class="o">=</span> <span class="p">[</span><span class="n">urls</span><span class="p">]</span>  <span class="c1"># a bare string would otherwise be iterated per character</span>
 
-    <span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="n">num_threads</span><span class="p">)</span> <span class="k">as</span> <span class="n">executor</span><span class="p">:</span>
+    <span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="n">workers</span><span class="p">)</span> <span class="k">as</span> <span class="n">executor</span><span class="p">:</span>
         <span class="c1"># Consume the results so exceptions raised in the workers surface here</span>
         <span class="nb">list</span><span class="p">(</span><span class="n">executor</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">download_file</span><span class="p">,</span> <span class="n">urls</span><span class="p">))</span></div>
 
@@ -730,15 +733,16 @@
 
 
 <div class="viewcode-block" id="ftp_download">
-<a class="viewcode-back" href="../../_autosummary/lair.records.ftp_download.html#lair.records.ftp_download">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.records.ftp_download.html#lair.records.ftp_download">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">ftp_download</span><span class="p">(</span>
     <span class="n">host</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">paths</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
-    <span class="n">download_dir</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">download_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">,</span>
     <span class="n">username</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"anonymous"</span><span class="p">,</span>
     <span class="n">password</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
     <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">pattern</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">overwrite</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Recursively download files from an FTP server.</span>
@@ -749,7 +753,7 @@
 <span class="sd">        The FTP server host.</span>
 <span class="sd">    paths : str | list[str]</span>
 <span class="sd">        The path(s) to download from the FTP server.</span>
-<span class="sd">    download_dir : str</span>
+<span class="sd">    download_dir : str or os.PathLike</span>
 <span class="sd">        The local directory to download files to.</span>
 <span class="sd">    username : str, optional</span>
 <span class="sd">        The username to use for the FTP server. Defaults to 'anonymous'.</span>
@@ -766,11 +770,9 @@
 <span class="sd">        ``?``, ``[``) it is a glob against the full remote path (e.g.</span>
 <span class="sd">        ``'*2015-06*.nc'``); otherwise any path containing it matches.</span>
 <span class="sd">        Defaults to None (all files).</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    bool</span>
-<span class="sd">        True when the download finishes. A failed transfer raises.</span>
+<span class="sd">    overwrite : bool, optional</span>
+<span class="sd">        Fetch every file again, even one already in ``download_dir`` with the</span>
+<span class="sd">        size the server reports. Defaults to False.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -778,13 +780,23 @@
 <span class="sd">    lair.noaa.CarbonTracker.download : Calls it with NOAA's CarbonTracker folders.</span>
 <span class="sd">    lair.noaa.GMLData.download : Calls it with NOAA GML's data folders.</span>
 
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    Each file is written to ``&lt;name&gt;.part`` and renamed once it is whole, so a</span>
+<span class="sd">    transfer that fails leaves nothing under the file's name. A file already in</span>
+<span class="sd">    ``download_dir`` with the size the server reports is skipped, so running the</span>
+<span class="sd">    download again fetches only what is missing. A server that does not report</span>
+<span class="sd">    sizes (no ``SIZE`` command) has every file fetched again. Only the size is</span>
+<span class="sd">    compared: a file replaced on the server by one of the same size is not</span>
+<span class="sd">    detected unless ``overwrite=True``, which skips the check and fetches every</span>
+<span class="sd">    file.</span>
+
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; from lair.records import ftp_download</span>
 <span class="sd">    &gt;&gt;&gt; ftp_download(</span>
 <span class="sd">    ...     "ftp.gml.noaa.gov", "user/thoning/ccgcrv/ccg_filter.zip", "downloads"</span>
 <span class="sd">    ... )  # doctest: +SKIP</span>
-<span class="sd">    True</span>
 <span class="sd">    """</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">ftplib</span>
 
@@ -838,12 +850,44 @@
                     <span class="n">local</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">download_dir</span><span class="p">,</span> <span class="n">common</span><span class="p">)</span>
                     <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">local</span><span class="p">),</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
-                    <span class="c1"># Download the file</span>
-                    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">local</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">local_file</span><span class="p">:</span>
-                        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-                            <span class="s2">"Downloading </span><span class="si">%s</span><span class="s2"> to </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">local</span><span class="p">)</span>
-                        <span class="p">)</span>
-                        <span class="n">ftp</span><span class="o">.</span><span class="n">retrbinary</span><span class="p">(</span><span class="sa">f</span><span class="s2">"RETR </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">local_file</span><span class="o">.</span><span class="n">write</span><span class="p">)</span>
+                    <span class="c1"># A file already there with the size the server reports is whole:</span>
+                    <span class="c1"># downloads are renamed into place only when complete</span>
+                    <span class="c1"># ftplib's size() runs in ASCII mode on a session's first file, which</span>
+                    <span class="c1"># some servers refuse with 550: switch to binary first</span>
+                    <span class="n">ftp</span><span class="o">.</span><span class="n">voidcmd</span><span class="p">(</span><span class="s2">"TYPE I"</span><span class="p">)</span>
+                    <span class="k">try</span><span class="p">:</span>
+                        <span class="n">remote_size</span> <span class="o">=</span> <span class="n">ftp</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+                    <span class="k">except</span> <span class="n">ftplib</span><span class="o">.</span><span class="n">error_perm</span><span class="p">:</span>  <span class="c1"># the server has no SIZE</span>
+                        <span class="n">remote_size</span> <span class="o">=</span> <span class="kc">None</span>
+                    <span class="k">if</span> <span class="p">(</span>
+                        <span class="ow">not</span> <span class="n">overwrite</span>
+                        <span class="ow">and</span> <span class="n">remote_size</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+                        <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">local</span><span class="p">)</span>
+                        <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getsize</span><span class="p">(</span><span class="n">local</span><span class="p">)</span> <span class="o">==</span> <span class="n">remote_size</span>
+                    <span class="p">):</span>
+                        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Skipping </span><span class="si">%s</span><span class="s2"> - already downloaded"</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
+                        <span class="k">return</span> <span class="s2">"f"</span>
+
+                    <span class="c1"># Write beside the final name and rename when complete, so a</span>
+                    <span class="c1"># failed transfer never leaves a truncated file under it</span>
+                    <span class="n">partial</span> <span class="o">=</span> <span class="n">local</span> <span class="o">+</span> <span class="s2">".part"</span>
+                    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Downloading </span><span class="si">%s</span><span class="s2"> to </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">local</span><span class="p">))</span>
+                    <span class="k">try</span><span class="p">:</span>
+                        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">partial</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">local_file</span><span class="p">:</span>
+                            <span class="n">ftp</span><span class="o">.</span><span class="n">retrbinary</span><span class="p">(</span><span class="sa">f</span><span class="s2">"RETR </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">local_file</span><span class="o">.</span><span class="n">write</span><span class="p">)</span>
+                        <span class="k">if</span> <span class="p">(</span>
+                            <span class="n">remote_size</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+                            <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getsize</span><span class="p">(</span><span class="n">partial</span><span class="p">)</span> <span class="o">!=</span> <span class="n">remote_size</span>
+                        <span class="p">):</span>
+                            <span class="k">raise</span> <span class="ne">OSError</span><span class="p">(</span>
+                                <span class="sa">f</span><span class="s2">"Incomplete transfer of </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">: got "</span>
+                                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getsize</span><span class="p">(</span><span class="n">partial</span><span class="p">)</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">remote_size</span><span class="si">}</span><span class="s2"> bytes"</span>
+                            <span class="p">)</span>
+                        <span class="n">os</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">partial</span><span class="p">,</span> <span class="n">local</span><span class="p">)</span>
+                    <span class="k">except</span> <span class="ne">BaseException</span><span class="p">:</span>
+                        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">partial</span><span class="p">):</span>
+                            <span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">partial</span><span class="p">)</span>
+                        <span class="k">raise</span>
 
                     <span class="k">return</span> <span class="s2">"f"</span>
 
@@ -860,9 +904,7 @@
                             <span class="n">ftp</span><span class="o">.</span><span class="n">cwd</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
                     <span class="k">return</span> <span class="s2">"d"</span>
 
-            <span class="n">download</span><span class="p">(</span><span class="n">PATH</span><span class="p">)</span>
-
-    <span class="k">return</span> <span class="kc">True</span></div>
+            <span class="n">download</span><span class="p">(</span><span class="n">PATH</span><span class="p">)</span></div>
 
 
 
@@ -933,7 +975,7 @@
 
 <span class="sd">    A function is its module, name, code, default arguments and closure; a</span>
 <span class="sd">    ``functools.partial`` is its function and arguments; a bound method is its</span>
-<span class="sd">    function (the instance is not part of it); an object with a ``__call__``</span>
+<span class="sd">    function and its instance (so it must be picklable); an object with a ``__call__``</span>
 <span class="sd">    is its class's ``__call__``; anything else (a builtin, a class) is its name.</span>
 <span class="sd">    ``active`` holds the functions being described, so that a recursive closure</span>
 <span class="sd">    ends.</span>
@@ -961,7 +1003,7 @@
             <span class="nb">tuple</span><span class="p">(</span><span class="n">cells</span><span class="p">),</span>
         <span class="p">)</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">types</span><span class="o">.</span><span class="n">MethodType</span><span class="p">):</span>
-        <span class="k">return</span> <span class="p">(</span><span class="s2">"method"</span><span class="p">,</span> <span class="n">_fingerprint</span><span class="p">(</span><span class="n">func</span><span class="o">.</span><span class="vm">__func__</span><span class="p">,</span> <span class="n">active</span><span class="p">))</span>
+        <span class="k">return</span> <span class="p">(</span><span class="s2">"method"</span><span class="p">,</span> <span class="n">_fingerprint</span><span class="p">(</span><span class="n">func</span><span class="o">.</span><span class="vm">__func__</span><span class="p">,</span> <span class="n">active</span><span class="p">),</span> <span class="n">func</span><span class="o">.</span><span class="vm">__self__</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">functools</span><span class="o">.</span><span class="n">partial</span><span class="p">):</span>
         <span class="k">return</span> <span class="p">(</span>
             <span class="s2">"partial"</span><span class="p">,</span>
@@ -985,26 +1027,35 @@
 <span class="w">    </span><span class="sd">"""A pickler that writes a function as its code, not its name."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">reducer_override</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">obj</span><span class="p">):</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">types</span><span class="o">.</span><span class="n">FunctionType</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="p">(</span><span class="n">types</span><span class="o">.</span><span class="n">FunctionType</span><span class="p">,</span> <span class="n">types</span><span class="o">.</span><span class="n">MethodType</span><span class="p">)):</span>
             <span class="k">return</span> <span class="nb">tuple</span><span class="p">,</span> <span class="p">(</span><span class="n">_fingerprint</span><span class="p">(</span><span class="n">obj</span><span class="p">),)</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">types</span><span class="o">.</span><span class="n">MethodType</span><span class="p">):</span>
-            <span class="c1"># the code of the function, and the instance as it always was</span>
-            <span class="k">return</span> <span class="nb">tuple</span><span class="p">,</span> <span class="p">((</span><span class="n">_fingerprint</span><span class="p">(</span><span class="n">obj</span><span class="o">.</span><span class="vm">__func__</span><span class="p">),</span> <span class="n">obj</span><span class="o">.</span><span class="vm">__self__</span><span class="p">),)</span>
         <span class="k">return</span> <span class="bp">NotImplemented</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">persistent_id</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">obj</span><span class="p">):</span>
+        <span class="c1"># a set pickles in hash order, which differs between processes; the</span>
+        <span class="c1"># pickler never gives a set to reducer_override, but does to this</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="p">(</span><span class="nb">set</span><span class="p">,</span> <span class="nb">frozenset</span><span class="p">)):</span>
+            <span class="k">return</span> <span class="nb">type</span><span class="p">(</span><span class="n">obj</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="o">*</span><span class="nb">sorted</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">_pickled</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_pickled</span><span class="p">(</span><span class="n">obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Serialize ``obj`` the way a key is: functions as code, sets in order."""</span>
+    <span class="n">buffer</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
+    <span class="n">_KeyPickler</span><span class="p">(</span><span class="n">buffer</span><span class="p">)</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">obj</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">buffer</span><span class="o">.</span><span class="n">getvalue</span><span class="p">()</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_cache_key</span><span class="p">(</span><span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">args</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Serialize what decides a cached result: ``func``'s code and the arguments."""</span>
-    <span class="n">buffer</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
-    <span class="n">_KeyPickler</span><span class="p">(</span><span class="n">buffer</span><span class="p">)</span><span class="o">.</span><span class="n">dump</span><span class="p">((</span><span class="n">_fingerprint</span><span class="p">(</span><span class="n">func</span><span class="p">),</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">buffer</span><span class="o">.</span><span class="n">getvalue</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">_pickled</span><span class="p">((</span><span class="n">_fingerprint</span><span class="p">(</span><span class="n">func</span><span class="p">),</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">))</span>
 
 
 <div class="viewcode-block" id="Cacher">
-<a class="viewcode-back" href="../../_autosummary/lair.records.Cacher.html#lair.records.Cacher">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.records.Cacher.html#lair.records.Cacher">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Cacher</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    A class that caches function results to a file for future use.</span>
+<span class="sd">    A class that caches function results to a folder for future use.</span>
 
 <span class="sd">    A result is stored under a key made of the function's code and the</span>
 <span class="sd">    arguments of the call, so editing the function (or a function passed in</span>
@@ -1015,14 +1066,14 @@
 <span class="sd">    ----------</span>
 <span class="sd">    func : function</span>
 <span class="sd">        The function to be cached.</span>
-<span class="sd">    cache_file : str</span>
-<span class="sd">        The name of the file to cache results to; it must end in ``.pkl``.</span>
+<span class="sd">    cache_dir : str or os.PathLike</span>
+<span class="sd">        The folder to cache results in, made if needed. Each result is one</span>
+<span class="sd">        file in it, ``&lt;SHA-256 of the key&gt;.pkl``.</span>
 <span class="sd">    reload : bool, optional</span>
 <span class="sd">        Whether to re-run the function instead of returning cached results.</span>
-<span class="sd">        Each set of arguments is re-run once per Cacher; the fresh result</span>
-<span class="sd">        replaces the old one in the index and every other cached entry is</span>
-<span class="sd">        kept. (The old result stays in ``cache_file`` but is no longer</span>
-<span class="sd">        referenced.) Defaults to False.</span>
+<span class="sd">        Each set of arguments is re-run once per Cacher, and the fresh result</span>
+<span class="sd">        replaces the old one; every other cached result is kept. Defaults to</span>
+<span class="sd">        False.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -1031,7 +1082,10 @@
 <span class="sd">    goes in as its compiled bytecode, its constants (a unit factor of 1000</span>
 <span class="sd">    changed to 100 is an edit), the names it uses, its default arguments and</span>
 <span class="sd">    the functions it closes over (so a decorated function is the code of the</span>
-<span class="sd">    function inside). A comment, a blank line, a renamed local variable and</span>
+<span class="sd">    function inside). A bound method is its function and its instance, pickled</span>
+<span class="sd">    like any argument, so two objects with different attributes do not share</span>
+<span class="sd">    results and an instance that cannot be pickled raises an error; a set is</span>
+<span class="sd">    pickled in sorted order. A comment, a blank line, a renamed local variable and</span>
 <span class="sd">    the function's own docstring are not part of it: those edits keep the</span>
 <span class="sd">    cached results. The key is the same in every process, on every run.</span>
 
@@ -1039,24 +1093,35 @@
 <span class="sd">    itself. An edit to a helper that the function calls, to a module-level</span>
 <span class="sd">    value it reads, to a variable it closes over (unless that is a number, a</span>
 <span class="sd">    string or a function), or to a file it reads leaves the key unchanged and</span>
-<span class="sd">    returns the old result. Delete the cache file, or pass ``reload=True``,</span>
+<span class="sd">    returns the old result. Delete the cache folder, or pass ``reload=True``,</span>
 <span class="sd">    after such an edit.</span>
 
-<span class="sd">    **Rebuilds.** A cache file written by an earlier lair has keys of another</span>
-<span class="sd">    shape, so its results are not found: the function runs once for each set</span>
-<span class="sd">    of arguments and the results are added to the file, behind the old ones,</span>
-<span class="sd">    which stay in it. Bytecode differs between Python versions, so moving to</span>
-<span class="sd">    another one (3.11 to 3.12) does the same.</span>
+<span class="sd">    **Many processes at once.** Each result is written to a temporary file in</span>
+<span class="sd">    the folder and renamed into place, so a reader sees a whole result or</span>
+<span class="sd">    none, and processes that share the folder (the tasks of a Slurm array)</span>
+<span class="sd">    neither lose nor corrupt each other's results. Two that miss the same key</span>
+<span class="sd">    at the same time both run the function; the last one to finish leaves its</span>
+<span class="sd">    result.</span>
+
+<span class="sd">    **An entry that cannot be read.** The key does not hold the versions of the</span>
+<span class="sd">    libraries in a result, so an entry written before an upgrade of numpy, dask</span>
+<span class="sd">    or xarray (or by another environment sharing the folder) may not unpickle.</span>
+<span class="sd">    The Cacher logs a warning that names the file and the error, runs the</span>
+<span class="sd">    function again and replaces the entry.</span>
+
+<span class="sd">    **Rebuilds.** Bytecode differs between Python versions, so moving to</span>
+<span class="sd">    another one (3.11 to 3.12) runs the function again once for each set of</span>
+<span class="sd">    arguments; the old results stay in the folder until it is deleted.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; import os, tempfile</span>
+<span class="sd">    &gt;&gt;&gt; import tempfile</span>
 <span class="sd">    &gt;&gt;&gt; from lair.records import Cacher</span>
 <span class="sd">    &gt;&gt;&gt; def double(x):</span>
 <span class="sd">    ...     print("running")</span>
 <span class="sd">    ...     return 2 * x</span>
 <span class="sd">    &gt;&gt;&gt; with tempfile.TemporaryDirectory() as folder:</span>
-<span class="sd">    ...     cached = Cacher(double, os.path.join(folder, "double.pkl"))</span>
+<span class="sd">    ...     cached = Cacher(double, folder)</span>
 <span class="sd">    ...     print(cached(4))</span>
 <span class="sd">    ...     print(cached(4))  # not run again</span>
 <span class="sd">    running</span>
@@ -1064,58 +1129,15 @@
 <span class="sd">    8</span>
 <span class="sd">    """</span>
 
-    <span class="kn">import</span><span class="w"> </span><span class="nn">pickle</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pkl</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">cache_file</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">reload</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">cache_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">,</span> <span class="n">reload</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Initialize a Cacher; the class docstring describes the parameters."""</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">cache_file</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">".pkl"</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"cache_file must end in .pkl: </span><span class="si">{</span><span class="n">cache_file</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
-
         <span class="bp">self</span><span class="o">.</span><span class="n">func</span> <span class="o">=</span> <span class="n">func</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">cache_file</span> <span class="o">=</span> <span class="n">cache_file</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cache_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">cache_dir</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">reload</span> <span class="o">=</span> <span class="n">reload</span>
-
-        <span class="c1"># Make sure the directory exists for the cache file</span>
-        <span class="n">head</span><span class="p">,</span> <span class="n">tail</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">cache_file</span><span class="p">)</span>
-        <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">head</span> <span class="ow">or</span> <span class="s2">"."</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-
-        <span class="bp">self</span><span class="o">.</span><span class="n">index_file</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="sa">f</span><span class="s2">".</span><span class="si">{</span><span class="n">tail</span><span class="si">}</span><span class="s2">.index"</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">cache_index</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">load_cache_index</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_refreshed</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>  <span class="c1"># keys re-run by this Cacher when reload=True</span>
 
-<div class="viewcode-block" id="Cacher.load_cache_index">
-<a class="viewcode-back" href="../../_autosummary/lair.records.Cacher.load_cache_index.html#lair.records.Cacher.load_cache_index">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">load_cache_index</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Load the cache index from a file.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        dict</span>
-<span class="sd">            A dictionary of cached results and their corresponding file</span>
-<span class="sd">            positions.</span>
-<span class="sd">        """</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">index_file</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-                <span class="n">cache_index</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">pkl</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
-        <span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
-            <span class="n">cache_index</span> <span class="o">=</span> <span class="p">{}</span>
-
-        <span class="k">return</span> <span class="n">cache_index</span></div>
-
-
-<div class="viewcode-block" id="Cacher.save_cache_index">
-<a class="viewcode-back" href="../../_autosummary/lair.records.Cacher.save_cache_index.html#lair.records.Cacher.save_cache_index">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">save_cache_index</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Save the cache index to a file.</span>
-<span class="sd">        """</span>
-        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">index_file</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">pkl</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cache_index</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">protocol</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">pkl</span><span class="o">.</span><span class="n">HIGHEST_PROTOCOL</span><span class="p">)</span></div>
-
-
 <div class="viewcode-block" id="Cacher.__call__">
-<a class="viewcode-back" href="../../_autosummary/lair.records.Cacher.__call__.html#lair.records.Cacher.__call__">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/lair.records.Cacher.__call__.html#lair.records.Cacher.__call__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Return the cached result, or call the function and cache its result.</span>
@@ -1131,44 +1153,48 @@
 <span class="sd">            The result of the function call.</span>
 <span class="sd">        """</span>
         <span class="n">key</span> <span class="o">=</span> <span class="n">_cache_key</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">func</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cache_dir</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span><span class="si">}</span><span class="s2">.pkl"</span>
         <span class="n">name</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">func</span><span class="p">,</span> <span class="s2">"__name__"</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">func</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">reload</span> <span class="ow">and</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_refreshed</span><span class="p">:</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Forcing </span><span class="si">%s</span><span class="s2"> to execute"</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
-            <span class="n">cached</span> <span class="o">=</span> <span class="kc">False</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">cached</span> <span class="o">=</span> <span class="n">key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">cache_index</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+                    <span class="n">result</span> <span class="o">=</span> <span class="n">pickle</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
+                <span class="k">pass</span>
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>  <span class="c1"># any unpickling error: the entry is stale</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                    <span class="s2">"Cache entry </span><span class="si">%s</span><span class="s2"> cannot be read (</span><span class="si">%s</span><span class="s2">: </span><span class="si">%s</span><span class="s2">); running </span><span class="si">%s</span><span class="s2"> again"</span><span class="p">,</span>
+                    <span class="n">path</span><span class="p">,</span>
+                    <span class="nb">type</span><span class="p">(</span><span class="n">err</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span>
+                    <span class="n">err</span><span class="p">,</span>
+                    <span class="n">name</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
+                    <span class="s2">"Returning cached result for </span><span class="si">%s</span><span class="s2"> with args: </span><span class="si">%s</span><span class="s2"> </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
+                    <span class="n">name</span><span class="p">,</span>
+                    <span class="n">args</span><span class="p">,</span>
+                    <span class="n">kwargs</span><span class="p">,</span>
+                <span class="p">)</span>
+                <span class="k">return</span> <span class="n">result</span>
 
-        <span class="k">if</span> <span class="n">cached</span><span class="p">:</span>
-            <span class="c1"># Load the result from the cache_file using its index</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-                <span class="s2">"Returning cached result for </span><span class="si">%s</span><span class="s2"> with args: </span><span class="si">%s</span><span class="s2"> </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
-                <span class="n">name</span><span class="p">,</span>
-                <span class="n">args</span><span class="p">,</span>
-                <span class="n">kwargs</span><span class="p">,</span>
-            <span class="p">)</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">func</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 
-            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cache_file</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-                <span class="n">f</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cache_index</span><span class="p">[</span><span class="n">key</span><span class="p">])</span>  <span class="c1"># go to index in cache_file</span>
-                <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">pkl</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
-
-        <span class="k">else</span><span class="p">:</span>
-            <span class="c1"># Call the function and update the cache</span>
-            <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">func</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-
-            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cache_file</span><span class="p">,</span> <span class="s2">"ab"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-                <span class="n">f</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>  <span class="c1"># go to the end of the pickle file</span>
-                <span class="n">pos</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">tell</span><span class="p">()</span>  <span class="c1"># get position of the end</span>
-
-                <span class="c1"># dump result to the end of the pickle</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">pkl</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">protocol</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">pkl</span><span class="o">.</span><span class="n">HIGHEST_PROTOCOL</span><span class="p">)</span>
-
-            <span class="bp">self</span><span class="o">.</span><span class="n">cache_index</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">pos</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_refreshed</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
-
-            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Added </span><span class="si">%s</span><span class="s2"> </span><span class="si">%s</span><span class="s2"> to cache"</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span>
-
-            <span class="bp">self</span><span class="o">.</span><span class="n">save_cache_index</span><span class="p">()</span>  <span class="c1"># update cache_index</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cache_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="c1"># Write beside the target and rename: a reader never sees half a file</span>
+        <span class="n">fd</span><span class="p">,</span> <span class="n">tmp</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkstemp</span><span class="p">(</span><span class="nb">dir</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">cache_dir</span><span class="p">,</span> <span class="n">prefix</span><span class="o">=</span><span class="s2">"."</span><span class="p">,</span> <span class="n">suffix</span><span class="o">=</span><span class="s2">".tmp"</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">with</span> <span class="n">os</span><span class="o">.</span><span class="n">fdopen</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+                <span class="n">pickle</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">protocol</span><span class="o">=</span><span class="n">pickle</span><span class="o">.</span><span class="n">HIGHEST_PROTOCOL</span><span class="p">)</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">tmp</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">BaseException</span><span class="p">:</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">tmp</span><span class="p">)</span>
+            <span class="k">raise</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_refreshed</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Added </span><span class="si">%s</span><span class="s2"> </span><span class="si">%s</span><span class="s2"> to cache"</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">result</span></div>
 </div>
 
@@ -1201,8 +1227,8 @@
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be"></script>
+  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1235,7 +1261,7 @@
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.23.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
 </p></div>
       
     </div>

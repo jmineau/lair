@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>lair.clock &#8212; lair 2026.12.13</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/plot_directive.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=c5defd60" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../../_static/documentation_options.js?v=272bf6fa"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/lair/clock';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/lair/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2026.12.13';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="2026.12.13" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="LAIR">
+  <meta property="og:title" content="lair.clock">
+  <meta property="og:description" content="Python package for land-air interactions research.">
+
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../_static/lair_forlight_r.png" class="logo__image only-light" alt="LAIR - Home"/>
+    <img src="../../_static/lair_fordark_r.png" class="logo__image only-dark pst-js-only" alt="LAIR - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    Reference
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/jmineau/lair" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../reference/index.html">
+    Reference
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/jmineau/lair" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../index.html" class="nav-link">Module code</a></li>
+    
+    
+    <li class="breadcrumb-item"><a href="../lair.html" class="nav-link">lair</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">lair.clock</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Source code for lair.clock</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">Times and time zones.</span>
+
+<span class="sd">:func:`convert_timezones` moves times between zones (a time without a zone</span>
+<span class="sd">needs ``fromtz``).</span>
+<span class="sd">:func:`to_naive_utc` puts times in lair's form: naive UTC.</span>
+<span class="sd">The remaining functions turn times into decimal years (:func:`dt2decimalDate`),</span>
+<span class="sd">intervals, and diurnal and seasonal aggregates, which :func:`diurnalPlot` and</span>
+<span class="sd">:func:`seasonalPlot` draw.</span>
+<span class="sd">:doc:`/tutorials/clock` shows the time-zone rules and the afternoon mean.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">ContextDecorator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ClassVar</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">cast</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"AFTERNOON"</span><span class="p">,</span>
+    <span class="s2">"SEASONS"</span><span class="p">,</span>
+    <span class="s2">"Timer"</span><span class="p">,</span>
+    <span class="s2">"datetime_accessor"</span><span class="p">,</span>
+    <span class="s2">"regular_times_to_intervals"</span><span class="p">,</span>
+    <span class="s2">"diurnal"</span><span class="p">,</span>
+    <span class="s2">"seasonal"</span><span class="p">,</span>
+    <span class="s2">"diurnalPlot"</span><span class="p">,</span>
+    <span class="s2">"seasonalPlot"</span><span class="p">,</span>
+    <span class="s2">"dt2decimalDate"</span><span class="p">,</span>
+    <span class="s2">"decimalDate2dt"</span><span class="p">,</span>
+    <span class="s2">"convert_timezones"</span><span class="p">,</span>
+    <span class="s2">"to_naive_utc"</span><span class="p">,</span>
+<span class="p">]</span>
+
+<span class="c1">#: The afternoon hours, 12 to 16 local standard time, when the boundary layer is</span>
+<span class="c1">#: deep and a site sees regional air.</span>
+<span class="c1">#:</span>
+<span class="c1">#: Put the data in local time first, then ``index.hour.isin(AFTERNOON)`` selects</span>
+<span class="c1">#: them (the :doc:`clock example &lt;/tutorials/clock&gt;` shows it).</span>
+<span class="c1">#:</span>
+<span class="c1">#: .. seealso:: :func:`convert_timezones`, which puts the data in local time.</span>
+<span class="n">AFTERNOON</span> <span class="o">=</span> <span class="p">[</span><span class="mi">12</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">16</span><span class="p">]</span>
+
+<span class="c1">#: The meteorological season of each month (1 to 12), as ``'DJF'``, ``'MAM'``,</span>
+<span class="c1">#: ``'JJA'`` or ``'SON'``.</span>
+<span class="c1">#:</span>
+<span class="c1">#: :func:`seasonal` labels its groups with these.</span>
+<span class="c1">#:</span>
+<span class="c1">#: .. seealso:: :func:`seasonal`, which groups data by these seasons.</span>
+<span class="n">SEASONS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="mi">1</span><span class="p">:</span> <span class="s2">"DJF"</span><span class="p">,</span>
+    <span class="mi">2</span><span class="p">:</span> <span class="s2">"DJF"</span><span class="p">,</span>
+    <span class="mi">3</span><span class="p">:</span> <span class="s2">"MAM"</span><span class="p">,</span>
+    <span class="mi">4</span><span class="p">:</span> <span class="s2">"MAM"</span><span class="p">,</span>
+    <span class="mi">5</span><span class="p">:</span> <span class="s2">"MAM"</span><span class="p">,</span>
+    <span class="mi">6</span><span class="p">:</span> <span class="s2">"JJA"</span><span class="p">,</span>
+    <span class="mi">7</span><span class="p">:</span> <span class="s2">"JJA"</span><span class="p">,</span>
+    <span class="mi">8</span><span class="p">:</span> <span class="s2">"JJA"</span><span class="p">,</span>
+    <span class="mi">9</span><span class="p">:</span> <span class="s2">"SON"</span><span class="p">,</span>
+    <span class="mi">10</span><span class="p">:</span> <span class="s2">"SON"</span><span class="p">,</span>
+    <span class="mi">11</span><span class="p">:</span> <span class="s2">"SON"</span><span class="p">,</span>
+    <span class="mi">12</span><span class="p">:</span> <span class="s2">"DJF"</span><span class="p">,</span>
+<span class="p">}</span>
+
+
+<div class="viewcode-block" id="Timer">
+<a class="viewcode-back" href="../../reference/api/lair.clock.Timer.html#lair.clock.Timer">[docs]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Timer</span><span class="p">(</span><span class="n">ContextDecorator</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Time your code using a class, context manager, or decorator</span>
+
+<span class="sd">    https://realpython.com/python-timer</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    name : str, optional</span>
+<span class="sd">        A name to add the elapsed times up under, in the class's ``timers``</span>
+<span class="sd">        dict (shared by every Timer). By default None: not recorded.</span>
+<span class="sd">    text : str, optional</span>
+<span class="sd">        The message reported when the timer stops, formatted with the elapsed</span>
+<span class="sd">        seconds. By default ``"Elapsed time: {:0.4f} seconds"``.</span>
+<span class="sd">    logger : Callable[[str], None] | None, optional</span>
+<span class="sd">        The function that reports the message, by default ``print``. None</span>
+<span class="sd">        reports nothing.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    Timer.start : Start it by hand.</span>
+<span class="sd">    Timer.stop : Stop it by hand.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    As a context manager:</span>
+
+<span class="sd">    &gt;&gt;&gt; from lair.clock import Timer</span>
+<span class="sd">    &gt;&gt;&gt; with Timer(text="took {:.0f} s"):</span>
+<span class="sd">    ...     total = sum(range(1000))</span>
+<span class="sd">    took 0 s</span>
+
+<span class="sd">    By hand, without a report:</span>
+
+<span class="sd">    &gt;&gt;&gt; timer = Timer(logger=None)</span>
+<span class="sd">    &gt;&gt;&gt; timer.start()</span>
+<span class="sd">    &gt;&gt;&gt; elapsed = timer.stop()</span>
+<span class="sd">    &gt;&gt;&gt; elapsed &gt;= 0</span>
+<span class="sd">    True</span>
+<span class="sd">    """</span>
+
+    <span class="n">timers</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Elapsed time: </span><span class="si">{:0.4f}</span><span class="s2"> seconds"</span>
+    <span class="n">logger</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">],</span> <span class="kc">None</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="nb">print</span>
+    <span class="n">_start_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+    <span class="k">class</span><span class="w"> </span><span class="nc">TimerError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""A custom exception used to report errors in use of Timer class"""</span>
+
+        <span class="k">pass</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Add the timer to the dict of timers."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">timers</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+
+<div class="viewcode-block" id="Timer.start">
+<a class="viewcode-back" href="../../reference/api/lair.clock.Timer.start.html#lair.clock.Timer.start">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">start</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Start a new timer</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        Timer.TimerError</span>
+<span class="sd">            If the timer is already running.</span>
+
+<span class="sd">        See Also</span>
+<span class="sd">        --------</span>
+<span class="sd">        Timer.stop : Stop it and report the time.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_start_time</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">Timer</span><span class="o">.</span><span class="n">TimerError</span><span class="p">(</span><span class="s2">"Timer is running. Use .stop() to stop it"</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="Timer.stop">
+<a class="viewcode-back" href="../../reference/api/lair.clock.Timer.stop.html#lair.clock.Timer.stop">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">stop</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Stop the timer, and report the elapsed time</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        float</span>
+<span class="sd">            The elapsed time, in seconds. It is also added to ``timers`` under</span>
+<span class="sd">            the timer's ``name``, if it has one.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        Timer.TimerError</span>
+<span class="sd">            If the timer is not running.</span>
+
+<span class="sd">        See Also</span>
+<span class="sd">        --------</span>
+<span class="sd">        Timer.start : Start it.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_start_time</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">Timer</span><span class="o">.</span><span class="n">TimerError</span><span class="p">(</span><span class="s2">"Timer is not running. Use .start() to start it"</span><span class="p">)</span>
+
+        <span class="c1"># Calculate elapsed time</span>
+        <span class="n">elapsed_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_start_time</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_start_time</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="c1"># Report elapsed time</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">elapsed_time</span><span class="p">))</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">timers</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">timers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="n">elapsed_time</span>
+
+        <span class="k">return</span> <span class="n">elapsed_time</span></div>
+
+
+<div class="viewcode-block" id="Timer.reset_timers">
+<a class="viewcode-back" href="../../reference/api/lair.clock.Timer.reset_timers.html#lair.clock.Timer.reset_timers">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">reset_timers</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Reset class timers</span>
+
+<span class="sd">        Empties ``timers``, the elapsed times of every named Timer.</span>
+
+<span class="sd">        See Also</span>
+<span class="sd">        --------</span>
+<span class="sd">        Timer.stop : Adds to them.</span>
+<span class="sd">        """</span>
+        <span class="c1"># Clear in place: existing Timer instances share this dict</span>
+        <span class="n">Timer</span><span class="o">.</span><span class="n">timers</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__enter__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Timer"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Start a new timer as a context manager"""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__exit__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">exc_info</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Stop the context manager timer"""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="datetime_accessor">
+<a class="viewcode-back" href="../../reference/api/lair.clock.datetime_accessor.html#lair.clock.datetime_accessor">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">datetime_accessor</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">accessor</span><span class="o">=</span><span class="s2">"dt"</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the datetime accessor of the object.</span>
+
+<span class="sd">    A Series of times has its datetime methods under ``.dt``; a DatetimeIndex</span>
+<span class="sd">    has them itself. This returns whichever ``obj`` has, so code can call</span>
+<span class="sd">    ``tz_localize`` and the rest on either.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    obj : pd.Series | pd.DatetimeIndex | Any</span>
+<span class="sd">        The times.</span>
+<span class="sd">    accessor : str, optional</span>
+<span class="sd">        The name of the accessor, by default ``'dt'``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    Any</span>
+<span class="sd">        ``obj.dt`` if ``obj`` has it, else ``obj``.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    convert_timezones : Uses it for a Series or an index.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import pandas as pd</span>
+<span class="sd">    &gt;&gt;&gt; from lair.clock import datetime_accessor</span>
+<span class="sd">    &gt;&gt;&gt; times = pd.Series(pd.date_range("2024-01-01", periods=2, freq="h"))</span>
+<span class="sd">    &gt;&gt;&gt; type(datetime_accessor(times)).__name__</span>
+<span class="sd">    'DatetimeProperties'</span>
+<span class="sd">    &gt;&gt;&gt; type(datetime_accessor(pd.DatetimeIndex(times))).__name__</span>
+<span class="sd">    'DatetimeIndex'</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">accessor</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">accessor</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">obj</span></div>
+
+
+
+<div class="viewcode-block" id="to_naive_utc">
+<a class="viewcode-back" href="../../reference/api/lair.clock.to_naive_utc.html#lair.clock.to_naive_utc">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">to_naive_utc</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Convert times to naive UTC, lair's form of a time.</span>
+
+<span class="sd">    A time with a time zone is converted to UTC and the zone dropped; a time</span>
+<span class="sd">    without one is taken as UTC (the :ref:`UTC rule &lt;utc-rule&gt;`) and kept.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    t : str | dt.datetime | pd.Timestamp | list | pd.DatetimeIndex | pd.Series</span>
+<span class="sd">        A single time, or many: anything ``pd.to_datetime`` reads. A list may</span>
+<span class="sd">        mix zones.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    pd.Timestamp | pd.DatetimeIndex | pd.Series</span>
+<span class="sd">        The times in naive UTC: a ``pd.Timestamp`` for a single time, a</span>
+<span class="sd">        ``pd.Series`` for a Series, and a ``pd.DatetimeIndex`` otherwise.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    convert_timezones : Converts between any two zones.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import pandas as pd</span>
+<span class="sd">    &gt;&gt;&gt; from lair.clock import to_naive_utc</span>
+<span class="sd">    &gt;&gt;&gt; to_naive_utc(pd.Timestamp("2024-07-15 12:00", tz="America/Denver"))</span>
+<span class="sd">    Timestamp('2024-07-15 18:00:00')</span>
+<span class="sd">    &gt;&gt;&gt; to_naive_utc("2024-07-15 18:00")</span>
+<span class="sd">    Timestamp('2024-07-15 18:00:00')</span>
+<span class="sd">    """</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">utc</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">t</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">tz_localize</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">)</span> <span class="k">else</span> <span class="n">t</span><span class="o">.</span><span class="n">tz_localize</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="regular_times_to_intervals">
+<a class="viewcode-back" href="../../reference/api/lair.clock.regular_times_to_intervals.html#lair.clock.regular_times_to_intervals">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">regular_times_to_intervals</span><span class="p">(</span>
+    <span class="n">times</span><span class="p">,</span>
+    <span class="n">time_step</span><span class="o">=</span><span class="s2">"monthly"</span><span class="p">,</span>
+    <span class="n">closed</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"left"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">,</span> <span class="s2">"both"</span><span class="p">,</span> <span class="s2">"neither"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"left"</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">IntervalIndex</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Convert an array of regular times to intervals of the specified length.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    times : np.array</span>
+<span class="sd">        A numpy array of datetime64 values indicating the start of each interval.</span>
+<span class="sd">    time_step : str, optional</span>
+<span class="sd">        The interval step ('hourly', 'daily', 'monthly', 'annual').</span>
+<span class="sd">        Determines the length of each interval. Default is 'monthly'.</span>
+<span class="sd">    closed : str, optional</span>
+<span class="sd">        Defines if the interval is closed on the 'left', 'right', 'both', or 'neither'. Default is 'left'.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    pd.IntervalIndex</span>
+<span class="sd">        An index with intervals covering the specified time range.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If `time_step` is not one of 'hourly', 'daily', 'monthly', or 'annual'.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    pandas.interval_range : Intervals of one length between a start and an end.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import pandas as pd</span>
+<span class="sd">    &gt;&gt;&gt; from lair.clock import regular_times_to_intervals</span>
+<span class="sd">    &gt;&gt;&gt; months = pd.date_range("2024-01-01", periods=2, freq="MS")</span>
+<span class="sd">    &gt;&gt;&gt; intervals = regular_times_to_intervals(months)</span>
+<span class="sd">    &gt;&gt;&gt; [str(interval) for interval in intervals]</span>
+<span class="sd">    ['[2024-01-01 00:00:00, 2024-02-01 00:00:00)', '[2024-02-01 00:00:00, 2024-03-01 00:00:00)']</span>
+<span class="sd">    """</span>
+    <span class="c1"># Convert the numpy array to pandas DatetimeIndex</span>
+    <span class="n">start_times</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">times</span><span class="p">)</span>
+
+    <span class="c1"># Define a dictionary mapping time_step to DateOffset</span>
+    <span class="n">offsets</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"hourly"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">offsets</span><span class="o">.</span><span class="n">DateOffset</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
+        <span class="s2">"daily"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">offsets</span><span class="o">.</span><span class="n">DateOffset</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
+        <span class="s2">"monthly"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">offsets</span><span class="o">.</span><span class="n">DateOffset</span><span class="p">(</span><span class="n">months</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
+        <span class="s2">"annual"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">offsets</span><span class="o">.</span><span class="n">DateOffset</span><span class="p">(</span><span class="n">years</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
+    <span class="p">}</span>
+
+    <span class="c1"># Get the offset from the dictionary or raise an error if the time_step is invalid</span>
+    <span class="k">if</span> <span class="n">time_step</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">offsets</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"time_step must be 'hourly', 'daily', 'monthly', or 'annual'"</span><span class="p">)</span>
+    <span class="n">offset</span> <span class="o">=</span> <span class="n">offsets</span><span class="p">[</span><span class="n">time_step</span><span class="p">]</span>
+
+    <span class="c1"># Calculate the end times for each interval</span>
+    <span class="n">stop_times</span> <span class="o">=</span> <span class="n">start_times</span> <span class="o">+</span> <span class="n">offset</span>
+
+    <span class="c1"># Create the IntervalIndex with specified closure</span>
+    <span class="n">intervals</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">IntervalIndex</span><span class="o">.</span><span class="n">from_arrays</span><span class="p">(</span><span class="n">start_times</span><span class="p">,</span> <span class="n">stop_times</span><span class="p">,</span> <span class="n">closed</span><span class="o">=</span><span class="n">closed</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">intervals</span></div>
+
+
+
+<span class="c1"># ----- Time Aggregation ----- #</span>
+
+
+<div class="viewcode-block" id="diurnal">
+<a class="viewcode-back" href="../../reference/api/lair.clock.diurnal.html#lair.clock.diurnal">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">diurnal</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+    <span class="n">freq</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"1h"</span><span class="p">,</span>
+    <span class="n">statistic</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"mean"</span><span class="p">,</span>
+    <span class="n">method</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"floor"</span><span class="p">,</span> <span class="s2">"ceil"</span><span class="p">,</span> <span class="s2">"round"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"floor"</span><span class="p">,</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Aggregate the data to the specified frequency and compute the statistic for each group.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    data : pd.DataFrame</span>
+<span class="sd">        The data to aggregate. Panda DataFrame with a DateTimeIndex.</span>
+<span class="sd">    freq : str</span>
+<span class="sd">        The frequency to aggregate the data to. Sub-Daily.</span>
+<span class="sd">    statistic : str or list of str, optional</span>
+<span class="sd">        The statistic to compute for each group. Default is 'mean'.</span>
+<span class="sd">    method : one of 'floor', 'ceil', 'round'</span>
+<span class="sd">        The method to use to round the index to the nearest freq.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    pd.DataFrame</span>
+<span class="sd">        The aggregated data, indexed by the time of day.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    seasonal : Aggregates by season and year.</span>
+<span class="sd">    diurnalPlot : Plots the cycle.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The mean of two days of hourly data at each hour of the day:</span>
+
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; import pandas as pd</span>
+<span class="sd">    &gt;&gt;&gt; from lair.clock import diurnal</span>
+<span class="sd">    &gt;&gt;&gt; times = pd.date_range("2024-01-01", periods=48, freq="h")</span>
+<span class="sd">    &gt;&gt;&gt; data = pd.DataFrame({"ch4": np.arange(48.0)}, index=times)</span>
+<span class="sd">    &gt;&gt;&gt; diurnal(data).head(2)</span>
+<span class="sd">               ch4</span>
+<span class="sd">    00:00:00  12.0</span>
+<span class="sd">    01:00:00  13.0</span>
+<span class="sd">    """</span>
+    <span class="c1"># Wall-clock time of day: rounding a zone-aware index re-localizes it, which</span>
+    <span class="c1"># raises in the repeated hour when clocks fall back</span>
+    <span class="n">resolution</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">index</span><span class="p">)</span><span class="o">.</span><span class="n">tz_localize</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="n">method</span><span class="p">)(</span>
+        <span class="n">freq</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">time</span>
+    <span class="n">agg</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">resolution</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">statistic</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">agg</span></div>
+
+
+
+<div class="viewcode-block" id="seasonal">
+<a class="viewcode-back" href="../../reference/api/lair.clock.seasonal.html#lair.clock.seasonal">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">seasonal</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">statistic</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"mean"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Aggregate data by season and year.</span>
+
+<span class="sd">    Seasons are DJF, MAM, JJA and SON. DJF is labeled by the year of its</span>
+<span class="sd">    January and February: DJF 2024 is Dec 2023 + Jan 2024 + Feb 2024 (December</span>
+<span class="sd">    rows count towards the next year). The other seasons keep their calendar</span>
+<span class="sd">    year.</span>
+
+<span class="sd">    Partial seasons at the edges of the data are kept, not dropped. For data</span>
+<span class="sd">    covering calendar year 2024, DJF 2024 is Jan-Feb 2024 only and DJF 2025 is</span>
+<span class="sd">    Dec 2024 only.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    data : pd.DataFrame</span>
+<span class="sd">        The data to aggregate. Panda DataFrame with a DateTimeIndex.</span>
+<span class="sd">    statistic : str, optional</span>
+<span class="sd">        The statistic to compute for each group. Default is 'mean'.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    pd.DataFrame</span>
+<span class="sd">        The aggregated data, indexed by (``season``, ``year``).</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    SEASONS : The season of each month.</span>
+<span class="sd">    diurnal : Aggregates by the time of day.</span>
+<span class="sd">    seasonalPlot : Plots the seasons by year.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    Monthly data for 2024, where each month's value is its number minus one:</span>
+
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; import pandas as pd</span>
+<span class="sd">    &gt;&gt;&gt; from lair.clock import seasonal</span>
+<span class="sd">    &gt;&gt;&gt; months = pd.date_range("2024-01-01", periods=12, freq="MS")</span>
+<span class="sd">    &gt;&gt;&gt; seasons = seasonal(pd.DataFrame({"value": np.arange(12.0)}, index=months))</span>
+<span class="sd">    &gt;&gt;&gt; [f"{season} {year}" for season, year in seasons.index]</span>
+<span class="sd">    ['DJF 2024', 'MAM 2024', 'JJA 2024', 'SON 2024', 'DJF 2025']</span>
+<span class="sd">    &gt;&gt;&gt; seasons["value"].tolist()</span>
+<span class="sd">    [0.5, 3.0, 6.0, 9.0, 11.0]</span>
+<span class="sd">    """</span>
+    <span class="c1"># Quarters starting in Dec/Mar/Jun/Sep line up with DJF/MAM/JJA/SON</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"QS-DEC"</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">statistic</span><span class="p">)</span>  <span class="c1"># pyrefly: ignore[no-matching-overload]</span>
+    <span class="n">index</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+    <span class="n">season</span> <span class="o">=</span> <span class="n">index</span><span class="o">.</span><span class="n">month</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">SEASONS</span><span class="p">)</span>
+
+    <span class="c1"># A DJF bin starts on Dec 1, so its label is the following (Jan/Feb) year</span>
+    <span class="n">year</span> <span class="o">=</span> <span class="n">index</span><span class="o">.</span><span class="n">year</span> <span class="o">+</span> <span class="p">(</span><span class="n">index</span><span class="o">.</span><span class="n">month</span> <span class="o">==</span> <span class="mi">12</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">df</span><span class="o">.</span><span class="n">set_axis</span><span class="p">(</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">MultiIndex</span><span class="o">.</span><span class="n">from_arrays</span><span class="p">([</span><span class="n">season</span><span class="p">,</span> <span class="n">year</span><span class="p">],</span> <span class="n">names</span><span class="o">=</span><span class="p">[</span><span class="s2">"season"</span><span class="p">,</span> <span class="s2">"year"</span><span class="p">])</span>
+    <span class="p">)</span></div>
+
+
+
+<span class="c1"># ----- Plots ----- #</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_with_units</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return ``name [units]``, or ``name`` when ``units`` is None."""</span>
+    <span class="k">return</span> <span class="n">name</span> <span class="k">if</span> <span class="n">units</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> [</span><span class="si">{</span><span class="n">units</span><span class="si">}</span><span class="s2">]"</span>
+
+
+<div class="viewcode-block" id="diurnalPlot">
+<a class="viewcode-back" href="../../reference/api/lair.clock.diurnalPlot.html#lair.clock.diurnalPlot">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">diurnalPlot</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+    <span class="n">param</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">stats</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">tz</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">freq</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"1h"</span><span class="p">,</span>
+    <span class="n">ax</span><span class="p">:</span> <span class="s2">"plt.Axes | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">colors</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">min_count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"plt.Axes"</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Plot the diurnal cycle of data.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    data : pd.DataFrame</span>
+<span class="sd">        Data to plot.</span>
+<span class="sd">    param : str</span>
+<span class="sd">        Parameter to plot.</span>
+<span class="sd">    stats : str | list[str], optional</span>
+<span class="sd">        Statistics to plot. Defaults to ['std', 'median', 'mean'].</span>
+<span class="sd">    units : str | None, optional</span>
+<span class="sd">        Units of the parameter for the ylabel. Defaults to None.</span>
+<span class="sd">    tz : str, optional</span>
+<span class="sd">        The zone named in the x-axis label, a label only: the hours are those</span>
+<span class="sd">        of the index (:func:`diurnal`), which this does not convert.</span>
+<span class="sd">        By default None: the index's own zone (a naive index is UTC).</span>
+
+<span class="sd">    freq : str, optional</span>
+<span class="sd">        Frequency of the data. Defaults to '1h'.</span>
+<span class="sd">    ax : plt.Axes | None, optional</span>
+<span class="sd">        Axis to plot on. Defaults to None.</span>
+<span class="sd">    colors : str | dict[str, str], optional</span>
+<span class="sd">        Colors of the statistics, or a single color for all of them.</span>
+<span class="sd">        Defaults to {'mean': 'black', 'median': 'blue', 'std': 'gray'}.</span>
+<span class="sd">    min_count : int, optional</span>
+<span class="sd">        Minimum count to plot. Defaults to 0.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    plt.Axes</span>
+<span class="sd">        Axis with the plot</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    seasonalPlot : The cycle over the year.</span>
+<span class="sd">    diurnal : The cycle it plots, as numbers.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    .. plot::</span>
+
+<span class="sd">       &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">       &gt;&gt;&gt; import pandas as pd</span>
+<span class="sd">       &gt;&gt;&gt; from lair.clock import diurnalPlot</span>
+<span class="sd">       &gt;&gt;&gt; rng = np.random.default_rng(0)</span>
+<span class="sd">       &gt;&gt;&gt; time = pd.date_range("2024-01-01", periods=24 * 90, freq="1h")</span>
+<span class="sd">       &gt;&gt;&gt; cycle = 0.15 * np.cos(2 * np.pi * (time.hour.to_numpy() - 15) / 24)</span>
+<span class="sd">       &gt;&gt;&gt; data = pd.DataFrame(</span>
+<span class="sd">       ...     {"CH4": 2.0 + cycle + rng.normal(0, 0.05, len(time))}, index=time</span>
+<span class="sd">       ... )</span>
+<span class="sd">       &gt;&gt;&gt; ax = diurnalPlot(data, "CH4", units="ppm")</span>
+<span class="sd">    """</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.dates</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mdates</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+    <span class="c1"># Copy so appending 'count' below never touches the caller's list</span>
+    <span class="k">if</span> <span class="n">stats</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">stats</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"std"</span><span class="p">,</span> <span class="s2">"median"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">]</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">stats</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="n">stats</span> <span class="o">=</span> <span class="p">[</span><span class="n">stats</span><span class="p">]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">stats</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">stats</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">colors</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">colors</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"mean"</span><span class="p">:</span> <span class="s2">"black"</span><span class="p">,</span> <span class="s2">"median"</span><span class="p">:</span> <span class="s2">"blue"</span><span class="p">,</span> <span class="s2">"std"</span><span class="p">:</span> <span class="s2">"gray"</span><span class="p">}</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">colors</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="n">colors</span> <span class="o">=</span> <span class="p">{</span><span class="n">stat</span><span class="p">:</span> <span class="n">colors</span> <span class="k">for</span> <span class="n">stat</span> <span class="ow">in</span> <span class="n">stats</span><span class="p">}</span>
+
+    <span class="c1"># Check for count in stats</span>
+    <span class="k">if</span> <span class="s2">"count"</span> <span class="ow">in</span> <span class="n">stats</span><span class="p">:</span>
+        <span class="n">plot_count</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">plot_count</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="n">stats</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"count"</span><span class="p">)</span>
+
+    <span class="c1"># Calculate diurnal cycle</span>
+    <span class="n">agg</span> <span class="o">=</span> <span class="n">diurnal</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">freq</span><span class="p">,</span> <span class="n">stats</span><span class="p">)[</span><span class="n">param</span><span class="p">]</span>
+
+    <span class="c1"># Assign dummy date so locator isn't confused</span>
+    <span class="n">agg</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="n">agg</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">combine</span><span class="p">(</span><span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="o">.</span><span class="n">today</span><span class="p">(),</span> <span class="n">t</span><span class="p">))</span>
+
+    <span class="c1"># Filter by count</span>
+    <span class="k">if</span> <span class="n">min_count</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">agg</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">agg</span><span class="p">[</span><span class="s2">"count"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">min_count</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+
+    <span class="c1"># Plot data</span>
+    <span class="k">if</span> <span class="n">ax</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+
+    <span class="n">legend_elements</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="k">for</span> <span class="n">stat</span> <span class="ow">in</span> <span class="n">stats</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">stat</span> <span class="o">==</span> <span class="s2">"std"</span> <span class="ow">and</span> <span class="s2">"mean"</span> <span class="ow">in</span> <span class="n">stats</span><span class="p">:</span>
+            <span class="c1"># Plot standard deviation as fill_between only if 'mean' is also plotted</span>
+            <span class="n">handle</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">fill_between</span><span class="p">(</span>
+                <span class="n">agg</span><span class="o">.</span><span class="n">index</span><span class="p">,</span>
+                <span class="n">agg</span><span class="p">[</span><span class="s2">"mean"</span><span class="p">]</span> <span class="o">-</span> <span class="n">agg</span><span class="p">[</span><span class="s2">"std"</span><span class="p">],</span>
+                <span class="n">agg</span><span class="p">[</span><span class="s2">"mean"</span><span class="p">]</span> <span class="o">+</span> <span class="n">agg</span><span class="p">[</span><span class="s2">"std"</span><span class="p">],</span>
+                <span class="n">color</span><span class="o">=</span><span class="n">colors</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">stat</span><span class="p">,</span> <span class="s2">"gray"</span><span class="p">),</span>
+                <span class="n">alpha</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span>
+                <span class="n">edgecolor</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">stat</span> <span class="o">==</span> <span class="s2">"count"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">plot_count</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="c1"># Plot other statistics as lines</span>
+            <span class="p">(</span><span class="n">handle</span><span class="p">,)</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">agg</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">agg</span><span class="p">[</span><span class="n">stat</span><span class="p">],</span> <span class="n">c</span><span class="o">=</span><span class="n">colors</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">stat</span><span class="p">,</span> <span class="s2">"black"</span><span class="p">),</span> <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+        <span class="n">legend_elements</span><span class="p">[</span><span class="n">stat</span><span class="p">]</span> <span class="o">=</span> <span class="n">handle</span>
+
+    <span class="c1"># Format x axis</span>
+    <span class="n">locator</span> <span class="o">=</span> <span class="n">mdates</span><span class="o">.</span><span class="n">HourLocator</span><span class="p">(</span><span class="n">byhour</span><span class="o">=</span><span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+    <span class="n">formatter</span> <span class="o">=</span> <span class="n">mdates</span><span class="o">.</span><span class="n">DateFormatter</span><span class="p">(</span><span class="s2">"%H:%M"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_major_locator</span><span class="p">(</span><span class="n">locator</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_major_formatter</span><span class="p">(</span><span class="n">formatter</span><span class="p">)</span>
+
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span>
+        <span class="nb">float</span><span class="p">(</span><span class="n">mdates</span><span class="o">.</span><span class="n">date2num</span><span class="p">(</span><span class="n">agg</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span> <span class="o">-</span> <span class="mf">0.03</span><span class="p">,</span>
+        <span class="nb">float</span><span class="p">(</span><span class="n">mdates</span><span class="o">.</span><span class="n">date2num</span><span class="p">(</span><span class="n">agg</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span> <span class="o">+</span> <span class="mf">0.03</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="c1"># Build legend</span>
+    <span class="k">if</span> <span class="s2">"std"</span> <span class="ow">in</span> <span class="n">stats</span> <span class="ow">and</span> <span class="s2">"mean"</span> <span class="ow">in</span> <span class="n">stats</span><span class="p">:</span>
+        <span class="n">std</span> <span class="o">=</span> <span class="n">legend_elements</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"std"</span><span class="p">)</span>
+        <span class="n">mean</span> <span class="o">=</span> <span class="n">legend_elements</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"mean"</span><span class="p">)</span>
+        <span class="n">legend_elements</span><span class="p">[</span><span class="sa">r</span><span class="s2">"mean $\pm$1$\sigma$"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">std</span><span class="p">,</span> <span class="n">mean</span><span class="p">)</span>
+    <span class="n">handles</span> <span class="o">=</span> <span class="p">[</span><span class="n">value</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">legend_elements</span><span class="o">.</span><span class="n">values</span><span class="p">()]</span>
+    <span class="n">labels</span> <span class="o">=</span> <span class="p">[</span><span class="n">key</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">legend_elements</span><span class="p">]</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">handles</span><span class="p">,</span> <span class="n">labels</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">tz</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">tz</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="s2">"tz"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"UTC"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Time [</span><span class="si">{</span><span class="n">tz</span><span class="si">}</span><span class="s2">]"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="n">_with_units</span><span class="p">(</span><span class="n">param</span><span class="p">,</span> <span class="n">units</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">ax</span></div>
+
+
+
+<div class="viewcode-block" id="seasonalPlot">
+<a class="viewcode-back" href="../../reference/api/lair.clock.seasonalPlot.html#lair.clock.seasonalPlot">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">seasonalPlot</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+    <span class="n">param</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">ax</span><span class="p">:</span> <span class="s2">"plt.Axes | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"plt.Axes"</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Plot the seasonal cycle of data by year.</span>
+
+<span class="sd">    Each season is one line, with a +/- 1 std band, plotted against its</span>
+<span class="sd">    season-year from :func:`seasonal`. DJF is labeled (and placed</span>
+<span class="sd">    on the x axis) by its January/February year, so DJF 2024 (Dec 2023 -</span>
+<span class="sd">    Feb 2024) sits at x = 2024. Partial seasons at the edges of the data are</span>
+<span class="sd">    plotted.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    data : pd.DataFrame</span>
+<span class="sd">        Data to plot.</span>
+<span class="sd">    param : str</span>
+<span class="sd">        Parameter to plot.</span>
+<span class="sd">    units : str | None, optional</span>
+<span class="sd">        Units of the parameter for the ylabel. Defaults to None (no units in</span>
+<span class="sd">        the label).</span>
+<span class="sd">    ax : plt.Axes | None, optional</span>
+<span class="sd">        Axis to plot on. Defaults to None.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    plt.Axes</span>
+<span class="sd">        Axis with the plot</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    diurnalPlot : The cycle over the day.</span>
+<span class="sd">    seasonal : The seasons it plots, as numbers.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    .. plot::</span>
+
+<span class="sd">       &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">       &gt;&gt;&gt; import pandas as pd</span>
+<span class="sd">       &gt;&gt;&gt; from lair.clock import seasonalPlot</span>
+<span class="sd">       &gt;&gt;&gt; rng = np.random.default_rng(0)</span>
+<span class="sd">       &gt;&gt;&gt; time = pd.date_range("2021-01-01", "2023-12-31", freq="1D")</span>
+<span class="sd">       &gt;&gt;&gt; trend = 1900 + 0.04 * np.arange(len(time))</span>
+<span class="sd">       &gt;&gt;&gt; annual = 60 * np.cos(2 * np.pi * (time.day_of_year.to_numpy() - 20) / 365.25)</span>
+<span class="sd">       &gt;&gt;&gt; data = pd.DataFrame(</span>
+<span class="sd">       ...     {"CH4": trend + annual + rng.normal(0, 20, len(time))}, index=time</span>
+<span class="sd">       ... )</span>
+<span class="sd">       &gt;&gt;&gt; ax = seasonalPlot(data, "CH4", units="ppb")</span>
+<span class="sd">    """</span>
+    <span class="c1"># TODO need to add a year or int x formatter</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+    <span class="kn">from</span><span class="w"> </span><span class="nn">lair.colors</span><span class="w"> </span><span class="kn">import</span> <span class="n">SEASON_COLORS</span>
+
+    <span class="n">colors</span> <span class="o">=</span> <span class="n">SEASON_COLORS</span>
+
+    <span class="c1"># Calculate seasonal cycle</span>
+    <span class="n">agg</span> <span class="o">=</span> <span class="n">seasonal</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="p">[</span><span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"std"</span><span class="p">])[</span><span class="n">param</span><span class="p">]</span><span class="o">.</span><span class="n">unstack</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+    <span class="c1"># Plot data</span>
+    <span class="k">if</span> <span class="n">ax</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+
+    <span class="n">agg</span><span class="p">[</span><span class="s2">"mean"</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">colors</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">season</span> <span class="ow">in</span> <span class="n">cast</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">MultiIndex</span><span class="p">,</span> <span class="n">agg</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span><span class="o">.</span><span class="n">levels</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">fill_between</span><span class="p">(</span>
+            <span class="n">agg</span><span class="o">.</span><span class="n">index</span><span class="p">,</span>
+            <span class="n">agg</span><span class="p">[</span><span class="s2">"mean"</span><span class="p">,</span> <span class="n">season</span><span class="p">]</span> <span class="o">-</span> <span class="n">agg</span><span class="p">[</span><span class="s2">"std"</span><span class="p">,</span> <span class="n">season</span><span class="p">],</span>
+            <span class="n">agg</span><span class="p">[</span><span class="s2">"mean"</span><span class="p">,</span> <span class="n">season</span><span class="p">]</span> <span class="o">+</span> <span class="n">agg</span><span class="p">[</span><span class="s2">"std"</span><span class="p">,</span> <span class="n">season</span><span class="p">],</span>
+            <span class="n">color</span><span class="o">=</span><span class="n">colors</span><span class="p">[</span><span class="n">season</span><span class="p">],</span>
+            <span class="n">alpha</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span>
+            <span class="n">edgecolor</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Year"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="n">_with_units</span><span class="p">(</span><span class="n">param</span><span class="p">,</span> <span class="n">units</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">ax</span></div>
+
+
+
+<span class="c1"># ----- Decimal Time ----- #</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_seconds_in_year</span><span class="p">(</span><span class="n">year</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the number of seconds in the calendar year (366 days in a leap year)."""</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="n">year</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="n">year</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span>
+
+
+<div class="viewcode-block" id="dt2decimalDate">
+<a class="viewcode-back" href="../../reference/api/lair.clock.dt2decimalDate.html#lair.clock.dt2decimalDate">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">dt2decimalDate</span><span class="p">(</span><span class="n">datetime</span><span class="p">:</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Convert a datetime object to a decimal date.</span>
+
+<span class="sd">    Naive datetimes are used as-is (by convention they are UTC). Timezone-aware</span>
+<span class="sd">    datetimes (incl. tz-aware ``pd.Timestamp``) are converted to UTC first, so</span>
+<span class="sd">    the decimal date counts elapsed time from Jan 1 00:00 UTC of the UTC year.</span>
+<span class="sd">    This gives the same answer for pytz and zoneinfo zones, and keeps the two</span>
+<span class="sd">    instants of a DST fall-back hour distinct and in order.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    datetime : dt.datetime</span>
+<span class="sd">        The datetime object to convert.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    float</span>
+<span class="sd">        The decimal date.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    decimalDate2dt : The other way.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import datetime as dt</span>
+<span class="sd">    &gt;&gt;&gt; from lair.clock import dt2decimalDate</span>
+<span class="sd">    &gt;&gt;&gt; round(dt2decimalDate(dt.datetime(2024, 7, 1)), 4)  # 182 of 366 days</span>
+<span class="sd">    2024.4973</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">datetime</span><span class="o">.</span><span class="n">utcoffset</span><span class="p">()</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">datetime</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">astimezone</span><span class="p">(</span><span class="n">dt</span><span class="o">.</span><span class="n">UTC</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">tzinfo</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+
+    <span class="n">this_year</span> <span class="o">=</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">year</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">total_seconds</span> <span class="o">=</span> <span class="p">(</span><span class="n">datetime</span> <span class="o">-</span> <span class="n">this_year</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span>
+    <span class="n">total_seconds_year</span> <span class="o">=</span> <span class="n">_seconds_in_year</span><span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">year</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">datetime</span><span class="o">.</span><span class="n">year</span> <span class="o">+</span> <span class="p">(</span><span class="n">total_seconds</span> <span class="o">/</span> <span class="n">total_seconds_year</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="decimalDate2dt">
+<a class="viewcode-back" href="../../reference/api/lair.clock.decimalDate2dt.html#lair.clock.decimalDate2dt">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">decimalDate2dt</span><span class="p">(</span><span class="n">decimalDate</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Convert a decimal date to a datetime object.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    decimalDate : float</span>
+<span class="sd">        The decimal date to convert.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dt.datetime</span>
+<span class="sd">        The naive datetime object. For a decimal date made from a tz-aware</span>
+<span class="sd">        datetime by :func:`dt2decimalDate`, this is the UTC time.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    dt2decimalDate : The other way.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from lair.clock import decimalDate2dt</span>
+<span class="sd">    &gt;&gt;&gt; decimalDate2dt(2024.5)  # half of 366 days</span>
+<span class="sd">    datetime.datetime(2024, 7, 2, 0, 0)</span>
+<span class="sd">    """</span>
+    <span class="n">year</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">decimalDate</span><span class="p">)</span>
+    <span class="n">rem</span> <span class="o">=</span> <span class="n">decimalDate</span> <span class="o">-</span> <span class="n">year</span>
+
+    <span class="n">this_year</span> <span class="o">=</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="n">year</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">total_seconds_year</span> <span class="o">=</span> <span class="n">_seconds_in_year</span><span class="p">(</span><span class="n">year</span><span class="p">)</span>
+    <span class="c1"># Round to the millisecond: the float year term only carries ~1e-5 s of</span>
+    <span class="c1"># precision, and without rounding midnight comes back as 23:59:59.999998</span>
+    <span class="c1"># of the day before</span>
+    <span class="k">return</span> <span class="n">this_year</span> <span class="o">+</span> <span class="n">dt</span><span class="o">.</span><span class="n">timedelta</span><span class="p">(</span><span class="n">seconds</span><span class="o">=</span><span class="nb">round</span><span class="p">(</span><span class="n">total_seconds_year</span> <span class="o">*</span> <span class="n">rem</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span></div>
+
+
+
+<span class="c1"># ----- Time Zones ----- #</span>
+
+<span class="c1"># The ``ambiguous`` and ``nonexistent`` options of ``convert_timezones``: pandas'</span>
+<span class="c1"># ``tz_localize`` options.</span>
+<span class="n">_Ambiguous</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">Literal</span><span class="p">[</span><span class="s2">"raise"</span><span class="p">,</span> <span class="s2">"NaT"</span><span class="p">,</span> <span class="s2">"infer"</span><span class="p">]</span> <span class="o">|</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">|</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">bool_</span><span class="p">]</span>
+<span class="p">)</span>
+<span class="n">_Nonexistent</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"raise"</span><span class="p">,</span> <span class="s2">"NaT"</span><span class="p">,</span> <span class="s2">"shift_forward"</span><span class="p">,</span> <span class="s2">"shift_backward"</span><span class="p">]</span> <span class="o">|</span> <span class="n">dt</span><span class="o">.</span><span class="n">timedelta</span>
+
+
+<div class="viewcode-block" id="convert_timezones">
+<a class="viewcode-back" href="../../reference/api/lair.clock.convert_timezones.html#lair.clock.convert_timezones">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">convert_timezones</span><span class="p">(</span>
+    <span class="n">x</span><span class="p">,</span>
+    <span class="n">totz</span><span class="p">,</span>
+    <span class="n">fromtz</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">naive</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">ambiguous</span><span class="p">:</span> <span class="n">_Ambiguous</span> <span class="o">=</span> <span class="s2">"raise"</span><span class="p">,</span>
+    <span class="n">nonexistent</span><span class="p">:</span> <span class="n">_Nonexistent</span> <span class="o">=</span> <span class="s2">"raise"</span><span class="p">,</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Convert the times from one timezone to another.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    x : dt.datetime | pd.Timestamp | list[dt.datetime] | np.ndarray | xr.DataArray | pd.DatetimeIndex | pd.Series | pd.DataFrame</span>
+<span class="sd">        The times to convert: a single time, a list (or other iterable) of</span>
+<span class="sd">        them, a ``datetime64`` array or time coordinate (converted as a</span>
+<span class="sd">        DatetimeIndex), a DatetimeIndex, the values of a Series, or the index of</span>
+<span class="sd">        a DataFrame.</span>
+<span class="sd">    totz : str | datetime.tzinfo</span>
+<span class="sd">        The timezone to convert the times to: anything pandas'</span>
+<span class="sd">        ``tz_convert`` reads, the same for every kind of ``x`` (a name such as</span>
+<span class="sd">        ``'America/Denver'``, an offset such as ``'-07:00'``, a ``ZoneInfo`` or a</span>
+<span class="sd">        ``datetime.timezone``).</span>
+<span class="sd">    fromtz : str, optional</span>
+<span class="sd">        The timezone of the naive input times. Required if any input time is</span>
+<span class="sd">        naive (tz-aware times are converted from their own timezone).</span>
+<span class="sd">    naive : bool, optional</span>
+<span class="sd">        If True, drop the time zone from the result and keep the clock time of</span>
+<span class="sd">        ``totz``. Default False.</span>
+<span class="sd">    ambiguous : 'raise' | 'NaT' | 'infer' | bool | array of bool, optional</span>
+<span class="sd">        How to localize naive times that happen twice in ``fromtz`` (DST</span>
+<span class="sd">        fall-back), with pandas ``tz_localize`` semantics: True is the DST</span>
+<span class="sd">        (first) instant, False the standard-time (second) one, 'NaT' gives NaT,</span>
+<span class="sd">        and 'raise' (the default) raises a ValueError. An array gives one flag</span>
+<span class="sd">        per input time (for a list, aware elements' flags are ignored).</span>
+<span class="sd">    nonexistent : 'raise' | 'NaT' | 'shift_forward' | 'shift_backward' | timedelta, optional</span>
+<span class="sd">        How to localize naive times that don't exist in ``fromtz`` (DST</span>
+<span class="sd">        spring-forward), with pandas ``tz_localize`` semantics. Default 'raise'.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dt.datetime | pd.Timestamp | list[dt.datetime] | pd.DatetimeIndex | pd.Series | pd.DataFrame</span>
+<span class="sd">        The converted times, of the type of ``x`` (a DatetimeIndex for an array</span>
+<span class="sd">        or a time coordinate). A single time gives a single</span>
+<span class="sd">        time, converted the way each element of a list is: a ``datetime`` stays</span>
+<span class="sd">        a ``datetime`` and a ``pd.Timestamp`` stays a ``pd.Timestamp`` (``pd.NaT``</span>
+<span class="sd">        if ``ambiguous`` or ``nonexistent`` is ``'NaT'`` and the time is one of</span>
+<span class="sd">        those). A DataFrame comes back as a copy with its index converted.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If there are naive times and no ``fromtz``, or a naive time is ambiguous</span>
+<span class="sd">        or nonexistent in ``fromtz`` and ``ambiguous``/``nonexistent`` is 'raise'.</span>
+<span class="sd">    TypeError</span>
+<span class="sd">        If the values of a Series, or the items of a list, are not times (pass</span>
+<span class="sd">        ``series.to_frame()`` or ``series.index`` to convert a Series' index,</span>
+<span class="sd">        and ``pd.to_datetime(x)`` or an array for strings).</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    to_naive_utc : Converts times to naive UTC, the form lair's functions take.</span>
+<span class="sd">    diurnal : Average by hour of the day, once the data is in local time.</span>
+<span class="sd">    AFTERNOON : The hours to select once the data is in local time.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    18:00 UTC in January is 11:00 in Salt Lake City:</span>
+
+<span class="sd">    &gt;&gt;&gt; import datetime as dt</span>
+<span class="sd">    &gt;&gt;&gt; from lair.clock import convert_timezones</span>
+<span class="sd">    &gt;&gt;&gt; convert_timezones(dt.datetime(2024, 1, 15, 18), "America/Denver", fromtz="UTC")</span>
+<span class="sd">    datetime.datetime(2024, 1, 15, 11, 0, tzinfo=zoneinfo.ZoneInfo(key='America/Denver'))</span>
+
+<span class="sd">    A list gives a list, converted time by time:</span>
+
+<span class="sd">    &gt;&gt;&gt; convert_timezones(</span>
+<span class="sd">    ...     [dt.datetime(2024, 1, 15, 18)], "America/Denver", fromtz="UTC"</span>
+<span class="sd">    ... )</span>
+<span class="sd">    [datetime.datetime(2024, 1, 15, 11, 0, tzinfo=zoneinfo.ZoneInfo(key='America/Denver'))]</span>
+
+<span class="sd">    The index of a DataFrame, kept naive in local time with ``naive=True``:</span>
+
+<span class="sd">    &gt;&gt;&gt; import pandas as pd</span>
+<span class="sd">    &gt;&gt;&gt; data = pd.DataFrame(</span>
+<span class="sd">    ...     {"ch4": [2000.0]}, index=pd.to_datetime(["2024-07-15 18:00"])</span>
+<span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; convert_timezones(data, "America/Denver", fromtz="UTC", naive=True)</span>
+<span class="sd">                            ch4</span>
+<span class="sd">    2024-07-15 12:00:00  2000.0</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">):</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="n">convert_timezones</span><span class="p">(</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">index</span><span class="p">,</span>
+            <span class="n">totz</span><span class="p">,</span>
+            <span class="n">fromtz</span><span class="p">,</span>
+            <span class="n">naive</span><span class="o">=</span><span class="n">naive</span><span class="p">,</span>
+            <span class="n">ambiguous</span><span class="o">=</span><span class="n">ambiguous</span><span class="p">,</span>
+            <span class="n">nonexistent</span><span class="o">=</span><span class="n">nonexistent</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">out</span>
+
+    <span class="c1"># An array or a time coordinate converts as an index, as to_naive_utc takes them</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="n">convert_timezones</span><span class="p">(</span>
+            <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x</span><span class="p">)),</span>
+            <span class="n">totz</span><span class="p">,</span>
+            <span class="n">fromtz</span><span class="p">,</span>
+            <span class="n">naive</span><span class="o">=</span><span class="n">naive</span><span class="p">,</span>
+            <span class="n">ambiguous</span><span class="o">=</span><span class="n">ambiguous</span><span class="p">,</span>
+            <span class="n">nonexistent</span><span class="o">=</span><span class="n">nonexistent</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="s2">"dt"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+                <span class="s2">"convert_timezones converts a Series' values, and these are not "</span>
+                <span class="s2">"times: pass series.to_frame() or series.index to convert its index"</span>
+            <span class="p">)</span>
+        <span class="c1"># If the times are not tz-aware, assign them the fromtz timezone.</span>
+        <span class="k">if</span> <span class="n">datetime_accessor</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">tz</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">fromtz</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Naive times need fromtz: the timezone they are in"</span><span class="p">)</span>
+            <span class="n">x</span> <span class="o">=</span> <span class="n">datetime_accessor</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">tz_localize</span><span class="p">(</span>
+                <span class="n">fromtz</span><span class="p">,</span> <span class="n">ambiguous</span><span class="o">=</span><span class="n">ambiguous</span><span class="p">,</span> <span class="n">nonexistent</span><span class="o">=</span><span class="n">nonexistent</span>
+            <span class="p">)</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">datetime_accessor</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">tz_convert</span><span class="p">(</span><span class="n">totz</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">datetime_accessor</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">tz_localize</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span> <span class="k">if</span> <span class="n">naive</span> <span class="k">else</span> <span class="n">x</span>
+
+    <span class="c1"># A single time: convert it as a list of one, and give back the one</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">convert_timezones</span><span class="p">(</span>
+            <span class="p">[</span><span class="n">x</span><span class="p">],</span>
+            <span class="n">totz</span><span class="p">,</span>
+            <span class="n">fromtz</span><span class="p">,</span>
+            <span class="n">naive</span><span class="o">=</span><span class="n">naive</span><span class="p">,</span>
+            <span class="n">ambiguous</span><span class="o">=</span><span class="n">ambiguous</span><span class="p">,</span>
+            <span class="n">nonexistent</span><span class="o">=</span><span class="n">nonexistent</span><span class="p">,</span>
+        <span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="n">times</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="n">not_times</span> <span class="o">=</span> <span class="p">{</span><span class="nb">type</span><span class="p">(</span><span class="n">t</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">times</span> <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">)}</span>
+    <span class="k">if</span> <span class="n">not_times</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"convert_timezones takes datetime objects in a list, not "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">not_times</span><span class="p">))</span><span class="si">}</span><span class="s2">: pass pd.to_datetime(x) or an array to "</span>
+            <span class="s2">"convert them"</span>
+        <span class="p">)</span>
+
+    <span class="c1"># Assign the fromtz timezone to the naive times (aware times keep theirs).</span>
+    <span class="c1"># Localize with pandas so DST transitions behave like a Series or an index.</span>
+    <span class="n">naive_at</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">times</span><span class="p">)</span> <span class="k">if</span> <span class="n">t</span><span class="o">.</span><span class="n">tzinfo</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">naive_at</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">fromtz</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Naive times need fromtz: the timezone they are in"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">ndim</span><span class="p">(</span><span class="n">ambiguous</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="c1"># one flag per input time -&gt; keep the naive ones</span>
+            <span class="n">ambiguous</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">ambiguous</span><span class="p">)[</span><span class="n">naive_at</span><span class="p">]</span>
+        <span class="n">localized</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">([</span><span class="n">times</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">naive_at</span><span class="p">])</span><span class="o">.</span><span class="n">tz_localize</span><span class="p">(</span>
+            <span class="n">fromtz</span><span class="p">,</span>
+            <span class="c1"># pandas-stubs leave out the scalar bool and the list it accepts</span>
+            <span class="c1"># pyrefly: ignore[bad-argument-type]</span>
+            <span class="n">ambiguous</span><span class="o">=</span><span class="n">ambiguous</span><span class="p">,</span>
+            <span class="n">nonexistent</span><span class="o">=</span><span class="n">nonexistent</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">naive_at</span><span class="p">,</span> <span class="n">localized</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">t</span> <span class="ow">is</span> <span class="n">pd</span><span class="o">.</span><span class="n">NaT</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">times</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">):</span>
+                <span class="n">times</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">t</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">times</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">to_pydatetime</span><span class="p">()</span>
+
+    <span class="c1"># Convert with pandas, as an index does, so totz is read one way</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">convert</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">t</span><span class="p">)</span><span class="o">.</span><span class="n">tz_convert</span><span class="p">(</span><span class="n">totz</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">out</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">)</span> <span class="k">else</span> <span class="n">out</span><span class="o">.</span><span class="n">to_pydatetime</span><span class="p">()</span>
+
+    <span class="n">converted</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span> <span class="k">if</span> <span class="n">t</span> <span class="ow">is</span> <span class="n">pd</span><span class="o">.</span><span class="n">NaT</span> <span class="k">else</span> <span class="n">convert</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">times</span><span class="p">]</span>
+
+    <span class="k">if</span> <span class="n">naive</span><span class="p">:</span>
+        <span class="n">converted</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span> <span class="k">if</span> <span class="n">t</span> <span class="ow">is</span> <span class="n">pd</span><span class="o">.</span><span class="n">NaT</span> <span class="k">else</span> <span class="n">t</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">tzinfo</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">converted</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">converted</span></div>
+
+</pre></div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, James Mineau.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

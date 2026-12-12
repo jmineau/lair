@@ -1,0 +1,35 @@
+﻿lair.colors
+===========
+
+.. automodule:: lair.colors
+   :no-members:
+
+
+.. rubric:: Attributes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   SEASON_COLORS
+
+
+
+.. rubric:: Functions
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   NCL_cmap
+   terrain_cmap
+   truncate_colormap
+
+
+
+
+
+
+
+
+

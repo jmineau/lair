@@ -1,0 +1,5 @@
+lair.inventories.Inventory.copy
+===============================
+
+.. currentmodule:: lair.inventories
+.. automethod:: Inventory.copy

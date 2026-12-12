@@ -1,0 +1,52 @@
+﻿lair.inventories
+================
+
+.. automodule:: lair.inventories
+   :no-members:
+
+
+.. rubric:: Attributes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   INVENTORY_DIR_ENV
+
+
+
+.. rubric:: Functions
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   convert_units
+   molecular_weight
+   sum_sectors
+
+
+
+.. rubric:: Classes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   EDGARv7
+   EDGARv8
+   EPAv1
+   EPAv2
+   GFEIv1
+   GFEIv2
+   Inventory
+   MultiModelInventory
+   Vulcan
+   WetCHARTs
+
+
+
+
+
+
+

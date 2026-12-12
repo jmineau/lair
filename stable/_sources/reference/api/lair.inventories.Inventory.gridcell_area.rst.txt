@@ -1,0 +1,6 @@
+lair.inventories.Inventory.gridcell\_area
+=========================================
+
+.. currentmodule:: lair.inventories
+
+.. autoproperty:: Inventory.gridcell_area

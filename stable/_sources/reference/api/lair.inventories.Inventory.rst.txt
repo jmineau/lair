@@ -1,0 +1,46 @@
+lair.inventories.Inventory
+==========================
+
+.. currentmodule:: lair.inventories
+
+.. autoclass:: Inventory
+   :no-members:
+
+
+
+
+
+
+.. rubric:: Attributes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   ~Inventory.absolute_emissions
+   ~Inventory.collapsed
+   ~Inventory.crs
+   ~Inventory.data
+   ~Inventory.gridcell_area
+   ~Inventory.total_emissions
+
+
+
+.. rubric:: Methods
+
+.. autosummary::
+   :toctree:
+
+   ~Inventory.clip
+   ~Inventory.convert_units
+   ~Inventory.copy
+   ~Inventory.get_files
+   ~Inventory.get_units
+   ~Inventory.integrate
+   ~Inventory.plot
+   ~Inventory.quantify
+   ~Inventory.regrid
+   ~Inventory.resample
+
+
+

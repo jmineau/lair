@@ -1,0 +1,5 @@
+lair.inventories.GFEIv2.get\_files
+==================================
+
+.. currentmodule:: lair.inventories
+.. automethod:: GFEIv2.get_files

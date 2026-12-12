@@ -1,0 +1,6 @@
+lair.colors.NCL\_cmap
+=====================
+
+.. currentmodule:: lair.colors
+
+.. autofunction:: NCL_cmap

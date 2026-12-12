@@ -1,0 +1,6 @@
+lair.air.windvectorPlot
+=======================
+
+.. currentmodule:: lair.air
+
+.. autofunction:: windvectorPlot

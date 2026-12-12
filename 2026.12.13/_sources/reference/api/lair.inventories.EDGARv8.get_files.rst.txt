@@ -1,0 +1,5 @@
+lair.inventories.EDGARv8.get\_files
+===================================
+
+.. currentmodule:: lair.inventories
+.. automethod:: EDGARv8.get_files

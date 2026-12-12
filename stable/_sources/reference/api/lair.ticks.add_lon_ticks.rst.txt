@@ -1,0 +1,6 @@
+lair.ticks.add\_lon\_ticks
+==========================
+
+.. currentmodule:: lair.ticks
+
+.. autofunction:: add_lon_ticks

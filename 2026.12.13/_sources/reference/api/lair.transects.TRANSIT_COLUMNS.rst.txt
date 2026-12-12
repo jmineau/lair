@@ -1,0 +1,6 @@
+lair.transects.TRANSIT\_COLUMNS
+===============================
+
+.. currentmodule:: lair.transects
+
+.. autodata:: TRANSIT_COLUMNS

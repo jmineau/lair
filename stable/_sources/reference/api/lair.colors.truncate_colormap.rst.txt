@@ -1,0 +1,6 @@
+lair.colors.truncate\_colormap
+==============================
+
+.. currentmodule:: lair.colors
+
+.. autofunction:: truncate_colormap

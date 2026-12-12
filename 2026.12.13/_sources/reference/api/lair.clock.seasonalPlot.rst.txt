@@ -1,0 +1,6 @@
+lair.clock.seasonalPlot
+=======================
+
+.. currentmodule:: lair.clock
+
+.. autofunction:: seasonalPlot

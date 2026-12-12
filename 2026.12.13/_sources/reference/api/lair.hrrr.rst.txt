@@ -1,0 +1,33 @@
+﻿lair.hrrr
+=========
+
+.. automodule:: lair.hrrr
+   :no-members:
+
+
+.. rubric:: Attributes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   PROJECTION
+
+
+
+
+
+.. rubric:: Classes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   Winds
+
+
+
+
+
+
+

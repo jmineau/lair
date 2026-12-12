@@ -1,0 +1,28 @@
+﻿lair.ticks
+==========
+
+.. automodule:: lair.ticks
+   :no-members:
+
+
+
+
+.. rubric:: Functions
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   add_lat_ticks
+   add_latlon_ticks
+   add_lon_ticks
+   log10formatter
+
+
+
+
+
+
+
+
+

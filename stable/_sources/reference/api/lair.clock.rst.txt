@@ -1,0 +1,51 @@
+﻿lair.clock
+==========
+
+.. automodule:: lair.clock
+   :no-members:
+
+
+.. rubric:: Attributes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   AFTERNOON
+   SEASONS
+
+
+
+.. rubric:: Functions
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   convert_timezones
+   datetime_accessor
+   decimalDate2dt
+   diurnal
+   diurnalPlot
+   dt2decimalDate
+   regular_times_to_intervals
+   seasonal
+   seasonalPlot
+   to_naive_utc
+
+
+
+.. rubric:: Classes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   Timer
+
+
+
+
+
+
+

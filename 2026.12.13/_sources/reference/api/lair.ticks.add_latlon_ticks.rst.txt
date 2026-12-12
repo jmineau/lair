@@ -1,0 +1,6 @@
+lair.ticks.add\_latlon\_ticks
+=============================
+
+.. currentmodule:: lair.ticks
+
+.. autofunction:: add_latlon_ticks

@@ -1,0 +1,32 @@
+lair.pollutants.Pollutant
+=========================
+
+.. currentmodule:: lair.pollutants
+
+.. autoclass:: Pollutant
+   :no-members:
+
+
+
+
+
+
+.. rubric:: Attributes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   ~Pollutant.molar_mass
+
+
+
+.. rubric:: Methods
+
+.. autosummary::
+   :toctree:
+
+   ~Pollutant.label
+
+
+
