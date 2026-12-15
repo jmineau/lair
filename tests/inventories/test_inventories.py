@@ -1450,7 +1450,6 @@ def _epa_v2(express):
     """An uninitialized EPAv2, for exercising _scale_by_month directly."""
     epa = inventories.EPAv2.__new__(inventories.EPAv2)
     epa.express = express
-    epa._lat_deci = epa._lon_deci = 2
     return epa
 
 
