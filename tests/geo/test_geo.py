@@ -1356,13 +1356,28 @@ class TestAddLocatorMap:
             self._bounds(inset), (0.45, 0.48, 0.145, 0.116), atol=1e-12
         )
         assert inset.get_zorder() == 8
-        assert isinstance(inset.projection, ccrs.AlbersEqualArea)
+        assert isinstance(inset.projection, ccrs.LambertAzimuthalEqualArea)
         # Centered on the main extent (-111.5, 40.5), five times its size
         assert inset.projection.proj4_params["lon_0"] == -111.5
+        assert inset.projection.proj4_params["lat_0"] == 40.5
         x0, x1, y0, y1 = inset.get_extent(crs=ccrs.PlateCarree())
-        # The Albers view is about the lon/lat box (-119, -104, 33, 48)
+        # The view is about the lon/lat box (-119, -104, 33, 48)
         assert -122 < x0 <= -119 and -104 <= x1 < -101
         assert 32 < y0 <= 33.001 and 47.5 <= y1 < 49
+
+    @pytest.mark.parametrize(
+        "extent",
+        [[-112, -111, 40, 41], [36.5, 37.5, -1.8, -0.8], [150.7, 151.7, -34.4, -33.4]],
+    )
+    def test_the_default_projection_is_undistorted_at_the_center(self, main_ax, extent):
+        """Salt Lake City, Nairobi and Sydney: no angular distortion at the center (#481)."""
+        import cartopy.crs as ccrs
+        from pyproj import Proj
+
+        inset = geo.add_locator_map(main_ax, extent, ccrs.PlateCarree())
+        lon, lat = (extent[0] + extent[1]) / 2, (extent[2] + extent[3]) / 2
+        factors = Proj(inset.projection.proj4_init).get_factors(lon, lat)
+        assert factors.angular_distortion == pytest.approx(0, abs=1e-6)
 
     def test_the_default_extent_is_in_degrees_whatever_the_main_crs(self, main_ax):
         import cartopy.crs as ccrs
@@ -1374,7 +1389,8 @@ class TestAddLocatorMap:
         )
         assert inset.projection.proj4_params["lon_0"] == pytest.approx(-111.5)
         x0, x1, y0, y1 = inset.get_extent(crs=ccrs.PlateCarree())
-        assert -122 < x0 < -118 and -105 < x1 < -101
+        # The lon/lat box around the azimuthal view reaches just past 122 W
+        assert -122.5 < x0 < -118 and -105 < x1 < -100.5
         assert 35 < y0 < 37 and 44 < y1 < 46
 
     def test_the_default_extent_stops_at_the_edge_of_the_globe(self, main_ax):

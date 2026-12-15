@@ -457,8 +457,8 @@ def add_locator_map(
         ``Axes.inset_axes``, by default the upper right corner,
         ``(0.7, 0.7, 0.29, 0.29)``
     locator_crs : ccrs.Projection, optional
-        Projection of the locator map, by default an Albers equal-area
-        projection centered on the longitude of the main extent's center
+        Projection of the locator map, by default a Lambert azimuthal equal-area
+        projection centered on the main extent's center
     color : str, optional
         Color of the main-extent box drawn on the locator map (its outline, and
         its fill when ``fill=True``), by default ``"red"``
@@ -535,7 +535,11 @@ def add_locator_map(
             min(center_lat + half_height, 90),
         )
     if locator_crs is None:
-        locator_crs = ccrs.AlbersEqualArea(central_longitude=center_lon)
+        # Equal-area like Albers, but with no standard parallels to suit: it is
+        # undistorted at its center wherever on Earth the main map is
+        locator_crs = ccrs.LambertAzimuthalEqualArea(
+            central_longitude=center_lon, central_latitude=center_lat
+        )
 
     locator_ax: GeoAxes = ax.inset_axes(bounds, projection=locator_crs, zorder=zorder)
     locator_ax.set_extent(locator_extent, crs=ccrs.PlateCarree())
