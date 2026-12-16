@@ -55,7 +55,9 @@ def _open_mfdataset(files, preprocess=None, workers: int = 1) -> xr.Dataset:
     xarray is changing the defaults of the four arguments named here (it warns
     since 2025.08), and it warns that the new ``data_vars`` changes what the
     CarbonTracker mole fractions load. Naming today's values keeps the result
-    the same on any xarray, and keeps the warning quiet.
+    the same on any xarray, and keeps the warning quiet. The files are NetCDF,
+    so ``engine="netcdf4"`` is named too: xarray does not then try every backend
+    on each of the hundreds of daily files.
 
     With ``workers`` other than 1 the files are opened in worker processes, not
     on dask's default threads: ``workers`` of them, or for -1 as many as the
@@ -111,6 +113,7 @@ def _open_mfdataset(files, preprocess=None, workers: int = 1) -> xr.Dataset:
                 data_vars="all",
                 coords="different",
                 join="outer",
+                engine="netcdf4",
             )
     except BrokenProcessPool as e:
         raise RuntimeError(

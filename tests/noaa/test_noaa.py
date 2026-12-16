@@ -1253,3 +1253,16 @@ class TestGMLDataReading:
         g.filepath.write_text("# no field list here\nUTA 1993 5 1788.16\n")
         with pytest.raises(ValueError, match="data_fields"):
             _ = g.data
+
+
+def test_open_mfdataset_names_the_netcdf4_engine(monkeypatch):
+    # As in inventories: xarray does not try every backend on every file.
+    seen = {}
+
+    def spy(files, **kwargs):
+        seen.update(kwargs)
+        return "opened"
+
+    monkeypatch.setattr(noaa.xr, "open_mfdataset", spy)
+    assert noaa._open_mfdataset(["a.nc"]) == "opened"
+    assert seen["engine"] == "netcdf4"

@@ -316,7 +316,7 @@ def polarPlot(
     statistic: str = "mean",
     units: str | None = None,
     min_bin: int = 1,
-    xbins: int = 30,
+    xbins: int | ArrayLike = 30,
     scale_angle: float | None = None,
     ax: "PolarAxes | None" = None,
 ) -> "plt.Axes":
@@ -340,7 +340,7 @@ def polarPlot(
         units in the label).
     min_bin : int, optional
         Minimum count in each bin to plot. Defaults to 1.
-    xbins : int, optional
+    xbins : int | array-like, optional
         Number of bin edges in the radial axis (``xbins - 1`` bins), or explicit
         edges; see :func:`bin_polar`. Defaults to 30.
     scale_angle : float | None, optional
@@ -428,7 +428,7 @@ def polarFreq(
     data: pd.DataFrame,
     x: str = "ws",
     wd: str = "wd",
-    xbins: int = 30,
+    xbins: int | ArrayLike = 30,
     scale_angle: float | None = None,
     ax: "PolarAxes | None" = None,
 ) -> "plt.Axes":
@@ -446,7 +446,7 @@ def polarFreq(
         Variable to bin in the radial axis. Defaults to 'ws'.
     wd : str, optional
         Variable to bin in the angular axis. Defaults to 'wd'.
-    xbins : int, optional
+    xbins : int | array-like, optional
         Number of bin edges in the radial axis (``xbins - 1`` bins), or explicit
         edges; see :func:`bin_polar`. Defaults to 30.
     scale_angle : float | None, optional
@@ -516,7 +516,11 @@ def polarFreq(
         _north_up(ax)
 
     p = ax.contourf(theta, r, c, cmap="binary")
-    cast("Figure", ax.get_figure()).colorbar(p, ax=ax, pad=0.07, label="Frequency [%]")
+    cb = cast("Figure", ax.get_figure()).colorbar(
+        p, ax=ax, pad=0.07, label="Frequency [%]"
+    )
+    # Keep the colorbar on the axes, as polarPlot does
+    ax.colorbar = cb  # pyrefly: ignore[missing-attribute]
 
     format_radial_axis(ax, x, scale_angle)
 
