@@ -300,7 +300,9 @@ class CarbonTracker:
         return "ch4" if "ch4" in version.lower() else "co2"
 
     @staticmethod
-    def from_version(version: str, carbon_tracker_dir: str | os.PathLike | None = None):
+    def from_version(
+        version: str, carbon_tracker_dir: str | os.PathLike | None = None, **kwargs
+    ):
         """
         Create a CarbonTracker object from the version.
 
@@ -311,12 +313,15 @@ class CarbonTracker:
             Visit https://gml.noaa.gov/aftp/products/carbontracker/ to see available versions.
         carbon_tracker_dir : str or os.PathLike, optional
             The CarbonTracker data root, by default ``$LAIR_CARBONTRACKER_DIR``.
+        **kwargs
+            Passed on to the class: ``cache`` and ``workers``, and ``grid`` for
+            :class:`CarbonTrackerCO2`.
 
         Returns
         -------
         CarbonTracker
             The CarbonTracker object: a :class:`CarbonTrackerCH4` or a
-            :class:`CarbonTrackerCO2`, with the other arguments at their defaults.
+            :class:`CarbonTrackerCO2`.
 
         See Also
         --------
@@ -332,11 +337,8 @@ class CarbonTracker:
         """
         specie = CarbonTracker.get_specie_from_version(version)
         if specie == "co2":
-            return CarbonTrackerCO2(version, carbon_tracker_dir)
-        elif specie == "ch4":
-            return CarbonTrackerCH4(version, carbon_tracker_dir)
-        else:
-            raise ValueError("Invalid specie")
+            return CarbonTrackerCO2(version, carbon_tracker_dir, **kwargs)
+        return CarbonTrackerCH4(version, carbon_tracker_dir, **kwargs)
 
     def download(
         self,

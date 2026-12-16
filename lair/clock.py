@@ -668,8 +668,8 @@ def seasonalPlot(
        ... )
        >>> ax = seasonalPlot(data, "CH4", units="ppb")
     """
-    # TODO need to add a year or int x formatter
     import matplotlib.pyplot as plt
+    from matplotlib.ticker import MaxNLocator
 
     from lair.colors import SEASON_COLORS
 
@@ -695,6 +695,8 @@ def seasonalPlot(
         )
 
     ax.set(xlabel="Year", ylabel=_with_units(param, units))
+    # A season-year is a whole year: no ticks at 2021.5
+    ax.xaxis.set_major_locator(MaxNLocator(integer=True))
 
     return ax
 
