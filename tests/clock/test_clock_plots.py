@@ -133,6 +133,18 @@ class TestPlots:
         ax = clock.seasonalPlot(df, "CH4")
         assert ax is not None
 
+    def test_seasonal_plot_ticks_whole_season_years(self, rng):
+        # Three years of daily data used to give ticks at 2020.5, 2021.0, ... (#485)
+        index = pd.date_range("2021-01-01", "2023-12-31", freq="D")
+        df = pd.DataFrame({"CH4": rng.normal(2, 0.2, len(index))}, index=index)
+        ax = clock.seasonalPlot(df, "CH4")
+        ax.get_figure().canvas.draw()
+        ticks = [
+            t for t in ax.get_xticks() if ax.get_xlim()[0] <= t <= ax.get_xlim()[1]
+        ]
+        assert ticks
+        assert all(float(t).is_integer() for t in ticks)
+
     def test_seasonal_plot_label_has_the_units_it_is_given_and_no_default(self, rng):
         df = pd.DataFrame(
             {"CH4": rng.normal(2000, 20, 36)},

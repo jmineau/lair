@@ -45,6 +45,17 @@ class TestVersionDispatch:
         assert isinstance(ct, CarbonTrackerCO2)
         assert ct.directory.as_posix() == "/tmp/ct/co2/CT2019B"
 
+    def test_from_version_passes_other_arguments_on(self):
+        # The grid, the cache and the worker count can be chosen (#485)
+        ct = CarbonTracker.from_version(
+            "CT2019B", "/tmp/ct", grid="glb3x2", cache=False, workers=2
+        )
+        assert isinstance(ct, CarbonTrackerCO2)
+        assert (ct.grid, ct.cache, ct.workers) == ("glb3x2", False, 2)
+        ch4 = CarbonTracker.from_version("CT-CH4-2025", "/tmp/ct", workers=3)
+        assert isinstance(ch4, CarbonTrackerCH4)
+        assert ch4.workers == 3
+
     def test_base_class_needs_a_specie(self):
         with pytest.raises(TypeError, match="from_version"):
             CarbonTracker("CT2019B", carbon_tracker_dir="/tmp/ct")
