@@ -107,6 +107,19 @@ class TestPlots:
         assert ax.name == "polar"
 
     @pytest.mark.parametrize("plot", ["polarPlot", "polarFreq"])
+    def test_polar_plots_keep_their_colorbar_on_the_axes(self, rng, plot):
+        df = pd.DataFrame(
+            {
+                "ws": rng.uniform(0, 10, 500),
+                "wd": rng.uniform(0, 360, 500),
+                "CH4": rng.normal(2, 0.3, 500),
+            }
+        )
+        args = (df, "CH4") if plot == "polarPlot" else (df,)
+        ax = getattr(air, plot)(*args, xbins=[0, 2, 4, 6, 8, 10])
+        assert ax.colorbar.ax in ax.get_figure().axes
+
+    @pytest.mark.parametrize("plot", ["polarPlot", "polarFreq"])
     def test_polar_plots_draw_on_the_given_ax(self, rng, plot):
         df = pd.DataFrame(
             {

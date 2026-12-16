@@ -720,6 +720,6 @@ def get_soundings(
     elif driver == "pandas":
         data = merge(soundings)
     else:
-        raise ValueError(f"Invalid driver: {driver}")
+        raise ValueError(f"driver must be 'xarray' or 'pandas', got {driver!r}")
 
     return data
