@@ -302,9 +302,7 @@ def format_radial_axis(ax: "PolarAxes", x: str, scale_angle: float | None) -> No
         ax.set_rlabel_position(scale_angle)
     ha = "right" if ax.get_rlabel_position() > 180 else "left"
     ax.text(np.deg2rad(ax.get_rlabel_position()), max(ax.get_yticks()), x, ha=ha)
-    # TODO
-    # auto.text
-    # when xbins is a list, x label is not positioned well
+    # Known limitation: when xbins is a list, the label is not positioned well.
     return None
 
 

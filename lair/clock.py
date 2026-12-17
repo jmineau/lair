@@ -495,9 +495,9 @@ def diurnalPlot(
         The zone named in the x-axis label, a label only: the hours are those
         of the index (:func:`diurnal`), which this does not convert.
         By default None: the index's own zone (a naive index is UTC).
-
     freq : str, optional
-        Frequency of the data. Defaults to '1h'.
+        Width of the time-of-day bins passed to :func:`diurnal`: minute data
+        with ``freq='1h'`` is binned hourly. Defaults to '1h'.
     ax : plt.Axes | None, optional
         Axis to plot on. Defaults to None.
     colors : str | dict[str, str], optional

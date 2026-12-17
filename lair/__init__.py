@@ -206,7 +206,8 @@ def setup_ccg_filter() -> Path:
     ``ValueError`` and nothing is kept. A file already in the folder is checked
     the same way before it is used, and replaced by a fresh download when it
     does not match. ``LAIR_SKIP_CCG_DOWNLOAD`` stops only the automatic download
-    when ``lair.background`` is imported; this function always downloads.
+    when ``lair.background`` is imported; this function downloads even when
+    ``LAIR_SKIP_CCG_DOWNLOAD`` is set.
 
     Called on its own, it raises when the download fails, the zip holds no
     ``ccg_filter.py`` or the checksum does not match, and leaves no partial file
@@ -331,7 +332,7 @@ def _load_ccg_filter() -> ModuleType:
             raise ImportError(
                 "lair.background needs NOAA's CCG filter, which isn't installed, "
                 "and LAIR_SKIP_CCG_DOWNLOAD is set, so lair did not download it. "
-                "Unset the variable and run lair.setup_ccg_filter()."
+                "Run lair.setup_ccg_filter() once."
             )
     else:
         try:

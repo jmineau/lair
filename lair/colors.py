@@ -107,7 +107,6 @@ def NCL_cmap(table_name: str) -> mcolors.LinearSegmentedColormap:
     table_link = f"{tables}/{table_name}.rgb"
 
     # Convert table rgb file to pandas dataframe
-    # TODO might be a better way to do this
     colortab = pd.read_csv(table_link, sep=r"\s+", skiprows=1)
     colortab = colortab.drop("b", axis=1)  # Fix columns
     colortab = colortab.rename({"#": "r", "r": "g", "g": "b"}, axis=1)

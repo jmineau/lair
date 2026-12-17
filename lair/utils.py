@@ -1,5 +1,5 @@
 """
-Small helpers used across lair.
+Small helpers for scripts and notebooks.
 
 :func:`updating_print` writes a progress message over the current line, and
 :class:`DotDict` is a dictionary whose keys are also attributes.

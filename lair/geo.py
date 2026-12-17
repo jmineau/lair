@@ -403,9 +403,6 @@ def wrap_lons(
     >>> wrap_lons(350.0, base=0)
     array([350.])
     """
-    #
-    # TODO: support radians
-    #
     lons = np.asanyarray(
         longitudes if isinstance(longitudes, Iterable) else [longitudes]
     )
@@ -1218,7 +1215,6 @@ def regrid(
     .. note::
         ``out_grid`` must be a lat-lon grid. ``data`` may be on a lat-lon grid or
         on a projected one with 2-D ``lon`` and ``lat`` coordinates (Vulcan's).
-        Possibly could use `xesmf.frontend.BaseRegridder` to regrid to a generic grid.
 
     .. warning::
         `xarray.Dataset.cf.add_bounds` is known to have issues, including near the 180th meridian.
