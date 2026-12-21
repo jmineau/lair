@@ -460,7 +460,7 @@ def along_route_distance(lon: np.ndarray, lat: np.ndarray) -> np.ndarray:
     >>> from lair.transects import along_route_distance
     >>> lon = np.array([-111.9, -111.9, -111.9])
     >>> lat = np.array([40.70, 40.71, 40.72])
-    >>> along_route_distance(lon, lat).round()  # doctest: +SKIP
+    >>> along_route_distance(lon, lat).round()
     array([   0., 1110., 2221.])
     """
     Geod = import_optional_dependency("pyproj").Geod
@@ -504,13 +504,13 @@ def merge_route_points(
     >>> from lair.transects import merge_route_points
     >>> r1 = np.array([[0, 0], [1000, 0], [2000, 0.0]])
     >>> r2 = np.array([[1000, 10], [2000, 5], [2000, 1000.0]])
-    >>> network, index = merge_route_points([r1, r2], tol=50)  # doctest: +SKIP
-    >>> network  # doctest: +SKIP
+    >>> network, index = merge_route_points([r1, r2], tol=50)
+    >>> network
     array([[   0.,    0.],
            [1000.,    0.],
            [2000.,    0.],
            [2000., 1000.]])
-    >>> index  # doctest: +SKIP
+    >>> index
     [array([0, 1, 2]), array([1, 2, 3])]
     """
     cKDTree = import_optional_dependency("scipy.spatial").cKDTree
@@ -714,10 +714,10 @@ def snap_to_route(
     >>> from lair.transects import snap_to_route
     >>> route = np.column_stack([np.arange(0, 2501, 500.0), np.zeros(6)])
     >>> xy = np.array([[10.0, 0.0], [1010.0, 5.0], [700.0, 0.0]])
-    >>> index, distance = snap_to_route(xy, route, max_dist=100)  # doctest: +SKIP
-    >>> index  # doctest: +SKIP
+    >>> index, distance = snap_to_route(xy, route, max_dist=100)
+    >>> index
     array([ 0,  2, -1])
-    >>> distance.round(1)  # doctest: +SKIP
+    >>> distance.round(1)
     array([ 10. ,  11.2, 200. ])
     """
     cKDTree = import_optional_dependency("scipy.spatial").cKDTree
@@ -796,12 +796,10 @@ def split_transits(
     >>> from lair.transects import split_transits
     >>> time = np.arange(0, 11) * 60.0
     >>> s = np.array([0, 500, 1000, 1500, 2000, 2500, 2000, 1500, 1000, 500, 0.0])
-    >>> transit, table = split_transits(
-    ...     time, s, reversal_m=500, min_span_m=1000
-    ... )  # doctest: +SKIP
-    >>> transit  # doctest: +SKIP
+    >>> transit, table = split_transits(time, s, reversal_m=500, min_span_m=1000)
+    >>> transit
     array([0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1])
-    >>> table[["direction", "s_min", "s_max", "n"]]  # doctest: +SKIP
+    >>> table[["direction", "s_min", "s_max", "n"]]  # doctest: +NORMALIZE_WHITESPACE
              direction  s_min   s_max  n
     transit
     0                1    0.0  2000.0  5
