@@ -110,7 +110,7 @@ def _molar_mass(mw):
 #: See Also
 #: --------
 #: units : The registry that has the context.
-#: lair.inventories.molecular_weight : The molar mass of a pollutant, for ``mw``.
+#: lair.pollutants.molecular_weight : The molar mass of a pollutant, for ``mw``.
 #: lair.inventories.convert_units : Does this conversion for a pollutant's name.
 #:
 #: Examples

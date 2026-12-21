@@ -124,7 +124,7 @@ The molecular weight
 --------------------
 
 For a gas other than methane, use its formula's molar mass.
-:func:`~lair.inventories.molecular_weight` and the ``molar_mass`` of a
+:func:`~lair.pollutants.molecular_weight` and the ``molar_mass`` of a
 :class:`~lair.pollutants.Pollutant` compute it with the ``molmass`` package, which
 the ``science`` extra installs (see :ref:`optional-dependencies`). This page runs
 without the extras, so it writes the number. For methane ``molmass`` gives 16.0425
