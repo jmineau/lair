@@ -1267,7 +1267,9 @@ class TestGetSoundingsPandas:
     @pytest.mark.parametrize("driver", ["zarr", "nc", "csv"])
     def test_invalid_driver_raises(self, tmp_path, driver):
         _write_sounding(tmp_path, "SLC", pd.Timestamp("2024-01-01"))
-        with pytest.raises(ValueError, match="Invalid driver"):
+        with pytest.raises(
+            ValueError, match=f"must be 'xarray' or 'pandas', got '{driver}'"
+        ):
             soundings.get_soundings("SLC", sounding_dir=str(tmp_path), driver=driver)
 
     def test_unreadable_file_is_skipped(self, tmp_path, caplog):
