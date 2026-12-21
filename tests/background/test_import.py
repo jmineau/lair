@@ -103,6 +103,21 @@ def test_skipped_download_says_how_to_install_it(cache, monkeypatch):
     assert not cache.exists()
 
 
+def test_running_setup_once_is_enough_with_the_variable_set(cache, monkeypatch):
+    # The message's advice works as given: setup_ccg_filter() downloads even
+    # with LAIR_SKIP_CCG_DOWNLOAD set, and the next import uses that file.
+    fake_ftp(monkeypatch)
+    monkeypatch.setenv("LAIR_SKIP_CCG_DOWNLOAD", "1")
+    with pytest.raises(ImportError) as info:
+        import_background()
+    assert "Run lair.setup_ccg_filter() once." in str(info.value)
+    assert "Unset" not in str(info.value)
+
+    lair.setup_ccg_filter()
+    import_background()
+    assert MODULE in sys.modules
+
+
 def test_skipped_download_does_not_use_a_bad_copy(cache, monkeypatch, caplog):
     target = cache / "ccg_filter" / "ccg_filter.py"
     target.parent.mkdir(parents=True)

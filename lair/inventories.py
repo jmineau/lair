@@ -1205,16 +1205,6 @@ class Inventory:
         with data, and a new cell with no data at all stays NaN, so a regional
         mean does not count no data as zero.
 
-        .. note::
-            ``out_grid`` must be a lat-lon grid. The data may be on a lat-lon
-            grid or on a projected one with 2-D ``lon`` and ``lat`` coordinates
-            (Vulcan's).
-            Possibly could use `xesmf.frontend.BaseRegridder` to regrid to a generic grid.
-
-        .. warning::
-            `xarray.Dataset.cf.add_bounds` is known to have issues, including near the 180th meridian.
-            Care should be taken when using this method, especially with global datasets.
-
         Parameters
         ----------
         out_grid : xr.Dataset
