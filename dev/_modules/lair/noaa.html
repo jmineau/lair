@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=42431939"></script>
+    <script src="../../_static/documentation_options.js?v=93d33327"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.14.dev1+gd6f3c1127" />
+  <meta name="docsearch:version" content="2026.12.14.dev2+gf0137d02d" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -485,7 +485,9 @@
 <span class="sd">    xarray is changing the defaults of the four arguments named here (it warns</span>
 <span class="sd">    since 2025.08), and it warns that the new ``data_vars`` changes what the</span>
 <span class="sd">    CarbonTracker mole fractions load. Naming today's values keeps the result</span>
-<span class="sd">    the same on any xarray, and keeps the warning quiet.</span>
+<span class="sd">    the same on any xarray, and keeps the warning quiet. The files are NetCDF,</span>
+<span class="sd">    so ``engine="netcdf4"`` is named too: xarray does not then try every backend</span>
+<span class="sd">    on each of the hundreds of daily files.</span>
 
 <span class="sd">    With ``workers`` other than 1 the files are opened in worker processes, not</span>
 <span class="sd">    on dask's default threads: ``workers`` of them, or for -1 as many as the</span>
@@ -541,6 +543,7 @@
                 <span class="n">data_vars</span><span class="o">=</span><span class="s2">"all"</span><span class="p">,</span>
                 <span class="n">coords</span><span class="o">=</span><span class="s2">"different"</span><span class="p">,</span>
                 <span class="n">join</span><span class="o">=</span><span class="s2">"outer"</span><span class="p">,</span>
+                <span class="n">engine</span><span class="o">=</span><span class="s2">"netcdf4"</span><span class="p">,</span>
             <span class="p">)</span>
     <span class="k">except</span> <span class="n">BrokenProcessPool</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>

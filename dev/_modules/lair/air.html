@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=42431939"></script>
+    <script src="../../_static/documentation_options.js?v=93d33327"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.14.dev1+gd6f3c1127" />
+  <meta name="docsearch:version" content="2026.12.14.dev2+gf0137d02d" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -763,7 +763,7 @@
     <span class="n">statistic</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mean"</span><span class="p">,</span>
     <span class="n">units</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">min_bin</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
-    <span class="n">xbins</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span>
+    <span class="n">xbins</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">ArrayLike</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span>
     <span class="n">scale_angle</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">ax</span><span class="p">:</span> <span class="s2">"PolarAxes | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"plt.Axes"</span><span class="p">:</span>
@@ -787,7 +787,7 @@
 <span class="sd">        units in the label).</span>
 <span class="sd">    min_bin : int, optional</span>
 <span class="sd">        Minimum count in each bin to plot. Defaults to 1.</span>
-<span class="sd">    xbins : int, optional</span>
+<span class="sd">    xbins : int | array-like, optional</span>
 <span class="sd">        Number of bin edges in the radial axis (``xbins - 1`` bins), or explicit</span>
 <span class="sd">        edges; see :func:`bin_polar`. Defaults to 30.</span>
 <span class="sd">    scale_angle : float | None, optional</span>
@@ -878,7 +878,7 @@
     <span class="n">data</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
     <span class="n">x</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"ws"</span><span class="p">,</span>
     <span class="n">wd</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"wd"</span><span class="p">,</span>
-    <span class="n">xbins</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span>
+    <span class="n">xbins</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">ArrayLike</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span>
     <span class="n">scale_angle</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">ax</span><span class="p">:</span> <span class="s2">"PolarAxes | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"plt.Axes"</span><span class="p">:</span>
@@ -896,7 +896,7 @@
 <span class="sd">        Variable to bin in the radial axis. Defaults to 'ws'.</span>
 <span class="sd">    wd : str, optional</span>
 <span class="sd">        Variable to bin in the angular axis. Defaults to 'wd'.</span>
-<span class="sd">    xbins : int, optional</span>
+<span class="sd">    xbins : int | array-like, optional</span>
 <span class="sd">        Number of bin edges in the radial axis (``xbins - 1`` bins), or explicit</span>
 <span class="sd">        edges; see :func:`bin_polar`. Defaults to 30.</span>
 <span class="sd">    scale_angle : float | None, optional</span>
@@ -966,7 +966,11 @@
         <span class="n">_north_up</span><span class="p">(</span><span class="n">ax</span><span class="p">)</span>
 
     <span class="n">p</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">contourf</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"binary"</span><span class="p">)</span>
-    <span class="n">cast</span><span class="p">(</span><span class="s2">"Figure"</span><span class="p">,</span> <span class="n">ax</span><span class="o">.</span><span class="n">get_figure</span><span class="p">())</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mf">0.07</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Frequency [%]"</span><span class="p">)</span>
+    <span class="n">cb</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">"Figure"</span><span class="p">,</span> <span class="n">ax</span><span class="o">.</span><span class="n">get_figure</span><span class="p">())</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span>
+        <span class="n">p</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mf">0.07</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Frequency [%]"</span>
+    <span class="p">)</span>
+    <span class="c1"># Keep the colorbar on the axes, as polarPlot does</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">colorbar</span> <span class="o">=</span> <span class="n">cb</span>  <span class="c1"># pyrefly: ignore[missing-attribute]</span>
 
     <span class="n">format_radial_axis</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">scale_angle</span><span class="p">)</span>
 
