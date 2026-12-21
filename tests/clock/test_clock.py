@@ -428,9 +428,3 @@ class TestTimerAccumulation:
         with t:  # used to raise KeyError: the name was gone from the new dict
             pass
         assert clock.Timer.timers["survivor"] >= 0.0
-
-
-def test_datetime_accessor_passthrough_without_dt():
-    # A plain list has no `.dt` accessor -> returned unchanged.
-    obj = [1, 2, 3]
-    assert clock.datetime_accessor(obj) is obj

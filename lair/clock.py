@@ -29,7 +29,6 @@ __all__ = [
     "AFTERNOON",
     "SEASONS",
     "Timer",
-    "datetime_accessor",
     "regular_times_to_intervals",
     "diurnal",
     "seasonal",
@@ -205,43 +204,13 @@ class Timer(ContextDecorator):
         self.stop()
 
 
-def datetime_accessor(obj, accessor="dt"):
+def _datetime_accessor(obj):
     """
-    Return the datetime accessor of the object.
+    Return ``obj.dt`` for a Series of times, else ``obj``.
 
-    A Series of times has its datetime methods under ``.dt``; a DatetimeIndex
-    has them itself. This returns whichever ``obj`` has, so code can call
-    ``tz_localize`` and the rest on either.
-
-    Parameters
-    ----------
-    obj : pd.Series | pd.DatetimeIndex | Any
-        The times.
-    accessor : str, optional
-        The name of the accessor, by default ``'dt'``.
-
-    Returns
-    -------
-    Any
-        ``obj.dt`` if ``obj`` has it, else ``obj``.
-
-    See Also
-    --------
-    convert_timezones : Uses it for a Series or an index.
-
-    Examples
-    --------
-    >>> import pandas as pd
-    >>> from lair.clock import datetime_accessor
-    >>> times = pd.Series(pd.date_range("2024-01-01", periods=2, freq="h"))
-    >>> type(datetime_accessor(times)).__name__
-    'DatetimeProperties'
-    >>> type(datetime_accessor(pd.DatetimeIndex(times))).__name__
-    'DatetimeIndex'
+    A DatetimeIndex has the datetime methods itself.
     """
-    if hasattr(obj, accessor):
-        return getattr(obj, accessor)
-    return obj
+    return getattr(obj, "dt", obj)
 
 
 def to_naive_utc(t):
@@ -917,14 +886,14 @@ def convert_timezones(
                 "times: pass series.to_frame() or series.index to convert its index"
             )
         # If the times are not tz-aware, assign them the fromtz timezone.
-        if datetime_accessor(x).tz is None:
+        if _datetime_accessor(x).tz is None:
             if fromtz is None:
                 raise ValueError("Naive times need fromtz: the timezone they are in")
-            x = datetime_accessor(x).tz_localize(
+            x = _datetime_accessor(x).tz_localize(
                 fromtz, ambiguous=ambiguous, nonexistent=nonexistent
             )
-        x = datetime_accessor(x).tz_convert(totz)
-        return datetime_accessor(x).tz_localize(None) if naive else x
+        x = _datetime_accessor(x).tz_convert(totz)
+        return _datetime_accessor(x).tz_localize(None) if naive else x
 
     # A single time: convert it as a list of one, and give back the one
     if isinstance(x, dt.datetime):
