@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=e1f378cb"></script>
+    <script src="../../_static/documentation_options.js?v=2b07c41b"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.14.dev6+gb7de2a278" />
+  <meta name="docsearch:version" content="2026.12.14.dev7+g929122bef" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -782,7 +782,8 @@
 <li><p><strong>tz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – The zone named in the x-axis label, a label only: the hours are those
 of the index (<a class="reference internal" href="lair.clock.diurnal.html#lair.clock.diurnal" title="lair.clock.diurnal"><code class="xref py py-func docutils literal notranslate"><span class="pre">diurnal()</span></code></a>), which this does not convert.
 By default None: the index’s own zone (a naive index is UTC).</p></li>
-<li><p><strong>freq</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Frequency of the data. Defaults to ‘1h’.</p></li>
+<li><p><strong>freq</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Width of the time-of-day bins passed to <a class="reference internal" href="lair.clock.diurnal.html#lair.clock.diurnal" title="lair.clock.diurnal"><code class="xref py py-func docutils literal notranslate"><span class="pre">diurnal()</span></code></a>: minute data
+with <code class="docutils literal notranslate"><span class="pre">freq='1h'</span></code> is binned hourly. Defaults to ‘1h’.</p></li>
 <li><p><strong>ax</strong> (<em>plt.Axes</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Axis to plot on. Defaults to None.</p></li>
 <li><p><strong>colors</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em><em>, </em><em>optional</em>) – Colors of the statistics, or a single color for all of them.
 Defaults to {‘mean’: ‘black’, ‘median’: ‘blue’, ‘std’: ‘gray’}.</p></li>

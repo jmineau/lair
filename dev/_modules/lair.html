@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=e1f378cb"></script>
+    <script src="../_static/documentation_options.js?v=2b07c41b"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.14.dev6+gb7de2a278" />
+  <meta name="docsearch:version" content="2026.12.14.dev7+g929122bef" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -635,7 +635,8 @@
 <span class="sd">    ``ValueError`` and nothing is kept. A file already in the folder is checked</span>
 <span class="sd">    the same way before it is used, and replaced by a fresh download when it</span>
 <span class="sd">    does not match. ``LAIR_SKIP_CCG_DOWNLOAD`` stops only the automatic download</span>
-<span class="sd">    when ``lair.background`` is imported; this function always downloads.</span>
+<span class="sd">    when ``lair.background`` is imported; this function downloads even when</span>
+<span class="sd">    ``LAIR_SKIP_CCG_DOWNLOAD`` is set.</span>
 
 <span class="sd">    Called on its own, it raises when the download fails, the zip holds no</span>
 <span class="sd">    ``ccg_filter.py`` or the checksum does not match, and leaves no partial file</span>
@@ -761,7 +762,7 @@
             <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
                 <span class="s2">"lair.background needs NOAA's CCG filter, which isn't installed, "</span>
                 <span class="s2">"and LAIR_SKIP_CCG_DOWNLOAD is set, so lair did not download it. "</span>
-                <span class="s2">"Unset the variable and run lair.setup_ccg_filter()."</span>
+                <span class="s2">"Run lair.setup_ccg_filter() once."</span>
             <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="k">try</span><span class="p">:</span>
