@@ -1,0 +1,5 @@
+lair.dev.Timer.stop
+===================
+
+.. currentmodule:: lair.dev
+.. automethod:: Timer.stop

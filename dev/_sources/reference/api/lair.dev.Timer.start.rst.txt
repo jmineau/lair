@@ -1,0 +1,5 @@
+lair.dev.Timer.start
+====================
+
+.. currentmodule:: lair.dev
+.. automethod:: Timer.start

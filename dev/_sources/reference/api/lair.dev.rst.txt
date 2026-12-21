@@ -17,6 +17,14 @@
 
 
 
+.. rubric:: Classes
+
+.. autosummary::
+   :toctree:
+   :nosignatures:
+
+   Timer
+
 
 
 

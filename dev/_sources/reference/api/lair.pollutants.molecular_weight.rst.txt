@@ -1,0 +1,6 @@
+lair.pollutants.molecular\_weight
+=================================
+
+.. currentmodule:: lair.pollutants
+
+.. autofunction:: molecular_weight

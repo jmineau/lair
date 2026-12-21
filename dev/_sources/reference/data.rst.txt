@@ -94,7 +94,7 @@ and Vulcan carbon dioxide. A CarbonTracker version is a folder name as NOAA
 writes it: ``CT-CH4-2025``, not ``ct-ch4-2025``.
 
 * **A name lair knows ignores case; any other formula needs its capitals.**
-  :func:`~lair.inventories.molecular_weight` takes ``"CH4"``, ``"ch4"`` and
+  :func:`~lair.pollutants.molecular_weight` takes ``"CH4"``, ``"ch4"`` and
   ``"nox"`` (the mass of NO2); a string that is not one of
   :data:`lair.pollutants.POLLUTANTS` is read as a formula, so ``"C"`` is carbon.
   An ``Inventory`` built from data you pass in

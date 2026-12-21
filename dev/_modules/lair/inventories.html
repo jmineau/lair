@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=e87a5958"></script>
+    <script src="../../_static/documentation_options.js?v=e1f378cb"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.14.dev3+g61b6f0961" />
+  <meta name="docsearch:version" content="2026.12.14.dev6+gb7de2a278" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -477,17 +477,15 @@
     <span class="n">wrap_lons</span><span class="p">,</span>
     <span class="n">write_rio_crs</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">lair.pollutants</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_pollutant</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lair.pollutants</span><span class="w"> </span><span class="kn">import</span> <span class="n">molecular_weight</span>
 
 <span class="c1"># Optional dependency for chemistry calculations</span>
 <span class="n">molmass</span> <span class="o">=</span> <span class="n">import_optional_dependency</span><span class="p">(</span><span class="s2">"molmass"</span><span class="p">)</span>
 <span class="n">shapely</span> <span class="o">=</span> <span class="n">import_optional_dependency</span><span class="p">(</span><span class="s2">"shapely"</span><span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">molmass</span><span class="w"> </span><span class="kn">import</span> <span class="n">Formula</span>  <span class="c1"># noqa: E402</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">shapely</span><span class="w"> </span><span class="kn">import</span> <span class="n">Polygon</span>  <span class="c1"># noqa: E402</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
     <span class="s2">"INVENTORY_DIR_ENV"</span><span class="p">,</span>
-    <span class="s2">"molecular_weight"</span><span class="p">,</span>
     <span class="s2">"convert_units"</span><span class="p">,</span>
     <span class="s2">"sum_sectors"</span><span class="p">,</span>
     <span class="s2">"Inventory"</span><span class="p">,</span>
@@ -556,56 +554,6 @@
 <span class="p">}</span>
 
 
-<div class="viewcode-block" id="molecular_weight">
-<a class="viewcode-back" href="../../reference/api/lair.inventories.molecular_weight.html#lair.inventories.molecular_weight">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">molecular_weight</span><span class="p">(</span><span class="n">pollutant</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pint</span><span class="o">.</span><span class="n">Quantity</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Calculate the molecular weight of a pollutant.</span>
-
-<span class="sd">    A name in :data:`lair.pollutants.POLLUTANTS` gives that pollutant's</span>
-<span class="sd">    :attr:`~lair.pollutants.Pollutant.molar_mass`, whatever its case, so NOx is</span>
-<span class="sd">    taken as NO2, the usual reporting basis for NOx emissions. Any other</span>
-<span class="sd">    string is read as a chemical formula, with its capitals (``'C'`` for</span>
-<span class="sd">    Vulcan's carbon). An aerosol (``'BC'``, ``'PM2.5'``) has no formula and no</span>
-<span class="sd">    molar mass, so it raises.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    pollutant : str</span>
-<span class="sd">        A known pollutant (``'ch4'``, ``'NOx'``) or a chemical formula</span>
-<span class="sd">        (``'C'``).</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    pint.Quantity</span>
-<span class="sd">        The molecular weight.</span>
-
-<span class="sd">    Raises</span>
-<span class="sd">    ------</span>
-<span class="sd">    ValueError</span>
-<span class="sd">        If the pollutant is an aerosol, which has no chemical formula, or the</span>
-<span class="sd">        string is not a chemical formula.</span>
-
-<span class="sd">    See Also</span>
-<span class="sd">    --------</span>
-<span class="sd">    convert_units : Converts between an amount (mol) and a mass with it.</span>
-
-<span class="sd">    Examples</span>
-<span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; from lair.inventories import molecular_weight</span>
-<span class="sd">    &gt;&gt;&gt; mw = molecular_weight("CH4")</span>
-<span class="sd">    &gt;&gt;&gt; f"{mw:.3f~P}"</span>
-<span class="sd">    '16.043 g/mol'</span>
-<span class="sd">    &gt;&gt;&gt; f"{molecular_weight('NOx'):.3f~P}"  # as NO2</span>
-<span class="sd">    '46.006 g/mol'</span>
-<span class="sd">    """</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">get_pollutant</span><span class="p">(</span><span class="n">pollutant</span><span class="p">)</span><span class="o">.</span><span class="n">molar_mass</span>
-    <span class="k">except</span> <span class="ne">KeyError</span><span class="p">:</span>  <span class="c1"># not a known pollutant: read it as a formula</span>
-        <span class="k">return</span> <span class="n">Formula</span><span class="p">(</span><span class="n">pollutant</span><span class="p">)</span><span class="o">.</span><span class="n">mass</span> <span class="o">*</span> <span class="n">units</span><span class="p">(</span><span class="s2">"g/mol"</span><span class="p">)</span></div>
-
-
-
 <div class="viewcode-block" id="convert_units">
 <a class="viewcode-back" href="../../reference/api/lair.inventories.convert_units.html#lair.inventories.convert_units">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">convert_units</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">_XarrayT</span><span class="p">,</span> <span class="n">pollutant</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">dst_units</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_XarrayT</span><span class="p">:</span>
@@ -634,7 +582,7 @@
 <span class="sd">        The data to convert. A dataset converts every variable, so each needs</span>
 <span class="sd">        units.</span>
 <span class="sd">    pollutant : str</span>
-<span class="sd">        The pollutant, as a chemical formula (see :func:`molecular_weight`).</span>
+<span class="sd">        The pollutant, as a chemical formula (see :func:`~lair.pollutants.molecular_weight`).</span>
 <span class="sd">    dst_units : Any</span>
 <span class="sd">        The destination units.</span>
 
@@ -657,7 +605,7 @@
 <span class="sd">    --------</span>
 <span class="sd">    Inventory.convert_units : The same for an inventory's data, with the</span>
 <span class="sd">        calendar length of each time step.</span>
-<span class="sd">    molecular_weight : The molecular weight the conversion uses.</span>
+<span class="sd">    lair.pollutants.molecular_weight : The molecular weight the conversion uses.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>

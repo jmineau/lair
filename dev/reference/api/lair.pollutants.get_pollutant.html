@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=e87a5958"></script>
+    <script src="../../_static/documentation_options.js?v=e1f378cb"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -56,13 +56,13 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="lair.pollutants.Pollutant" href="lair.pollutants.Pollutant.html" />
+    <link rel="next" title="lair.pollutants.molecular_weight" href="lair.pollutants.molecular_weight.html" />
     <link rel="prev" title="lair.pollutants.POLLUTANTS" href="lair.pollutants.POLLUTANTS.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.14.dev3+g61b6f0961" />
+  <meta name="docsearch:version" content="2026.12.14.dev6+gb7de2a278" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -456,7 +456,6 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="lair.inventories.html">lair.inventories</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.INVENTORY_DIR_ENV.html">lair.inventories.INVENTORY_DIR_ENV</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.convert_units.html">lair.inventories.convert_units</a></li>
-<li class="toctree-l3"><a class="reference internal" href="lair.inventories.molecular_weight.html">lair.inventories.molecular_weight</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.sum_sectors.html">lair.inventories.sum_sectors</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="lair.inventories.EDGARv7.html">lair.inventories.EDGARv7</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="lair.inventories.EDGARv7.get_files.html">lair.inventories.EDGARv7.get_files</a></li>
@@ -554,6 +553,7 @@
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="lair.pollutants.html">lair.pollutants</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="lair.pollutants.POLLUTANTS.html">lair.pollutants.POLLUTANTS</a></li>
 <li class="toctree-l3 current active"><a aria-current="page" class="current reference internal" href="#">lair.pollutants.get_pollutant</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lair.pollutants.molecular_weight.html">lair.pollutants.molecular_weight</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="lair.pollutants.Pollutant.html">lair.pollutants.Pollutant</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="lair.pollutants.Pollutant.molar_mass.html">lair.pollutants.Pollutant.molar_mass</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lair.pollutants.Pollutant.label.html">lair.pollutants.Pollutant.label</a></li>
@@ -629,7 +629,6 @@
 <li class="toctree-l3"><a class="reference internal" href="lair.clock.AFTERNOON.html">lair.clock.AFTERNOON</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.clock.SEASONS.html">lair.clock.SEASONS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.clock.convert_timezones.html">lair.clock.convert_timezones</a></li>
-<li class="toctree-l3"><a class="reference internal" href="lair.clock.datetime_accessor.html">lair.clock.datetime_accessor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.clock.decimalDate2dt.html">lair.clock.decimalDate2dt</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.clock.diurnal.html">lair.clock.diurnal</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.clock.diurnalPlot.html">lair.clock.diurnalPlot</a></li>
@@ -638,12 +637,6 @@
 <li class="toctree-l3"><a class="reference internal" href="lair.clock.seasonal.html">lair.clock.seasonal</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.clock.seasonalPlot.html">lair.clock.seasonalPlot</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.clock.to_naive_utc.html">lair.clock.to_naive_utc</a></li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="lair.clock.Timer.html">lair.clock.Timer</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l4"><a class="reference internal" href="lair.clock.Timer.reset_timers.html">lair.clock.Timer.reset_timers</a></li>
-<li class="toctree-l4"><a class="reference internal" href="lair.clock.Timer.start.html">lair.clock.Timer.start</a></li>
-<li class="toctree-l4"><a class="reference internal" href="lair.clock.Timer.stop.html">lair.clock.Timer.stop</a></li>
-</ul>
-</details></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="lair.config.html">lair.config</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -675,6 +668,12 @@
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="lair.dev.html">lair.dev</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="lair.dev.public_attrs.html">lair.dev.public_attrs</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="lair.dev.Timer.html">lair.dev.Timer</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="lair.dev.Timer.reset_timers.html">lair.dev.Timer.reset_timers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lair.dev.Timer.start.html">lair.dev.Timer.start</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lair.dev.Timer.stop.html">lair.dev.Timer.stop</a></li>
+</ul>
+</details></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="lair.parallel.html">lair.parallel</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -829,11 +828,11 @@
       </div>
     </a>
     <a class="right-next"
-       href="lair.pollutants.Pollutant.html"
+       href="lair.pollutants.molecular_weight.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">lair.pollutants.Pollutant</p>
+        <p class="prev-next-title">lair.pollutants.molecular_weight</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

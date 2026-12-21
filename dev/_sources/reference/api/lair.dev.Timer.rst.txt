@@ -1,7 +1,7 @@
-lair.clock.Timer
-================
+lair.dev.Timer
+==============
 
-.. currentmodule:: lair.clock
+.. currentmodule:: lair.dev
 
 .. autoclass:: Timer
    :no-members:

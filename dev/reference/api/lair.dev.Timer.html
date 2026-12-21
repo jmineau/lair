@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>lair.clock.Timer.start &#8212; lair dev</title>
+    <title>lair.dev.Timer &#8212; lair dev</title>
   
   
   
@@ -40,12 +40,12 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=e87a5958"></script>
+    <script src="../../_static/documentation_options.js?v=e1f378cb"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../_static/copybutton.js?v=f281be69"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/api/lair.clock.Timer.start';</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/api/lair.dev.Timer';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/lair/switcher.json';
@@ -56,13 +56,13 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="lair.clock.Timer.stop" href="lair.clock.Timer.stop.html" />
-    <link rel="prev" title="lair.clock.Timer.reset_timers" href="lair.clock.Timer.reset_timers.html" />
+    <link rel="next" title="lair.dev.Timer.reset_timers" href="lair.dev.Timer.reset_timers.html" />
+    <link rel="prev" title="lair.dev.public_attrs" href="lair.dev.public_attrs.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.14.dev3+g61b6f0961" />
+  <meta name="docsearch:version" content="2026.12.14.dev6+gb7de2a278" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -71,7 +71,7 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LAIR">
-  <meta property="og:title" content="lair.clock.Timer.start">
+  <meta property="og:title" content="lair.dev.Timer">
   <meta property="og:description" content="Python package for land-air interactions research.">
 
   </head>
@@ -456,7 +456,6 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="lair.inventories.html">lair.inventories</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.INVENTORY_DIR_ENV.html">lair.inventories.INVENTORY_DIR_ENV</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.convert_units.html">lair.inventories.convert_units</a></li>
-<li class="toctree-l3"><a class="reference internal" href="lair.inventories.molecular_weight.html">lair.inventories.molecular_weight</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.inventories.sum_sectors.html">lair.inventories.sum_sectors</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="lair.inventories.EDGARv7.html">lair.inventories.EDGARv7</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="lair.inventories.EDGARv7.get_files.html">lair.inventories.EDGARv7.get_files</a></li>
@@ -554,6 +553,7 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="lair.pollutants.html">lair.pollutants</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="lair.pollutants.POLLUTANTS.html">lair.pollutants.POLLUTANTS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.pollutants.get_pollutant.html">lair.pollutants.get_pollutant</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lair.pollutants.molecular_weight.html">lair.pollutants.molecular_weight</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="lair.pollutants.Pollutant.html">lair.pollutants.Pollutant</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="lair.pollutants.Pollutant.molar_mass.html">lair.pollutants.Pollutant.molar_mass</a></li>
 <li class="toctree-l4"><a class="reference internal" href="lair.pollutants.Pollutant.label.html">lair.pollutants.Pollutant.label</a></li>
@@ -625,11 +625,10 @@
 <li class="toctree-l3"><a class="reference internal" href="lair.ticks.log10formatter.html">lair.ticks.log10formatter</a></li>
 </ul>
 </details></li>
-<li class="toctree-l2 current active has-children"><a class="reference internal" href="lair.clock.html">lair.clock</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2 has-children"><a class="reference internal" href="lair.clock.html">lair.clock</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="lair.clock.AFTERNOON.html">lair.clock.AFTERNOON</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.clock.SEASONS.html">lair.clock.SEASONS</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.clock.convert_timezones.html">lair.clock.convert_timezones</a></li>
-<li class="toctree-l3"><a class="reference internal" href="lair.clock.datetime_accessor.html">lair.clock.datetime_accessor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.clock.decimalDate2dt.html">lair.clock.decimalDate2dt</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.clock.diurnal.html">lair.clock.diurnal</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.clock.diurnalPlot.html">lair.clock.diurnalPlot</a></li>
@@ -638,12 +637,6 @@
 <li class="toctree-l3"><a class="reference internal" href="lair.clock.seasonal.html">lair.clock.seasonal</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.clock.seasonalPlot.html">lair.clock.seasonalPlot</a></li>
 <li class="toctree-l3"><a class="reference internal" href="lair.clock.to_naive_utc.html">lair.clock.to_naive_utc</a></li>
-<li class="toctree-l3 current active has-children"><a class="reference internal" href="lair.clock.Timer.html">lair.clock.Timer</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l4"><a class="reference internal" href="lair.clock.Timer.reset_timers.html">lair.clock.Timer.reset_timers</a></li>
-<li class="toctree-l4 current active"><a aria-current="page" class="current reference internal" href="#">lair.clock.Timer.start</a></li>
-<li class="toctree-l4"><a class="reference internal" href="lair.clock.Timer.stop.html">lair.clock.Timer.stop</a></li>
-</ul>
-</details></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="lair.config.html">lair.config</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -673,8 +666,14 @@
 <li class="toctree-l3"><a class="reference internal" href="lair.constants.Rstar.html">lair.constants.Rstar</a></li>
 </ul>
 </details></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="lair.dev.html">lair.dev</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 current active has-children"><a class="reference internal" href="lair.dev.html">lair.dev</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="lair.dev.public_attrs.html">lair.dev.public_attrs</a></li>
+<li class="toctree-l3 current active has-children"><a aria-current="page" class="current reference internal" href="#">lair.dev.Timer</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="lair.dev.Timer.reset_timers.html">lair.dev.Timer.reset_timers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lair.dev.Timer.start.html">lair.dev.Timer.start</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lair.dev.Timer.stop.html">lair.dev.Timer.stop</a></li>
+</ul>
+</details></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="lair.parallel.html">lair.parallel</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -748,12 +747,9 @@
     <li class="breadcrumb-item"><a href="../api.html" class="nav-link">API Reference</a></li>
     
     
-    <li class="breadcrumb-item"><a href="lair.clock.html" class="nav-link">lair.clock</a></li>
+    <li class="breadcrumb-item"><a href="lair.dev.html" class="nav-link">lair.dev</a></li>
     
-    
-    <li class="breadcrumb-item"><a href="lair.clock.Timer.html" class="nav-link">lair.clock.Timer</a></li>
-    
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">lair.clock.Timer.start</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">lair.dev.Timer</span></li>
   </ul>
 </nav>
 </div>
@@ -770,29 +766,68 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="lair-clock-timer-start">
-<h1>lair.clock.Timer.start<a class="headerlink" href="#lair-clock-timer-start" title="Link to this heading">#</a></h1>
-<dl class="py method">
-<dt class="sig sig-object py" id="lair.clock.Timer.start">
-<span class="sig-prename descclassname"><span class="pre">Timer.</span></span><span class="sig-name descname"><span class="pre">start</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/lair/clock.html#Timer.start"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.clock.Timer.start" title="Link to this definition">#</a></dt>
-<dd><p>Start a new timer</p>
+  <section id="lair-dev-timer">
+<h1>lair.dev.Timer<a class="headerlink" href="#lair-dev-timer" title="Link to this heading">#</a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="lair.dev.Timer">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">lair.dev.</span></span><span class="sig-name descname"><span class="pre">Timer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">text</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Elapsed</span> <span class="pre">time:</span> <span class="pre">{:0.4f}</span> <span class="pre">seconds'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">logger</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;built-in</span> <span class="pre">function</span> <span class="pre">print&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/lair/dev.html#Timer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lair.dev.Timer" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/contextlib.html#contextlib.ContextDecorator" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ContextDecorator</span></code></a></p>
+<p>Time your code using a class, context manager, or decorator</p>
+<p><a class="reference external" href="https://realpython.com/python-timer">https://realpython.com/python-timer</a></p>
 <dl class="field-list simple">
-<dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>Timer.TimerError</strong> – If the timer is already running.</p>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>None</p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – A name to add the elapsed times up under, in the class’s <code class="docutils literal notranslate"><span class="pre">timers</span></code>
+dict (shared by every Timer). By default None: not recorded.</p></li>
+<li><p><strong>text</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – The message reported when the timer stops, formatted with the elapsed
+seconds. By default <code class="docutils literal notranslate"><span class="pre">&quot;Elapsed</span> <span class="pre">time:</span> <span class="pre">{:0.4f}</span> <span class="pre">seconds&quot;</span></code>.</p></li>
+<li><p><strong>logger</strong> (<em>Callable</em><em>[</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em><em>, </em><em>None</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – The function that reports the message, by default <code class="docutils literal notranslate"><span class="pre">print</span></code>. None
+reports nothing.</p></li>
+</ul>
 </dd>
 </dl>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <dl class="simple">
-<dt><a class="reference internal" href="lair.clock.Timer.stop.html#lair.clock.Timer.stop" title="lair.clock.Timer.stop"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Timer.stop</span></code></a></dt><dd><p>Stop it and report the time.</p>
+<dt><a class="reference internal" href="lair.dev.Timer.start.html#lair.dev.Timer.start" title="lair.dev.Timer.start"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Timer.start</span></code></a></dt><dd><p>Start it by hand.</p>
+</dd>
+<dt><a class="reference internal" href="lair.dev.Timer.stop.html#lair.dev.Timer.stop" title="lair.dev.Timer.stop"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Timer.stop</span></code></a></dt><dd><p>Stop it by hand.</p>
 </dd>
 </dl>
 </div>
+<p class="rubric">Examples</p>
+<p>As a context manager:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lair.dev</span><span class="w"> </span><span class="kn">import</span> <span class="n">Timer</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">Timer</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="s2">"took </span><span class="si">{:.0f}</span><span class="s2"> s"</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1000</span><span class="p">))</span>
+<span class="go">took 0 s</span>
+</pre></div>
+</div>
+<p>By hand, without a report:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">timer</span> <span class="o">=</span> <span class="n">Timer</span><span class="p">(</span><span class="n">logger</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">timer</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">elapsed</span> <span class="o">=</span> <span class="n">timer</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">elapsed</span> <span class="o">&gt;=</span> <span class="mi">0</span>
+<span class="go">True</span>
+</pre></div>
+</div>
 </dd></dl>
 
+<p class="rubric">Methods</p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="lair.dev.Timer.reset_timers.html#lair.dev.Timer.reset_timers" title="lair.dev.Timer.reset_timers"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reset_timers</span></code></a>()</p></td>
+<td><p>Reset class timers</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="lair.dev.Timer.start.html#lair.dev.Timer.start" title="lair.dev.Timer.start"><code class="xref py py-obj docutils literal notranslate"><span class="pre">start</span></code></a>()</p></td>
+<td><p>Start a new timer</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="lair.dev.Timer.stop.html#lair.dev.Timer.stop" title="lair.dev.Timer.stop"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stop</span></code></a>()</p></td>
+<td><p>Stop the timer, and report the elapsed time</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </section>
 
 
@@ -806,20 +841,20 @@
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="lair.clock.Timer.reset_timers.html"
+       href="lair.dev.public_attrs.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">lair.clock.Timer.reset_timers</p>
+        <p class="prev-next-title">lair.dev.public_attrs</p>
       </div>
     </a>
     <a class="right-next"
-       href="lair.clock.Timer.stop.html"
+       href="lair.dev.Timer.reset_timers.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">lair.clock.Timer.stop</p>
+        <p class="prev-next-title">lair.dev.Timer.reset_timers</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -842,14 +877,14 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lair.clock.Timer.start"><code class="docutils literal notranslate"><span class="pre">Timer.start()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lair.dev.Timer"><code class="docutils literal notranslate"><span class="pre">Timer</span></code></a></li>
 </ul>
   </nav></div>
 
   <div class="sidebar-secondary-item">
 
   <div class="tocsection sourcelink">
-    <a href="../../_sources/reference/api/lair.clock.Timer.start.rst.txt">
+    <a href="../../_sources/reference/api/lair.dev.Timer.rst.txt">
       <i class="fa-solid fa-file-lines"></i> Show Source
     </a>
   </div>

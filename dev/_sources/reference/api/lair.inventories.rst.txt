@@ -22,7 +22,6 @@
    :nosignatures:
 
    convert_units
-   molecular_weight
    sum_sectors
 
 
