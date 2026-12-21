@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=2b07c41b"></script>
+    <script src="../../_static/documentation_options.js?v=f3c4cb8e"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.14.dev7+g929122bef" />
+  <meta name="docsearch:version" content="2026.12.14.dev8+g21d2e498b" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -910,8 +910,8 @@
 <span class="sd">        ``Axes.inset_axes``, by default the upper right corner,</span>
 <span class="sd">        ``(0.7, 0.7, 0.29, 0.29)``</span>
 <span class="sd">    locator_crs : ccrs.Projection, optional</span>
-<span class="sd">        Projection of the locator map, by default an Albers equal-area</span>
-<span class="sd">        projection centered on the longitude of the main extent's center</span>
+<span class="sd">        Projection of the locator map, by default a Lambert azimuthal equal-area</span>
+<span class="sd">        projection centered on the main extent's center</span>
 <span class="sd">    color : str, optional</span>
 <span class="sd">        Color of the main-extent box drawn on the locator map (its outline, and</span>
 <span class="sd">        its fill when ``fill=True``), by default ``"red"``</span>
@@ -988,7 +988,11 @@
             <span class="nb">min</span><span class="p">(</span><span class="n">center_lat</span> <span class="o">+</span> <span class="n">half_height</span><span class="p">,</span> <span class="mi">90</span><span class="p">),</span>
         <span class="p">)</span>
     <span class="k">if</span> <span class="n">locator_crs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">locator_crs</span> <span class="o">=</span> <span class="n">ccrs</span><span class="o">.</span><span class="n">AlbersEqualArea</span><span class="p">(</span><span class="n">central_longitude</span><span class="o">=</span><span class="n">center_lon</span><span class="p">)</span>
+        <span class="c1"># Equal-area like Albers, but with no standard parallels to suit: it is</span>
+        <span class="c1"># undistorted at its center wherever on Earth the main map is</span>
+        <span class="n">locator_crs</span> <span class="o">=</span> <span class="n">ccrs</span><span class="o">.</span><span class="n">LambertAzimuthalEqualArea</span><span class="p">(</span>
+            <span class="n">central_longitude</span><span class="o">=</span><span class="n">center_lon</span><span class="p">,</span> <span class="n">central_latitude</span><span class="o">=</span><span class="n">center_lat</span>
+        <span class="p">)</span>
 
     <span class="n">locator_ax</span><span class="p">:</span> <span class="n">GeoAxes</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">inset_axes</span><span class="p">(</span><span class="n">bounds</span><span class="p">,</span> <span class="n">projection</span><span class="o">=</span><span class="n">locator_crs</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="n">zorder</span><span class="p">)</span>
     <span class="n">locator_ax</span><span class="o">.</span><span class="n">set_extent</span><span class="p">(</span><span class="n">locator_extent</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">ccrs</span><span class="o">.</span><span class="n">PlateCarree</span><span class="p">())</span>
