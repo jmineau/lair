@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=f3c4cb8e"></script>
+    <script src="../../_static/documentation_options.js?v=b7fe883d"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.14.dev8+g21d2e498b" />
+  <meta name="docsearch:version" content="2026.12.14.dev9+gbf0aab1e4" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -821,9 +821,7 @@ turn at 2500 m ends the first transit (the turning sample starts the next):</p>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">lair.transects</span><span class="w"> </span><span class="kn">import</span> <span class="n">split_transits</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">time</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">11</span><span class="p">)</span> <span class="o">*</span> <span class="mf">60.0</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">s</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">500</span><span class="p">,</span> <span class="mi">1000</span><span class="p">,</span> <span class="mi">1500</span><span class="p">,</span> <span class="mi">2000</span><span class="p">,</span> <span class="mi">2500</span><span class="p">,</span> <span class="mi">2000</span><span class="p">,</span> <span class="mi">1500</span><span class="p">,</span> <span class="mi">1000</span><span class="p">,</span> <span class="mi">500</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">])</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">transit</span><span class="p">,</span> <span class="n">table</span> <span class="o">=</span> <span class="n">split_transits</span><span class="p">(</span>
-<span class="gp">... </span>    <span class="n">time</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">reversal_m</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">min_span_m</span><span class="o">=</span><span class="mi">1000</span>
-<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">transit</span><span class="p">,</span> <span class="n">table</span> <span class="o">=</span> <span class="n">split_transits</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">reversal_m</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">min_span_m</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">transit</span>
 <span class="go">array([0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">table</span><span class="p">[[</span><span class="s2">"direction"</span><span class="p">,</span> <span class="s2">"s_min"</span><span class="p">,</span> <span class="s2">"s_max"</span><span class="p">,</span> <span class="s2">"n"</span><span class="p">]]</span>

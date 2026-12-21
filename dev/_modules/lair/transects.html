@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=f3c4cb8e"></script>
+    <script src="../../_static/documentation_options.js?v=b7fe883d"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,7 +59,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.14.dev8+g21d2e498b" />
+  <meta name="docsearch:version" content="2026.12.14.dev9+gbf0aab1e4" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -910,7 +910,7 @@
 <span class="sd">    &gt;&gt;&gt; from lair.transects import along_route_distance</span>
 <span class="sd">    &gt;&gt;&gt; lon = np.array([-111.9, -111.9, -111.9])</span>
 <span class="sd">    &gt;&gt;&gt; lat = np.array([40.70, 40.71, 40.72])</span>
-<span class="sd">    &gt;&gt;&gt; along_route_distance(lon, lat).round()  # doctest: +SKIP</span>
+<span class="sd">    &gt;&gt;&gt; along_route_distance(lon, lat).round()</span>
 <span class="sd">    array([   0., 1110., 2221.])</span>
 <span class="sd">    """</span>
     <span class="n">Geod</span> <span class="o">=</span> <span class="n">import_optional_dependency</span><span class="p">(</span><span class="s2">"pyproj"</span><span class="p">)</span><span class="o">.</span><span class="n">Geod</span>
@@ -957,13 +957,13 @@
 <span class="sd">    &gt;&gt;&gt; from lair.transects import merge_route_points</span>
 <span class="sd">    &gt;&gt;&gt; r1 = np.array([[0, 0], [1000, 0], [2000, 0.0]])</span>
 <span class="sd">    &gt;&gt;&gt; r2 = np.array([[1000, 10], [2000, 5], [2000, 1000.0]])</span>
-<span class="sd">    &gt;&gt;&gt; network, index = merge_route_points([r1, r2], tol=50)  # doctest: +SKIP</span>
-<span class="sd">    &gt;&gt;&gt; network  # doctest: +SKIP</span>
+<span class="sd">    &gt;&gt;&gt; network, index = merge_route_points([r1, r2], tol=50)</span>
+<span class="sd">    &gt;&gt;&gt; network</span>
 <span class="sd">    array([[   0.,    0.],</span>
 <span class="sd">           [1000.,    0.],</span>
 <span class="sd">           [2000.,    0.],</span>
 <span class="sd">           [2000., 1000.]])</span>
-<span class="sd">    &gt;&gt;&gt; index  # doctest: +SKIP</span>
+<span class="sd">    &gt;&gt;&gt; index</span>
 <span class="sd">    [array([0, 1, 2]), array([1, 2, 3])]</span>
 <span class="sd">    """</span>
     <span class="n">cKDTree</span> <span class="o">=</span> <span class="n">import_optional_dependency</span><span class="p">(</span><span class="s2">"scipy.spatial"</span><span class="p">)</span><span class="o">.</span><span class="n">cKDTree</span>
@@ -1176,10 +1176,10 @@
 <span class="sd">    &gt;&gt;&gt; from lair.transects import snap_to_route</span>
 <span class="sd">    &gt;&gt;&gt; route = np.column_stack([np.arange(0, 2501, 500.0), np.zeros(6)])</span>
 <span class="sd">    &gt;&gt;&gt; xy = np.array([[10.0, 0.0], [1010.0, 5.0], [700.0, 0.0]])</span>
-<span class="sd">    &gt;&gt;&gt; index, distance = snap_to_route(xy, route, max_dist=100)  # doctest: +SKIP</span>
-<span class="sd">    &gt;&gt;&gt; index  # doctest: +SKIP</span>
+<span class="sd">    &gt;&gt;&gt; index, distance = snap_to_route(xy, route, max_dist=100)</span>
+<span class="sd">    &gt;&gt;&gt; index</span>
 <span class="sd">    array([ 0,  2, -1])</span>
-<span class="sd">    &gt;&gt;&gt; distance.round(1)  # doctest: +SKIP</span>
+<span class="sd">    &gt;&gt;&gt; distance.round(1)</span>
 <span class="sd">    array([ 10. ,  11.2, 200. ])</span>
 <span class="sd">    """</span>
     <span class="n">cKDTree</span> <span class="o">=</span> <span class="n">import_optional_dependency</span><span class="p">(</span><span class="s2">"scipy.spatial"</span><span class="p">)</span><span class="o">.</span><span class="n">cKDTree</span>
@@ -1261,12 +1261,10 @@
 <span class="sd">    &gt;&gt;&gt; from lair.transects import split_transits</span>
 <span class="sd">    &gt;&gt;&gt; time = np.arange(0, 11) * 60.0</span>
 <span class="sd">    &gt;&gt;&gt; s = np.array([0, 500, 1000, 1500, 2000, 2500, 2000, 1500, 1000, 500, 0.0])</span>
-<span class="sd">    &gt;&gt;&gt; transit, table = split_transits(</span>
-<span class="sd">    ...     time, s, reversal_m=500, min_span_m=1000</span>
-<span class="sd">    ... )  # doctest: +SKIP</span>
-<span class="sd">    &gt;&gt;&gt; transit  # doctest: +SKIP</span>
+<span class="sd">    &gt;&gt;&gt; transit, table = split_transits(time, s, reversal_m=500, min_span_m=1000)</span>
+<span class="sd">    &gt;&gt;&gt; transit</span>
 <span class="sd">    array([0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1])</span>
-<span class="sd">    &gt;&gt;&gt; table[["direction", "s_min", "s_max", "n"]]  # doctest: +SKIP</span>
+<span class="sd">    &gt;&gt;&gt; table[["direction", "s_min", "s_max", "n"]]  # doctest: +NORMALIZE_WHITESPACE</span>
 <span class="sd">             direction  s_min   s_max  n</span>
 <span class="sd">    transit</span>
 <span class="sd">    0                1    0.0  2000.0  5</span>
