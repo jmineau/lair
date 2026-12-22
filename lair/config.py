@@ -36,7 +36,7 @@ def get_data_dir(env_var: str, path: str | os.PathLike | None = None) -> Path:
     Returns
     -------
     Path
-        The data directory.
+        The data directory, with a leading ``~`` read as the home directory.
 
     Raises
     ------
@@ -74,7 +74,7 @@ def get_data_dir(env_var: str, path: str | os.PathLike | None = None) -> Path:
             f"No data directory given: pass it explicitly or set "
             f"the {env_var} environment variable."
         )
-    return Path(path)
+    return Path(path).expanduser()
 
 
 def get_cache_dir() -> Path:
@@ -90,8 +90,9 @@ def get_cache_dir() -> Path:
     Returns
     -------
     Path
-        ``$LAIR_CACHE_DIR``, or ``.cache/lair`` in the home directory when
-        the variable is unset or empty.
+        ``$LAIR_CACHE_DIR`` (a leading ``~`` is the home directory), or
+        ``.cache/lair`` in the home directory when the variable is unset or
+        empty.
 
     See Also
     --------
@@ -111,7 +112,7 @@ def get_cache_dir() -> Path:
     """
     path = os.environ.get("LAIR_CACHE_DIR")
     if path:
-        return Path(path)
+        return Path(path).expanduser()
     return Path(os.path.expanduser("~"), ".cache", "lair")
 
 
