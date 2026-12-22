@@ -575,6 +575,16 @@ class TestConvertUnitsCalendar:
 # the operations that need attributes kept set keep_attrs themselves.
 
 
+def test_import_needs_no_molmass(monkeypatch):
+    # molmass is only needed to convert between moles and mass, which
+    # lair.pollutants imports when it is asked to
+    import importlib
+
+    monkeypatch.delitem(sys.modules, "lair.inventories", raising=False)
+    monkeypatch.setitem(sys.modules, "molmass", None)
+    assert importlib.import_module("lair.inventories").Inventory is not None
+
+
 def test_import_leaves_keep_attrs_default():
     assert xr.get_options()["keep_attrs"] == "default"
 
