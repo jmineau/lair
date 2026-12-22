@@ -49,8 +49,6 @@ from lair.geo import (
 )
 from lair.pollutants import molecular_weight
 
-# Optional dependency for chemistry calculations
-molmass = import_optional_dependency("molmass")
 shapely = import_optional_dependency("shapely")
 from shapely import Polygon  # noqa: E402
 
