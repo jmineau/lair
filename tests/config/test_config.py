@@ -39,6 +39,15 @@ class TestGetDataDir:
         with pytest.raises(ValueError, match="LAIR_TEST_DIR"):
             config.get_data_dir("LAIR_TEST_DIR")
 
+    @pytest.mark.parametrize("explicit", [False, True])
+    def test_tilde_is_the_home_folder(self, tmp_path, monkeypatch, explicit):
+        monkeypatch.setenv("HOME", str(tmp_path))
+        monkeypatch.setenv("USERPROFILE", str(tmp_path))  # Windows
+        monkeypatch.setenv("LAIR_TEST_DIR", "~/from/env")
+        path = "~/explicit" if explicit else None
+        expected = tmp_path / ("explicit" if explicit else "from/env")
+        assert config.get_data_dir("LAIR_TEST_DIR", path) == expected
+
 
 class TestGetCacheDir:
     def test_env_variable(self, tmp_path, monkeypatch):
@@ -50,6 +59,12 @@ class TestGetCacheDir:
         for name in ("first", "second"):
             monkeypatch.setenv("LAIR_CACHE_DIR", str(tmp_path / name))
             assert config.get_cache_dir() == tmp_path / name
+
+    def test_tilde_in_the_variable_is_the_home_folder(self, tmp_path, monkeypatch):
+        monkeypatch.setenv("HOME", str(tmp_path))
+        monkeypatch.setenv("USERPROFILE", str(tmp_path))  # Windows
+        monkeypatch.setenv("LAIR_CACHE_DIR", "~/lair_cache")
+        assert config.get_cache_dir() == tmp_path / "lair_cache"
 
     @pytest.mark.parametrize("value", [None, ""])
     def test_default_is_dot_cache_lair_in_home(self, tmp_path, monkeypatch, value):
