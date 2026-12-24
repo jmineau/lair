@@ -96,6 +96,19 @@ class TestValleyHeatDeficit:
         vhd = pcaps.valleyheatdeficit(ds, integration_height=2200)
         np.testing.assert_allclose(vhd.to_numpy(), _reference_vhd(z, T, p), rtol=1e-3)
 
+    @pytest.mark.parametrize(
+        ("pressure_unit", "scale"), [("hPa", 1), ("kPa", 0.1), ("Pa", 100)]
+    )
+    def test_pint_quantified_sounding_reads_its_units(self, pressure_unit, scale):
+        # #531: a quantified pressure has no ``units`` attribute, and its
+        # magnitude was read as hPa whatever its unit
+        times = pd.date_range("2024-01-01", periods=2, freq="12h")
+        ds, z, T, p = _sounding(times)
+        ds["temperature"].attrs["units"] = "degC"
+        ds["pressure"] = (ds.pressure * scale).assign_attrs(units=pressure_unit)
+        vhd = pcaps.valleyheatdeficit(ds.pint.quantify(), integration_height=2200)
+        np.testing.assert_allclose(vhd.to_numpy(), _reference_vhd(z, T, p), rtol=1e-3)
+
     def test_returns_the_annotated_series(self):
         ds, *_ = _sounding(pd.date_range("2024-01-01", periods=2, freq="12h"))
         vhd = pcaps.valleyheatdeficit(ds, integration_height=2200)
@@ -334,7 +347,3 @@ class TestFilterPcapEvents:
         assert isinstance(filtered, pd.Series)
         assert filtered.name == "x"
         assert filtered.index.tolist() == vhd.index.delete([2, 3, 4]).tolist()
-
-
-# TODO: valleyheatdeficit() — needs a pint-quantified sounding xr.Dataset
-# (temperature/pressure/elevation/interpolation_interval); add a small fixture.

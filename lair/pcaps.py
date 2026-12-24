@@ -53,8 +53,9 @@ def valleyheatdeficit(data: xr.Dataset, integration_height: float) -> pd.Series:
     -----
     ``data`` needs ``temperature`` and ``pressure``, and ``time`` and ``height``
     dimensions; the levels may be spaced unevenly. Each variable is read in the
-    unit its ``units`` attribute names (K and Pa, say), and in degrees Celsius
-    and hPa when it has none, as :func:`lair.soundings.get_soundings` gives them.
+    unit its ``units`` attribute names (K and Pa, say) or its pint unit, and in
+    degrees Celsius and hPa when it has neither, as
+    :func:`lair.soundings.get_soundings` gives them.
     Each sounding is integrated from its own
     lowest level with data up to ``integration_height``, so soundings whose
     ground differs (levels below it are NaN) each start at their ground.
@@ -93,6 +94,10 @@ def valleyheatdeficit(data: xr.Dataset, integration_height: float) -> pd.Series:
     # one grid from the lowest ground, so a higher station's lowest levels are
     # NaN, and the dataset's ``elevation`` is only one sounding's (#242)
     data = data.sel(height=slice(None, integration_height))
+
+    # A pint-quantified variable carries its unit in the data, not in attrs:
+    # move it to ``units`` so every variable is read the same way below
+    data = data.pint.dequantify()
 
     # A variable that names its unit is read in that unit, and one that does not
     # is taken in the documented one: lair.meteorology converts both to SI
