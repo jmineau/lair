@@ -106,6 +106,7 @@ class TestValleyHeatDeficit:
         ds, z, T, p = _sounding(times)
         ds["temperature"].attrs["units"] = "degC"
         ds["pressure"] = (ds.pressure * scale).assign_attrs(units=pressure_unit)
+        ds["height"].attrs["units"] = "m"  # quantified too, and indexed by .sel
         vhd = pcaps.valleyheatdeficit(ds.pint.quantify(), integration_height=2200)
         np.testing.assert_allclose(vhd.to_numpy(), _reference_vhd(z, T, p), rtol=1e-3)
 

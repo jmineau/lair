@@ -90,14 +90,14 @@ def valleyheatdeficit(data: xr.Dataset, integration_height: float) -> pd.Series:
     2024-01-15 12:00:00    1.5
     Name: VHD_MJ_m2, dtype: float64
     """
+    # A pint-quantified variable carries its unit in the data, not in attrs:
+    # move it to ``units`` so every variable is read the same way below
+    data = data.pint.dequantify()
+
     # Each sounding starts at its own ground: get_soundings puts them all on
     # one grid from the lowest ground, so a higher station's lowest levels are
     # NaN, and the dataset's ``elevation`` is only one sounding's (#242)
     data = data.sel(height=slice(None, integration_height))
-
-    # A pint-quantified variable carries its unit in the data, not in attrs:
-    # move it to ``units`` so every variable is read the same way below
-    data = data.pint.dequantify()
 
     # A variable that names its unit is read in that unit, and one that does not
     # is taken in the documented one: lair.meteorology converts both to SI
