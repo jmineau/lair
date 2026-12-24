@@ -507,18 +507,21 @@ def _code_parts(code: types.CodeType, docstring: str | None = None) -> tuple:
     )
 
 
-def _value(value: Any, active: frozenset) -> Any:
+def _value(value: Any, active: frozenset, data: bool = False) -> Any:
     """
     Return a default argument or closure variable as far as it decides what runs.
 
     A callable is its code. Numbers, strings, ``None`` and tuples of those are
     themselves. Anything else (a list, an array, a dataset) is only its type,
-    because it may change while the code does not.
+    because it may change while the code does not, unless ``data`` is true (a
+    partial's bound arguments): then it is itself, pickled into the key.
     """
     if isinstance(value, (types.FunctionType, types.MethodType, functools.partial)):
         return _fingerprint(value, active)
     if isinstance(value, tuple):
-        return tuple(_value(v, active) for v in value)
+        return tuple(_value(v, active, data) for v in value)
+    if data:
+        return value
     if value is None or isinstance(value, (bool, int, float, complex, str, bytes)):
         return value
     return ("type", type(value).__module__, type(value).__qualname__)
@@ -563,8 +566,12 @@ def _fingerprint(func: Any, active: frozenset = frozenset()) -> Any:
         return (
             "partial",
             _fingerprint(func.func, active),
-            func.args,  # data, pickled into the key like the call's arguments
-            tuple(sorted(func.keywords.items())),
+            # data, pickled into the key like the call's arguments
+            _value(func.args, active, data=True),
+            tuple(
+                (k, _value(v, active, data=True))
+                for k, v in sorted(func.keywords.items())
+            ),
         )
     kind = type(func)
     if isinstance(kind.__call__, types.FunctionType):  # an object defining __call__
