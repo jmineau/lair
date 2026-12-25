@@ -507,18 +507,21 @@ def _code_parts(code: types.CodeType, docstring: str | None = None) -> tuple:
     )
 
 
-def _value(value: Any, active: frozenset) -> Any:
+def _value(value: Any, active: frozenset, data: bool = False) -> Any:
     """
     Return a default argument or closure variable as far as it decides what runs.
 
     A callable is its code. Numbers, strings, ``None`` and tuples of those are
     themselves. Anything else (a list, an array, a dataset) is only its type,
-    because it may change while the code does not.
+    because it may change while the code does not, unless ``data`` is true (a
+    partial's bound arguments): then it is itself, pickled into the key.
     """
     if isinstance(value, (types.FunctionType, types.MethodType, functools.partial)):
         return _fingerprint(value, active)
     if isinstance(value, tuple):
-        return tuple(_value(v, active) for v in value)
+        return tuple(_value(v, active, data) for v in value)
+    if data:
+        return value
     if value is None or isinstance(value, (bool, int, float, complex, str, bytes)):
         return value
     return ("type", type(value).__module__, type(value).__qualname__)
@@ -563,8 +566,12 @@ def _fingerprint(func: Any, active: frozenset = frozenset()) -> Any:
         return (
             "partial",
             _fingerprint(func.func, active),
-            _value(func.args, active),
-            tuple((k, _value(v, active)) for k, v in sorted(func.keywords.items())),
+            # data, pickled into the key like the call's arguments
+            _value(func.args, active, data=True),
+            tuple(
+                (k, _value(v, active, data=True))
+                for k, v in sorted(func.keywords.items())
+            ),
         )
     kind = type(func)
     if isinstance(kind.__call__, types.FunctionType):  # an object defining __call__
@@ -635,19 +642,24 @@ class Cacher:
     goes in as its compiled bytecode, its constants (a unit factor of 1000
     changed to 100 is an edit), the names it uses, its default arguments and
     the functions it closes over (so a decorated function is the code of the
-    function inside). A bound method is its function and its instance, pickled
-    like any argument, so two objects with different attributes do not share
-    results and an instance that cannot be pickled raises an error; a set is
-    pickled in sorted order. A comment, a blank line, a renamed local variable and
-    the function's own docstring are not part of it: those edits keep the
-    cached results. The key is the same in every process, on every run.
+    function inside). A ``functools.partial`` is its function and its bound
+    arguments, pickled like the arguments of the call. A bound method is its
+    function and its instance, pickled like any argument, so two objects with
+    different attributes do not share results and an instance that cannot be
+    pickled raises an error; a set is pickled in sorted order. A comment, a
+    blank line, a renamed local variable and the function's own docstring are
+    not part of it: those edits keep the cached results. The key is the same in
+    every process, on every run.
 
     **What it does not see.** The key reaches only as far as the function
     itself. An edit to a helper that the function calls, to a module-level
     value it reads, to a variable it closes over (unless that is a number, a
-    string or a function), or to a file it reads leaves the key unchanged and
-    returns the old result. Delete the cache folder, or pass ``reload=True``,
-    after such an edit.
+    string or a function), to a default argument that is not one of those (a
+    list edited in place), to the state of an object with a ``__call__`` (only
+    its class's ``__call__`` is in the key, so ``np.poly1d([2, 0])`` and
+    ``np.poly1d([5, 0])`` share results), or to a file it reads leaves the key
+    unchanged and returns the old result. Delete the cache folder, or pass
+    ``reload=True``, after such an edit.
 
     **Many processes at once.** Each result is written to a temporary file in
     the folder and renamed into place, so a reader sees a whole result or

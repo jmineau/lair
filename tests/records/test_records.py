@@ -485,6 +485,35 @@ class TestCacherCallables:
         assert records.Cacher(functools.partial(power, p=3), cache_dir)(3) == 27
         assert calls == [2, 3]
 
+    def test_partials_differing_in_a_list_argument_do_not_share_results(self, tmp_path):
+        def total(x, years=None):
+            return x, years
+
+        cache_dir = str(tmp_path / "cache")
+        for years in ([2019], [2021]):  # a keyword argument
+            cached = records.Cacher(functools.partial(total, years=years), cache_dir)
+            assert cached(1) == (1, years)
+        for x in ([2019], [2021]):  # a positional one
+            assert records.Cacher(functools.partial(total, x), cache_dir)() == (x, None)
+
+    def test_partial_with_a_callback_that_calls_the_partial(self, tmp_path):
+        calls = []
+
+        def make():
+            def apply(callback, n):
+                calls.append(n)
+                return callback(n)
+
+            def callback(n):
+                return partial(n - 1) if n else 0
+
+            partial = functools.partial(apply, callback)
+            return partial
+
+        assert self.cached(tmp_path, make(), 3) == 0
+        assert self.cached(tmp_path, make(), 3) == 0  # same key, a new partial
+        assert calls == [3, 2, 1, 0]
+
     def test_bound_method(self, tmp_path):
         scaler = Scaler(5)
         cache_dir = str(tmp_path / "cache")
