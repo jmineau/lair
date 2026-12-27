@@ -30,7 +30,7 @@ class TestTickHelpers:
     """Smoke-exercise the cartopy lat/lon tick formatters on a headless axis."""
 
     @staticmethod
-    def _geo_ax(extent):
+    def _geo_ax(extent, *, figsize=None, rows=1, cols=1):
         pytest.importorskip("cartopy", reason="requires the `geo` extra")
         import matplotlib
 
@@ -38,7 +38,15 @@ class TestTickHelpers:
         import cartopy.crs as ccrs
         import matplotlib.pyplot as plt
 
-        ax = plt.subplots(subplot_kw={"projection": ccrs.PlateCarree()})[1]
+        _, axes = plt.subplots(
+            rows,
+            cols,
+            figsize=figsize,
+            squeeze=False,
+            gridspec_kw={"hspace": 0, "wspace": 0},
+            subplot_kw={"projection": ccrs.PlateCarree()},
+        )
+        ax = axes[0, 0]
         # Give cartopy a concrete extent so tick computation is deterministic.
         ax.set_extent(extent, crs=ccrs.PlateCarree())
         return ax
@@ -46,6 +54,20 @@ class TestTickHelpers:
     def test_add_latlon_ticks(self):
         ax = self._geo_ax([-113, -110, 39, 42])
         ticks.add_latlon_ticks(ax, extent=[-113, -110, 39, 42])
+
+    @pytest.mark.parametrize(("rows", "cols"), [(1, 3), (3, 1)])
+    def test_same_size_maps_have_the_same_ticks(self, rows, cols):
+        extent = [-125.0, -100.0, 30.0, 50.0]
+        single = self._geo_ax(extent, figsize=(4, 3.5))
+        panel = self._geo_ax(
+            extent, figsize=(4 * cols, 3.5 * rows), rows=rows, cols=cols
+        )
+
+        ticks.add_latlon_ticks(single, extent)
+        ticks.add_latlon_ticks(panel, extent)
+
+        assert list(panel.get_xticks()) == list(single.get_xticks())
+        assert list(panel.get_yticks()) == list(single.get_yticks())
 
     @pytest.mark.parametrize("dpi", [100, 300])
     def test_tick_count_ignores_dpi(self, dpi):

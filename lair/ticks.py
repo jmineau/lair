@@ -3,9 +3,9 @@ Tick labels for axes and colorbars.
 
 :func:`log10formatter` labels log10 values as powers of ten. On a cartopy map,
 :func:`add_latlon_ticks` (or :func:`add_lat_ticks`, :func:`add_lon_ticks`)
-places ticks about one per inch and labels them in degrees; these need the
-``geo`` extra (see :ref:`optional-dependencies`), imported when they are
-called. Colormaps are in :mod:`lair.colors`, maps in :mod:`lair.geo`.
+places about one tick per inch of each map axis and labels them in degrees.
+These helpers need the ``geo`` extra (see :ref:`optional-dependencies`), imported
+when they are called. Colormaps are in :mod:`lair.colors`, maps in :mod:`lair.geo`.
 """
 
 from __future__ import annotations
@@ -91,7 +91,7 @@ def add_lat_ticks(
     ticker = import_optional_dependency("cartopy.mpl.ticker")
     fig = cast("Figure", ax.figure)
     # One tick per inch of axis height (independent of dpi)
-    bins = int(fig.get_size_inches()[1]) + 1
+    bins = int(fig.get_size_inches()[1] * ax.get_position().height) + 1
 
     y_ticks = ticker.LatitudeLocator(nbins=bins + more_ticks, prune="both").tick_values(
         ylims[0], ylims[1]
@@ -142,7 +142,7 @@ def add_lon_ticks(
     ticker = import_optional_dependency("cartopy.mpl.ticker")
     fig = cast("Figure", ax.figure)
     # One tick per inch of axis width (independent of dpi)
-    bins = int(fig.get_size_inches()[0]) + 1
+    bins = int(fig.get_size_inches()[0] * ax.get_position().width) + 1
 
     x_ticks = ticker.LongitudeLocator(
         nbins=bins + more_ticks, prune="both"
