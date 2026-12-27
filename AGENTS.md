@@ -141,6 +141,9 @@ CONTRIBUTING.md, "Checks"). Tests of modules behind a missing extra
 
 ## Module gotchas
 
+- **Grid bounds:** `geo._cell_bounds` needs strictly increasing or decreasing
+  cell centers. `wrap_lons` preserves the input order, so sort the whole grid
+  with `.sortby("lon")` after assigning the wrapped coordinates.
 - **Inventories:** every loader labels a time step by the *start* of its
   period, from CF `time_bnds` when the file has them (`_label_period_starts`).
   NaN "no emission" cells become 0 in each loader's `_process` (EDGAR, Vulcan,

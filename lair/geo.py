@@ -673,7 +673,8 @@ def clip(
     ValueError
         Unless exactly one of ``bbox`` and ``geom`` is given, or if ``bbox``'s
         west edge is east of its east edge (a box across the antimeridian:
-        clip each side, or move the data to 0-360 with :func:`wrap_lons`). Also
+        clip each side, or move the data to 0-360 with :func:`wrap_lons`,
+        then sort the grid with ``.sortby("lon")``). Also
         on geographic data, if the region and the data use different longitude
         conventions (-180 to 180 against 0 to 360), or if the region is wider
         than 180 degrees without reaching both edges of the data (a polygon
@@ -711,7 +712,8 @@ def clip(
         raise ValueError(
             f"bbox's west edge ({bbox[0]}) is east of its east edge ({bbox[2]}). "
             "For a box across the antimeridian, clip each side separately, or "
-            "give the data and the box 0-360 longitudes (wrap_lons(lon, base=0))."
+            "give the data and the box 0-360 longitudes. After assigning "
+            "wrap_lons(lon, base=0), sort the grid with .sortby('lon')."
         )
 
     # The grid's own x/y names, as write_rio_crs finds them, on a copy that is
@@ -814,7 +816,8 @@ def _clip_to_geom(
                 f"({x.min():g} to {x.max():g}) do not share a convention, or the "
                 "region crosses the antimeridian, and clip would keep only part "
                 "of it. Give both -180..180 or both 0..360 (wrap_lons(lon, "
-                "base=0)), or clip each side of the antimeridian separately."
+                "base=0)), or clip each side of the antimeridian separately. "
+                "After wrapping, sort the grid with .sortby('lon')."
             )
 
     keep = shapely.intersects_xy(region, x[np.newaxis, :], y[:, np.newaxis])
@@ -898,8 +901,9 @@ def gridcell_area(
     Raises
     ------
     ValueError
-        If the grid has no CRS, its CRS is neither geographic nor in meters, or
-        a lat-lon grid's latitude or longitude is not 1-D.
+        If the grid has no CRS, its CRS is neither geographic nor in meters,
+        a lat-lon grid's latitude or longitude is not 1-D, or the cell centers
+        along either axis do not strictly increase or decrease.
 
     Notes
     -----
@@ -979,6 +983,14 @@ def _cell_bounds(grid: Dataset, name: str) -> DataArray:
     :func:`clip` stores; without one it raises a ``ValueError``.
     """
     if grid.sizes[name] > 1:
+        centers = grid[name].values
+        if not (
+            np.all(centers[1:] > centers[:-1]) or np.all(centers[1:] < centers[:-1])
+        ):
+            raise ValueError(
+                f"Cell centers along {name!r} must strictly increase or decrease. "
+                f"Use a continuous range and sort the grid with .sortby({name!r})."
+            )
         return grid.cf.add_bounds([name])[f"{name}_bounds"]
     try:
         x_res, y_res = grid.rio.resolution()
