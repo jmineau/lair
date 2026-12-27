@@ -570,14 +570,14 @@ class TestClip:
         grid = geo.write_rio_crs(
             geo.generate_regular_grid(-180, 180, 10, -60, 60, 10), 4326
         )
-        with pytest.raises(ValueError, match="antimeridian"):
+        with pytest.raises(ValueError, match="antimeridian.*wrap_lons.*sortby"):
             geo.clip(grid, bbox=(170, -50, -170, -30))
 
     def test_negative_bbox_on_a_0_360_grid_says_why(self):
         grid = geo.write_rio_crs(
             geo.generate_regular_grid(240, 256, 1, 35, 45, 1), 4326
         )
-        with pytest.raises(ValueError, match="wrap_lons"):
+        with pytest.raises(ValueError, match="wrap_lons.*sortby"):
             geo.clip(grid, bbox=(-112.5, 40, -111, 41))
 
     def test_mixed_longitude_conventions_raise(self):
@@ -851,6 +851,18 @@ class TestGridcellArea:
         area = geo.gridcell_area(latlon_grid)
         # Cell area shrinks with latitude (cos weighting).
         assert float(area.isel(lat=0).mean()) > float(area.isel(lat=-1).mean())
+
+    def test_wrapped_longitudes_need_sorting(self):
+        grid = geo.write_rio_crs(
+            geo.generate_regular_grid(0, 360, 10, -90, 90, 10), 4326
+        )
+        wrapped = grid.assign_coords(lon=geo.wrap_lons(grid.lon))
+        # The jump from 175 to -175 used to nearly double the total area (#563).
+        with pytest.raises(ValueError, match="lon.*sortby"):
+            geo.gridcell_area(wrapped)
+        np.testing.assert_allclose(
+            geo.gridcell_area(wrapped.sortby("lon")), geo.gridcell_area(grid)
+        )
 
     def test_radius_array(self, latlon_grid):
         # An array R (e.g. per-latitude radius) must not be truth-tested, and
