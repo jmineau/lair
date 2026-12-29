@@ -69,6 +69,20 @@ class TestSumSectors:
         assert np.unique(total.values).tolist() == [3.0]
         assert total.attrs["units"] == "kg/m2/s"
 
+    def test_exclude_one_sector_by_name(self):
+        data = self._three_sectors()
+        xr.testing.assert_identical(
+            inventories.sum_sectors(data, exclude="PostMeter"),
+            inventories.sum_sectors(data, exclude=["PostMeter"]),
+        )
+
+    @pytest.mark.parametrize("exclude", ["Forest_Fires", ["Forest_Fires"]])
+    def test_exclude_leaves_no_sector(self, exclude):
+        # EPA v1 daily data contains only forest fires.
+        daily = xr.Dataset({"Forest_Fires": ("x", [1.0, 2.0], {"units": "kg/m2/s"})})
+        with pytest.raises(ValueError, match="exclude leaves no sector.*Forest_Fires"):
+            inventories.sum_sectors(daily, exclude=exclude)
+
     def test_exclude_unknown_sector_raises(self):
         with pytest.raises(ValueError, match="Not sectors in this inventory"):
             inventories.sum_sectors(self._three_sectors(), exclude=["Post_Meter"])
