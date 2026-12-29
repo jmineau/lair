@@ -339,7 +339,9 @@ class TestSample:
     def test_empty_points(self):
         ct = CarbonTrackerCH4(carbon_tracker_dir="/tmp/ct")
         empty = pd.DataFrame(columns=["time", "lon", "lat", "zagl"])
-        assert ct.sample(empty).empty
+        out = ct.sample(empty)
+        assert out["ct_ch4_ppb"].empty
+        assert {"ct_time", "ct_latitude", "ct_longitude", "ct_level"} <= set(out)
 
     def test_points_without_molefraction_files_get_nan(self, tmp_path):
         # molefractions_dir exists but holds no files -> a NaN row for each point.
