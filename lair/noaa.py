@@ -633,8 +633,6 @@ class CarbonTracker:
             ct.sample(points)[["lat", "ct_ch4_ppb", "ct_time", "ct_level"]]
         """
         points = points.reset_index(drop=True)
-        if points.empty:
-            return points
         days = to_naive_utc(points["time"]).dt.strftime("%Y-%m-%d")
         # The files of those days, found as molefractions finds its files
         wanted = set(days.dropna())  # a missing time has no day: its row gets NaN
@@ -705,9 +703,6 @@ class CarbonTracker:
         """
         sampled = self.sample(points)
         col = f"ct_{self.specie}_{self.units}"
-        if col not in sampled:
-            # sample() returns no ct_ columns when there are no points
-            sampled[col] = pd.Series(dtype=float)
         ppm = sampled[col] / (1000.0 if self.units == "ppb" else 1.0)
         if by is None:
             return pd.DataFrame(
