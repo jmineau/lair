@@ -1187,7 +1187,7 @@ def _cell_centers(vmin: float, vmax: float, d: float) -> np.ndarray:
     return np.round(vmin + d * (np.arange(n) + 0.5), 10)
 
 
-def _end_of_last_cell(vmin: float, vmax: float, d: float) -> float:
+def _end_of_last_cell(vmin: float, vmax: float, d: float, coord: DataArray) -> float:
     """
     End of the last cell of size ``d`` that starts below ``vmax``.
 
@@ -1195,8 +1195,14 @@ def _end_of_last_cell(vmin: float, vmax: float, d: float) -> float:
     cell reaches past ``vmax``, so the cells cover everything up to ``vmax``.
     """
     vmin, vmax, d = float(vmin), float(vmax), float(d)
-    # A strip under a millionth of a cell is float noise in the bounds, not a cell
-    n = int(np.ceil((vmax - vmin) / d - 1e-6))
+    tolerance = 1e-6  # fraction of a cell
+    if coord.dtype == np.float32 and vmax - vmin > d:
+        # Each outer edge is extrapolated from two rounded centres, then rounded
+        # itself. Allow up to three float32 steps across the two edges, capped
+        # at 1% of a cell so a fine output grid still covers the source.
+        step = float(np.spacing(np.float32(max(abs(vmin), abs(vmax)))))
+        tolerance = max(tolerance, min(0.01, 3 * step / d))
+    n = int(np.ceil((vmax - vmin) / d - tolerance))
     return vmin + n * d
 
 
@@ -1425,10 +1431,10 @@ def resample(
     dy = resolution[1]
     out_grid = generate_regular_grid(
         xmin=xmin,
-        xmax=_end_of_last_cell(xmin, xmax, dx) if cover else xmax,
+        xmax=_end_of_last_cell(xmin, xmax, dx, data[x]) if cover else xmax,
         dx=dx,
         ymin=ymin,
-        ymax=_end_of_last_cell(ymin, ymax, dy) if cover else ymax,
+        ymax=_end_of_last_cell(ymin, ymax, dy, data[y]) if cover else ymax,
         dy=dy,
     )
     out_grid.lat.attrs["units"] = "degrees_north"

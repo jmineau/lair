@@ -961,6 +961,28 @@ class TestResampleRegrid:
         assert out.lon.values[-1] - dx / 2 < -110.0
         assert out.lat.values[-1] - dy / 2 < 42.0
 
+    @pytest.mark.parametrize("dtype", [np.float32, np.float64])
+    def test_conservative_resample_ignores_roundoff_at_both_edges(self, dtype):
+        pytest.importorskip("xesmf")
+        # Both widths round up past six cells when the centres are stored as float32.
+        grid = DataArray(
+            np.ones((6, 6)),
+            coords={
+                "lat": (40.35 + np.arange(6) * 0.1).astype(dtype),
+                "lon": (-112.25 + np.arange(6) * 0.1).astype(dtype),
+            },
+            dims=("lat", "lon"),
+        )
+        grid = geo.write_rio_crs(grid, 4326)
+        out = geo.resample(grid, 0.1, method="conservative")
+        assert out.shape == (6, 6)
+        assert float(out.mean()) == pytest.approx(1, abs=1e-4)
+
+        # A real strip narrower than 1% of a cell still needs a column.
+        out = geo.resample(grid, (0.09995, 0.1), method="conservative")
+        assert out.shape == (6, 7)
+        assert float(out.isel(lon=-1).mean()) > 0
+
     @pytest.mark.parametrize("resolution", [0.5, 0.2, 0.3, 0.7, (0.3, 0.7)])
     def test_conservative_resample_keeps_the_total(self, resolution):
         pytest.importorskip("xesmf")
