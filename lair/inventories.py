@@ -339,7 +339,7 @@ def _require_same_units(unit_of: Mapping[str, Any]) -> None:
     )
 
 
-def sum_sectors(data: Dataset, exclude: list[str] | None = None) -> DataArray:
+def sum_sectors(data: Dataset, exclude: str | list[str] | None = None) -> DataArray:
     """
     Sum emissions from all sectors in the dataset.
 
@@ -352,8 +352,9 @@ def sum_sectors(data: Dataset, exclude: list[str] | None = None) -> DataArray:
     data : xr.Dataset
         The inventory data with emissions from multiple sectors as different
         variables, each with a ``units`` attribute, all in the same units.
-    exclude : list of str, optional
-        Sectors to leave out of the sum, e.g. ``["Forest_Fires"]``.
+    exclude : str or list of str, optional
+        One sector name or a list of names to leave out of the sum.
+        At least one sector must remain.
 
     Returns
     -------
@@ -365,8 +366,8 @@ def sum_sectors(data: Dataset, exclude: list[str] | None = None) -> DataArray:
     Raises
     ------
     ValueError
-        If ``exclude`` names a sector that is not in ``data``, if a sector has
-        no ``units`` attribute (data with pint units, from
+        If ``exclude`` names an unknown sector or leaves no sector to sum,
+        if a sector has no ``units`` attribute (data with pint units, from
         :meth:`Inventory.quantify`, has none), or if the sectors that are summed
         are in different units (the numbers cannot be added as they are;
         convert them to one unit first).
@@ -392,17 +393,22 @@ def sum_sectors(data: Dataset, exclude: list[str] | None = None) -> DataArray:
     ... )
     >>> sum_sectors(data).values
     array([ 3.,  3., nan])
-    >>> sum_sectors(data, exclude=["energy"]).values
+    >>> sum_sectors(data, exclude="energy").values
     array([ 2.,  3., nan])
     """
+    if isinstance(exclude, str):
+        exclude = [exclude]
     if exclude:
-        unknown = sorted(set(exclude) - set(data.data_vars))
+        excluded = set(exclude)
+        unknown = sorted(excluded - set(data.data_vars))
         if unknown:
             raise ValueError(
                 f"Not sectors in this inventory: {unknown}. "
                 f"Sectors: {sorted(map(str, data.data_vars))}"
             )
         data = data.drop_vars(exclude)
+        if not data.data_vars:
+            raise ValueError(f"exclude leaves no sector (sectors: {sorted(excluded)})")
     no_units = [str(var) for var in data.data_vars if "units" not in data[var].attrs]
     if no_units:
         raise ValueError(
