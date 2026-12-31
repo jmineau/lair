@@ -1024,7 +1024,8 @@ def plot_grid(
         The grid to plot, on 1-D latitude and longitude (its x and y
         dimensions, found as :func:`write_rio_crs` finds them).
     lw : float, optional
-        Line width of the cell edges, by default 1.
+        Line width of the cell edges in points, by default 1. An explicit
+        ``linewidth`` takes precedence over ``lw``.
     ax : plt.Axes, optional
         Axes object to plot to, by default None (a new map in ``crs``).
     extent : list[minx, maxx, miny, maxy], optional
@@ -1035,8 +1036,10 @@ def plot_grid(
         :class:`CRS` accepts (EPSG code, "EPSG:..." string, pyproj CRS, ...).
         By default PlateCarree. Ignored when ``ax`` is given.
     kwargs : Any
-        Additional keyword arguments to pass to the pcol
-        or pcolormesh method.
+        Keyword arguments passed to ``xarray.DataArray.plot``. The defaults
+        are ``facecolor="none"``, ``edgecolor="black"`` and ``linewidth=lw``.
+        Matplotlib may map the grid values through the colormap when
+        drawing cells with a nontransparent face color.
 
     Returns
     -------
@@ -1087,9 +1090,8 @@ def plot_grid(
         np.zeros((len(lat), len(lon)), dtype=float), coords={y: lat, x: lon}
     )
 
-    grid.plot(
-        ax=ax, transform=PC, facecolor="none", edgecolor="black", linewidth=lw, **kwargs
-    )
+    kwargs = {"facecolor": "none", "edgecolor": "black", "linewidth": lw, **kwargs}
+    grid.plot(ax=ax, transform=PC, **kwargs)
 
     return ax
 
