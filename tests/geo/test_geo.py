@@ -1300,6 +1300,32 @@ class TestPlotting:
         ax = plt.subplots(subplot_kw={"projection": ccrs.PlateCarree()})[1]
         assert geo.plot_grid(latlon_grid, ax=ax) is ax
 
+    @pytest.mark.parametrize(
+        "args, kwargs, width",
+        [
+            ((), {}, 1),
+            ((2,), {}, 2),
+            ((), {"lw": 2}, 2),
+            ((), {"linewidth": 3}, 3),
+            ((), {"lw": 2, "linewidth": 3}, 3),
+        ],
+    )
+    def test_plot_grid_linewidth(self, latlon_grid, args, kwargs, width):
+        ax = geo.plot_grid(latlon_grid, *args, add_colorbar=False, **kwargs)
+        mesh = ax.collections[0]
+        np.testing.assert_allclose(mesh.get_linewidths(), [width])
+        np.testing.assert_allclose(mesh.get_edgecolor(), [[0, 0, 0, 1]])
+        assert mesh.get_facecolor().size == 0
+
+    def test_plot_grid_edgecolor(self, latlon_grid):
+        ax = geo.plot_grid(latlon_grid, edgecolor="red", add_colorbar=False)
+        np.testing.assert_allclose(ax.collections[0].get_edgecolor(), [[1, 0, 0, 1]])
+
+    def test_plot_grid_facecolor(self, latlon_grid):
+        ax = geo.plot_grid(latlon_grid, facecolor="cyan", add_colorbar=False)
+        # Check the color passed to the mesh before Matplotlib maps its data.
+        np.testing.assert_allclose(ax.collections[0].get_facecolor(), [[0, 1, 1, 1]])
+
     def test_plot_grid_accepts_crs_wrapper(self, latlon_grid):
         assert geo.plot_grid(latlon_grid, crs=geo.CRS(5070)) is not None
 
