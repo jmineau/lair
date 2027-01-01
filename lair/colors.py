@@ -8,10 +8,11 @@ or read from NCL's tables (:func:`NCL_cmap`), and the colors of the four seasons
 wind plots in :mod:`lair.air`.
 """
 
+import urllib.request
+
 import matplotlib.colors as mcolors
 import matplotlib.pyplot as plt
 import numpy as np
-import pandas as pd
 
 #: Season colors (ColorBrewer Dark2) used for all season-keyed plots, such as
 #: :func:`lair.clock.seasonalPlot`: a color for each of ``"DJF"``, ``"MAM"``,
@@ -83,7 +84,8 @@ def NCL_cmap(table_name: str) -> mcolors.LinearSegmentedColormap:
     ----------
     table_name : str
         Name of the table on NCL's color table page, e.g. ``"WhiteBlueGreenYellowRed"``.
-        The table is downloaded from NCL's site.
+        The table is downloaded from NCL's site. RGB values may be in the
+        0 to 1 or 0 to 255 range.
 
     Returns
     -------
@@ -106,16 +108,26 @@ def NCL_cmap(table_name: str) -> mcolors.LinearSegmentedColormap:
     tables = "https://www.ncl.ucar.edu/Document/Graphics/ColorTables/Files"
     table_link = f"{tables}/{table_name}.rgb"
 
-    # Convert table rgb file to pandas dataframe
-    colortab = pd.read_csv(table_link, sep=r"\s+", skiprows=1)
-    colortab = colortab.drop("b", axis=1)  # Fix columns
-    colortab = colortab.rename({"#": "r", "r": "g", "g": "b"}, axis=1)
+    # Header layouts vary. Keep the first three numeric fields and ignore
+    # color names and trailing comments.
+    rows: list[tuple[float, float, float]] = []
+    with urllib.request.urlopen(table_link) as response:
+        for line in response:
+            fields = line.partition(b"#")[0].split()
+            if len(fields) < 3:
+                continue
+            try:
+                rows.append((float(fields[0]), float(fields[1]), float(fields[2])))
+            except ValueError:
+                continue
+    if not rows:
+        raise ValueError(f"No RGB entries found in NCL color table {table_name!r}")
 
-    # Create linear matplotlib cmap from pandas dataframe
-    cmap = mcolors.LinearSegmentedColormap.from_list(
-        table_name, colortab.values / 255, N=100
-    )
-    return cmap
+    values = np.asarray(rows, dtype=float)
+    if values.max() > 1.0:
+        values = values / 255.0
+
+    return mcolors.LinearSegmentedColormap.from_list(table_name, values, N=100)
 
 
 def terrain_cmap(
