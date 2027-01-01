@@ -1,9 +1,12 @@
 """
 Tests for lair.colors.
 
-NCL_cmap runs with pandas.read_csv stubbed to a local table, so no network is
-needed.
+NCL_cmap reads in-memory tables instead of downloading from the NCL site.
 """
+
+import io
+import urllib.request
+from urllib.response import addinfourl
 
 import matplotlib
 
@@ -11,7 +14,6 @@ matplotlib.use("Agg")  # headless backend; no display required
 
 import matplotlib.pyplot as plt
 import numpy as np
-import pandas as pd
 import pytest
 
 colors = pytest.importorskip("lair.colors")
@@ -26,6 +28,26 @@ def _close_figures():
 @pytest.fixture
 def rng():
     return np.random.default_rng(0)
+
+
+@pytest.fixture
+def serve_ncl_table(monkeypatch):
+    def serve(table):
+        urls = []
+
+        def fetch(request):
+            url = (
+                request.full_url
+                if isinstance(request, urllib.request.Request)
+                else request
+            )
+            urls.append(url)
+            return addinfourl(io.BytesIO(table.encode()), {}, url, 200)
+
+        monkeypatch.setattr(urllib.request, "urlopen", fetch)
+        return urls
+
+    return serve
 
 
 class TestColormaps:
@@ -45,19 +67,9 @@ class TestColormaps:
         np.testing.assert_allclose(cmap(1.0), base(0.8), atol=1e-6)
         assert cmap.name == "trunc(viridis,0.20,0.80)"
 
-    def test_ncl_cmap_reads_table_from_ncl_site(self, monkeypatch):
-        import io
-
-        # NCL .rgb tables: an ncolors line, a '# r g b' header, then 0-255 rows
-        table = "ncolors= 3\n# r g b\n255 0 0\n0 255 0\n0 0 255\n"
-        read_csv = pd.read_csv
-        urls = []
-
-        def fake_read_csv(path, **kwargs):
-            urls.append(path)
-            return read_csv(io.StringIO(table), **kwargs)
-
-        monkeypatch.setattr(pd, "read_csv", fake_read_csv)
+    def test_ncl_cmap_reads_table_from_ncl_site(self, serve_ncl_table):
+        # An 8-bit table with a header and a midpoint color.
+        urls = serve_ncl_table("ncolors= 3\n# r g b\n255 0 0\n0 255 0\n0 0 255\n")
         cmap = colors.NCL_cmap("BlueRed")
         assert urls == [
             "https://www.ncl.ucar.edu/Document/Graphics/ColorTables/Files/BlueRed.rgb"
@@ -67,6 +79,36 @@ class TestColormaps:
         np.testing.assert_allclose(cmap(0.0), (1, 0, 0, 1))
         np.testing.assert_allclose(cmap(0.5), (0, 1, 0, 1), atol=0.02)
         np.testing.assert_allclose(cmap(1.0), (0, 0, 1, 1))
+
+    @pytest.mark.parametrize(
+        ("table", "first", "last"),
+        [
+            (
+                "ncolors=2\n# r g b\n0.25 0.5 0.75\n0 0.5 1\n",
+                (0.25, 0.5, 0.75),
+                (0, 0.5, 1),
+            ),
+            ("0 0 0\n255 255 255\n", (0, 0, 0), (1, 1, 1)),
+            (
+                "# descriptive header\n\nncolors=2\n"
+                "255 0 0 red\n# comment among colors\n0 0 255 # blue\n",
+                (1, 0, 0),
+                (0, 0, 1),
+            ),
+        ],
+    )
+    def test_ncl_cmap_reads_color_rows_and_preserves_scale(
+        self, serve_ncl_table, table, first, last
+    ):
+        serve_ncl_table(table)
+        cmap = colors.NCL_cmap("sample")
+        np.testing.assert_allclose(cmap(0.0)[:3], first)
+        np.testing.assert_allclose(cmap(1.0)[:3], last)
+
+    def test_ncl_cmap_without_colors(self, serve_ncl_table):
+        serve_ncl_table("# no RGB rows in this table\nncolors=0\n")
+        with pytest.raises(ValueError, match="No RGB entries.*empty_table"):
+            colors.NCL_cmap("empty_table")
 
     def test_terrain_cmap(self):
         assert isinstance(
